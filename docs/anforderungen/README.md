@@ -42,3 +42,4 @@ Belegt von badibeach.ch, soweit nicht anders markiert (**V** = Vermutung).
 | Datum | Änderung | Quelle |
 |-------|----------|--------|
 | 16.11.2026 | Anforderungen mit IDs aus dem Anforderungsdokument erfasst; dazu aus der Website die Helfereinsätze (A-FELD-09) und die Belegung der Felder durch Anlässe (A-FELD-10), vom Projektleiter Kosten (N-KOSTEN-01), Betrieb (N-BETRIEB-01) und der persönliche Zugang (A-MITGLIED-01). Die offenen Fragen des Dokuments sind Fragen in den [Abklärungen](../abklaerungen.md) oder dort zurückgestellt | Projektleiter |
+| 25.11.2026 | Neu A-ZUTRITT-01 (Türe und Materialcontainer mit dem Handy öffnen), dazu Frage K-21 zum Schliesssystem. Die Funktion ist im [Teaser-Video](../praesentation/README.md) gezeigt, aber nicht zugesagt | Projektleiter |

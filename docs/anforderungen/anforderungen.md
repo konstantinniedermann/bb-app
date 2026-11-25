@@ -124,6 +124,12 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 | A-MITGLIED-02 | Der Vorstand verwaltet die Mitglieder der App einfach (Konten anlegen und pflegen) | DOK 7 | offen | K-05 |
 | A-MITGLIED-03 | Mitglieder werden beim Vereinsaustritt aus der App entfernt | DOK 7 | offen | K-05 |
 
+### ZUTRITT — Türe und Materialcontainer
+
+| ID | Anforderung | Quelle | Status | Hängt an |
+|----|-------------|--------|--------|----------|
+| A-ZUTRITT-01 | Mitglieder öffnen die Türe und den Materialcontainer mit dem Handy statt mit dem Badge | PL | offen | K-21 |
+
 ## Nicht-funktionale Anforderungen
 
 | ID | Anforderung | Quelle | Status | Hängt an |

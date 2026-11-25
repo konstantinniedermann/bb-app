@@ -63,6 +63,7 @@ Etappe festlegt, und nur die zu den Bereichen dieser Etappe.
 | K-17 | Feldfreigabe: (K-17.1) Bis wann muss ein Feld freigegeben werden? (K-17.2) Wer ein freigegebenes Feld will: Bekommt es, wer zuerst klickt? (K-17.3) Sollen Mitglieder benachrichtigt werden, wenn ein Feld frei wird (alle, nur Interessierte)? | Zuständige Person Feldreservation | A-FELD-05, -07 |
 | K-18 | Spielniveau: (K-18.1) Wie wird das Niveau beschrieben (z. B. Level 1–5, Einsteiger bis Lizenz)? (K-18.2) Legt es jedes Mitglied selbst fest, oder bestimmt es der Verein? | Turniere | A-PROFIL-03, A-SUCHE-02, -04 |
 | K-19 | Wer ist im Verein Ansprechperson für den Datenschutz? Darf die Datenschutzerklärung auf badibeach.ch um die App ergänzt werden, oder bekommt die App eine eigene? | Vorstand | N-DATENSCHUTZ-01 |
+| K-21 | Zutritt mit dem Handy: (K-21.1) Welches Schliesssystem haben Türe und Materialcontainer heute (Hersteller, Art des Badges), und wer verwaltet die Badges? (K-21.2) Lässt das System zu, dass ein Handy statt des Badges öffnet oder dass die App ein Schloss freigibt? (K-21.3) Was kostet das, einmalig und pro Jahr? | Co-Präsidium | A-ZUTRITT-01; entscheidet, ob die Funktion überhaupt machbar ist |
 
 ## Zurückgestellt
 
