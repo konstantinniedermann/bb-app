@@ -24,6 +24,39 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — DS-05 im Datenschutzkonzept passt nicht mehr zur Vorschau des Vorstands
+
+**Thema:** Datenschutz
+
+**Fundort:** `docs/datenschutz.md` (DS-05), `docs/rollen-und-rechte.md` («Wer darf was»).
+
+**Beobachtung:** DS-05 erlaubt in der Vorschau einer Mitteilung nur Namen, die der Absender ohnehin
+sehen darf, und begründet das mit dem Mitglieder-Admin der tco-app. Seit #9 schreibt der Vorstand die
+Mitteilungen und sieht in der Vorschau die Namen der Empfänger, ohne Zugang zum Bereich
+*Mitglieder*; der Projektleiter hat das so entschieden (29.11.2026).
+
+**Ursprung:** #9, Befund des merge-reviewer.
+
+**Einschätzung:** Bei der Überarbeitung von Datenschutzkonzept und -erklärung (vor *Test beim
+Vorstand*, K-19) DS-05 auf den Vorstand umschreiben; beide Dateien nennen noch App-Admin und
+Mitglieder-Admin.
+
+### 2026-11-29 — Die Seite Mitteilungen verweist den Vorstand auf die Seite eines Anlasses, die er nicht öffnen kann
+
+**Thema:** Verwaltung
+
+**Fundort:** `src/routes/verwaltung/mitteilungen/+page.svelte` (Seiteninfo), Seite eines Anlasses.
+
+**Beobachtung:** Die Seiteninfo sagt «An einen Teil der Mitglieder geht eine Mitteilung über die
+Seite eines Anlasses». Die Anlässe ruhen bei der Administration (Bereich *Mitglieder*); ein Konto,
+das nur Vorstand ist, sieht sie nicht. Über die Schnittstelle dürfte es Mitteilungen zu einem Anlass
+senden, hat aber keine Seite dafür.
+
+**Ursprung:** #9, Code-Review.
+
+**Einschätzung:** Mit Etappe 5 (Anlässe, Turniere) klären, wem die Anlässe gehören; dann Seiteninfo
+und Zugang anpassen.
+
 ### 2026-11-29 — Die Prüfung der Testnummern liest bei den Anforderungen die Spalte «Etappe» statt «Status»
 
 **Thema:** Prüfskripte
