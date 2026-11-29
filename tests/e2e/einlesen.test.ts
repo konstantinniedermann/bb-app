@@ -146,14 +146,16 @@ test('A-MITGLIED-07: Vorlage herunterladen, Datei aus Excel ohne UTF-8 wird abge
 	expect(ohneScreenshotStil(fehler)).toEqual([]);
 });
 
-test('RR-07: Administration sieht die Seite ohne Dateiwahl', async ({ page }, info) => {
+test('BB-RR-05: die Administration allein liest ein, ohne Hinweis «Nur ansehen»', async ({
+	page
+}, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	await meldeAdminAn(page, true);
 	await oeffneEinlesen(page);
-	await expect(page.getByText('Nur ansehen.')).toBeVisible();
-	await expect(page.getByLabel('CSV-Datei')).toHaveCount(0);
+	await expect(page.getByText('Nur ansehen.')).toHaveCount(0);
+	await expect(page.getByLabel('CSV-Datei')).toBeVisible();
 	await klappeAuf(page, 'Aufbau der Datei');
 	await expect(page.getByRole('link', { name: 'Vorlage herunterladen' })).toBeVisible();
-	await pruefeBildschirm(page, info, 'einlesen-nur-ansehen');
+	await pruefeBildschirm(page, info, 'einlesen-administration');
 	expect(ohneScreenshotStil(fehler)).toEqual([]);
 });

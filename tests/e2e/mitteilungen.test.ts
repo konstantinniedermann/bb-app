@@ -58,6 +58,9 @@ async function oeffneVerwaltung(
 	await bestaetige(page, konto, erste.url, erste.titel);
 }
 
+// Wer nur Vorstand ist, landet in der Verwaltung bei den Mitteilungen (BB-RR-05).
+const NUR_VORSTAND = { url: /\/verwaltung\/mitteilungen$/, titel: 'Mitteilungen' };
+
 const seitenleiste = (page: Page) => page.getByRole('navigation', { name: 'Verwaltung' });
 // Auf der Seite des Anlasses heissen auch dessen Felder «Titel»; darum alles in der Karte.
 const neu = (page: Page) => page.getByRole('region', { name: 'Neue Mitteilung' });
@@ -107,7 +110,7 @@ test('FR-42: Vorstand wählt Erinnerung, sieht Vorschau mit Zahl und Namen, send
 }, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
+	const admin = await legeRollenkontoAn('Mona', ['admin', 'vorstand']);
 	const { titel, gast, name } = await anlassMitEinemGast(admin);
 
 	await oeffneVerwaltung(page, admin);
@@ -185,7 +188,7 @@ test('FR-42: Vorstand wählt Erinnerung, sieht Vorschau mit Zahl und Namen, send
 test('FR-42: Senden-Taste ist während des Sendens gesperrt', async ({ page }) => {
 	test.setTimeout(60_000);
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
+	const admin = await legeRollenkontoAn('Mona', ['admin', 'vorstand']);
 	const { titel, gast } = await anlassMitEinemGast(admin);
 
 	await oeffneVerwaltung(page, admin);
@@ -231,7 +234,7 @@ test('FR-42: Senden-Taste ist während des Sendens gesperrt', async ({ page }) =
 test('FR-42: allgemeine Mitteilung an den Verein', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
-	await oeffneVerwaltung(page, admin);
+	await oeffneVerwaltung(page, admin, NUR_VORSTAND);
 	await oeffneMitteilungen(page);
 
 	// Ohne Vorlage gleich das leere Formular; Empfänger alle oder eine Rolle (Spec B11).
@@ -292,7 +295,7 @@ test('FR-43: Eingabe während der Vorschau verwirft die späte Antwort, Senden b
 }) => {
 	const fehler = sammleKonsolenfehler(page);
 	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
-	await oeffneVerwaltung(page, admin);
+	await oeffneVerwaltung(page, admin, NUR_VORSTAND);
 	await oeffneMitteilungen(page);
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await neu(page).getByLabel('Titel').fill('Clubhaus offen');
@@ -339,23 +342,24 @@ test('FR-43: Eingabe während der Vorschau verwirft die späte Antwort, Senden b
 	expect(fehler).toEqual([]);
 });
 
-test('FR-42: Administration sieht nur den Verlauf, ohne «Neue Mitteilung»', async ({
+test('BB-RR-05: Administration ohne Vorstand sieht die Mitteilungen an den Verein nicht, die zum Anlass schon', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const administration = await legeRollenkontoAn('Theo', ['admin']);
 	const { titel } = await anlassMitEinemGast(administration);
 	await oeffneVerwaltung(page, administration);
-	await oeffneMitteilungen(page);
-	await expect(page.getByText('Nur ansehen.')).toBeVisible();
-	await expect(page.getByRole('heading', { level: 2, name: 'Verschickt' })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Neue Mitteilung' })).toHaveCount(0);
-	await pruefeBildschirm(page, info, 'mitteilung-verein-nur-ansehen');
+	await expect(seitenleiste(page).getByRole('link', { name: 'Mitteilungen' })).toHaveCount(0);
+	await page.goto('/verwaltung/mitteilungen');
+	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Mitglieder' })).toBeVisible();
 
+	// Die Mitteilungen zu Anlässen ruhen mit den Anlässen bei der Administration (Etappe 5).
 	await oeffneAnlass(page, titel);
 	await expect(page.getByRole('heading', { level: 2, name: 'Mitteilungen' })).toBeVisible();
 	await expect(page.getByText('Noch keine Mitteilungen verschickt.')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Neue Mitteilung' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Neue Mitteilung' })).toBeVisible();
+	await pruefeBildschirm(page, info, 'administration-anlass-mitteilungen');
 	expect(fehler).toEqual([]);
 });
 
@@ -405,7 +409,7 @@ test('FR-42: Vorlage am Anlass nennt nach «Angaben speichern» den neuen Anmeld
 }) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
+	const admin = await legeRollenkontoAn('Mona', ['admin']);
 	const titel = `GV ${randomUUID().slice(0, 8)}`;
 	const anlassId = await legeOffenenAnlassAn(admin.mitgliedId, titel);
 	await oeffneVerwaltungDirekt(page, admin, `/verwaltung/anlaesse/${anlassId}`, titel);

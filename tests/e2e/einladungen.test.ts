@@ -52,7 +52,7 @@ test('BB-FR-15: Administration lädt zwei gewählte Mitglieder ein, die Mail kom
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoAn('Adele', ['vorstand']);
+	const admin = await legeRollenkontoAn('Adele', ['admin']);
 	const a = await legeKontoAn('Anna', nachname);
 	const b = await legeKontoAn('Bruno', nachname);
 	await oeffneEinladungen(page, admin);
@@ -82,7 +82,7 @@ test('BB-FR-15: Administration lädt zwei gewählte Mitglieder ein, die Mail kom
 
 test('BB-FR-15: erneute Einladung fragt nach', async ({ page }) => {
 	const nachname = zufall();
-	const admin = await legeRollenkontoAn('Arno', ['vorstand']);
+	const admin = await legeRollenkontoAn('Arno', ['admin']);
 	const a = await legeKontoAn('Carla', nachname);
 	await oeffneEinladungen(page, admin);
 
@@ -109,7 +109,7 @@ test('BB-FR-15: ausgefiltertes Mitglied wird nicht eingeladen', async ({ page },
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Filter im Titel gibt es erst ab 60rem
 	const nachname = zufall();
 	const anderer = zufall();
-	const admin = await legeRollenkontoAn('Agnes', ['vorstand']);
+	const admin = await legeRollenkontoAn('Agnes', ['admin']);
 	const sichtbar = await legeKontoAn('Dora', nachname);
 	const versteckt = await legeKontoAn('Emil', anderer);
 	await oeffneEinladungen(page, admin);
@@ -135,7 +135,7 @@ test('BB-FR-15: bricht die Antwort ab, nachdem der Server gesendet hat, zeigt di
 	page
 }) => {
 	const nachname = zufall();
-	const admin = await legeRollenkontoAn('Alma', ['vorstand']);
+	const admin = await legeRollenkontoAn('Alma', ['admin']);
 	const a = await legeKontoAn('Fritz', nachname);
 	await oeffneEinladungen(page, admin);
 	// Der Server verschickt die Mail, der Browser sieht aber einen Fehler (z. B. Netz weg).
