@@ -92,7 +92,7 @@ describe('Admin-Schnittstelle Rollen, eigene Datenbank', () => {
 		expect(abgeben.status).toBe(200);
 		const r = await postRolleVergeben(
 			d,
-			ereignis({ body: { mitgliedId: ziel.mitgliedId, rolle: 'cm' }, konto })
+			ereignis({ body: { mitgliedId: ziel.mitgliedId, rolle: 'mitglieder' }, konto })
 		);
 		expect(r.status).toBe(403);
 		expect(await r.json()).toEqual({ fehler: 'kein-admin' });

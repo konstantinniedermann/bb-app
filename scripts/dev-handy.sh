@@ -18,7 +18,6 @@ PERSONAS=(
 	"mytco-mitglied.local|MyTCO Mitglied|Kurt Erfunden (Mitglied)|kurt.erfunden@example.org"
 	"mytco-mytcoadmin.local|MyTCO MyTCO-Admin|Theo Platzhalter (MyTCO-Admin)|theo.platzhalter@example.org"
 	"mytco-mitgliederadmin.local|MyTCO Mitglieder-Admin|Mona Vorlage (Mitglieder-Admin)|mona.vorlage@example.org"
-	"mytco-cmadmin.local|MyTCO CM-Admin|Hanna Muster (CM-Admin)|hanna.muster@example.org"
 )
 
 ip=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)

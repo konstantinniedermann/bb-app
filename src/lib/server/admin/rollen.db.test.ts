@@ -45,38 +45,38 @@ describe('Rollen', () => {
 		const ziel = await legeMitgliedAn(db);
 		const urheber = { art: 'admin', mitgliedId: admin.mitgliedId } as const;
 
-		expect(await vergibRolle(db, urheber, ziel.mitgliedId, 'cm', jetzt)).toBe('ok');
-		expect(await vergibRolle(db, urheber, ziel.mitgliedId, 'lizenz', jetzt)).toBe('ok');
-		expect((await ladeRollen(db, ziel.kontoId)).sort()).toEqual(['cm', 'lizenz']);
-		expect(await entziehRolle(db, urheber, ziel.mitgliedId, 'lizenz', jetzt)).toBe('ok');
-		expect(await ladeRollen(db, ziel.kontoId)).toEqual(['cm']);
+		expect(await vergibRolle(db, urheber, ziel.mitgliedId, 'mitglieder', jetzt)).toBe('ok');
+		expect(await vergibRolle(db, urheber, ziel.mitgliedId, 'mytco', jetzt)).toBe('ok');
+		expect((await ladeRollen(db, ziel.kontoId)).sort()).toEqual(['mitglieder', 'mytco']);
+		expect(await entziehRolle(db, urheber, ziel.mitgliedId, 'mytco', jetzt)).toBe('ok');
+		expect(await ladeRollen(db, ziel.kontoId)).toEqual(['mitglieder']);
 
 		const verlauf = await verlaufVon(ziel.mitgliedId);
 		expect(verlauf.map((z) => [z.aktion, z.detail, z.urheberMitgliedId]).sort()).toEqual([
-			['rolle-entzogen', 'lizenz', admin.mitgliedId],
-			['rolle-vergeben', 'cm', admin.mitgliedId],
-			['rolle-vergeben', 'lizenz', admin.mitgliedId]
+			['rolle-entzogen', 'mytco', admin.mitgliedId],
+			['rolle-vergeben', 'mitglieder', admin.mitgliedId],
+			['rolle-vergeben', 'mytco', admin.mitgliedId]
 		]);
 	});
 
 	test('Doppelt vergeben oder schon entzogen: ok, kein zweiter Verlaufseintrag', async () => {
 		await leereRollen();
 		const admin = await legeMitgliedAn(db, { rollen: ['mytco'] });
-		const ziel = await legeMitgliedAn(db, { rollen: ['cm'] });
+		const ziel = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
 		const urheber = { art: 'admin', mitgliedId: admin.mitgliedId } as const;
-		expect(await vergibRolle(db, urheber, ziel.mitgliedId, 'cm', jetzt)).toBe('ok');
-		expect(await ladeRollen(db, ziel.kontoId)).toEqual(['cm']);
-		expect(await entziehRolle(db, urheber, ziel.mitgliedId, 'lizenz', jetzt)).toBe('ok');
+		expect(await vergibRolle(db, urheber, ziel.mitgliedId, 'mitglieder', jetzt)).toBe('ok');
+		expect(await ladeRollen(db, ziel.kontoId)).toEqual(['mitglieder']);
+		expect(await entziehRolle(db, urheber, ziel.mitgliedId, 'mytco', jetzt)).toBe('ok');
 		expect(await verlaufVon(ziel.mitgliedId)).toHaveLength(0);
-		expect(await entziehRolle(db, urheber, ziel.mitgliedId, 'cm', jetzt)).toBe('ok');
-		expect(await entziehRolle(db, urheber, ziel.mitgliedId, 'cm', jetzt)).toBe('ok');
+		expect(await entziehRolle(db, urheber, ziel.mitgliedId, 'mitglieder', jetzt)).toBe('ok');
+		expect(await entziehRolle(db, urheber, ziel.mitgliedId, 'mitglieder', jetzt)).toBe('ok');
 		expect(await verlaufVon(ziel.mitgliedId)).toHaveLength(1);
 	});
 
 	test('Unbekanntes Mitglied ergibt nicht-gefunden', async () => {
 		const u = { art: 'automatisch' } as const;
-		expect(await vergibRolle(db, u, 2_000_000_000, 'cm', jetzt)).toBe('nicht-gefunden');
-		expect(await entziehRolle(db, u, 2_000_000_000, 'cm', jetzt)).toBe('nicht-gefunden');
+		expect(await vergibRolle(db, u, 2_000_000_000, 'mitglieder', jetzt)).toBe('nicht-gefunden');
+		expect(await entziehRolle(db, u, 2_000_000_000, 'mitglieder', jetzt)).toBe('nicht-gefunden');
 	});
 
 	test('RR-03: der letzte MyTCO-Admin kann mytco nicht abgeben', async () => {
@@ -138,16 +138,17 @@ describe('Rollen', () => {
 		);
 	});
 
-	test('RR-07, RR-08: Verwaltungsrollen mytco, mitglieder und cm, nur ungesperrt und aktiv', async () => {
-		const alle = await legeMitgliedAn(db, { rollen: ['lizenz', 'cm', 'mitglieder', 'mytco'] });
-		const cm = await legeMitgliedAn(db, { rollen: ['cm'] });
-		const lizenz = await legeMitgliedAn(db, { rollen: ['lizenz'] });
+	test('RR-07, RR-08: Verwaltungsrollen mytco und mitglieder, nur ungesperrt und aktiv', async () => {
+		const alle = await legeMitgliedAn(db, { rollen: ['mitglieder', 'mytco'] });
+		const nurMitglieder = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
 		const ohne = await legeMitgliedAn(db);
-		const gesperrt = await legeMitgliedAn(db, { rollen: ['cm', 'mytco'], gesperrt: true });
-		const ausgetreten = await legeMitgliedAn(db, { rollen: ['cm'], status: 'ausgetreten' });
-		expect(await verwaltungsrollen(db, alle.kontoId)).toEqual(['mytco', 'mitglieder', 'cm']);
-		expect(await verwaltungsrollen(db, cm.kontoId)).toEqual(['cm']);
-		expect(await verwaltungsrollen(db, lizenz.kontoId)).toEqual([]);
+		const gesperrt = await legeMitgliedAn(db, { rollen: ['mitglieder', 'mytco'], gesperrt: true });
+		const ausgetreten = await legeMitgliedAn(db, {
+			rollen: ['mitglieder'],
+			status: 'ausgetreten'
+		});
+		expect(await verwaltungsrollen(db, alle.kontoId)).toEqual(['mytco', 'mitglieder']);
+		expect(await verwaltungsrollen(db, nurMitglieder.kontoId)).toEqual(['mitglieder']);
 		expect(await verwaltungsrollen(db, ohne.kontoId)).toEqual([]);
 		expect(await verwaltungsrollen(db, gesperrt.kontoId)).toEqual([]);
 		expect(await verwaltungsrollen(db, ausgetreten.kontoId)).toEqual([]);

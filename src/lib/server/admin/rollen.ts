@@ -4,7 +4,7 @@ import { konto, kontoRolle, mitglied, sitzung } from '../db/schema.ts';
 import { ANSICHT_ROLLEN, type AnsichtRolle } from '../login/sitzung.ts';
 import { schreibeVerlauf, type Eintrag, type Urheber } from './verlauf.ts';
 
-export const ROLLEN = ['mytco', 'mitglieder', 'cm', 'lizenz'] as const;
+export const ROLLEN = ['mytco', 'mitglieder'] as const;
 export type Rolle = (typeof ROLLEN)[number];
 
 // Schlüssel der Advisory-Sperre, die gleichzeitige Rollenänderungen hintereinander ordnet.
@@ -56,7 +56,7 @@ export async function waereLetzterMytco(tx: DbOderTx, kontoId: number): Promise<
 	return andere.n === 0;
 }
 
-const VERWALTUNGSROLLEN = ['mytco', 'mitglieder', 'cm'] as const satisfies readonly Rolle[];
+const VERWALTUNGSROLLEN = ['mytco', 'mitglieder'] as const satisfies readonly Rolle[];
 export type VerwaltungsRolle = (typeof VERWALTUNGSROLLEN)[number];
 
 // RR-07, RR-08: Rollen, die die Verwaltung öffnen, für ein Konto, das nicht gesperrt ist und
@@ -95,8 +95,8 @@ export function effektiveRollen(
 	ansicht: AnsichtRolle | null
 ): VerwaltungsRolle[] {
 	if (ansicht === null) return echte;
-	// `lizenz` öffnet die Verwaltung noch nicht; `mitglied` hat keine Verwaltungsrolle.
-	if (ansicht === 'mitglied' || ansicht === 'lizenz') return [];
+	// `mitglied` hat keine Verwaltungsrolle.
+	if (ansicht === 'mitglied') return [];
 	return [ansicht];
 }
 

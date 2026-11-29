@@ -69,7 +69,7 @@ const SPALTEN: Spalte<Z>[] = [
 			art: 'werte',
 			werte: [
 				{ wert: 'mitglieder', text: 'Mitglieder-Admin' },
-				{ wert: 'cm', text: 'CM-Admin' }
+				{ wert: 'mytco', text: 'MyTCO-Admin' }
 			]
 		},
 		filterwert: (r) => r.rollen,
@@ -142,9 +142,9 @@ describe('sortiere', () => {
 
 describe('filtere', () => {
 	const zeilen = [
-		z('Keller, Thomas', '988', 2008, ['cm']),
+		z('Keller, Thomas', '988', 2008, ['mytco']),
 		z('Wyss, Heidi', '1047', 2014, [], 'brief-offen'),
-		z('Frey, Luca', '1455', 2015, ['mitglieder', 'cm'], 'ohne-brief'),
+		z('Frey, Luca', '1455', 2015, ['mitglieder', 'mytco'], 'ohne-brief'),
 		z('Imhof, Mia', null, null, [], 'ohne-brief')
 	];
 
@@ -158,10 +158,9 @@ describe('filtere', () => {
 		expect(
 			namen(filtere(zeilen, SPALTEN, { jahrgang: { art: 'bereich', von: '2010', bis: null } }))
 		).toEqual(['Wyss, Heidi', 'Frey, Luca']);
-		expect(namen(filtere(zeilen, SPALTEN, { rollen: { art: 'werte', werte: ['cm'] } }))).toEqual([
-			'Keller, Thomas',
-			'Frey, Luca'
-		]);
+		expect(namen(filtere(zeilen, SPALTEN, { rollen: { art: 'werte', werte: ['mytco'] } }))).toEqual(
+			['Keller, Thomas', 'Frey, Luca']
+		);
 		expect(
 			namen(
 				filtere(zeilen, SPALTEN, { konto: { art: 'werte', werte: ['brief-offen', 'ohne-brief'] } })
@@ -174,7 +173,7 @@ describe('filtere', () => {
 			namen(
 				filtere(zeilen, SPALTEN, {
 					konto: { art: 'werte', werte: ['ohne-brief'] },
-					rollen: { art: 'werte', werte: ['cm'] }
+					rollen: { art: 'werte', werte: ['mytco'] }
 				})
 			)
 		).toEqual(['Frey, Luca']);

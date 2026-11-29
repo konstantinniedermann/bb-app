@@ -21,7 +21,7 @@
 
 	// A-ROLLE-01: Vergeben. Die Suche beginnt bei jedem Öffnen leer (`{#key}`).
 	let vergeben = $state<Dialog>();
-	let vergabeRolle = $state<Rolle>('cm');
+	let vergabeRolle = $state<Rolle>('mitglieder');
 	let wahl = $state<{ id: number; name: string } | null>(null);
 	let suchlauf = $state(0);
 	// FR-56: An sich selbst geht keine Meldung; dann fehlt das Häkchen und die Aktion schickt `false`.

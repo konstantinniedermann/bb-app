@@ -123,7 +123,7 @@ test('SI-08, A-MITGLIED-01, A-MITGLIED-02, A-ROLLE-01, A-MITGLIED-06: Admin best
 	// A-ROLLE-01 (#96): Rollen stehen hier nur zum Lesen; ändern geht auf der Seite «Rollen».
 	await expect(page.getByText('Rollen: Mitglied', { exact: false })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Auf der Seite «Rollen» ändern' })).toBeVisible();
-	await expect(page.getByRole('checkbox', { name: 'CM-Admin' })).toHaveCount(0);
+	await expect(page.getByRole('checkbox', { name: 'Mitglieder-Admin' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Rollen speichern' })).toHaveCount(0);
 
 	// A-MITGLIED-06 / FR-26: Verlauf ohne Werte.
@@ -474,15 +474,15 @@ test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als Mitglieder-A
 	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toBeVisible();
 	await expect(seitenleiste(page).getByRole('link', { name: 'Rollen' })).toBeVisible();
 
-	// Regel 2, #96: Rolle CM-Admin auf der Seite «Rollen» an ein erfundenes Mitglied vergeben.
+	// Regel 2, #96: Rolle Mitglieder-Admin auf der Seite «Rollen» an ein erfundenes Mitglied vergeben.
 	await seitenleiste(page).getByRole('link', { name: 'Rollen' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Rollen' })).toBeVisible();
-	const cmAdmins = page.locator('details.klappe', {
-		has: page.locator('summary', { hasText: 'CM-Admin' })
+	const mitgliederAdmins = page.locator('details.klappe', {
+		has: page.locator('summary', { hasText: 'Mitglieder-Admin' })
 	});
-	await cmAdmins.locator('summary').click();
-	await cmAdmins.getByRole('button', { name: 'CM-Admin vergeben' }).click();
-	const vergeben = page.getByRole('dialog', { name: 'CM-Admin vergeben' });
+	await mitgliederAdmins.locator('summary').click();
+	await mitgliederAdmins.getByRole('button', { name: 'Mitglieder-Admin vergeben' }).click();
+	const vergeben = page.getByRole('dialog', { name: 'Mitglieder-Admin vergeben' });
 	const vergebenHaekchen = vergeben.getByRole('checkbox', { name: 'Mitglied benachrichtigen' });
 	// FR-56: An sich selbst geht keine Meldung: Wählt Theo sich selbst, fehlt das Häkchen.
 	await vergeben.getByLabel('Mitglied suchen').fill(eigenerName);
@@ -495,26 +495,26 @@ test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als Mitglieder-A
 	await pruefeBildschirm(page, info, 'rollen-vergeben');
 	await vergeben.getByRole('button', { name: 'Vergeben' }).click();
 	await expect(vergeben).toBeHidden();
-	await expect(page.getByText(`${nachname}, Selma ist jetzt CM-Admin.`)).toBeVisible();
-	// Die Übersicht nennt es unter «CM-Admin», als Link zu seiner Seite.
-	const selma = cmAdmins.getByRole('link', { name: `${nachname}, Selma` });
+	await expect(page.getByText(`${nachname}, Selma ist jetzt Mitglieder-Admin.`)).toBeVisible();
+	// Die Übersicht nennt es unter «Mitglieder-Admin», als Link zu seiner Seite.
+	const selma = mitgliederAdmins.getByRole('link', { name: `${nachname}, Selma` });
 	await expect(selma).toBeVisible();
 	await pruefeBildschirm(page, info, 'rollen-seite');
 
 	// Wer die Rolle schon hat, ist in der Suche gesperrt.
-	await cmAdmins.getByRole('button', { name: 'CM-Admin vergeben' }).click();
+	await mitgliederAdmins.getByRole('button', { name: 'Mitglieder-Admin vergeben' }).click();
 	await vergeben.getByLabel('Mitglied suchen').fill(nachname);
 	await expect(vergeben.getByRole('radio', { name: new RegExp(`${nachname}`) })).toBeDisabled();
 	await expect(vergeben.getByText('hat die Rolle schon')).toBeVisible();
 	await vergeben.getByRole('button', { name: 'Abbrechen' }).click();
 
-	// Entziehen mit Rückfrage: danach steht es nicht mehr unter «CM-Admin».
-	await cmAdmins
+	// Entziehen mit Rückfrage: danach steht es nicht mehr unter «Mitglieder-Admin».
+	await mitgliederAdmins
 		.getByRole('listitem')
 		.filter({ hasText: `${nachname}, Selma` })
 		.getByRole('button', { name: 'Entziehen' })
 		.click();
-	const entziehen = page.getByRole('dialog', { name: 'Rolle CM-Admin entziehen?' });
+	const entziehen = page.getByRole('dialog', { name: 'Rolle Mitglieder-Admin entziehen?' });
 	await expect(entziehen.getByText(`${nachname}, Selma`)).toBeVisible();
 	await expect(entziehen.getByText('Du kannst danach keine Rollen mehr vergeben')).toHaveCount(0);
 	await expect(
@@ -523,17 +523,17 @@ test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als Mitglieder-A
 	await entziehen.getByRole('button', { name: 'Entziehen' }).click();
 	await expect(entziehen).toBeHidden();
 	await expect(
-		page.getByText(`${nachname}, Selma hat die Rolle CM-Admin nicht mehr.`)
+		page.getByText(`${nachname}, Selma hat die Rolle Mitglieder-Admin nicht mehr.`)
 	).toBeVisible();
 	await expect(selma).toHaveCount(0);
 
 	// #96: Ein Ausgetretener mit Rolle steht mit Plakette da; seine Rolle lässt sich entziehen,
 	// damit sie bei einem Wiedereintritt nicht zurückkommt.
-	const otto = await legeRollenkontoMitBriefCodeAn('Otto', ['cm'], nachname);
+	const otto = await legeRollenkontoMitBriefCodeAn('Otto', ['mitglieder'], nachname);
 	await setzeAusgetreten(otto.mitgliedId);
 	await page.reload();
-	await cmAdmins.locator('summary').click();
-	const ottoZeile = cmAdmins.getByRole('listitem').filter({ hasText: `${nachname}, Otto` });
+	await mitgliederAdmins.locator('summary').click();
+	const ottoZeile = mitgliederAdmins.getByRole('listitem').filter({ hasText: `${nachname}, Otto` });
 	await expect(ottoZeile.getByText('ausgetreten', { exact: true })).toBeVisible();
 	await ottoZeile.getByRole('button', { name: 'Entziehen' }).click();
 	// FR-56: Ausgetreten bekommt Otto keine Meldung, also kein Häkchen.
@@ -541,7 +541,7 @@ test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als Mitglieder-A
 	await expect(entziehen.getByRole('checkbox')).toHaveCount(0);
 	await entziehen.getByRole('button', { name: 'Entziehen' }).click();
 	await expect(
-		page.getByText(`${nachname}, Otto hat die Rolle CM-Admin nicht mehr.`)
+		page.getByText(`${nachname}, Otto hat die Rolle Mitglieder-Admin nicht mehr.`)
 	).toBeVisible();
 	await expect(ottoZeile).toHaveCount(0);
 

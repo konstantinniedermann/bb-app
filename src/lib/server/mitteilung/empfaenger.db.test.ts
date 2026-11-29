@@ -248,18 +248,18 @@ describe('Empfänger einer Mitteilung', () => {
 	});
 
 	test('Rolle: nur Inhaber der Rolle, Thema Verein gilt, gesperrt fehlt', async () => {
-		const a = await legeMitgliedAn(db, { rollen: ['cm'] });
+		const a = await legeMitgliedAn(db, { rollen: ['mytco'] });
 		const b = await legeMitgliedAn(db);
-		const c = await legeMitgliedAn(db, { rollen: ['cm'] });
-		const d = await legeMitgliedAn(db, { rollen: ['cm'], gesperrt: true });
-		const e = await legeMitgliedAn(db, { rollen: ['mytco', 'cm', 'lizenz'] });
-		const f = await legeMitgliedAn(db, { rollen: ['lizenz'] });
+		const c = await legeMitgliedAn(db, { rollen: ['mytco'] });
+		const d = await legeMitgliedAn(db, { rollen: ['mytco'], gesperrt: true });
+		const e = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const f = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
 		const olga = await ohneKonto();
 		await themaAus(c.kontoId, { themaVerein: false });
-		const cm = await vereinEmpfaenger(db, 'rolle-cm');
+		const mytco = await vereinEmpfaenger(db, 'rolle-mytco');
 		// Wer mehrere Rollen hat, steht nur einmal da.
-		expect(ids(cm, a, b, c, d, e, f, olga).sort()).toEqual([a.mitgliedId, e.mitgliedId].sort());
-		expect(ids(await vereinEmpfaenger(db, 'rolle-lizenz'), a, e, f).sort()).toEqual(
+		expect(ids(mytco, a, b, c, d, e, f, olga).sort()).toEqual([a.mitgliedId, e.mitgliedId].sort());
+		expect(ids(await vereinEmpfaenger(db, 'rolle-mitglieder'), a, e, f).sort()).toEqual(
 			[e.mitgliedId, f.mitgliedId].sort()
 		);
 		const alle = ids(await vereinEmpfaenger(db, 'alle'), a, b, c, d, olga);

@@ -1,5 +1,5 @@
 {
-  "id": "db291f50-c5da-4d72-b175-25804774ecc6",
+  "id": "7ba76c32-f284-4301-9d60-19a342a042bb",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -497,7 +497,7 @@
       "checkConstraints": {
         "konto_rolle_rolle_check": {
           "name": "konto_rolle_rolle_check",
-          "value": "\"konto_rolle\".\"rolle\" in ('mytco', 'mitglieder', 'cm', 'lizenz')"
+          "value": "\"konto_rolle\".\"rolle\" in ('mytco', 'mitglieder')"
         }
       },
       "isRLSEnabled": false
@@ -1187,7 +1187,7 @@
       "checkConstraints": {
         "sitzung_ansicht_rolle_check": {
           "name": "sitzung_ansicht_rolle_check",
-          "value": "\"sitzung\".\"ansicht_rolle\" is null or \"sitzung\".\"ansicht_rolle\" in ('mitglied', 'mitglieder', 'cm', 'lizenz')"
+          "value": "\"sitzung\".\"ansicht_rolle\" is null or \"sitzung\".\"ansicht_rolle\" in ('mitglied', 'mitglieder')"
         }
       },
       "isRLSEnabled": false

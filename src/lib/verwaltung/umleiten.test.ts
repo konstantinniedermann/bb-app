@@ -6,7 +6,7 @@ describe('RR-07: Bereiche der Verwaltung je Rolle', () => {
 		expect(startziel(['mytco'])).toBe('/verwaltung/mitglieder');
 		expect(startziel(['mitglieder'])).toBe('/verwaltung/mitglieder');
 		expect(startziel(['mytco', 'mitglieder'])).toBe('/verwaltung/mitglieder');
-		expect(startziel(['cm'])).toBe('/');
+		expect(startziel([])).toBe('/');
 	});
 
 	test('bereichVon ordnet jede Seite ihrem Bereich zu', () => {
@@ -26,14 +26,14 @@ describe('RR-07: Bereiche der Verwaltung je Rolle', () => {
 
 	test('eine Seite ausserhalb der lesbaren Bereiche leitet zum startziel um', () => {
 		expect(umleitung('/verwaltung/rollen', ['mitglieder'], false)).toBe('/verwaltung/mitglieder');
-		expect(umleitung('/verwaltung/rollen', ['cm'], false)).toBe('/');
-		expect(umleitung('/verwaltung/mitglieder', ['cm'], false)).toBe('/');
-		expect(umleitung('/verwaltung/anlaesse', ['cm'], false)).toBe('/');
-		expect(umleitung('/verwaltung/mitteilungen', ['cm'], false)).toBe('/');
+		expect(umleitung('/verwaltung/rollen', [], false)).toBe('/');
+		expect(umleitung('/verwaltung/mitglieder', [], false)).toBe('/');
+		expect(umleitung('/verwaltung/anlaesse', [], false)).toBe('/');
+		expect(umleitung('/verwaltung/mitteilungen', [], false)).toBe('/');
 	});
 
 	test('das startziel führt nie im Kreis: es bleibt, oder es liegt ausserhalb der Verwaltung', () => {
-		for (const r of [['mytco'], ['mitglieder'], ['cm'], ['mytco', 'cm']] as const) {
+		for (const r of [['mytco'], ['mitglieder'], ['mytco', 'mitglieder'], []] as const) {
 			const ziel = startziel(r);
 			if (ziel.startsWith('/verwaltung')) expect(umleitung(ziel, r, false)).toBeNull();
 		}
@@ -42,7 +42,7 @@ describe('RR-07: Bereiche der Verwaltung je Rolle', () => {
 	test('lesbare Seiten und die Bestätigung bleiben', () => {
 		expect(umleitung('/verwaltung/rollen', ['mytco'], false)).toBeNull();
 		expect(umleitung('/verwaltung/mitglieder/12', ['mytco'], false)).toBeNull();
-		expect(umleitung('/verwaltung/bestaetigen', ['cm'], false)).toBeNull();
+		expect(umleitung('/verwaltung/bestaetigen', [], false)).toBeNull();
 	});
 
 	test('Regel 3: Seiten zum Anlegen ohne Schreibrecht führen zur Liste ihres Bereichs', () => {
@@ -59,16 +59,16 @@ describe('RR-07: Bereiche der Verwaltung je Rolle', () => {
 
 	test('rechte: der MyTCO-Admin liest alles und schreibt nur Rollen; in der Ansicht schreibt niemand', () => {
 		expect(rechte(['mytco'], false)).toEqual({
-			darfLesen: { mitglieder: true, cm: true, rollen: true },
-			darfSchreiben: { mitglieder: false, cm: false, rollen: true }
+			darfLesen: { mitglieder: true, rollen: true },
+			darfSchreiben: { mitglieder: false, rollen: true }
 		});
-		expect(rechte(['mitglieder', 'cm'], false)).toEqual({
-			darfLesen: { mitglieder: true, cm: true, rollen: false },
-			darfSchreiben: { mitglieder: true, cm: true, rollen: false }
+		expect(rechte(['mitglieder'], false)).toEqual({
+			darfLesen: { mitglieder: true, rollen: false },
+			darfSchreiben: { mitglieder: true, rollen: false }
 		});
-		expect(rechte(['cm'], true)).toEqual({
-			darfLesen: { mitglieder: false, cm: true, rollen: false },
-			darfSchreiben: { mitglieder: false, cm: false, rollen: false }
+		expect(rechte(['mitglieder'], true)).toEqual({
+			darfLesen: { mitglieder: true, rollen: false },
+			darfSchreiben: { mitglieder: false, rollen: false }
 		});
 	});
 

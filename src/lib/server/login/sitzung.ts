@@ -9,7 +9,7 @@ export const VERLAENGERN_NACH_MS = 24 * 60 * 60 * 1000;
 
 // «Ansicht als …»: Der MyTCO-Admin sieht MyTCO wie jemand mit genau dieser Rolle (oder ohne
 // Admin-Rolle, `mitglied`). Liste wie die Prüfung `sitzung_ansicht_rolle_check`.
-export const ANSICHT_ROLLEN = ['mitglied', 'mitglieder', 'cm', 'lizenz'] as const;
+export const ANSICHT_ROLLEN = ['mitglied', 'mitglieder'] as const;
 export type AnsichtRolle = (typeof ANSICHT_ROLLEN)[number];
 
 export type AngemeldetesKonto = {

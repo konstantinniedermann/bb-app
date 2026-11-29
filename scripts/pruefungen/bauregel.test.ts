@@ -1147,11 +1147,11 @@ describe('Keine Fehlalarme der Punkte 4 und 5 (Korrekturrunde Schritt 12a)', () 
 	const r = "import { liest, schreibt, type AdminDienste } from '../admin/rechte.ts';";
 
 	it.each([
-		`${r}\nexport const getX = liest('cm', async (d, e) => e);`,
-		`${r}\nexport const postX = schreibt(\n\t'cm',\n\tasync (d, e) => e\n);`,
-		`${r}\nexport const getY = liest<AdminDienste>('cm', (d, e) => e);`,
-		`${r}\nconst meldung = 'Die Verwaltung liest und schreibt';\nexport const g = liest('cm', (d, e) => e);`,
-		`${r}\ntype Pruefung = typeof liest;\nexport const g = schreibt('cm', (d, e) => e);`
+		`${r}\nexport const getX = liest('mitglieder', async (d, e) => e);`,
+		`${r}\nexport const postX = schreibt(\n\t'mitglieder',\n\tasync (d, e) => e\n);`,
+		`${r}\nexport const getY = liest<AdminDienste>('mitglieder', (d, e) => e);`,
+		`${r}\nconst meldung = 'Die Verwaltung liest und schreibt';\nexport const g = liest('mitglieder', (d, e) => e);`,
+		`${r}\ntype Pruefung = typeof liest;\nexport const g = schreibt('mitglieder', (d, e) => e);`
 	])('lässt in einer Datei der Tabelle zu: %s', (code) => {
 		expect(pruefe(datei, code)).toEqual([]);
 	});

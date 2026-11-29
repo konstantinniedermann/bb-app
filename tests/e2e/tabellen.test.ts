@@ -310,8 +310,8 @@ test('#92: Verlauf filtert auf dem Server und behält die Ansicht', async ({ pag
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
 	const admin = await legeRollenkontoMitBriefCodeAn('Tanja', ['mitglieder']);
-	// Die Rolle setzt MyTCO automatisch: ein Eintrag «Rolle CM-Admin vergeben» von MyTCO.
-	await legeRollenkontoMitBriefCodeAn('Vera', ['cm'], nachname);
+	// Die Rolle setzt MyTCO automatisch: ein Eintrag «Rolle Mitglieder-Admin vergeben» von MyTCO.
+	await legeRollenkontoMitBriefCodeAn('Vera', ['mitglieder'], nachname);
 	await oeffneVerwaltung(page, admin, '/verwaltung/verlauf');
 	await expect(page.getByRole('heading', { level: 1, name: 'Änderungsverlauf' })).toBeVisible();
 

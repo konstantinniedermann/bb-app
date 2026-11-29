@@ -171,11 +171,10 @@ describe('Admin-Schnittstellen', () => {
 		}
 	});
 
-	test('RR-07: cm bekommt an Admin-Endpunkten 403 kein-admin', async () => {
+	test('RR-07: ein Konto, dem die Admin-Rolle entzogen wurde, bekommt an Admin-Endpunkten 403 kein-admin', async () => {
 		const s = baue();
-		const cm = await bestaetigterAdmin(s, ['cm']);
-		// War Admin und CM; Admin wird entzogen: die bestätigte Sitzung verliert die Admin-Endpunkte sofort.
-		const ehemals = await bestaetigterAdmin(s, ['mitglieder', 'cm']);
+		// War Admin; Admin wird entzogen: die bestätigte Sitzung verliert die Admin-Endpunkte sofort.
+		const ehemals = await bestaetigterAdmin(s, ['mitglieder']);
 		await db
 			.delete(kontoRolle)
 			.where(and(eq(kontoRolle.kontoId, ehemals.kontoId), eq(kontoRolle.rolle, 'mitglieder')));
@@ -185,7 +184,7 @@ describe('Admin-Schnittstellen', () => {
 		);
 		expect(geschuetzt).toHaveLength(22);
 		for (const [name, fn] of geschuetzt) {
-			for (const konto of [cm.konto, ehemals.konto]) {
+			for (const konto of [ehemals.konto]) {
 				const r = await fn(
 					s.d,
 					ereignis({
@@ -204,19 +203,19 @@ describe('Admin-Schnittstellen', () => {
 		const s = baue();
 		const status = async (konto: AngemeldetesKonto) =>
 			(await getZugang(s.d, ereignis({ method: 'GET', konto }))).json();
-		const cm = await legeMitgliedAn(db, { rollen: ['cm'] });
-		expect(await status(await einloggen(cm.kontoId))).toEqual({
+		const nurMitglieder = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+		expect(await status(await einloggen(nurMitglieder.kontoId))).toEqual({
 			bestaetigt: false,
-			rollen: ['cm']
+			rollen: ['mitglieder']
 		});
-		const beide = await bestaetigterAdmin(s, ['cm', 'mitglieder', 'lizenz', 'mytco']);
+		const beide = await bestaetigterAdmin(s, ['mitglieder', 'mytco']);
 		expect(await status(beide.konto)).toEqual({
 			bestaetigt: true,
 			mitgliedId: beide.mitgliedId,
-			rollen: ['mytco', 'mitglieder', 'cm']
+			rollen: ['mytco', 'mitglieder']
 		});
-		const lizenz = await einloggen((await legeMitgliedAn(db, { rollen: ['lizenz'] })).kontoId);
-		const r = await getZugang(s.d, ereignis({ method: 'GET', konto: lizenz }));
+		const ohneRolle = await einloggen((await legeMitgliedAn(db)).kontoId);
+		const r = await getZugang(s.d, ereignis({ method: 'GET', konto: ohneRolle }));
 		expect([r.status, await r.json()]).toEqual([403, { fehler: 'kein-admin' }]);
 	});
 
@@ -225,43 +224,40 @@ describe('Admin-Schnittstellen', () => {
 		const ok = async (mitgliedId: number, koerper?: Record<string, unknown>) =>
 			antwort(200, { mitgliedId, koerper });
 		const lesen = (konto?: AngemeldetesKonto) =>
-			liest(s.d, ereignis({ method: 'GET', konto }), 'cm', (id) => ok(id));
+			liest(s.d, ereignis({ method: 'GET', konto }), 'mitglieder', (id) => ok(id));
 		const aendern = (konto?: AngemeldetesKonto, contentType?: string) =>
 			schreibt(
 				s.d,
 				ereignis({ body: contentType ? '{}' : { a: 1 }, contentType, konto }),
-				'cm',
+				'mitglieder',
 				(urheber, koerper) => ok(urheber.mitgliedId, koerper)
 			);
 
-		const cm = await bestaetigterAdmin(s, ['cm']);
-		const r = await lesen(cm.konto);
-		expect([r.status, await r.json()]).toEqual([200, { mitgliedId: cm.mitgliedId }]);
-		const a = await aendern(cm.konto);
+		const admin = await bestaetigterAdmin(s, ['mitglieder']);
+		const r = await lesen(admin.konto);
+		expect([r.status, await r.json()]).toEqual([200, { mitgliedId: admin.mitgliedId }]);
+		const a = await aendern(admin.konto);
 		expect([a.status, await a.json()]).toEqual([
 			200,
-			{ mitgliedId: cm.mitgliedId, koerper: { a: 1 } }
+			{ mitgliedId: admin.mitgliedId, koerper: { a: 1 } }
 		]);
-		const t = await aendern(cm.konto, 'text/plain');
+		const t = await aendern(admin.konto, 'text/plain');
 		expect([t.status, await t.json()]).toEqual([415, { fehler: 'format' }]);
 
-		// Regel 3: Der MyTCO-Admin liest den CM-Bereich, schreiben darf er dort nicht.
+		// Regel 3: Der MyTCO-Admin liest den Bereich Mitglieder, schreiben darf er dort nicht.
 		const mytco = await bestaetigterAdmin(s, ['mytco']);
 		const l = await lesen(mytco.konto);
 		expect([l.status, await l.json()]).toEqual([200, { mitgliedId: mytco.mitgliedId }]);
 		const w = await aendern(mytco.konto);
 		expect([w.status, await w.json()]).toEqual([403, { fehler: 'kein-recht' }]);
 
-		// Regel 4: Der Mitglieder-Admin vertritt den CM-Admin nicht.
-		const mitglieder = await bestaetigterAdmin(s, ['mitglieder']);
-		const lizenz = await einloggen((await legeMitgliedAn(db, { rollen: ['lizenz'] })).kontoId);
 		const normal = await einloggen((await legeMitgliedAn(db)).kontoId);
-		const unbestaetigt = await einloggen((await legeMitgliedAn(db, { rollen: ['cm'] })).kontoId);
+		const unbestaetigt = await einloggen(
+			(await legeMitgliedAn(db, { rollen: ['mitglieder'] })).kontoId
+		);
 		const faelle: [AngemeldetesKonto | undefined, number, string][] = [
 			[undefined, 401, 'abgemeldet'],
 			[normal, 403, 'kein-admin'],
-			[lizenz, 403, 'kein-admin'],
-			[mitglieder.konto, 403, 'kein-admin'],
 			[unbestaetigt, 403, 'unbestaetigt']
 		];
 		for (const [konto, status, fehler] of faelle) {
@@ -677,19 +673,21 @@ describe('Admin-Schnittstellen', () => {
 			postRolleEntziehen(s.d, ereignis({ body, konto: admin.konto }));
 		const m = ziel.mitgliedId;
 
-		expect(await (await vergib({ mitgliedId: m, rolle: 'cm' })).json()).toEqual({});
-		expect((await vergib({ mitgliedId: m, rolle: 'lizenz' })).status).toBe(200);
-		expect((await entzieh({ mitgliedId: m, rolle: 'cm' })).status).toBe(200);
+		expect(await (await vergib({ mitgliedId: m, rolle: 'mitglieder' })).json()).toEqual({});
+		expect((await vergib({ mitgliedId: m, rolle: 'mytco' })).status).toBe(200);
+		expect((await entzieh({ mitgliedId: m, rolle: 'mitglieder' })).status).toBe(200);
 		// Die alte Rolle admin gibt es nicht mehr; Nummern ausserhalb des Wertebereichs sind keine.
 		for (const fn of [vergib, entzieh]) {
 			for (const schlecht of [
 				{ mitgliedId: m, rolle: 'admin' },
-				{ mitgliedId: m, rolle: ['cm'] },
+				{ mitgliedId: m, rolle: 'cm' },
+				{ mitgliedId: m, rolle: 'lizenz' },
+				{ mitgliedId: m, rolle: ['mitglieder'] },
 				{ mitgliedId: m },
-				{ mitgliedId: String(m), rolle: 'cm' },
-				{ mitgliedId: 0, rolle: 'cm' },
-				{ mitgliedId: 2147483648, rolle: 'cm' },
-				{ rolle: 'cm' }
+				{ mitgliedId: String(m), rolle: 'mitglieder' },
+				{ mitgliedId: 0, rolle: 'mitglieder' },
+				{ mitgliedId: 2147483648, rolle: 'mitglieder' },
+				{ rolle: 'mitglieder' }
 			]) {
 				const r = await fn(schlecht);
 				expect([JSON.stringify(schlecht), r.status, await r.json()]).toEqual([
@@ -698,7 +696,7 @@ describe('Admin-Schnittstellen', () => {
 					{ fehler: 'eingabe' }
 				]);
 			}
-			const weg = await fn({ mitgliedId: 999999999, rolle: 'cm' });
+			const weg = await fn({ mitgliedId: 999999999, rolle: 'mitglieder' });
 			expect([weg.status, await weg.json()]).toEqual([404, { fehler: 'nicht-gefunden' }]);
 		}
 
@@ -706,7 +704,7 @@ describe('Admin-Schnittstellen', () => {
 			s.d,
 			ereignis({ method: 'GET', params: { id: String(m) }, konto: admin.konto })
 		);
-		expect(((await detail.json()) as { rollen: string[] }).rollen).toEqual(['lizenz']);
+		expect(((await detail.json()) as { rollen: string[] }).rollen).toEqual(['mytco']);
 	});
 
 	// FR-56: Meldung bei Rolle, Wiedereintritt und Rücknahme der Löschung (Standard nein).
@@ -718,8 +716,8 @@ describe('Admin-Schnittstellen', () => {
 	const schlechteTypen = ['ja', 1, null];
 
 	for (const [art, text] of [
-		['vergeben', 'Du hast neu die Rolle «CM-Admin».'],
-		['entziehen', 'Deine Rolle «CM-Admin» wurde entfernt.']
+		['vergeben', 'Du hast neu die Rolle «Mitglieder-Admin».'],
+		['entziehen', 'Deine Rolle «Mitglieder-Admin» wurde entfernt.']
 	] as const) {
 		const fn = art === 'vergeben' ? postRolleVergeben : postRolleEntziehen;
 		const gegenteil = art === 'vergeben' ? postRolleEntziehen : postRolleVergeben;
@@ -729,14 +727,14 @@ describe('Admin-Schnittstellen', () => {
 			);
 		const body = (mitgliedId: number, extra: object = {}) => ({
 			mitgliedId,
-			rolle: 'cm',
+			rolle: 'mitglieder',
 			...extra
 		});
 
 		test(`FR-56: Rolle ${art} meldet nur mit benachrichtigen`, async () => {
 			const s = baue();
 			const admin = await bestaetigterAdmin(s);
-			const ziel = await legeMitgliedAn(db, { rollen: art === 'vergeben' ? [] : ['cm'] });
+			const ziel = await legeMitgliedAn(db, { rollen: art === 'vergeben' ? [] : ['mitglieder'] });
 			const rufe = (f: typeof fn, extra?: object) =>
 				f(s.d, ereignis({ body: body(ziel.mitgliedId, extra), konto: admin.konto }));
 			// Ohne Angabe und mit false: wirkt, meldet nichts.
@@ -759,7 +757,7 @@ describe('Admin-Schnittstellen', () => {
 		test(`FR-56: Rolle ${art} mit falschem Typ → 400, nichts geändert; an sich selbst keine Meldung`, async () => {
 			const s = baue();
 			const admin = await bestaetigterAdmin(s);
-			const ziel = await legeMitgliedAn(db, { rollen: art === 'vergeben' ? [] : ['cm'] });
+			const ziel = await legeMitgliedAn(db, { rollen: art === 'vergeben' ? [] : ['mitglieder'] });
 			const vorher = await rolleAuf(ziel.kontoId);
 			for (const benachrichtigen of schlechteTypen) {
 				const r = await fn(
@@ -778,6 +776,11 @@ describe('Admin-Schnittstellen', () => {
 				f(s.d, ereignis({ body: body(admin.mitgliedId, extra), konto: admin.konto }));
 			if (art === 'entziehen') await selbst(gegenteil);
 			expect((await selbst(fn, { benachrichtigen: true })).status).toBe(200);
+			// Die Rolle mitglieder ist zugleich die Rolle zum Anlegen: für den Rest des Tests zurückgeben.
+			await db
+				.insert(kontoRolle)
+				.values({ kontoId: admin.kontoId, rolle: 'mitglieder' })
+				.onConflictDoNothing();
 			await nurDieseMeldung(s, admin.konto, (await angelegt(s, admin.konto)).id);
 		});
 	}
@@ -1069,13 +1072,13 @@ describe('Admin-Schnittstellen', () => {
 		expect((await getSitzung(ereignis(), db)).status).toBe(401);
 	});
 
-	test('RR-07: Startseite zeigt die Verwaltung auch für cm', async () => {
-		const cm = await legeMitgliedAn(db, { rollen: ['cm'] });
-		const lizenz = await legeMitgliedAn(db, { rollen: ['lizenz'] });
+	test('RR-07: Startseite zeigt die Verwaltung auch für den Mitglieder-Admin', async () => {
+		const mitgliederAdmin = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+		const ohneRolle = await legeMitgliedAn(db);
 		const sitzung = async (kontoId: number) =>
 			(await getSitzung(ereignis({ konto: await einloggen(kontoId) }), db)).json();
-		expect(await sitzung(cm.kontoId)).toMatchObject({ verwaltung: true });
-		expect(await sitzung(lizenz.kontoId)).toMatchObject({ verwaltung: false });
+		expect(await sitzung(mitgliederAdmin.kontoId)).toMatchObject({ verwaltung: true });
+		expect(await sitzung(ohneRolle.kontoId)).toMatchObject({ verwaltung: false });
 	});
 
 	test('A-KONTO-02: Liste Für Fairgate lesen und abhaken, ungültige und unbekannte Nummer 404', async () => {

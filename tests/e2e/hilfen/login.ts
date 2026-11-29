@@ -43,11 +43,6 @@ export async function legeRollenkontoMitBriefCodeAn(
 	return konto;
 }
 
-/** Wie `legeKontoMitBriefCodeAn`, das Konto hat nur die Rolle CM (Code-Bestätigung fehlt noch). */
-export async function legeCmMitBriefCodeAn(vorname: string) {
-	return legeRollenkontoMitBriefCodeAn(vorname, ['cm']);
-}
-
 /** Leert die Strasse eines erfundenen Mitglieds: Die Adresse ist dann unvollständig (A-LOGIN-01). */
 export async function leereStrasse(mitgliedId: number): Promise<void> {
 	await hole().db.update(mitglied).set({ strasse: '' }).where(eq(mitglied.id, mitgliedId));

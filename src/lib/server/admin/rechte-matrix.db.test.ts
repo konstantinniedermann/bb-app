@@ -194,18 +194,18 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 		const s = baue();
 		const mytco = await bestaetigt(s, ['mytco']);
 		const ziel = await legeMitgliedAn(db());
-		const body = { mitgliedId: ziel.mitgliedId, rolle: 'cm' };
+		const body = { mitgliedId: ziel.mitgliedId, rolle: 'mitglieder' };
 		for (const fn of [postRolleVergeben, postRolleEntziehen]) {
 			const r = await fn(s.d, ereignis({ konto: mytco.konto, body }));
 			expect([r.status, await r.json()]).toEqual([200, {}]);
 		}
 	});
 
-	test('Mitglieder-Admin und CM-Admin: Rolle vergeben und entziehen → 403 kein-admin, nichts geändert', async () => {
+	test('Mitglieder-Admin: Rolle vergeben und entziehen → 403 kein-admin, nichts geändert', async () => {
 		const s = baue();
 		// Gelöscht, damit die Rolle nicht in der Übersicht von «getRollen» landet (eigene Datenbank).
-		const ziel = await legeMitgliedAn(db(), { status: 'geloescht', rollen: ['lizenz'] });
-		for (const rollen of [['mitglieder'], ['cm']] as const) {
+		const ziel = await legeMitgliedAn(db(), { status: 'geloescht', rollen: ['mitglieder'] });
+		for (const rollen of [['mitglieder']] as const) {
 			const k = await bestaetigt(s, [...rollen]);
 			const vergeben = await postRolleVergeben(
 				s.d,
@@ -213,7 +213,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			);
 			const entziehen = await postRolleEntziehen(
 				s.d,
-				ereignis({ konto: k.konto, body: { mitgliedId: ziel.mitgliedId, rolle: 'lizenz' } })
+				ereignis({ konto: k.konto, body: { mitgliedId: ziel.mitgliedId, rolle: 'mitglieder' } })
 			);
 			for (const r of [vergeben, entziehen]) {
 				expect([rollen[0], r.status, await r.json()]).toEqual([
@@ -225,32 +225,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			const liste = await getRollen(s.d, hole(k.konto));
 			expect([liste.status, await liste.json()]).toEqual([403, { fehler: 'kein-admin' }]);
 		}
-		expect(await ladeRollen(db(), ziel.kontoId)).toEqual(['lizenz']);
-	});
-
-	test('CM-Admin: getMitglieder → 403 kein-admin', async () => {
-		const s = baue();
-		const cm = await bestaetigt(s, ['cm']);
-		const r = await getMitglieder(s.d, hole(cm.konto));
-		expect([r.status, await r.json()]).toEqual([403, { fehler: 'kein-admin' }]);
-	});
-
-	test('CM-Admin: Austritt, Löschung und Auskunft → 403 kein-admin', async () => {
-		const s = baue();
-		const cm = await bestaetigt(s, ['cm']);
-		const ziel = await legeMitgliedAn(db());
-		const params = { id: String(ziel.mitgliedId) };
-		for (const fn of [
-			ADMIN_SCHNITTSTELLEN.postAustritt,
-			ADMIN_SCHNITTSTELLEN.postWiedereintritt,
-			ADMIN_SCHNITTSTELLEN.postLoeschen,
-			ADMIN_SCHNITTSTELLEN.postLoeschenRueckgaengig
-		]) {
-			const r = await fn(s.d, ereignis({ konto: cm.konto, body: {}, params }));
-			expect([r.status, await r.json()]).toEqual([403, { fehler: 'kein-admin' }]);
-		}
-		const a = await getAuskunft(s.d, hole(cm.konto, { params }));
-		expect([a.status, await a.json()]).toEqual([403, { fehler: 'kein-admin' }]);
+		expect(await ladeRollen(db(), ziel.kontoId)).toEqual(['mitglieder']);
 	});
 
 	test('MyTCO-Admin liest die Auskunft → 200', async () => {
@@ -300,16 +275,18 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 	test('Unbestätigt: lesbarer Bereich → unbestaetigt vor kein-recht; fremder Bereich → kein-admin', async () => {
 		const s = baue();
 		const mytco = await einloggen((await legeMitgliedAn(db(), { rollen: ['mytco'] })).kontoId);
-		const cm = await einloggen((await legeMitgliedAn(db(), { rollen: ['cm'] })).kontoId);
+		const mitglieder = await einloggen(
+			(await legeMitgliedAn(db(), { rollen: ['mitglieder'] })).kontoId
+		);
 		const faelle: [string, AngemeldetesKonto, number, string][] = [
 			['postMitglieder', mytco, 403, 'unbestaetigt'],
 			['getRollen', mytco, 403, 'unbestaetigt'],
-			['postMitglieder', cm, 403, 'kein-admin'],
-			['getRollen', cm, 403, 'kein-admin'],
+			['postMitglieder', mitglieder, 403, 'unbestaetigt'],
+			['getRollen', mitglieder, 403, 'kein-admin'],
 			['postVereinSenden', mytco, 403, 'unbestaetigt'],
 			['getVereinMitteilungen', mytco, 403, 'unbestaetigt'],
-			['postVereinSenden', cm, 403, 'kein-admin'],
-			['getVereinMitteilungen', cm, 403, 'kein-admin']
+			['postVereinSenden', mitglieder, 403, 'unbestaetigt'],
+			['getVereinMitteilungen', mitglieder, 403, 'unbestaetigt']
 		];
 		const alle = alleVerwaltung();
 		for (const [name, konto, status, fehler] of faelle) {
@@ -328,32 +305,32 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 		const aktiv = await legeMitgliedAn(db(), {
 			vorname: 'Lia',
 			nachname: 'Zuletzt',
-			rollen: ['lizenz', 'cm']
+			rollen: ['mitglieder', 'mytco']
 		});
 		const auchAktiv = await legeMitgliedAn(db(), {
 			vorname: 'Lou',
 			nachname: 'Anfang',
-			rollen: ['lizenz']
+			rollen: ['mitglieder']
 		});
 		const gesperrt = await legeMitgliedAn(db(), {
 			vorname: 'Gil',
 			nachname: 'Gesperrt',
 			gesperrt: true,
-			rollen: ['lizenz', 'mytco']
+			rollen: ['mitglieder', 'mytco']
 		});
 		const ausgetreten = await legeMitgliedAn(db(), {
 			vorname: 'Ava',
 			nachname: 'Mitte',
 			status: 'ausgetreten',
-			rollen: ['lizenz']
+			rollen: ['mitglieder']
 		});
 		const vorgemerkt = await legeMitgliedAn(db(), {
 			vorname: 'Vik',
 			nachname: 'Vorher',
 			status: 'vorgemerkt',
-			rollen: ['lizenz']
+			rollen: ['mitglieder']
 		});
-		const geloescht = await legeMitgliedAn(db(), { status: 'geloescht', rollen: ['lizenz'] });
+		const geloescht = await legeMitgliedAn(db(), { status: 'geloescht', rollen: ['mitglieder'] });
 
 		const r = await getRollen(s.d, hole(mytco.konto));
 		expect(r.status).toBe(200);
@@ -363,18 +340,23 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			mitglieder: { id: number; name: string; stand: string }[];
 		}[];
 		expect(liste.map((z) => z.rolle)).toEqual([...ROLLEN]);
-		const von = (rolle: string) => liste.find((z) => z.rolle === rolle)!.mitglieder;
+		// Andere Tests dieser Datei legen Inhaber derselben Rollen an: nur die eigenen Mitglieder zählen.
+		const eigene = [aktiv, auchAktiv, gesperrt, ausgetreten, vorgemerkt].map((m) => m.mitgliedId);
+		const von = (rolle: string) =>
+			liste.find((z) => z.rolle === rolle)!.mitglieder.filter((m) => eigene.includes(m.id));
 		// Nach Nachname, wie die Mitgliederliste; nur Nummer, Name und Stand, keine Kontaktdaten.
 		// Ausgetretene, Vorgemerkte und Gesperrte stehen da, damit man ihre Rollen entziehen kann.
-		expect(von('lizenz')).toEqual([
+		expect(von('mitglieder')).toEqual([
 			{ id: auchAktiv.mitgliedId, name: 'Anfang, Lou', stand: 'aktiv' },
 			{ id: gesperrt.mitgliedId, name: 'Gesperrt, Gil', stand: 'gesperrt' },
 			{ id: ausgetreten.mitgliedId, name: 'Mitte, Ava', stand: 'ausgetreten' },
 			{ id: vorgemerkt.mitgliedId, name: 'Vorher, Vik', stand: 'vorgemerkt' },
 			{ id: aktiv.mitgliedId, name: 'Zuletzt, Lia', stand: 'aktiv' }
 		]);
-		expect(von('cm').map((m) => m.id)).toContain(aktiv.mitgliedId);
-		expect(von('mytco').map((m) => m.id)).toContain(mytco.mitgliedId);
+		expect(von('mytco').map((m) => m.id)).toEqual([gesperrt.mitgliedId, aktiv.mitgliedId]);
+		expect(liste.find((z) => z.rolle === 'mytco')!.mitglieder.map((m) => m.id)).toContain(
+			mytco.mitgliedId
+		);
 		const alleIds = liste.flatMap((z) => z.mitglieder.map((m) => m.id));
 		expect(alleIds).not.toContain(geloescht.mitgliedId);
 		for (const m of liste.flatMap((z) => z.mitglieder)) {

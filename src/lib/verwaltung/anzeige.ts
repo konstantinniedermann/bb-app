@@ -24,7 +24,7 @@ export function fehlerText(a: Antwort<unknown>): string {
 	return MELDUNG.stoerung;
 }
 
-/** Rollen als Namen in der Reihenfolge der Rollen-Seite: «Mitglieder-Admin, CM-Admin». */
+/** Rollen als Namen in der Reihenfolge der Rollen-Seite: «MyTCO-Admin, Mitglieder-Admin». */
 export function rollenText(rollen: readonly Rolle[]): string {
 	return (Object.keys(ROLLEN_NAME) as Rolle[])
 		.filter((r) => rollen.includes(r))
@@ -32,7 +32,7 @@ export function rollenText(rollen: readonly Rolle[]): string {
 		.join(', ');
 }
 
-/** #96: Zeile der Rollen auf der Seite eines Mitglieds: «Mitglied · MyTCO-Admin · CM-Admin». */
+/** #96: Zeile der Rollen auf der Seite eines Mitglieds: «Mitglied · MyTCO-Admin · Mitglieder-Admin». */
 export function rollenZeile(rollen: readonly Rolle[]): string {
 	const namen = (Object.keys(ROLLEN_NAME) as Rolle[])
 		.filter((r) => rollen.includes(r))
@@ -73,7 +73,7 @@ export function feldMeldung(text: string): string {
 const nameVon = <T extends string>(namen: Record<T, string>, roh: string | null) =>
 	roh !== null && roh in namen ? namen[roh as T] : (roh ?? '');
 
-/** «Telefon geändert», «Rolle CM-Admin vergeben» … (FR-26: nie Werte). */
+/** «Telefon geändert», «Rolle Mitglieder-Admin vergeben» … (FR-26: nie Werte). */
 export function aktionText(z: Pick<VerlaufEintrag, 'aktion' | 'detail'>): string {
 	switch (z.aktion) {
 		case 'angelegt':

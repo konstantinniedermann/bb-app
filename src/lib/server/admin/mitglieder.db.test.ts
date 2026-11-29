@@ -337,11 +337,11 @@ describe('listeMitglieder', () => {
 	});
 
 	test('Detail: Rollen, Geräte und zuletzt genutzt', async () => {
-		const m = await erfinde(db, { rollen: ['cm'] });
+		const m = await erfinde(db, { rollen: ['mitglieder'] });
 		await erstelleSitzung(db, m.kontoId, jetzt);
 		await erstelleSitzung(db, m.kontoId, new Date(jetzt.getTime() + MIN));
 		const d = await ladeMitglied(db, m.mitgliedId, new Date(jetzt.getTime() + 2 * MIN));
-		expect(d?.rollen).toEqual(['cm']);
+		expect(d?.rollen).toEqual(['mitglieder']);
 		expect(d?.login.geraete).toBe(2);
 		expect(d?.login.zuletztGenutzt).toEqual(new Date(jetzt.getTime() + MIN));
 		expect(d?.kontoId).toBe(m.kontoId);

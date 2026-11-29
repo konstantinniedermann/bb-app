@@ -58,7 +58,7 @@ CREATE TABLE "konto_rolle" (
 	"konto_id" integer NOT NULL,
 	"rolle" text NOT NULL,
 	CONSTRAINT "konto_rolle_konto_id_rolle_pk" PRIMARY KEY("konto_id","rolle"),
-	CONSTRAINT "konto_rolle_rolle_check" CHECK ("konto_rolle"."rolle" in ('mytco', 'mitglieder', 'cm', 'lizenz'))
+	CONSTRAINT "konto_rolle_rolle_check" CHECK ("konto_rolle"."rolle" in ('mytco', 'mitglieder'))
 );
 --> statement-breakpoint
 CREATE TABLE "mitglied" (
@@ -143,7 +143,7 @@ CREATE TABLE "sitzung" (
 	"admin_code_ablauf" timestamp with time zone,
 	"admin_code_fehlversuche" integer DEFAULT 0 NOT NULL,
 	"ansicht_rolle" text,
-	CONSTRAINT "sitzung_ansicht_rolle_check" CHECK ("sitzung"."ansicht_rolle" is null or "sitzung"."ansicht_rolle" in ('mitglied', 'mitglieder', 'cm', 'lizenz'))
+	CONSTRAINT "sitzung_ansicht_rolle_check" CHECK ("sitzung"."ansicht_rolle" is null or "sitzung"."ansicht_rolle" in ('mitglied', 'mitglieder'))
 );
 --> statement-breakpoint
 ALTER TABLE "aenderung" ADD CONSTRAINT "aenderung_mitglied_id_mitglied_id_fk" FOREIGN KEY ("mitglied_id") REFERENCES "public"."mitglied"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

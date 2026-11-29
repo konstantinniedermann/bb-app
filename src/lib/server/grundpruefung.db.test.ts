@@ -264,7 +264,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 
 	test('jede schreibende Schnittstelle der Verwaltung weist mit bestätigter Sitzung, aber ohne JSON 415 ab', async () => {
 		const v = verwaltungsDienste();
-		const m = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder', 'cm'] });
+		const m = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
 		const kennung = await erstelleSitzung(db, m.kontoId, start);
 		const konto = (await pruefeSitzung(db, kennung, start))!.konto;
 		await (

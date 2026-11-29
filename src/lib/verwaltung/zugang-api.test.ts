@@ -13,7 +13,7 @@ import {
 
 describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 	it('Regel 2: Rollen-Übersicht liest /api/admin/rollen', async () => {
-		const liste = [{ rolle: 'cm', mitglieder: [{ id: 3, name: 'Muster, Hanna' }] }];
+		const liste = [{ rolle: 'mitglieder', mitglieder: [{ id: 3, name: 'Muster, Hanna' }] }];
 		const h = holer(json(200, liste));
 		expect(await ladeRollenListe(h.holen)).toEqual({ art: 'ok', daten: liste });
 		expect(h.aufrufe[0].pfad).toBe('/api/admin/rollen');
@@ -21,9 +21,9 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 
 	it('A-ROLLE-01, RR-03: Rolle vergeben und entziehen schicken Mitglied und Rolle; 409 letzter-mytco', async () => {
 		const v = holer(json(200, {}));
-		expect(await vergibRolle(7, 'cm', false, v.holen)).toEqual({ art: 'ok', daten: {} });
+		expect(await vergibRolle(7, 'mitglieder', false, v.holen)).toEqual({ art: 'ok', daten: {} });
 		expect(v.aufrufe.map((a) => [a.pfad, JSON.parse(String(a.init.body))])).toEqual([
-			['/api/admin/rollen/vergeben', { mitgliedId: 7, rolle: 'cm', benachrichtigen: false }]
+			['/api/admin/rollen/vergeben', { mitgliedId: 7, rolle: 'mitglieder', benachrichtigen: false }]
 		]);
 		const e = holer(json(409, { fehler: 'letzter-mytco' }));
 		expect(await entziehRolle(7, 'mytco', false, e.holen)).toEqual({ art: 'letzter-mytco' });
@@ -34,23 +34,23 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 
 	it('FR-56: Rolle vergeben und entziehen schicken das Häkchen «Mitglied benachrichtigen»', async () => {
 		const h = holer(json(200, {}));
-		await vergibRolle(7, 'cm', true, h.holen);
-		await entziehRolle(7, 'cm', true, h.holen);
+		await vergibRolle(7, 'mitglieder', true, h.holen);
+		await entziehRolle(7, 'mitglieder', true, h.holen);
 		expect(h.aufrufe.map((a) => JSON.parse(String(a.init.body)))).toEqual([
-			{ mitgliedId: 7, rolle: 'cm', benachrichtigen: true },
-			{ mitgliedId: 7, rolle: 'cm', benachrichtigen: true }
+			{ mitgliedId: 7, rolle: 'mitglieder', benachrichtigen: true },
+			{ mitgliedId: 7, rolle: 'mitglieder', benachrichtigen: true }
 		]);
 	});
 
 	it('Ansicht als …: einschalten schickt die Rolle; läuft schon eine, wird sie zuerst beendet', async () => {
 		const ohne = holer(json(200, {}));
-		expect(await schaueAls('cm', null, ohne.holen)).toEqual({ art: 'ok', daten: {} });
+		expect(await schaueAls('mitglieder', null, ohne.holen)).toEqual({ art: 'ok', daten: {} });
 		expect(ohne.aufrufe.map((a) => [a.pfad, a.init.body])).toEqual([
-			['/api/admin/ansicht', JSON.stringify({ rolle: 'cm' })]
+			['/api/admin/ansicht', JSON.stringify({ rolle: 'mitglieder' })]
 		]);
 
 		const mit = holer(json(200, {}));
-		await schaueAls('mitglied', 'cm', mit.holen);
+		await schaueAls('mitglied', 'mitglieder', mit.holen);
 		expect(mit.aufrufe.map((a) => a.pfad)).toEqual([
 			'/api/admin/ansicht/beenden',
 			'/api/admin/ansicht'
@@ -58,7 +58,7 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 
 		// Lässt sich die laufende Ansicht nicht beenden, schaltet die Seite keine neue ein.
 		const kaputt = holer(new Error('Netz weg'));
-		expect(await schaueAls('mitglied', 'cm', kaputt.holen)).toEqual({ art: 'stoerung' });
+		expect(await schaueAls('mitglied', 'mitglieder', kaputt.holen)).toEqual({ art: 'stoerung' });
 		expect(kaputt.aufrufe).toHaveLength(1);
 
 		const ende = holer(json(200, {}));
@@ -94,12 +94,12 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 
 	it('RR-07: ladeZugang liefert die Rollen', async () => {
 		const r = await ladeZugang(
-			holer(json(200, { bestaetigt: true, mitgliedId: 3, rollen: ['cm'] })).holen
+			holer(json(200, { bestaetigt: true, mitgliedId: 3, rollen: ['mitglieder'] })).holen
 		);
 		expect(r).toEqual({
 			art: 'ok',
-			daten: { bestaetigt: true, mitgliedId: 3, rollen: ['cm'] }
+			daten: { bestaetigt: true, mitgliedId: 3, rollen: ['mitglieder'] }
 		});
-		if (r.art === 'ok') expect(r.daten.rollen).toEqual(['cm']);
+		if (r.art === 'ok') expect(r.daten.rollen).toEqual(['mitglieder']);
 	});
 });

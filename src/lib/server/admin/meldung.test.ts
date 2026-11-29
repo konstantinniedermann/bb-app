@@ -12,9 +12,9 @@ describe('Meldungen der Verwaltung (FR-56)', () => {
 	});
 
 	test('Rolle vergeben und entzogen', () => {
-		expect(rolleMeldung('cm', 'vergeben')).toEqual({
+		expect(rolleMeldung('mytco', 'vergeben')).toEqual({
 			titel: 'MyTCO',
-			text: 'Du hast neu die Rolle «CM-Admin».',
+			text: 'Du hast neu die Rolle «MyTCO-Admin».',
 			pfad: '/'
 		});
 		expect(rolleMeldung('mitglieder', 'entzogen')).toEqual({

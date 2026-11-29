@@ -26,7 +26,7 @@ export type AdminDienste = {
 
 export type AdminUrheber = Extract<Urheber, { art: 'admin' | 'mitglied' }> & { art: 'admin' };
 
-// Sitzung und eine Verwaltungsrolle (mytco, mitglieder oder cm) genügen; die Bestätigung per Code ist hier
+// Sitzung und eine Verwaltungsrolle (mytco oder mitglieder) genügen; die Bestätigung per Code ist hier
 // noch nicht nötig (SI-08: auch ein reiner CM muss den Code anfordern und einlösen können).
 // Nur für `postZugangCode` und `postZugang`; alle anderen Schnittstellen laufen über `liest`/`schreibt`.
 export async function mitKonto(

@@ -58,7 +58,11 @@ const UEBERSPRUNGEN = { lief: false, konten: [], verlauf: 0, antworten: 0 };
 
 /** Ausgetretenes Mitglied mit allen Angaben, Login, Rollen, Passkey und Push-Abo. */
 async function ausgetreten(austrittAm: Date) {
-	const m = await legeMitgliedAn(db, { nachname: NACHNAME, vorname: 'Erika', rollen: ['cm'] });
+	const m = await legeMitgliedAn(db, {
+		nachname: NACHNAME,
+		vorname: 'Erika',
+		rollen: ['mitglieder']
+	});
 	await db
 		.update(mitglied)
 		.set({

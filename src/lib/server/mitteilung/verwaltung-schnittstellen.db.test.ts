@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { asc, count } from 'drizzle-orm';
+import { asc, count, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { ereignis } from '../../../../tests/hilfen/anfrage.ts';
 import {
@@ -12,7 +12,7 @@ import { riegel, setzeAnsicht } from '../admin/ansicht.ts';
 import { erstelleZugangDienst } from '../admin/zugang.ts';
 import { legeAnlassAn, melde } from '../anlass/anlaesse.ts';
 import type { Db } from '../db/index.ts';
-import { mitteilung, pushAbo, sitzung } from '../db/schema.ts';
+import { kontoRolle, mitteilung, pushAbo, sitzung } from '../db/schema.ts';
 import { erstelleBremsen } from '../login/bremse.ts';
 import type { Mailer } from '../login/dienst.ts';
 import { erstelleSitzung, pruefeSitzung, type AngemeldetesKonto } from '../login/sitzung.ts';
@@ -322,17 +322,18 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		expect(s.pushes).toEqual([]);
 	});
 
-	test('FR-42: CM-Admin 403', async () => {
+	test('FR-42: ein Konto, dem die Admin-Rolle entzogen wurde, bekommt 403', async () => {
 		const s = baue();
 		const admin = await bestaetigt(s, ['mitglieder']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
-		const cm = await bestaetigt(s, ['cm']);
+		const ehemals = await bestaetigt(s, ['mitglieder']);
+		await db().delete(kontoRolle).where(eq(kontoRolle.kontoId, ehemals.kontoId));
 		const alle = Object.entries(MITTEILUNG_ADMIN_SCHNITTSTELLEN);
 		expect(alle).toHaveLength(6);
 		for (const [name, fn] of alle) {
 			const e = name.startsWith('get')
-				? hole(cm.konto, { id: String(id) })
-				: schicke(cm.konto, { ...NACHRICHT, auswahl: 'alle' }, { id: String(id) });
+				? hole(ehemals.konto, { id: String(id) })
+				: schicke(ehemals.konto, { ...NACHRICHT, auswahl: 'alle' }, { id: String(id) });
 			const r = await fn(s.d, e);
 			expect([name, r.status, await r.json()]).toEqual([name, 403, { fehler: 'kein-admin' }]);
 		}
@@ -547,17 +548,17 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 const name = (vorname: string, nachname: string) => ({ rufname: null, vorname, nachname });
 
 describe('Schnittstellen für Mitteilungen an Rollen (Verwaltung)', () => {
-	test('Verein an Rolle: Vorschau enthält eigenes CM-Admin-Mitglied, nicht ein eigenes ohne Rolle', async () => {
+	test('Verein an Rolle: Vorschau enthält eigenes MyTCO-Admin-Mitglied, nicht ein eigenes ohne Rolle', async () => {
 		const s = baue();
 		const admin = await bestaetigt(s, ['mitglieder']);
 		const mitRolle = await legeMitgliedAn(db(), {
 			vorname: 'Rita',
 			nachname: 'Rollentraeger',
-			rollen: ['cm']
+			rollen: ['mytco']
 		});
 		const ohneRolle = await legeMitgliedAn(db(), { vorname: 'Otto', nachname: 'Ohnerolle' });
-		const titel = `An CM ${randomUUID().slice(0, 8)}`;
-		const body = { ...NACHRICHT, titel, auswahl: 'rolle-cm' };
+		const titel = `An MyTCO ${randomUUID().slice(0, 8)}`;
+		const body = { ...NACHRICHT, titel, auswahl: 'rolle-mytco' };
 		const r = await postVereinVorschau(s.d, schicke(admin.konto, body));
 		expect(r.status).toBe(200);
 		const v = await r.json();
@@ -578,7 +579,7 @@ describe('Schnittstellen für Mitteilungen an Rollen (Verwaltung)', () => {
 		const verlauf = await (await getVereinMitteilungen(s.d, hole(admin.konto))).json();
 		// Frühere Tests dieser Datei haben Einträge mit späterem Datum hinterlassen: nach Titel suchen.
 		expect(verlauf.verlauf.filter((e: { titel: string }) => e.titel === titel)).toEqual([
-			expect.objectContaining({ auswahl: 'rolle-cm' })
+			expect.objectContaining({ auswahl: 'rolle-mytco' })
 		]);
 	});
 

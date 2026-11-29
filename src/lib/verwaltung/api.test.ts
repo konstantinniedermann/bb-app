@@ -5,8 +5,18 @@ import { ladeZugang, vergibRolle } from './zugang-api.ts';
 
 describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 	it('Regel 3: 403 kein-recht und nur-ansehen kommen als eigene Antwort an', async () => {
-		const a = await vergibRolle(1, 'cm', false, holer(json(403, { fehler: 'kein-recht' })).holen);
-		const b = await vergibRolle(1, 'cm', false, holer(json(403, { fehler: 'nur-ansehen' })).holen);
+		const a = await vergibRolle(
+			1,
+			'mitglieder',
+			false,
+			holer(json(403, { fehler: 'kein-recht' })).holen
+		);
+		const b = await vergibRolle(
+			1,
+			'mitglieder',
+			false,
+			holer(json(403, { fehler: 'nur-ansehen' })).holen
+		);
 		expect([a, b]).toEqual([{ art: 'kein-recht' }, { art: 'nur-ansehen' }]);
 	});
 
@@ -36,7 +46,7 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 // Ränder, die der gemeinsame Abruf-Baustein genau so erhalten muss (Charakterisierung vor Schritt 13).
 describe('Verwaltung: Ränder der Deutung', () => {
 	const hole = async (r: Response) => ladeZugang(holer(r).holen);
-	const schick = async (r: Response) => vergibRolle(1, 'cm', false, holer(r).holen);
+	const schick = async (r: Response) => vergibRolle(1, 'mitglieder', false, holer(r).holen);
 	const STOERUNG = { art: 'stoerung' };
 
 	it('401 und 404 genügen als Status, auch ohne Wort', async () => {

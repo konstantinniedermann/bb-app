@@ -67,9 +67,7 @@ export const AUSWAHL_NAMEN: Record<AnlassAuswahl, string> = {
 export const VEREIN_NAMEN: Record<VereinAuswahl, string> = {
 	alle: AUSWAHL_NAMEN.alle,
 	'rolle-mytco': `Alle mit Rolle ${ROLLEN_NAME.mytco}`,
-	'rolle-mitglieder': `Alle mit Rolle ${ROLLEN_NAME.mitglieder}`,
-	'rolle-cm': `Alle mit Rolle ${ROLLEN_NAME.cm}`,
-	'rolle-lizenz': `Alle mit Rolle ${ROLLEN_NAME.lizenz}`
+	'rolle-mitglieder': `Alle mit Rolle ${ROLLEN_NAME.mitglieder}`
 };
 
 const NAMEN: Record<string, string> = { ...AUSWAHL_NAMEN, ...VEREIN_NAMEN };

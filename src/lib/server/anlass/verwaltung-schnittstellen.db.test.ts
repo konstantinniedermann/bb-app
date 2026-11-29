@@ -118,18 +118,17 @@ describe('Anlass-Schnittstellen der Verwaltung', () => {
 		}
 	});
 
-	test('RR-07: cm bekommt an ihnen 403 kein-admin', async () => {
+	test('RR-07: ein Konto, dem die Admin-Rolle entzogen wurde, bekommt an ihnen 403 kein-admin', async () => {
 		const s = baue();
-		const cm = await bestaetigterAdmin(s, ['cm']);
-		// War Admin und CM; Admin wird entzogen: die bestätigte Sitzung verliert die Admin-Endpunkte sofort.
-		const ehemals = await bestaetigterAdmin(s, ['mitglieder', 'cm']);
+		// War Admin; Admin wird entzogen: die bestätigte Sitzung verliert die Admin-Endpunkte sofort.
+		const ehemals = await bestaetigterAdmin(s, ['mitglieder']);
 		await db
 			.delete(kontoRolle)
 			.where(and(eq(kontoRolle.kontoId, ehemals.kontoId), eq(kontoRolle.rolle, 'mitglieder')));
 		const geschuetzt = Object.entries(ANLASS_ADMIN_SCHNITTSTELLEN);
 		expect(geschuetzt).toHaveLength(5);
 		for (const [name, fn] of geschuetzt) {
-			for (const konto of [cm.konto, ehemals.konto]) {
+			for (const konto of [ehemals.konto]) {
 				const r = await fn(
 					s.d,
 					ereignis({

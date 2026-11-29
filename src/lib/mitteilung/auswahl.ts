@@ -12,14 +12,11 @@ export const ANLASS_AUSWAHLEN: readonly AnlassAuswahl[] = [
 ];
 
 /** Verein: alle aktiven Mitglieder mit dem Thema Verein, oder nur die mit einer Rolle. */
-export type VereinAuswahl =
-	'alle' | 'rolle-mytco' | 'rolle-mitglieder' | 'rolle-cm' | 'rolle-lizenz';
+export type VereinAuswahl = 'alle' | 'rolle-mytco' | 'rolle-mitglieder';
 export const VEREIN_AUSWAHLEN: readonly VereinAuswahl[] = [
 	'alle',
 	'rolle-mytco',
-	'rolle-mitglieder',
-	'rolle-cm',
-	'rolle-lizenz'
+	'rolle-mitglieder'
 ];
 
 /** Die Rolle hinter einer Verein-Auswahl; `null` bei `alle`. */

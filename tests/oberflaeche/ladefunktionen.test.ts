@@ -238,15 +238,15 @@ describe('Layout der Verwaltung', () => {
 		expect(
 			await lauf(zugang({ bestaetigt: true, rollen: ['mytco'] }), '/verwaltung/bestaetigen')
 		).toEqual({ umleitung: '/verwaltung/mitglieder' });
-		expect(
-			await lauf(zugang({ bestaetigt: true, rollen: ['cm'] }), '/verwaltung/bestaetigen')
-		).toEqual({ umleitung: '/' });
+		expect(await lauf(zugang({ bestaetigt: true, rollen: [] }), '/verwaltung/bestaetigen')).toEqual(
+			{ umleitung: '/' }
+		);
 	});
 
 	test('ausserhalb der lesbaren Bereiche zum Startziel, ohne Schreibrecht zur Liste', async () => {
-		expect(
-			await lauf(zugang({ bestaetigt: true, rollen: ['cm'] }), '/verwaltung/mitglieder')
-		).toEqual({ umleitung: '/' });
+		expect(await lauf(zugang({ bestaetigt: true, rollen: [] }), '/verwaltung/mitglieder')).toEqual({
+			umleitung: '/'
+		});
 		expect(
 			await lauf(zugang({ bestaetigt: true, rollen: ['mitglieder'] }), '/verwaltung/rollen')
 		).toEqual({ umleitung: '/verwaltung/mitglieder' });
@@ -270,8 +270,8 @@ describe('Layout der Verwaltung', () => {
 				eigeneMitgliedId: 4,
 				fairgateAnzahl: 2,
 				rollen: ['mytco'],
-				darfLesen: { mitglieder: true, cm: true, rollen: true },
-				darfSchreiben: { mitglieder: false, cm: false, rollen: true }
+				darfLesen: { mitglieder: true, rollen: true },
+				darfSchreiben: { mitglieder: false, rollen: true }
 			}
 		});
 	});
@@ -282,7 +282,7 @@ describe('Layout der Verwaltung', () => {
 				verwaltungEinstieg(ereignis(stelle(STOERUNG).holen, { eltern: { rollen: r } }))
 			);
 		expect(await einstieg(['mitglieder'])).toEqual({ umleitung: '/verwaltung/mitglieder' });
-		expect(await einstieg(['cm'])).toEqual({ umleitung: '/' });
+		expect(await einstieg([])).toEqual({ umleitung: '/' });
 	});
 });
 
@@ -361,8 +361,8 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 
 	test('das Wurzel-Layout zeigt das Band nur mit Sitzung und laufender Ansicht', async () => {
 		const band = (a: Antwort) => ergebnis(() => wurzel(ereignis(stelle(a).holen, { pfad: '/' })));
-		expect(await band({ status: 200, koerper: { ...SITZUNG, ansicht: 'cm' } })).toEqual({
-			daten: { ansicht: 'cm' }
+		expect(await band({ status: 200, koerper: { ...SITZUNG, ansicht: 'mitglieder' } })).toEqual({
+			daten: { ansicht: 'mitglieder' }
 		});
 		expect(await band({ status: 200, koerper: SITZUNG })).toEqual({
 			daten: { ansicht: null }
@@ -390,8 +390,8 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 			return { ...r, liestAdresse: gelesen > 0 };
 		};
 		const ohne = { daten: { ansicht: null } };
-		expect(await lauf({ status: 200, koerper: { ...SITZUNG, ansicht: 'cm' } })).toEqual({
-			daten: { ansicht: 'cm' },
+		expect(await lauf({ status: 200, koerper: { ...SITZUNG, ansicht: 'mitglieder' } })).toEqual({
+			daten: { ansicht: 'mitglieder' },
 			liestAdresse: true
 		});
 		expect(await lauf({ status: 200, koerper: SITZUNG })).toEqual({ ...ohne, liestAdresse: false });

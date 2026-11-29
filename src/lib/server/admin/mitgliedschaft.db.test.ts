@@ -114,7 +114,7 @@ async function anlassAm(beginn: Date) {
 
 describe('Austritt', () => {
 	test('FR-04: Status ausgetreten, Login weg, Passkeys und Rollen bleiben, Verlauf', async () => {
-		const m = await legeMitgliedAn(db, { rollen: ['cm'] });
+		const m = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
 		await db
 			.update(mitglied)
 			.set({ fairgateOffenSeit: jetzt })
@@ -131,7 +131,7 @@ describe('Austritt', () => {
 		expect(await db.select().from(pushAbo).where(eq(pushAbo.kontoId, m.kontoId))).toHaveLength(0);
 		expect(await pruefeSitzung(db, kennung, jetzt)).toBeNull();
 		expect(await db.select().from(passkey).where(eq(passkey.kontoId, m.kontoId))).toHaveLength(1);
-		expect(await ladeRollen(db, m.kontoId)).toEqual(['cm']);
+		expect(await ladeRollen(db, m.kontoId)).toEqual(['mitglieder']);
 		expect(await aktionen(m.mitgliedId)).toEqual([['ausgetreten', admin.mitgliedId]]);
 	});
 

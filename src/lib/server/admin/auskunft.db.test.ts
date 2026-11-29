@@ -43,7 +43,11 @@ const hash = (kennung: string) => createHash('sha256').update(kennung).digest('h
 
 // Mitglied mit allem, was MyTCO speichert; Geheimnisse tragen erkennbare Werte.
 async function vollesMitglied() {
-	const m = await legeMitgliedAn(db, { vorname: 'Erika', nachname: 'Beispiel', rollen: ['cm'] });
+	const m = await legeMitgliedAn(db, {
+		vorname: 'Erika',
+		nachname: 'Beispiel',
+		rollen: ['mitglieder']
+	});
 	await db
 		.update(mitglied)
 		.set({
@@ -65,7 +69,7 @@ async function vollesMitglied() {
 	const kennung = await erstelleSitzung(db, m.kontoId, jetzt);
 	await db
 		.update(sitzung)
-		.set({ adminBestaetigtAm: jetzt, ansichtRolle: 'cm' })
+		.set({ adminBestaetigtAm: jetzt, ansichtRolle: 'mitglieder' })
 		.where(eq(sitzung.kennungHash, hash(kennung)));
 	await db.insert(pushAbo).values({
 		endpunkt: `https://push.example.org/GEHEIM-ENDPUNKT-${randomUUID()}`,
@@ -151,13 +155,18 @@ describe('ladeAuskunft (DS-07)', () => {
 			jahrgang: 1990,
 			lizenznummer: 'L-123'
 		});
-		expect(a!.rollen).toEqual(['cm']);
+		expect(a!.rollen).toEqual(['mitglieder']);
 		expect(a!.klassierung).toBe('R4');
 		expect(a!.fairgateOffenSeit).toEqual(new Date('2026-10-01T08:00:00Z'));
 		expect(a!.themen).toEqual(['anlaesse']);
 		expect(a!.login).toEqual({
 			geraete: [
-				{ erstelltAm: jetzt, zuletztGenutzt: jetzt, verwaltungBestaetigtAm: jetzt, ansicht: 'cm' }
+				{
+					erstelltAm: jetzt,
+					zuletztGenutzt: jetzt,
+					verwaltungBestaetigtAm: jetzt,
+					ansicht: 'mitglieder'
+				}
 			],
 			passkeys: [
 				{

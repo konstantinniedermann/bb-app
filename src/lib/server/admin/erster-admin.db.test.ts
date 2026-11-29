@@ -171,9 +171,9 @@ describe('Erster Admin', () => {
 	test('legeAdminFest: behält vorhandene Rollen beim Vergeben von mytco und mitglieder', async () => {
 		const b = angaben();
 		const { kontoId } = await legeBestehendesAn(b);
-		await db.insert(kontoRolle).values({ kontoId, rolle: 'cm' });
+		await db.insert(kontoRolle).values({ kontoId, rolle: 'mitglieder' });
 		expect(await legeAdminFest(db, b, jetzt)).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(['cm', 'mitglieder', 'mytco']);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(['mitglieder', 'mytco']);
 	});
 
 	test('legeAdminFest: besteht er schon mit mytco, gibt es schon-admin und nichts ändert sich', async () => {
@@ -225,7 +225,7 @@ describe('Erster Admin', () => {
 		let lauf: Promise<void> | undefined;
 		await db.transaction(async (tx) => {
 			await sperreRollen(tx);
-			await tx.insert(kontoRolle).values({ kontoId, rolle: 'cm' });
+			await tx.insert(kontoRolle).values({ kontoId, rolle: 'mitglieder' });
 			lauf = machAdmin(db, kontoId, jetzt);
 			lauf.catch(() => {});
 			await vi.waitFor(
@@ -241,6 +241,6 @@ describe('Erster Admin', () => {
 		await expect(lauf).rejects.toThrow(
 			`machAdmin: Rollen von Konto ${kontoId} inzwischen geändert, keine Rolle vergeben`
 		);
-		expect(await ladeRollen(db, kontoId)).toEqual(['cm']);
+		expect(await ladeRollen(db, kontoId)).toEqual(['mitglieder']);
 	});
 });

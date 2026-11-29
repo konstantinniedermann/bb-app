@@ -191,7 +191,7 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('RR-07: Konto ohne Verwaltungsrolle → keine-rolle, Code-Anfrage schickt keine Mail', async () => {
 		const z = baue();
-		for (const rollen of [[], ['lizenz']]) {
+		for (const rollen of [[]]) {
 			const m = await legeMitgliedAn(db, { rollen });
 			const konto = await einloggen(m.kontoId);
 			expect(await z.dienst.pruefe(konto)).toEqual({ stufe: 'keine-rolle' });
@@ -203,29 +203,29 @@ describe('Zugang zur Verwaltung', () => {
 		}
 	});
 
-	test('RR-07: cm ohne Admin bekommt Zugang mit Rollen [cm], Lizenz allein nicht', async () => {
+	test('RR-07: Mitglieder-Admin ohne mytco bekommt Zugang mit Rollen [mitglieder]', async () => {
 		const z = baue();
-		const cm = await legeMitgliedAn(db, { rollen: ['cm', 'lizenz'] });
-		const konto = await einloggen(cm.kontoId);
-		expect(await z.dienst.pruefe(konto)).toEqual<Zugang>({ stufe: 'unbestaetigt', rollen: ['cm'] });
+		const m = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+		const konto = await einloggen(m.kontoId);
+		expect(await z.dienst.pruefe(konto)).toEqual<Zugang>({
+			stufe: 'unbestaetigt',
+			rollen: ['mitglieder']
+		});
 		expect(await bestaetigt(z, konto)).toBe('ok');
-		expect(z.post.at(-1)!.an).toBe(cm.email);
+		expect(z.post.at(-1)!.an).toBe(m.email);
 		expect(await z.dienst.pruefe(konto)).toEqual<Zugang>({
 			stufe: 'bestaetigt',
-			kontoId: cm.kontoId,
-			mitgliedId: cm.mitgliedId,
-			rollen: ['cm']
+			kontoId: m.kontoId,
+			mitgliedId: m.mitgliedId,
+			rollen: ['mitglieder']
 		});
-
-		const lizenz = await einloggen((await legeMitgliedAn(db, { rollen: ['lizenz'] })).kontoId);
-		expect(await z.dienst.pruefe(lizenz)).toEqual({ stufe: 'keine-rolle' });
 	});
 
-	test('RR-07, RR-08: Sperre oder Austritt eines bestätigten cm-Kontos → keine-rolle bei der nächsten Prüfung', async () => {
+	test('RR-07, RR-08: Sperre oder Austritt eines bestätigten Mitglieder-Admin-Kontos → keine-rolle bei der nächsten Prüfung', async () => {
 		// Die Sitzungsprüfung lässt solche Konten gar nicht erst ein; der Zugang prüft trotzdem selbst.
 		const z = baue();
-		const gesperrt = await legeMitgliedAn(db, { rollen: ['cm'] });
-		const ausgetreten = await legeMitgliedAn(db, { rollen: ['cm'] });
+		const gesperrt = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+		const ausgetreten = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
 		const kg = await einloggen(gesperrt.kontoId);
 		const ka = await einloggen(ausgetreten.kontoId);
 		expect(await bestaetigt(z, kg)).toBe('ok');
@@ -251,12 +251,12 @@ describe('Zugang zur Verwaltung', () => {
 		expect(await z.dienst.pruefe(konto)).toEqual({ stufe: 'keine-rolle' });
 	});
 
-	test('RR-07: entzogenes mitglieder bei verbleibendem cm wirkt sofort, Bestätigung bleibt für cm', async () => {
+	test('RR-07: entzogenes mitglieder bei verbleibendem mytco wirkt sofort, Bestätigung bleibt für mytco', async () => {
 		const z = baue();
-		const m = await legeMitgliedAn(db, { rollen: ['mitglieder', 'cm'] });
+		const m = await legeMitgliedAn(db, { rollen: ['mitglieder', 'mytco'] });
 		const konto = await einloggen(m.kontoId);
 		expect(await bestaetigt(z, konto)).toBe('ok');
-		expect(await z.dienst.pruefe(konto)).toMatchObject({ rollen: ['mitglieder', 'cm'] });
+		expect(await z.dienst.pruefe(konto)).toMatchObject({ rollen: ['mytco', 'mitglieder'] });
 		await db
 			.delete(kontoRolle)
 			.where(and(eq(kontoRolle.kontoId, m.kontoId), eq(kontoRolle.rolle, 'mitglieder')));
@@ -264,7 +264,7 @@ describe('Zugang zur Verwaltung', () => {
 			stufe: 'bestaetigt',
 			kontoId: m.kontoId,
 			mitgliedId: m.mitgliedId,
-			rollen: ['cm']
+			rollen: ['mytco']
 		});
 	});
 

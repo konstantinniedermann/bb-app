@@ -45,7 +45,7 @@ describe('Texte der Verwaltung', () => {
 
 	it('#96: die Zeile der Rollen beginnt mit Mitglied, dann in der Reihenfolge der Seite Rollen', () => {
 		expect(rollenZeile([])).toBe('Mitglied');
-		expect(rollenZeile(['cm', 'mytco'])).toBe('Mitglied · MyTCO-Admin · CM-Admin');
+		expect(rollenZeile(['mitglieder', 'mytco'])).toBe('Mitglied · MyTCO-Admin · Mitglieder-Admin');
 	});
 
 	it('RR-03: der letzte MyTCO-Admin erfährt, was zuerst zu tun ist', () => {
@@ -60,7 +60,9 @@ describe('Texte der Verwaltung', () => {
 		expect(aktionText({ aktion: 'feld-geaendert', detail: 'klassierung' })).toBe(
 			'Klassierung geändert'
 		);
-		expect(aktionText({ aktion: 'rolle-vergeben', detail: 'cm' })).toBe('Rolle CM-Admin vergeben');
+		expect(aktionText({ aktion: 'rolle-vergeben', detail: 'mitglieder' })).toBe(
+			'Rolle Mitglieder-Admin vergeben'
+		);
 		expect(aktionText({ aktion: 'rolle-vergeben', detail: 'mytco' })).toBe(
 			'Rolle MyTCO-Admin vergeben'
 		);
@@ -146,8 +148,8 @@ describe('Texte der Verwaltung', () => {
 
 describe('Rollen als Text', () => {
 	it('RR-08: Namen in fester Reihenfolge, durch Komma', () => {
-		expect(rollenText(['cm', 'mitglieder'])).toBe('Mitglieder-Admin, CM-Admin');
-		expect(rollenText(['lizenz'])).toBe('Lizenz-Admin');
+		expect(rollenText(['mitglieder', 'mytco'])).toBe('MyTCO-Admin, Mitglieder-Admin');
+		expect(rollenText(['mytco'])).toBe('MyTCO-Admin');
 		expect(rollenText([])).toBe('');
 	});
 });

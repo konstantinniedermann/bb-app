@@ -29,9 +29,9 @@
 			fehler = fehlerText(a);
 			return;
 		}
-		// Zur ersten Seite der gewählten Rolle; Mitglied und Lizenz-Admin haben (noch) keine
-		// Verwaltung. Band und Bereiche hängen an der Sitzung: alles neu laden.
-		if (wahl === 'mitglieder' || wahl === 'cm') {
+		// Zur ersten Seite der gewählten Rolle; das Mitglied hat keine Verwaltung. Band und Bereiche
+		// hängen an der Sitzung: alles neu laden.
+		if (wahl === 'mitglieder') {
 			await goto(resolve(startziel([wahl])), { refreshAll: true });
 		} else {
 			await goto(resolve('/'), { refreshAll: true });
@@ -54,9 +54,7 @@
 				</label>
 			{/each}
 		</fieldset>
-		<p class="leise" id="ansicht-hilfe">
-			Mitglied und Lizenz-Admin sehen nur die App, nicht die Verwaltung.
-		</p>
+		<p class="leise" id="ansicht-hilfe">Das Mitglied sieht nur die App, nicht die Verwaltung.</p>
 		<button type="submit" class="taste-haupt" disabled={wahl === null || laeuft}>Ansehen</button>
 		{#if fehler}
 			<p class="fehler" id="ansicht-fehler" role="alert">{fehler}</p>

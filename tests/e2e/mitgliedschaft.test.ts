@@ -188,14 +188,14 @@ test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rol
 	const fehler = sammleKonsolenfehler(page);
 	const projekt = info.project.name;
 	const name = `Beispiel${projekt}`;
-	const mitRolle = await legeEhemaligesAn('Vera', name, 'ausgetreten', ['mitglieder', 'cm']);
+	const mitRolle = await legeEhemaligesAn('Vera', name, 'ausgetreten', ['mitglieder']);
 	const ohneRolle = await legeEhemaligesAn('Otto', name, 'ausgetreten', []);
-	const vorgemerkt = await legeEhemaligesAn('Lena', name, 'vorgemerkt', ['cm']);
+	const vorgemerkt = await legeEhemaligesAn('Lena', name, 'vorgemerkt', ['mitglieder']);
 	const vorgemerktAusgetreten = await legeEhemaligesAn(
 		'Ruth',
 		name,
 		'vorgemerkt',
-		['cm'],
+		['mitglieder'],
 		'ausgetreten'
 	);
 	await oeffneVerwaltung(page);
@@ -220,7 +220,7 @@ test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rol
 	await karte.getByRole('button', { name: 'Wiedereintritt erfassen' }).click();
 	const frage = page.getByRole('dialog', { name: `Wiedereintritt von Vera ${name} erfassen?` });
 	await expect(frage).toBeVisible();
-	await expect(frage).toContainText('Vera bekommt die Rollen Mitglieder-Admin, CM-Admin zurück.');
+	await expect(frage).toContainText('Vera bekommt die Rolle Mitglieder-Admin zurück.');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-rueckfrage-wiedereintritt');
 	await bild(page, projekt, 'rueckfrage-wiedereintritt');
 	await frage.getByRole('button', { name: 'Abbrechen' }).click();
@@ -252,7 +252,7 @@ test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rol
 	const frageZurueck = page.getByRole('dialog', {
 		name: `Löschung von Lena ${name} rückgängig machen?`
 	});
-	await expect(frageZurueck).toContainText('Lena bekommt die Rolle CM-Admin zurück.');
+	await expect(frageZurueck).toContainText('Lena bekommt die Rolle Mitglieder-Admin zurück.');
 	await frageZurueck.getByRole('button', { name: 'Weiter' }).click();
 	await expect(karte).toContainText(aktiv);
 

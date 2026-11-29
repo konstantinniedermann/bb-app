@@ -239,7 +239,7 @@ test('FR-42: allgemeine Mitteilung an den Verein', async ({ page }, info) => {
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await expect(neu(page).getByLabel('Titel')).toBeFocused();
 	await expect(neu(page).getByLabel('Alle aktiven Mitglieder')).toBeChecked();
-	await expect(neu(page).getByLabel('Alle mit Rolle CM-Admin')).not.toBeChecked();
+	await expect(neu(page).getByLabel('Alle mit Rolle MyTCO-Admin')).not.toBeChecked();
 	await expect(neu(page).getByLabel('Kommen', { exact: true })).toHaveCount(0);
 	await neu(page).getByLabel('Titel').fill('Clubhaus offen');
 	await neu(page).getByLabel('Text').fill('Ab Samstag ist das Clubhaus wieder offen.');
@@ -369,16 +369,16 @@ async function oeffneVerwaltungDirekt(page: Page, konto: Konto, ziel: string, ti
 test('Spec B11: Mitglieder-Admin schickt an eine Rolle (nur Push)', async ({ page }, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	// Mindestens ein Lizenz-Admin; nur Push, damit keine Mail an Konten paralleler Tests geht.
-	await legeRollenkontoMitBriefCodeAn('Lara', ['lizenz']);
+	// Mindestens ein weiterer Mitglieder-Admin; nur Push, damit keine Mail an Konten paralleler Tests geht.
+	await legeRollenkontoMitBriefCodeAn('Lara', ['mitglieder']);
 	const admin = await legeRollenkontoMitBriefCodeAn('Mona', ['mitglieder']);
 	await oeffneVerwaltungDirekt(page, admin, '/verwaltung/mitteilungen', 'Mitteilungen');
 
 	const titel = `Sitzung ${randomUUID().slice(0, 8)}`;
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await neu(page).getByLabel('Titel').fill(titel);
-	await neu(page).getByLabel('Text').fill('Die Sitzung der Lizenz-Admins ist am Montag.');
-	await neu(page).getByLabel('Alle mit Rolle Lizenz-Admin').check();
+	await neu(page).getByLabel('Text').fill('Die Sitzung der Mitglieder-Admins ist am Montag.');
+	await neu(page).getByLabel('Alle mit Rolle Mitglieder-Admin').check();
 	await neu(page).getByLabel('Nur Push').check();
 	await neu(page).getByRole('button', { name: 'Vorschau' }).click();
 	const zahl = neu(page).getByText(/^\d+ Mitglied(er)?:/);
@@ -387,14 +387,14 @@ test('Spec B11: Mitglieder-Admin schickt an eine Rolle (nur Push)', async ({ pag
 	await pruefeBildschirm(page, info, 'mitteilung-rolle-vorschau');
 
 	await sendenTaste(page).click();
-	await expect(page.getByRole('dialog')).toContainText('An: Alle mit Rolle Lizenz-Admin');
+	await expect(page.getByRole('dialog')).toContainText('An: Alle mit Rolle Mitglieder-Admin');
 	await page.getByRole('dialog').getByRole('button', { name: 'Senden' }).click();
 	await expect(page.getByText(/^Gesendet: /)).toBeVisible();
 	const zeile = page
 		.getByRole('region', { name: 'Verschickte Mitteilungen' })
 		.getByRole('row')
 		.filter({ hasText: titel });
-	await expect(zeile).toContainText('Alle mit Rolle Lizenz-Admin');
+	await expect(zeile).toContainText('Alle mit Rolle Mitglieder-Admin');
 	await expect(zeile).toContainText('Nur Push');
 	expect(fehler).toEqual([]);
 });

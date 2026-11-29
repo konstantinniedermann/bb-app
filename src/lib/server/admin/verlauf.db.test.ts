@@ -152,7 +152,7 @@ describe('Änderungsverlauf', () => {
 			db,
 			m.mitgliedId,
 			admin,
-			[{ aktion: 'rolle-vergeben', detail: 'cm' }],
+			[{ aktion: 'rolle-vergeben', detail: 'mitglieder' }],
 			new Date('2026-09-30T22:30:00Z')
 		);
 		await schreibeVerlauf(
@@ -166,7 +166,7 @@ describe('Änderungsverlauf', () => {
 			db,
 			m.mitgliedId,
 			admin,
-			[{ aktion: 'rolle-entzogen', detail: 'cm' }],
+			[{ aktion: 'rolle-entzogen', detail: 'mitglieder' }],
 			new Date('2026-11-01T11:00:00Z')
 		);
 

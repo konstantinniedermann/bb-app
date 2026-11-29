@@ -2,7 +2,7 @@
 // Server, darum auch im Browser nutzbar; durchgesetzt wird an den Schnittstellen.
 import type { VerwaltungsRolle } from '../server/admin/rollen.ts';
 
-export type Bereich = 'mitglieder' | 'cm' | 'rollen';
+export type Bereich = 'mitglieder' | 'rollen';
 export type Art = 'lesen' | 'schreiben';
 
 // Der MyTCO-Admin liest alles und schreibt nur die Rollen (Regel 3); keine Rolle vertritt eine
@@ -12,7 +12,6 @@ export const BEREICHE: Record<
 	{ lesen: readonly VerwaltungsRolle[]; schreiben: readonly VerwaltungsRolle[] }
 > = {
 	mitglieder: { lesen: ['mitglieder', 'mytco'], schreiben: ['mitglieder'] },
-	cm: { lesen: ['cm', 'mytco'], schreiben: ['cm'] },
 	rollen: { lesen: ['mytco'], schreiben: ['mytco'] }
 };
 

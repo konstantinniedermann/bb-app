@@ -126,7 +126,7 @@ export const sitzung = pgTable(
 		index('sitzung_konto_id_idx').on(t.kontoId),
 		check(
 			'sitzung_ansicht_rolle_check',
-			sql`${t.ansichtRolle} is null or ${t.ansichtRolle} in ('mitglied', 'mitglieder', 'cm', 'lizenz')`
+			sql`${t.ansichtRolle} is null or ${t.ansichtRolle} in ('mitglied', 'mitglieder')`
 		)
 	]
 );
@@ -164,7 +164,7 @@ export const kontoRolle = pgTable(
 	},
 	(t) => [
 		primaryKey({ columns: [t.kontoId, t.rolle] }),
-		check('konto_rolle_rolle_check', sql`${t.rolle} in ('mytco', 'mitglieder', 'cm', 'lizenz')`)
+		check('konto_rolle_rolle_check', sql`${t.rolle} in ('mytco', 'mitglieder')`)
 	]
 );
 

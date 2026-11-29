@@ -136,17 +136,13 @@ describe('Mitteilungen in der Verwaltung: Texte', () => {
 
 	it('Spec A7, B13: Auswahl an eine Rolle mit ihrem Namen', () => {
 		expect(auswahlText('alle')).toBe('Alle aktiven Mitglieder');
-		expect(auswahlText('rolle-cm')).toBe('Alle mit Rolle CM-Admin');
 		expect(auswahlText('rolle-mytco')).toBe('Alle mit Rolle MyTCO-Admin');
 		expect(auswahlText('rolle-mitglieder')).toBe('Alle mit Rolle Mitglieder-Admin');
-		expect(auswahlText('rolle-lizenz')).toBe('Alle mit Rolle Lizenz-Admin');
 		expect(auswahlText('kommt')).toBe('Kommen');
 		expect(VEREIN_AUSWAHLEN.map((a) => VEREIN_NAMEN[a])).toEqual([
 			'Alle aktiven Mitglieder',
 			'Alle mit Rolle MyTCO-Admin',
-			'Alle mit Rolle Mitglieder-Admin',
-			'Alle mit Rolle CM-Admin',
-			'Alle mit Rolle Lizenz-Admin'
+			'Alle mit Rolle Mitglieder-Admin'
 		]);
 	});
 
@@ -188,8 +184,8 @@ describe('Mitteilungen in der Verwaltung: Texte', () => {
 
 	it('Spec A7: Rückfrage nennt die Empfänger der gesendeten Werte in Worten', () => {
 		expect(empfaengerText({ ...WERTE, auswahl: 'kommt' })).toBe('An: Kommen');
-		expect(empfaengerText({ ...WERTE, auswahl: 'rolle-lizenz' })).toBe(
-			'An: Alle mit Rolle Lizenz-Admin'
+		expect(empfaengerText({ ...WERTE, auswahl: 'rolle-mitglieder' })).toBe(
+			'An: Alle mit Rolle Mitglieder-Admin'
 		);
 		expect(empfaengerText({ ...WERTE, auswahl: 'alle' })).toBe('An: Alle aktiven Mitglieder');
 	});

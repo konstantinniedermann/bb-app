@@ -13,7 +13,7 @@ export async function leiteUm(a: Antwort<unknown>): Promise<boolean> {
 	return leiteUmNachAktion(a, 'verwaltung');
 }
 
-const BEREICHE_IN_REIHE: readonly Bereich[] = ['mitglieder', 'cm', 'rollen'];
+const BEREICHE_IN_REIHE: readonly Bereich[] = ['mitglieder', 'rollen'];
 
 // Seiten unter /verwaltung je Bereich (erster Pfadteil nach /verwaltung).
 const SEITEN: Record<string, Bereich> = {

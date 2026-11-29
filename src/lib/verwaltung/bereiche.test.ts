@@ -4,16 +4,14 @@ import { BEREICHE, darf, type Bereich } from './bereiche.ts';
 
 // Matrix der Spec «Rollen schärfen», Abschnitt Rechte: [lesen, schreiben] je Rolle und Bereich.
 const MATRIX: Record<VerwaltungsRolle, Record<Bereich, [boolean, boolean]>> = {
-	mytco: { mitglieder: [true, false], cm: [true, false], rollen: [true, true] },
-	mitglieder: { mitglieder: [true, true], cm: [false, false], rollen: [false, false] },
-	cm: { mitglieder: [false, false], cm: [true, true], rollen: [false, false] }
+	mytco: { mitglieder: [true, false], rollen: [true, true] },
+	mitglieder: { mitglieder: [true, true], rollen: [false, false] }
 };
 
 describe('Bereiche der Verwaltung', () => {
 	test('RR-07: BEREICHE nennt genau die Rollen der Spec', () => {
 		expect(BEREICHE).toEqual({
 			mitglieder: { lesen: ['mitglieder', 'mytco'], schreiben: ['mitglieder'] },
-			cm: { lesen: ['cm', 'mytco'], schreiben: ['cm'] },
 			rollen: { lesen: ['mytco'], schreiben: ['mytco'] }
 		});
 	});
@@ -37,14 +35,13 @@ describe('Bereiche der Verwaltung', () => {
 		expect(darf(['mytco'], 'mitglieder', 'schreiben')).toBe(false);
 		expect(darf(['mytco'], 'rollen', 'schreiben')).toBe(true);
 		expect(darf(['mitglieder'], 'rollen', 'lesen')).toBe(false);
-		expect(darf(['cm'], 'mitglieder', 'lesen')).toBe(false);
+		expect(darf([], 'mitglieder', 'lesen')).toBe(false);
 	});
 
 	test('RR-01: Rechte addieren sich; ohne Rolle nichts', () => {
 		expect(darf(['mytco', 'mitglieder'], 'mitglieder', 'schreiben')).toBe(true);
-		expect(darf(['mytco', 'mitglieder'], 'cm', 'schreiben')).toBe(false);
-		expect(darf(['mitglieder', 'cm'], 'cm', 'schreiben')).toBe(true);
-		expect(darf(['mitglieder', 'cm'], 'rollen', 'lesen')).toBe(false);
+		expect(darf(['mytco', 'mitglieder'], 'rollen', 'schreiben')).toBe(true);
+		expect(darf(['mitglieder'], 'rollen', 'lesen')).toBe(false);
 		for (const b of Object.keys(BEREICHE) as Bereich[]) {
 			expect(darf([], b, 'lesen')).toBe(false);
 			expect(darf([], b, 'schreiben')).toBe(false);
