@@ -7,14 +7,15 @@ fürs Smartphone (iOS und Android), mit Push-Mitteilungen.
 
 ## Stand
 
-Das Projekt ist in der **Klärungsphase**. Es gibt noch keinen Code
-([ADR-002](docs/adr/adr-002-erst-klaeren-dann-bauen.md)). Die Anforderungen sind mit IDs erfasst.
-Runde 1 der Fragen an den Vorstand ist zurück und eingearbeitet; offen sind noch einige Fragen
-der Priorität 1 ([Abklärungen](docs/abklaerungen.md)). Wie viel die App aus
-[MyTCO](https://github.com/konstantinniedermann/tco-app) übernimmt, der App des Tennis-Club Olten,
-entscheidet [ADR-003](docs/adr/adr-003-verhaeltnis-zur-tco-app.md), sobald die Fragen der
-Priorität 1 beantwortet sind, darunter K-11 ([Pro und Kontra](docs/k-11-mytco-teilen.md)). Die Mitglieder kommen künftig aus
-der Vereinssoftware ClubDesk.
+Die Umsetzung ist geplant ([Roadmap](docs/roadmap.md)); als Erstes kommt die Etappe
+**Fundament**: Login mit Code per E-Mail, Rollen, Mitglieder aus der Vereinssoftware ClubDesk,
+Mitteilungen des Vorstands mit Push. Code gibt es noch keinen; er entsteht etappenweise, sobald
+die Fragen einer Etappe beantwortet sind ([ADR-006](docs/adr/adr-006-etappen-statt-codesperre.md)).
+Die App teilt den Code mit [MyTCO](https://github.com/konstantinniedermann/tco-app), der App des
+Tennis-Club Olten, und hat einen eigenen Server: zuerst als Kopie mit Herkunftsvermerk, später
+als gemeinsamer Baustein ([ADR-003](docs/adr/adr-003-verhaeltnis-zur-tco-app.md),
+[Übernahme aus MyTCO](docs/uebernahme-mytco.md)). Offene Fragen an den Vorstand:
+[Abklärungen](docs/abklaerungen.md).
 
 ## Einstieg
 
@@ -25,3 +26,10 @@ der Vereinssoftware ClubDesk.
 | Fragen an den Verein | [`docs/abklaerungen.md`](docs/abklaerungen.md) |
 | Architektur-Entscheidungen | [`docs/adr/adr-index.md`](docs/adr/adr-index.md) |
 | Arbeitsregeln für Claude Code | [`CLAUDE.md`](CLAUDE.md) |
+
+## Lizenz
+
+Code und eigene Doku stehen unter der [MIT-Lizenz](LICENSE)
+([ADR-007](docs/adr/adr-007-lizenz-mit.md)). Ausgenommen ist Material des Vereins, etwa die
+[Abschrift des Anforderungsdokuments](docs/anforderungen/2026-11-16-anforderungsdokument.md):
+Die Rechte daran liegen beim Verein.

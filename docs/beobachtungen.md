@@ -56,22 +56,6 @@ beantwortet, die Antworten passen zu beiden Fassungen.
 **Einschätzung:** Ohne Folgen für den Inhalt. Für Runde 2 die Unterfragen direkt aus den
 Abklärungen in die Tabelle übernehmen.
 
-### 2026-11-29 — Die tco-app hat keine Lizenz; Badibeach dürfte geteilten Code ohne den Projektleiter nicht sicher nutzen
-
-**Thema:** Übernahme aus MyTCO
-
-**Fundort:** tco-app (GitHub zeigt keine Lizenz); hier
-[Mit MyTCO teilen?](k-11-mytco-teilen.md), Abschnitt «Das grössere Risiko ist die Person»
-
-**Beobachtung:** Beide Repos sind öffentlich, aber ohne Lizenz. Ohne Lizenz bleiben alle Rechte
-beim Autor; eine Nachfolge oder der Verein hätten kein belegtes Recht, den Code weiter zu nutzen.
-Das gilt auch für bb-app selbst.
-
-**Ursprung:** Liste mit Pro und Kontra zu K-11.
-
-**Einschätzung:** Vor dem ersten Code eine Lizenz für beide Repos wählen (Entscheid des
-Projektleiters, gehört dann in eine ADR). Hängt mit ADR-003 zusammen.
-
 ### 2026-11-29 — Ob ClubDesk eine Schnittstelle für Mitgliederdaten hat, kann nur der Anbieter sagen
 
 **Thema:** ClubDesk

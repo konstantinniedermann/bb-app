@@ -62,10 +62,9 @@ Beide Apps baut und betreibt derselbe Projektleiter ehrenamtlich. Hört er auf, 
 Badibeach bei allen drei Wegen gleich. Dagegen helfen eine gute Dokumentation und eine geordnete
 Übergabe an eine Nachfolge (N-BETRIEB-01). Beides ist bei Weg 1 und 2 einfacher als bei Weg 3.
 
-Der Code beider Apps liegt öffentlich auf GitHub (B). Eine Lizenz, die die Nutzung des Codes
-auch ohne den Projektleiter erlaubt, hat die tco-app noch nicht (B). Damit Badibeach die App
-sicher weiter betreiben darf, sollte das vor dem Start geregelt sein, etwa mit einer
-Open-Source-Lizenz für beide Apps.
+Der Code beider Apps liegt öffentlich auf GitHub (B). Seit dem 29.11.2026 stehen beide unter der
+Open-Source-Lizenz MIT ([ADR-007](adr/adr-007-lizenz-mit.md)): Der Verein und jede Nachfolge
+dürfen den Code ohne den Projektleiter nutzen, ändern und weiter betreiben.
 
 ## Vorschlag des Projektleiters
 
@@ -75,3 +74,18 @@ klein gegenüber der Abhängigkeit, die er schafft. Der Vorstand kann die Antwor
 Code, eigener Server» wählen. Ob die gemeinsamen Teile als Kopie (Weg 1) oder als gemeinsamer
 Baustein (Weg 2) gepflegt werden, ist dann eine technische Frage, die der Projektleiter in
 [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md) entscheidet.
+
+## Nachtrag: Entscheid vom 29.11.2026
+
+Der Vorstand hat **Weg 2** bestätigt: nur den Code teilen, eigener Server. Umgesetzt wird er in
+zwei Schritten ([ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)):
+
+1. **Jetzt:** Badibeach übernimmt die gemeinsamen Teile als Kopie und hält fest, woher jeder Teil
+   stammt. Wird in MyTCO etwas verbessert, etwa eine Sicherheitskorrektur, wird es gezielt auch
+   bei Badibeach eingespielt. So muss MyTCO für Badibeach nicht umgebaut werden, während es
+   gerade erprobt wird.
+2. **Später,** wenn beide Apps laufen: Die Teile, die gleich geblieben sind, werden an einem Ort
+   gepflegt, den beide Apps nutzen.
+
+Für Badibeach heisst das in beiden Schritten: eigener Server, eigene Daten, eine vollständige
+Kopie des Codes. Wird MyTCO eingestellt, gilt, was oben unter Weg 2 steht.
