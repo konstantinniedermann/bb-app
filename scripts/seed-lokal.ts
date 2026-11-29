@@ -1,6 +1,6 @@
 // Nur lokal: legt einen Testbestand an (rund 200 erfundene Mitglieder, zwei Anlässe) und nennt
-// die Personas: Erika (MyTCO-Admin und Mitglieder-Admin), Kurt (Mitglied), Hanna Muster
-// (Mitglied), Mona Vorlage (nur Mitglieder-Admin) und Theo Platzhalter (nur MyTCO-Admin). Sie
+// die Personas: Erika (App-Admin und Mitglieder-Admin), Kurt (Mitglied), Hanna Muster
+// (Mitglied), Mona Vorlage (nur Mitglieder-Admin) und Theo Platzhalter (nur App-Admin). Sie
 // melden sich mit einem Code an, den Mailpit empfängt. Mehrfach ausführbar: Vorhandenes bleibt,
 // Logins bleiben gültig.
 // Aufruf über `make seed` (lädt .env). Bricht ab, wenn die Datenbank nicht lokal ist.
@@ -67,14 +67,14 @@ async function seed(): Promise<void> {
 		}
 		console.log(`Erfundene Mitglieder: ${PERSONAS.map((m) => m.email).join(', ')}`);
 		console.log('Anmeldung mit Code per E-Mail (Mailpit empfängt ihn):');
-		// Fünf Personas: Erika hat MyTCO-Admin und Mitglieder-Admin, Kurt sieht nur, was jedes Mitglied
+		// Fünf Personas: Erika hat App-Admin und Mitglieder-Admin, Kurt sieht nur, was jedes Mitglied
 		// sieht, Hanna ebenso; Mona und Theo haben je eine Admin-Rolle.
 		const personas = [
-			'MyTCO-Admin und Mitglieder-Admin',
+			'App-Admin und Mitglieder-Admin',
 			'Mitglied',
 			'Mitglied',
 			'Mitglieder-Admin',
-			'MyTCO-Admin'
+			'App-Admin'
 		];
 		for (const [index, rolle] of personas.entries()) {
 			const { vorname, nachname, email } = PERSONAS[index];

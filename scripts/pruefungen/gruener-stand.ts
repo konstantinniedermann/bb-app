@@ -16,8 +16,8 @@ import { istNurDoku } from './nur-doku.ts';
 //   merken          nach grünem Prüfen: Prüfstand von HEAD merken, wenn HEAD gleich und sauber blieb
 //   pruefen <rev>   Exit 0, wenn der Prüfstand von <rev> grün gemerkt ist; sonst (auch bei Fehlern) 1
 
-const LISTE = 'mytco-gruene-staende';
-const BEGINN = 'mytco-check-beginn';
+const LISTE = 'badibeach-gruene-staende';
+const BEGINN = 'badibeach-check-beginn';
 const HOECHSTENS = 200;
 const OHNE_VERSION = new Set(['package.json', 'package-lock.json']);
 

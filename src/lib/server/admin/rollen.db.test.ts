@@ -15,7 +15,7 @@ import {
 	verwaltungsrollen
 } from './rollen.ts';
 
-// «Letzter MyTCO-Admin» ist eine globale Eigenschaft; die gemeinsame Test-Datenbank teilen sich
+// «Letzter App-Admin» ist eine globale Eigenschaft; die gemeinsame Test-Datenbank teilen sich
 // mehrere Dateien. Darum bekommt diese Datei eine eigene Datenbank.
 let eigene: EigeneDatenbank | undefined;
 let db: Db;
@@ -39,7 +39,7 @@ const verlaufVon = (mitgliedId: number) =>
 	db.select().from(aenderung).where(eq(aenderung.mitgliedId, mitgliedId));
 
 describe('Rollen', () => {
-	test('A-ROLLE-01, A-ROLLE-03, RR-01, FR-03: MyTCO-Admin vergibt und entzieht Rollen einzeln, Verlauf je Rolle', async () => {
+	test('A-ROLLE-01, A-ROLLE-03, RR-01, FR-03: App-Admin vergibt und entzieht Rollen einzeln, Verlauf je Rolle', async () => {
 		await leereRollen();
 		const admin = await legeMitgliedAn(db, { rollen: ['mytco'] });
 		const ziel = await legeMitgliedAn(db);
@@ -79,7 +79,7 @@ describe('Rollen', () => {
 		expect(await entziehRolle(db, u, 2_000_000_000, 'mitglieder', jetzt)).toBe('nicht-gefunden');
 	});
 
-	test('RR-03: der letzte MyTCO-Admin kann mytco nicht abgeben', async () => {
+	test('RR-03: der letzte App-Admin kann mytco nicht abgeben', async () => {
 		await leereRollen();
 		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
 		const urheber = { art: 'admin', mitgliedId: admin.mitgliedId } as const;
@@ -100,7 +100,7 @@ describe('Rollen', () => {
 		expect(await ladeRollen(db, einziger.kontoId)).toEqual([]);
 	});
 
-	test('RR-03: mit einem zweiten MyTCO-Admin darf die Rolle entzogen werden', async () => {
+	test('RR-03: mit einem zweiten App-Admin darf die Rolle entzogen werden', async () => {
 		await leereRollen();
 		const a = await legeMitgliedAn(db, { rollen: ['mytco'] });
 		const b = await legeMitgliedAn(db, { rollen: ['mytco'] });
@@ -110,7 +110,7 @@ describe('Rollen', () => {
 		expect(await istMytcoAdmin(db, b.kontoId)).toBe(true);
 	});
 
-	test('RR-03: zwei MyTCO-Admins entziehen sich gleichzeitig die Rolle — einer bleibt', async () => {
+	test('RR-03: zwei App-Admins entziehen sich gleichzeitig die Rolle — einer bleibt', async () => {
 		for (let lauf = 0; lauf < 5; lauf++) {
 			await leereRollen();
 			const a = await legeMitgliedAn(db, { rollen: ['mytco'] });
@@ -125,13 +125,13 @@ describe('Rollen', () => {
 		}
 	});
 
-	test('RR-08: ein gesperrter zweiter MyTCO-Admin zählt nicht', async () => {
+	test('RR-08: ein gesperrter zweiter App-Admin zählt nicht', async () => {
 		await leereRollen();
 		const gesperrt = await legeMitgliedAn(db, { rollen: ['mytco'], gesperrt: true });
 		const ausgetreten = await legeMitgliedAn(db, { rollen: ['mytco'], status: 'ausgetreten' });
 		expect(await istMytcoAdmin(db, gesperrt.kontoId)).toBe(false);
 		expect(await istMytcoAdmin(db, ausgetreten.kontoId)).toBe(false);
-		// Ein gesperrter oder ausgetretener MyTCO-Admin ist kein Ersatz: der aktive bleibt der letzte.
+		// Ein gesperrter oder ausgetretener App-Admin ist kein Ersatz: der aktive bleibt der letzte.
 		const aktiv = await legeMitgliedAn(db, { rollen: ['mytco'] });
 		expect(await entziehRolle(db, { art: 'automatisch' }, aktiv.mitgliedId, 'mytco', jetzt)).toBe(
 			'letzter-mytco'

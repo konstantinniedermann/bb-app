@@ -60,7 +60,7 @@ afterEach(() => {
 
 const start = new Date('2026-11-02T12:00:00Z');
 
-// Schreibende Schnittstellen, die der MyTCO-Admin benutzen darf: Rollen vergeben, die eigene
+// Schreibende Schnittstellen, die der App-Admin benutzen darf: Rollen vergeben, die eigene
 // Bestätigung der Verwaltung (SI-08) und die «Ansicht als …» seiner Sitzung.
 const ERLAUBT_FUER_MYTCO: readonly string[] = [
 	'postRolleVergeben',
@@ -91,7 +91,7 @@ function baue() {
 		jetzt: () => start,
 		push: vi.fn<NonNullable<MitteilungAdminDienste['push']>>(async () => 'ok'),
 		mailer: vi.fn<MitteilungAdminDienste['mailer']>(async () => {}),
-		adresse: 'https://mytco.example.org'
+		adresse: 'https://badibeach.example.org'
 	};
 	return { d, post };
 }
@@ -133,7 +133,7 @@ async function zeilen() {
 }
 
 describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
-	test('MyTCO-Admin: jede schreibende Schnittstelle ausser Rollen → 403 kein-recht', async () => {
+	test('App-Admin: jede schreibende Schnittstelle ausser Rollen → 403 kein-recht', async () => {
 		const s = baue();
 		// Zuerst angelegt: Mitglied und Anlass tragen dieselbe Nummer. So zielt jede
 		// Schnittstelle auf etwas Bestehendes, und ein Durchlassen fiele an den Zeilen auf.
@@ -185,7 +185,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 		expect(s.d.mailer).not.toHaveBeenCalled();
 	});
 
-	test('MyTCO-Admin: Rolle vergeben und entziehen bleibt erlaubt', async () => {
+	test('App-Admin: Rolle vergeben und entziehen bleibt erlaubt', async () => {
 		const s = baue();
 		const mytco = await bestaetigt(s, ['mytco']);
 		const ziel = await legeMitgliedAn(db());
@@ -223,7 +223,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 		expect(await ladeRollen(db(), ziel.kontoId)).toEqual(['mitglieder']);
 	});
 
-	test('MyTCO-Admin liest die Auskunft → 200', async () => {
+	test('App-Admin liest die Auskunft → 200', async () => {
 		const s = baue();
 		const mytco = await bestaetigt(s, ['mytco']);
 		const ziel = await legeMitgliedAn(db());
@@ -235,7 +235,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 		expect(((await r.json()) as { status: string }).status).toBe('aktiv');
 	});
 
-	test('MyTCO-Admin liest Mitglieder, Verlauf, Anlässe, Mitteilungen → 200', async () => {
+	test('App-Admin liest Mitglieder, Verlauf, Anlässe, Mitteilungen → 200', async () => {
 		const s = baue();
 		const mytco = await bestaetigt(s, ['mytco']);
 		const ziel = await legeMitgliedAn(db(), { nachname: 'Lesbar' });

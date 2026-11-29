@@ -85,7 +85,7 @@ export const erfasseWiedereintritt = zugangWieder('wiedereintritt');
 export const loescheMitglied = mitgliedschaft('loeschen');
 export const nimmLoeschungZurueck = zugangWieder('loeschen-rueckgaengig');
 
-/** DS-07: alles, was MyTCO zu dem Mitglied speichert. */
+/** DS-07: alles, was Badibeach zu dem Mitglied speichert. */
 export const ladeAuskunft = (id: number, holen: Holen = fetch) =>
 	lese<AuskunftAnsicht>(`${ADMIN}/mitglieder/${id}/auskunft`, holen);
 

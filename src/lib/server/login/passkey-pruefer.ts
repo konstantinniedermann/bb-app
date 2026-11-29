@@ -68,7 +68,7 @@ export function erstelleSimpleWebAuthnPruefer(): PasskeyPruefer {
 	return {
 		async optionenEinrichten({ ort, kontoKennung, name, anzeigename, vorhandene }) {
 			const optionen = await generateRegistrationOptions({
-				rpName: 'MyTCO',
+				rpName: 'Badibeach',
 				rpID: ort.rpId,
 				userName: name,
 				userDisplayName: anzeigename,

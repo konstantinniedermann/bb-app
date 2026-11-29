@@ -27,7 +27,7 @@
 </script>
 
 <svelte:head>
-	<title>Anmelden – MyTCO</title>
+	<title>Anmelden – Badibeach</title>
 </svelte:head>
 
 <h1>Anmelden</h1>

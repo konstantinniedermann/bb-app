@@ -18,7 +18,7 @@ export async function ladeRollen(db: DbOderTx, kontoId: number): Promise<Rolle[]
 	return zeilen.map((z) => z.rolle as Rolle);
 }
 
-// RR-08: Als MyTCO-Admin zählt nur ein Konto mit Rolle `mytco`, nicht gesperrt, Mitglied aktiv.
+// RR-08: Als App-Admin zählt nur ein Konto mit Rolle `mytco`, nicht gesperrt, Mitglied aktiv.
 function zaehlendeMytcoAdmins(db: DbOderTx, ausser?: number, nur?: number) {
 	return db
 		.select({ n: count() })
@@ -42,14 +42,14 @@ export async function istMytcoAdmin(db: DbOderTx, kontoId: number): Promise<bool
 }
 
 /**
- * RR-03: Ordnet alle Schritte, die die Zahl der MyTCO-Admins senken können, hintereinander.
+ * RR-03: Ordnet alle Schritte, die die Zahl der App-Admins senken können, hintereinander.
  * Immer als erste Sperre der Transaktion nehmen, vor jeder Zeilensperre (keine Verklemmung).
  */
 export async function sperreRollen(tx: DbOderTx): Promise<void> {
 	await tx.execute(sql`select pg_advisory_xact_lock(${SPERRE_ROLLEN})`);
 }
 
-/** RR-03: Das Konto ist ein zählender MyTCO-Admin, und es gibt keinen anderen. Unter `sperreRollen`. */
+/** RR-03: Das Konto ist ein zählender App-Admin, und es gibt keinen anderen. Unter `sperreRollen`. */
 export async function waereLetzterMytco(tx: DbOderTx, kontoId: number): Promise<boolean> {
 	if (!(await istMytcoAdmin(tx, kontoId))) return false;
 	const [andere] = await zaehlendeMytcoAdmins(tx, kontoId);
@@ -177,7 +177,7 @@ export async function vergibRolle(
 }
 
 /**
- * A-ROLLE-01, RR-03: Nimmt einem Mitglied eine Rolle; der letzte MyTCO-Admin behält `mytco`. Hat es
+ * A-ROLLE-01, RR-03: Nimmt einem Mitglied eine Rolle; der letzte App-Admin behält `mytco`. Hat es
  * die Rolle nicht mehr, ist der gewünschte Stand erreicht: `ok` ohne Verlaufseintrag.
  */
 export async function entziehRolle(
@@ -245,7 +245,7 @@ export async function setzeRollen(
 		const vergeben = neu.filter((r) => !alt.includes(r));
 		const entzogen = alt.filter((r) => !neu.includes(r));
 
-		// RR-03: Mindestens ein MyTCO-Admin bleibt; für die übrigen Rollen gilt keine Untergrenze.
+		// RR-03: Mindestens ein App-Admin bleibt; für die übrigen Rollen gilt keine Untergrenze.
 		if (entzogen.includes('mytco') && (await waereLetzterMytco(tx, kontoId))) {
 			return 'letzter-mytco';
 		}

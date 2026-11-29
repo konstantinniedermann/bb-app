@@ -38,7 +38,7 @@
 </script>
 
 <svelte:head>
-	<title>Verwaltung – MyTCO</title>
+	<title>Verwaltung – Badibeach</title>
 </svelte:head>
 
 <div class="verwaltung">
@@ -52,7 +52,7 @@
 					onclick={schliesstNurTastatur}
 					><img class="kopf-wappen" src={asset('wappen.svg')} alt="" /></a
 				>
-				MyTCO
+				Badibeach
 				<span class="kopf-zusatz">Verwaltung</span>
 				<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}
 					>{kopftitel}</span
@@ -83,7 +83,7 @@
 				>
 			{/if}
 			{#if data.darfLesen.rollen}
-				<div class="seitenleiste-bereich">MyTCO</div>
+				<div class="seitenleiste-bereich">Badibeach</div>
 				<a href={resolve('/verwaltung/rollen')} aria-current={aktuell('/verwaltung/rollen')}
 					>Rollen</a
 				>

@@ -60,7 +60,7 @@ describe('Einstellungen im Detail (Hilfe bei Problemen)', () => {
 			kennung: `GEHEIM-PASSKEY-${randomUUID()}`,
 			kontoId: m.kontoId,
 			oeffentlicherSchluessel: 'GEHEIM-SCHLUESSEL',
-			rpId: 'mytco.example.org',
+			rpId: 'badibeach.example.org',
 			geraet: 'iPhone',
 			eingerichtetAm: new Date('2026-05-01T10:00:00Z'),
 			zuletztBenutzt: new Date('2026-10-02T09:00:00Z')

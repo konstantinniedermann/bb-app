@@ -94,7 +94,7 @@ export async function sendeMail(mailer: Mailer, an: string, betreff: string, tex
 
 /**
  * `push: null`: kein VAPID, jeder zählt als ohne Push (keine Ersatz-Mail). `adresse`: Adresse von
- * MyTCO für den Link in der Fusszeile. `link`: volle Adresse der Seite, für Push und Mail.
+ * Badibeach für den Link in der Fusszeile. `link`: volle Adresse der Seite, für Push und Mail.
  */
 export async function versende(
 	d: { push: PushSender | null; mailer: Mailer; db: Db; adresse: string },

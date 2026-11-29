@@ -36,7 +36,7 @@
 </script>
 
 <svelte:head>
-	<title>Mitglied anlegen – MyTCO</title>
+	<title>Mitglied anlegen – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf

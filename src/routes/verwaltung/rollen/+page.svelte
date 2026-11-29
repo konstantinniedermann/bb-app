@@ -36,7 +36,7 @@
 		vergeben?.oeffne();
 	}
 
-	// A-ROLLE-01, RR-03: Entziehen mit Rückfrage; beim eigenen MyTCO-Admin mit Folge.
+	// A-ROLLE-01, RR-03: Entziehen mit Rückfrage; beim eigenen App-Admin mit Folge.
 	let entziehen = $state<Dialog>();
 	let ziel = $state<(Inhaber & { rolle: Rolle }) | null>(null);
 	const eigenerMytco = $derived(
@@ -60,16 +60,14 @@
 </script>
 
 <svelte:head>
-	<title>Rollen – MyTCO</title>
+	<title>Rollen – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf>
 	<h1>Rollen</h1>
 </Seitenkopf>
 <Seiteninfo>
-	<p>
-		Wer welche Rolle hat. Hier werden Rollen vergeben und entzogen; ein MyTCO-Admin bleibt immer.
-	</p>
+	<p>Wer welche Rolle hat. Hier werden Rollen vergeben und entzogen; ein App-Admin bleibt immer.</p>
 </Seiteninfo>
 <p class="leise" role="status">{rueckmeldung}</p>
 

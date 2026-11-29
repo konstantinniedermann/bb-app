@@ -1,4 +1,4 @@
-// Service Worker von MyTCO (FR-40): zeigt Pushes an und öffnet beim Tipp die Seite dazu.
+// Service Worker von Badibeach (FR-40): zeigt Pushes an und öffnet beim Tipp die Seite dazu.
 // Bewusst nur `push` und `notificationclick`: kein `fetch`-Handler, kein Cache, kein Vorladen.
 // Die App bleibt so immer auf dem Stand des Servers. SvelteKit bündelt und registriert ihn.
 import { self } from '$app/service-worker';

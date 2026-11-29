@@ -18,7 +18,7 @@
 </script>
 
 <svelte:head>
-	<title>Mitteilungen – MyTCO</title>
+	<title>Mitteilungen – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf>

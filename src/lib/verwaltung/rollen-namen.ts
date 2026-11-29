@@ -2,7 +2,7 @@
 import type { AnsichtRolle, Rolle } from '../server/admin/rollen.ts';
 
 export const ROLLEN_NAME: Record<Rolle, string> = {
-	mytco: 'MyTCO-Admin',
+	mytco: 'App-Admin',
 	mitglieder: 'Mitglieder-Admin'
 };
 

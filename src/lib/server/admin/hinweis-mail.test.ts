@@ -8,9 +8,9 @@ afterEach(() => fehler.mockClear());
 describe('baueEmailHinweisMail', () => {
 	test('SI-09: Hinweis nennt keine Adressen und den Kontakt', () => {
 		expect(baueEmailHinweisMail('kontakt@example.org')).toEqual({
-			betreff: 'Deine E-Mail-Adresse in MyTCO wurde geändert',
+			betreff: 'Deine E-Mail-Adresse in Badibeach wurde geändert',
 			text: [
-				'Die Verwaltung von MyTCO hat die E-Mail-Adresse deines Kontos geändert. Mails von MyTCO gehen ab jetzt an die neue Adresse, auch der Code zum Anmelden.',
+				'Die Verwaltung von Badibeach hat die E-Mail-Adresse deines Kontos geändert. Mails von Badibeach gehen ab jetzt an die neue Adresse, auch der Code zum Anmelden.',
 				'',
 				'Hast du diese Änderung nicht verlangt? Dann melde dich bitte bei kontakt@example.org.'
 			].join('\n')
@@ -31,7 +31,7 @@ describe('erstelleHinweis', () => {
 		await hinweis('alt@example.org');
 		expect(post).toHaveLength(1);
 		expect(post[0].an).toBe('alt@example.org');
-		expect(post[0].betreff).toBe('Deine E-Mail-Adresse in MyTCO wurde geändert');
+		expect(post[0].betreff).toBe('Deine E-Mail-Adresse in Badibeach wurde geändert');
 	});
 
 	test('SI-09, SI-05: ein werfender Mailer wirft nicht und erzeugt genau eine feste Logzeile', async () => {

@@ -8,8 +8,8 @@ import { PRUEFKONTEN } from '../../scripts/pruefkonten.ts';
 import { codeMails, holeTestMailCode } from '../../scripts/test-pruefung-mail.ts';
 
 const [PAUL, PIA] = PRUEFKONTEN;
-const VERSION = process.env.MYTCO_TEST_ERWARTET_VERSION!;
-const DEV = process.env.MYTCO_TEST_ERWARTET_DEV!;
+const VERSION = process.env.BB_TEST_ERWARTET_VERSION!;
+const DEV = process.env.BB_TEST_ERWARTET_DEV!;
 
 /** Login mit Code per E-Mail. */
 async function meldeMitMailAn(page: Page, konto: { vorname: string; email: string }) {

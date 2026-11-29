@@ -102,7 +102,7 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 	await seite.getByLabel('Ich komme nicht').check();
 	// Wie in der Datenschutzerklärung: wer die Bemerkung sieht, in Worten für Mitglieder.
 	await expect(
-		seite.getByText('Die Bemerkung sehen nur du, die Mitgliederverwaltung und wer MyTCO')
+		seite.getByText('Die Bemerkung sehen nur du, die Mitgliederverwaltung und wer Badibeach')
 	).toBeVisible();
 	await seite.getByLabel('Bemerkung (freiwillig)').fill('Bin in den Ferien.');
 	await pruefeBildschirm(seite, info, 'anlass-abmelden');

@@ -101,7 +101,7 @@ const istEigenes = (urheber: Urheber, id: number) =>
 
 /**
  * FR-04: Austritt ab sofort, nur aus `aktiv`. RR-10: nicht der eigene. RR-03: nicht für den
- * letzten MyTCO-Admin.
+ * letzten App-Admin.
  */
 export function erfasseAustritt(
 	db: Db,
@@ -145,7 +145,7 @@ export function erfasseWiedereintritt(
 
 /**
  * «Mitglied löschen»: aus `aktiv` oder `ausgetreten` zum Löschen vormerken (Bedenkzeit).
- * RR-10: nicht sich selbst. RR-03: nicht den letzten MyTCO-Admin.
+ * RR-10: nicht sich selbst. RR-03: nicht den letzten App-Admin.
  */
 export function merkeZumLoeschenVor(
 	db: Db,

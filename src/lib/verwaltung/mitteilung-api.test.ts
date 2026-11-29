@@ -136,12 +136,12 @@ describe('Mitteilungen in der Verwaltung: Texte', () => {
 
 	it('Spec A7, B13: Auswahl an eine Rolle mit ihrem Namen', () => {
 		expect(auswahlText('alle')).toBe('Alle aktiven Mitglieder');
-		expect(auswahlText('rolle-mytco')).toBe('Alle mit Rolle MyTCO-Admin');
+		expect(auswahlText('rolle-mytco')).toBe('Alle mit Rolle App-Admin');
 		expect(auswahlText('rolle-mitglieder')).toBe('Alle mit Rolle Mitglieder-Admin');
 		expect(auswahlText('kommt')).toBe('Kommen');
 		expect(VEREIN_AUSWAHLEN.map((a) => VEREIN_NAMEN[a])).toEqual([
 			'Alle aktiven Mitglieder',
-			'Alle mit Rolle MyTCO-Admin',
+			'Alle mit Rolle App-Admin',
 			'Alle mit Rolle Mitglieder-Admin'
 		]);
 	});

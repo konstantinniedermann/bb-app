@@ -4,9 +4,9 @@ import type { Mailer } from '../login/dienst.ts';
 // SI-09: Text vom Projektleiter festgelegt (06.11.2026); nennt weder die alte noch die neue Adresse.
 export function baueEmailHinweisMail(kontakt: string): { betreff: string; text: string } {
 	return {
-		betreff: 'Deine E-Mail-Adresse in MyTCO wurde geändert',
+		betreff: 'Deine E-Mail-Adresse in Badibeach wurde geändert',
 		text: [
-			'Die Verwaltung von MyTCO hat die E-Mail-Adresse deines Kontos geändert. Mails von MyTCO gehen ab jetzt an die neue Adresse, auch der Code zum Anmelden.',
+			'Die Verwaltung von Badibeach hat die E-Mail-Adresse deines Kontos geändert. Mails von Badibeach gehen ab jetzt an die neue Adresse, auch der Code zum Anmelden.',
 			'',
 			`Hast du diese Änderung nicht verlangt? Dann melde dich bitte bei ${kontakt}.`
 		].join('\n')

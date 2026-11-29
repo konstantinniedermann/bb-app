@@ -144,7 +144,7 @@ test('A-MITGLIED-07: Vorlage herunterladen, Datei aus Excel ohne UTF-8 wird abge
 	expect(ohneScreenshotStil(fehler)).toEqual([]);
 });
 
-test('RR-07: MyTCO-Admin sieht die Seite ohne Dateiwahl', async ({ page }, info) => {
+test('RR-07: App-Admin sieht die Seite ohne Dateiwahl', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	await meldeAdminAn(page, true);
 	await oeffneEinlesen(page);

@@ -71,7 +71,7 @@ describe('Tipp auf den Push (FR-40)', () => {
 		};
 	}
 
-	test('FR-40: offenes Fenster von MyTCO navigiert zum Ziel und bekommt den Fokus', async () => {
+	test('FR-40: offenes Fenster von Badibeach navigiert zum Ziel und bekommt den Fokus', async () => {
 		const h = clients([
 			{ url: 'https://anders.example.org/', navigiert: 'ja' },
 			{ url: `${URSPRUNG}/profil`, navigiert: 'ja' }

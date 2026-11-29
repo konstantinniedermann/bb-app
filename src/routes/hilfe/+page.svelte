@@ -19,7 +19,7 @@
 </script>
 
 <svelte:head>
-	<title>Hilfe – MyTCO</title>
+	<title>Hilfe – Badibeach</title>
 </svelte:head>
 
 {#snippet iphone()}
@@ -57,7 +57,7 @@
 	<summary class="klappe-titel">Neuer Code per E-Mail</summary>
 	<p>Für dich, wenn du ausgeloggt bist oder ein neues Handy hast.</p>
 	<ol>
-		<li>Öffne MyTCO und tippe auf «Code per E-Mail anfordern».</li>
+		<li>Öffne Badibeach und tippe auf «Code per E-Mail anfordern».</li>
 		<li>Gib die E-Mail-Adresse ein, die der Verein von dir hat.</li>
 		<li>Tippe den Code aus der Mail ein. Er gilt 15 Minuten.</li>
 	</ol>

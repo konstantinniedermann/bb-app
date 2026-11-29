@@ -50,10 +50,10 @@ export function baueKalender(a: KalenderAnlass, jetzt: Date): string {
 	const zeilen = [
 		'BEGIN:VCALENDAR',
 		'VERSION:2.0',
-		'PRODID:-//MyTCO//Anlass//DE',
+		'PRODID:-//Badibeach//Anlass//DE',
 		'METHOD:PUBLISH',
 		'BEGIN:VEVENT',
-		`UID:${a.kennung}@mytco`,
+		`UID:${a.kennung}@badibeach`,
 		`DTSTAMP:${zeit(jetzt)}`,
 		`DTSTART:${zeit(a.beginn)}`,
 		`DTEND:${zeit(new Date(a.beginn.getTime() + DAUER_MS))}`,

@@ -3,13 +3,13 @@ import { defineConfig, devices } from '@playwright/test';
 // Prüflauf gegen den echten Test-Server, nur über `make test-pruefung` (scripts/test-pruefung.ts):
 // Er holt den Zugang per SSH und reicht ihn als Umgebungsvariable herein. Entspricht TESTSERVER in
 // scripts/pruefungen/testmuster.ts; nie Teil von make check, E2E oder CI.
-const url = process.env.MYTCO_TEST_URL ?? '';
-const zugang = process.env.MYTCO_TEST_ZUGANG ?? '';
+const url = process.env.BB_TEST_URL ?? '';
+const zugang = process.env.BB_TEST_ZUGANG ?? '';
 if (
 	!url.startsWith('https://') ||
 	zugang === '' ||
-	!process.env.MYTCO_TEST_ERWARTET_VERSION ||
-	!process.env.MYTCO_TEST_ERWARTET_DEV
+	!process.env.BB_TEST_ERWARTET_VERSION ||
+	!process.env.BB_TEST_ERWARTET_DEV
 ) {
 	throw new Error('Prüflauf nur über make test-pruefung starten.');
 }

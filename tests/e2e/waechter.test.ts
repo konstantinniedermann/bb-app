@@ -71,7 +71,7 @@ async function istAuf(page: Page, ziel: Ziel, von: string) {
 	} else if (ziel === 'willkommen') {
 		await expect(page, nachricht).toHaveURL(/\/willkommen$/);
 		await expect(
-			page.getByRole('heading', { level: 1, name: 'Willkommen bei MyTCO' }),
+			page.getByRole('heading', { level: 1, name: 'Willkommen bei Badibeach' }),
 			nachricht
 		).toBeVisible();
 	} else if (ziel === 'bestaetigen') {
@@ -342,7 +342,7 @@ test.describe('mit Konto (Teil 2)', () => {
 // der Seite (keine Fehlerseite), und die Mitgliederliste fragt beim Öffnen genau einmal. Die
 // Verwaltung ist direkt in der Datenbank bestätigt; kein Fall fordert einen Mail-Code an.
 test.describe('Listen der Verwaltung (Teil 4)', () => {
-	/** Admin (MyTCO und Mitglieder) mit bestätigter Verwaltung; liest alle Bereiche. */
+	/** Admin (Badibeach und Mitglieder) mit bestätigter Verwaltung; liest alle Bereiche. */
 	async function meldeAdminAn(page: Page, vorname: string) {
 		const admin = await legeAdminAn(vorname);
 		await meldeAn(page, admin);

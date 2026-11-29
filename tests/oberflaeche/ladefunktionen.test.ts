@@ -314,7 +314,7 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 
 	test('/profil/email ohne Sitzung zum Login, auch wenn ein Mail-Code wartet (Fall A)', async () => {
 		const speicher = new Map([
-			['mytco-mailanfrage', JSON.stringify({ email: 'wartet@example.org', zeit: Date.now() })]
+			['badibeach-mailanfrage', JSON.stringify({ email: 'wartet@example.org', zeit: Date.now() })]
 		]);
 		vi.stubGlobal('localStorage', {
 			getItem: (k: string) => speicher.get(k) ?? null,

@@ -56,7 +56,7 @@ export function vorlagenAnlass(a: {
 		{
 			art: 'neu',
 			titel: titel('Neuer Anlass: '),
-			text: text('Neu in MyTCO: ', ` am ${beginn}. Melde dich an.`)
+			text: text('Neu in Badibeach: ', ` am ${beginn}. Melde dich an.`)
 		}
 	];
 }

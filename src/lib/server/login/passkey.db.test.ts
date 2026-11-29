@@ -21,7 +21,7 @@ afterAll(async () => {
 
 const start = new Date('2026-11-02T12:00:00Z');
 const MINUTE = 60_000;
-const ORT: Ort = { rpId: 'mytco.example.org', herkunft: 'https://mytco.example.org' };
+const ORT: Ort = { rpId: 'badibeach.example.org', herkunft: 'https://badibeach.example.org' };
 const ANDERER_ORT: Ort = { rpId: 'test.example.org', herkunft: 'https://test.example.org' };
 
 function baue() {

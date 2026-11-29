@@ -8,10 +8,10 @@
 // Ablauf (ein Ordner, ein Build nach dem anderen, nie zwei Builds gleichzeitig; gleiches `node_modules`):
 //   1. Stand vorher bauen:  npm run build
 //   2. CSS wegkopieren (der nächste Build leert `.svelte-kit/output/`), ausserhalb des Repos:
-//        rm -rf /tmp/mytco-css/vorher && mkdir -p /tmp/mytco-css/vorher
-//        cp .svelte-kit/output/client/_app/immutable/assets/*.css /tmp/mytco-css/vorher/
-//   3. Änderung machen, nachher bauen, ebenso nach /tmp/mytco-css/nachher kopieren.
-//   4. Vergleichen:  make css-vergleich VORHER=/tmp/mytco-css/vorher NACHHER=/tmp/mytco-css/nachher
+//        rm -rf /tmp/badibeach-css/vorher && mkdir -p /tmp/badibeach-css/vorher
+//        cp .svelte-kit/output/client/_app/immutable/assets/*.css /tmp/badibeach-css/vorher/
+//   3. Änderung machen, nachher bauen, ebenso nach /tmp/badibeach-css/nachher kopieren.
+//   4. Vergleichen:  make css-vergleich VORHER=/tmp/badibeach-css/vorher NACHHER=/tmp/badibeach-css/nachher
 // Verglichen werden je `*.css` Name und Inhalt (als Bytes); `.br` und `.gz` zählen nicht. Nur die oberste
 // Ebene der Ordner zählt: Liegt eine CSS-Datei in einem Unterordner, bricht das Skript ab (Exit 2).
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';

@@ -10,9 +10,9 @@ const TTL_SEKUNDEN = 24 * 60 * 60;
 const TIMEOUT_MS = 10_000;
 
 /**
- * Kontakt für den Push-Dienst (VAPID `subject`): die Adresse von MyTCO, wenn sie `https:` ist,
- * sonst `mailto:` mit der nackten Adresse des Mail-Absenders (`MyTCO <a@b>` → `mailto:a@b`).
- * `web-push` lehnt `http:` ab, und lokal läuft MyTCO unter `http://localhost`.
+ * Kontakt für den Push-Dienst (VAPID `subject`): die Adresse von Badibeach, wenn sie `https:` ist,
+ * sonst `mailto:` mit der nackten Adresse des Mail-Absenders (`Badibeach <a@b>` → `mailto:a@b`).
+ * `web-push` lehnt `http:` ab, und lokal läuft Badibeach unter `http://localhost`.
  */
 export function kontaktFuerPush(adresse: string, mailAbsender: string): string {
 	if (adresse.startsWith('https:')) return adresse;

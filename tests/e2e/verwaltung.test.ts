@@ -167,7 +167,7 @@ test('SI-07: Alle Sitzungen beenden meldet das Mitglied auf seinem Gerät ab', a
 		extraHTTPHeaders: { 'x-forwarded-proto': 'http' }
 	});
 	const seite = await geraet.newPage();
-	// Das Mitglied nutzt MyTCO vom Symbol aus; im Handy-Browser käme die Einstiegsseite (A-HILFE-02).
+	// Das Mitglied nutzt Badibeach vom Symbol aus; im Handy-Browser käme die Einstiegsseite (A-HILFE-02).
 	await startetVomSymbol(seite);
 	// Konsolenmeldungen prüft nur die Admin-Seite: WebKit meldet im zweiten Kontext eine CSP-Meldung
 	// zu einem eigenen Stylesheet des Browsers.
@@ -202,10 +202,10 @@ test('RR-07: Mitglied ohne Rolle sieht keine Kachel und landet bei /verwaltung a
 	expect(fehler).toEqual([]);
 });
 
-test('RR-03: der letzte MyTCO-Admin sieht die Meldung beim Entzug seiner Rolle', async ({
+test('RR-03: der letzte App-Admin sieht die Meldung beim Entzug seiner Rolle', async ({
 	page
 }, info) => {
-	// In der gemeinsamen Testdatenbank gibt es weitere MyTCO-Admins; die Antwort des Servers ist hier
+	// In der gemeinsamen Testdatenbank gibt es weitere App-Admins; die Antwort des Servers ist hier
 	// gestellt. Die Regel selbst prüfen die Datenbanktests (schnittstellen-letzter-admin).
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
@@ -215,14 +215,14 @@ test('RR-03: der letzte MyTCO-Admin sieht die Meldung beim Entzug seiner Rolle',
 		route.fulfill({ status: 409, json: { fehler: 'letzter-mytco' } satisfies Fehlerkoerper })
 	);
 	await seitenleiste(page).getByRole('link', { name: 'Rollen' }).click();
-	await page.locator('summary', { hasText: 'MyTCO-Admin' }).click();
+	await page.locator('summary', { hasText: 'App-Admin' }).click();
 	const eigener = page
-		.getByRole('list', { name: 'MyTCO-Admin' })
+		.getByRole('list', { name: 'App-Admin' })
 		.getByRole('listitem')
 		.filter({ hasText: `${nachname}, Emil` });
 	await eigener.getByRole('button', { name: 'Entziehen' }).click();
 	// Wer sich selbst die Rolle entzieht, wird vorher gefragt; «Abbrechen» schickt nichts.
-	const rueckfrage = page.getByRole('dialog', { name: 'Rolle MyTCO-Admin entziehen?' });
+	const rueckfrage = page.getByRole('dialog', { name: 'Rolle App-Admin entziehen?' });
 	await expect(
 		rueckfrage.getByText(
 			'Du kannst danach keine Rollen mehr vergeben und siehst diese Seite nicht mehr.'
@@ -234,36 +234,35 @@ test('RR-03: der letzte MyTCO-Admin sieht die Meldung beim Entzug seiner Rolle',
 	await expect(rueckfrage).toBeHidden();
 	await eigener.getByRole('button', { name: 'Entziehen' }).click();
 	await rueckfrage.getByRole('button', { name: 'Entziehen' }).click();
-	const meldung =
-		'Du bist der letzte MyTCO-Admin. Gib zuerst jemand anderem die Rolle MyTCO-Admin.';
+	const meldung = 'Du bist der letzte App-Admin. Gib zuerst jemand anderem die Rolle App-Admin.';
 	await expect(rueckfrage.getByText(meldung)).toBeVisible();
 	await pruefeBildschirm(page, info, 'verwaltung-letzter-admin');
 	expect(fehler).toEqual([]);
 });
 
-test('#96: MyTCO-Admin entzieht sich die Rolle und landet auf seiner übrigen Verwaltung', async ({
+test('#96: App-Admin entzieht sich die Rolle und landet auf seiner übrigen Verwaltung', async ({
 	page
 }) => {
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
-	// Ein zweiter MyTCO-Admin, damit der Entzug nicht am letzten scheitert (RR-03).
+	// Ein zweiter App-Admin, damit der Entzug nicht am letzten scheitert (RR-03).
 	await legeRollenkontoAn('Zora', ['mytco']);
 	const admin = await legeRollenkontoAn('Ivo', ['mytco', 'mitglieder'], nachname);
 	await oeffneVerwaltung(page, admin);
 	await seitenleiste(page).getByRole('link', { name: 'Rollen' }).click();
-	await page.locator('summary', { hasText: 'MyTCO-Admin' }).click();
+	await page.locator('summary', { hasText: 'App-Admin' }).click();
 	await page
-		.getByRole('list', { name: 'MyTCO-Admin' })
+		.getByRole('list', { name: 'App-Admin' })
 		.getByRole('listitem')
 		.filter({ hasText: `${nachname}, Ivo` })
 		.getByRole('button', { name: 'Entziehen' })
 		.click();
-	const rueckfrage = page.getByRole('dialog', { name: 'Rolle MyTCO-Admin entziehen?' });
+	const rueckfrage = page.getByRole('dialog', { name: 'Rolle App-Admin entziehen?' });
 	// Erst bestätigen, wenn die Rückfrage wirklich den eigenen Namen nennt (gemeinsame Datenbank).
 	await expect(rueckfrage.getByText(`${nachname}, Ivo`)).toBeVisible();
 	await expect(rueckfrage.getByText('siehst diese Seite nicht mehr')).toBeVisible();
 	await rueckfrage.getByRole('button', { name: 'Entziehen' }).click();
-	// Ohne MyTCO-Admin gibt es die Seite «Rollen» nicht mehr: weiter zur Mitgliederverwaltung.
+	// Ohne App-Admin gibt es die Seite «Rollen» nicht mehr: weiter zur Mitgliederverwaltung.
 	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
 	await expect(seitenleiste(page).getByRole('link', { name: 'Rollen' })).toHaveCount(0);
 	expect(fehler).toEqual([]);
@@ -335,7 +334,7 @@ test('A-MITGLIED-02: zwei Admins am selben Mitglied – die zweite Änderung üb
 	await page.goto('/verwaltung/mitglieder/2147483000');
 	await expect(page.getByRole('heading', { level: 1, name: 'Nicht gefunden' })).toBeVisible();
 	await expect(page.getByText('Dieses Mitglied gibt es nicht.')).toBeVisible();
-	await expect(page.getByRole('banner')).toContainText('MyTCO');
+	await expect(page.getByRole('banner')).toContainText('Badibeach');
 	await pruefeBildschirm(page, info, 'fehlerseite-verwaltung-404');
 	await page.getByRole('link', { name: '‹ Zur Verwaltung' }).click();
 	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
@@ -418,7 +417,7 @@ test('UI-06: Verwaltung nicht erreichbar – Fehlerseite mit Rahmen, Meldung in 
 		page.getByRole('heading', { level: 1, name: 'Gerade nicht erreichbar' })
 	).toBeVisible();
 	await expect(page.getByText('Die Verwaltung lässt sich gerade nicht öffnen.')).toBeVisible();
-	await expect(page.getByRole('banner')).toContainText('MyTCO');
+	await expect(page.getByRole('banner')).toContainText('Badibeach');
 	await expect(page.getByRole('main')).toHaveCount(1);
 	await pruefeBildschirm(page, info, 'fehlerseite-verwaltung-503');
 
@@ -457,7 +456,7 @@ function postAusDerSeite(page: Page, pfad: string, inhalt: object): Promise<numb
 	);
 }
 
-test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als Mitglieder-Admin, kann nicht absenden, beendet die Ansicht', async ({
+test('A-ROLLE-01, RR-07: App-Admin vergibt eine Rolle, schaut als Mitglieder-Admin, kann nicht absenden, beendet die Ansicht', async ({
 	page
 }, info) => {
 	test.setTimeout(90_000);
@@ -468,7 +467,7 @@ test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als Mitglieder-A
 	await legeKontoAn('Selma', nachname);
 	await oeffneVerwaltung(page, mytco);
 
-	// Regel 7: Der MyTCO-Admin sieht alle Bereiche und dazu die Rollen.
+	// Regel 7: Der App-Admin sieht alle Bereiche und dazu die Rollen.
 	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toBeVisible();
 	await expect(seitenleiste(page).getByRole('link', { name: 'Rollen' })).toBeVisible();
 
@@ -609,7 +608,7 @@ test('RR-07: Ansicht als Mitglied – auch in der App fehlt jede Taste zum Speic
 	expect(fehler).toEqual([]);
 });
 
-test('RR-07, Regel 3: MyTCO-Admin sieht Mitglied nur lesend (fieldset disabled, Hinweis Nur ansehen)', async ({
+test('RR-07, Regel 3: App-Admin sieht Mitglied nur lesend (fieldset disabled, Hinweis Nur ansehen)', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);

@@ -37,7 +37,7 @@ export function ereignis(opt: Optionen = {}): Ereignis &
 		body: ['GET', 'HEAD'].includes(opt.method ?? 'POST') ? undefined : body
 	});
 	const cookies = {
-		get: (name: string) => (name === 'mytco_sitzung' ? opt.cookie : undefined),
+		get: (name: string) => (name === 'badibeach_sitzung' ? opt.cookie : undefined),
 		getAll: () => [],
 		set: (name: string, wert: string, o: object) => {
 			gesetzt.set(name, { wert, opt: o });

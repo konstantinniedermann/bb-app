@@ -10,7 +10,7 @@ Hinweis nur für die Doku.
 
 ---
 
-## Datenschutz in MyTCO
+## Datenschutz in Badibeach
 
 Stand: [Datum]
 
@@ -27,7 +27,7 @@ Schluss.
 describe('Datenschutzerklärung aus der Doku (DS-09)', () => {
 	it('nimmt nur den Teil nach der Trennlinie', () => {
 		const e = leseErklaerung(BEISPIEL);
-		expect(e.titel).toBe('Datenschutz in MyTCO');
+		expect(e.titel).toBe('Datenschutz in Badibeach');
 		expect(JSON.stringify(e)).not.toContain('Hinweis nur für die Doku');
 	});
 
@@ -57,7 +57,7 @@ describe('Datenschutzerklärung aus der Doku (DS-09)', () => {
 
 	it('liest die echte Erklärung ohne Markdown-Reste', () => {
 		const e = leseErklaerung(roh);
-		expect(e.titel).toBe('Datenschutz in MyTCO');
+		expect(e.titel).toBe('Datenschutz in Badibeach');
 		const text = JSON.stringify(e);
 		expect(text).toContain('Kein Tracking:');
 		// JSON schreibt einen Zeilenumbruch als \n.

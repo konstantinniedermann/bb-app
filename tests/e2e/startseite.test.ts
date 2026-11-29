@@ -22,10 +22,10 @@ test('Startseite ohne Sitzung leitet vom Symbol aus auf die Login-Seite; Version
 	expect(fehler).toEqual([]); // fängt u. a. CSP-Verletzungen
 });
 
-test('Kopfleiste mit Wappen und MyTCO', async ({ page }) => {
+test('Kopfleiste mit Wappen und Badibeach', async ({ page }) => {
 	await oeffneLoginSeite(page);
 	const kopf = page.getByRole('banner');
-	await expect(kopf).toContainText('MyTCO');
+	await expect(kopf).toContainText('Badibeach');
 	// Wappen ist Schmuck neben dem Namen: leerer Alternativtext
 	const wappen = kopf.locator('img');
 	await expect(wappen).toHaveAttribute('alt', '');
@@ -46,12 +46,15 @@ test('App-Symbole sind gültige Bilder', async ({ request }) => {
 	}
 });
 
-test('Manifest ist gültig und macht MyTCO zur eigenständigen App', async ({ page, request }) => {
+test('Manifest ist gültig und macht Badibeach zur eigenständigen App', async ({
+	page,
+	request
+}) => {
 	const res = await request.get('/manifest.webmanifest');
 	expect(res.status()).toBe(200);
 	const manifest = JSON.parse(await res.text());
 	expect(manifest).toMatchObject({
-		name: 'MyTCO',
+		name: 'Badibeach',
 		display: 'standalone',
 		start_url: '/',
 		scope: '/'

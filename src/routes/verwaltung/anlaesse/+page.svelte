@@ -14,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>Anlässe – MyTCO</title>
+	<title>Anlässe – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf>

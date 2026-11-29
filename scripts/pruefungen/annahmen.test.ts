@@ -7,7 +7,7 @@ const ABKLAERUNGEN = `# Abklärungen
 
 | ID | Frage | An wen | Wozu |
 |----|-------|--------|------|
-| K-10 | Darf MyTCO unter my.tcolten.ch laufen? | Website-Betreuer | #32 |
+| K-10 | Darf Badibeach unter badibeach.example.org laufen? | Website-Betreuer | #32 |
 | K-11 | Mailversand? | Hoster | #29 |
 | K-25 | Kategorien? | CM | Fachmodell |
 

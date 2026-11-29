@@ -214,7 +214,7 @@ describe('ladePasskeys', () => {
 
 describe('entfernePasskey', () => {
 	function umgebung(pkc: unknown) {
-		vi.stubGlobal('location', { hostname: 'mytco.example.org' });
+		vi.stubGlobal('location', { hostname: 'badibeach.example.org' });
 		vi.stubGlobal('PublicKeyCredential', pkc);
 	}
 
@@ -239,7 +239,7 @@ describe('entfernePasskey', () => {
 		const signal = vi.fn(async () => {});
 		umgebung({ signalUnknownCredential: signal });
 		expect(await entfernePasskey('k1', fakeHolen(leer(204)).holen)).toBe('ok');
-		expect(signal).toHaveBeenCalledWith({ rpId: 'mytco.example.org', credentialId: 'k1' });
+		expect(signal).toHaveBeenCalledWith({ rpId: 'badibeach.example.org', credentialId: 'k1' });
 	});
 
 	it('A-LOGIN-07: fehlendes oder fehlschlagendes Signal wirft nie', async () => {
@@ -272,7 +272,7 @@ describe('Passkey: Ränder der Deutung', () => {
 
 	it('entfernen: nur genau 204 ist ok; 200 ist fehler, kein Signal', async () => {
 		const signal = vi.fn();
-		vi.stubGlobal('location', { hostname: 'mytco.example.org' });
+		vi.stubGlobal('location', { hostname: 'badibeach.example.org' });
 		vi.stubGlobal('PublicKeyCredential', { signalUnknownCredential: signal });
 		expect(await entfernePasskey('k1', fakeHolen(json({})).holen)).toBe('fehler');
 		expect(signal).not.toHaveBeenCalled();

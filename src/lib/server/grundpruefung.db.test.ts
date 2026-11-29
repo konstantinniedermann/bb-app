@@ -122,7 +122,7 @@ function verwaltungsDienste() {
 		jetzt: () => start,
 		push: vi.fn<NonNullable<MitteilungAdminDienste['push']>>(async () => 'ok'),
 		mailer: vi.fn<MitteilungAdminDienste['mailer']>(async () => {}),
-		adresse: 'https://mytco.example.org'
+		adresse: 'https://badibeach.example.org'
 	};
 	// Eine neue Liste der Verwaltung gehört in `VERWALTUNGS_LISTEN` (gilt auch für Routen-Test und
 	// Rechte-Matrix).
@@ -215,7 +215,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 	});
 
 	// RR-07, RR-09 über alle Listen der Verwaltung. Ohne Rolle: ein Mitglied ohne Verwaltungsrolle;
-	// unbestätigt: der MyTCO-Admin ohne eingelösten Code (er liest jeden Bereich, darum gilt die
+	// unbestätigt: der App-Admin ohne eingelösten Code (er liest jeden Bereich, darum gilt die
 	// Erwartung für jede Liste).
 	test('jede Schnittstelle der Verwaltung antwortet ohne Sitzung 401, ohne Rolle 403, unbestätigt 403 (benannte Ausnahmen)', async () => {
 		const { liste } = verwaltungsDienste();

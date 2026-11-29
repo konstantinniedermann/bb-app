@@ -1,5 +1,5 @@
 // Install-Angebot von Chrome auf Android (A-HILFE-02). Chrome meldet es früh mit dem Ereignis
-// `beforeinstallprompt`; MyTCO hält es zurück und zeigt stattdessen die Taste «MyTCO installieren».
+// `beforeinstallprompt`; Badibeach hält es zurück und zeigt stattdessen die Taste «Badibeach installieren».
 // Der Dialog lässt sich pro Angebot nur einmal öffnen.
 
 type Angebot = Event & {

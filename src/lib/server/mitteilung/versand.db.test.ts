@@ -29,7 +29,7 @@ afterEach(() => {
 
 // Sitzungen mit einer Zeit wie in den übrigen Tests (Aufräumen beim Login).
 const SITZUNG_ZEIT = new Date('2026-11-02T12:00:00Z');
-const ADRESSE = 'https://mytco.example.org';
+const ADRESSE = 'https://badibeach.example.org';
 const M = {
 	titel: 'Generalversammlung',
 	text: 'Bitte melde dich bis Di, 16. März an oder ab.',

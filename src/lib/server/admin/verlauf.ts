@@ -43,7 +43,7 @@ export type VerlaufFilter = {
 	/** Zeitraum [von, bisVor), Grenzen am Beginn eines Zürcher Tages. */
 	von?: Date;
 	bisVor?: Date;
-	/** Enthält, ohne Gross/Klein: «Nachname, Vorname» des Urhebers; «MyTCO» trifft die automatischen. */
+	/** Enthält, ohne Gross/Klein: «Nachname, Vorname» des Urhebers; «Badibeach» trifft die automatischen. */
 	wer?: string;
 	/** Enthält, ohne Gross/Klein: «Nachname, Vorname» des Mitglieds. */
 	name?: string;
@@ -154,7 +154,7 @@ export async function ladeVerlauf(
 		zeitpunkt: z.zeitpunkt,
 		urheber:
 			z.urheberArt === 'automatisch'
-				? 'MyTCO'
+				? 'Badibeach'
 				: z.urheberVorname === null
 					? 'gelöschtes Konto'
 					: z.urheberArt === 'mitglied' && z.urheberId === z.mitgliedId

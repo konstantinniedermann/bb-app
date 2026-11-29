@@ -388,7 +388,7 @@ test('Menü auf der Einstiegsseite bleibt beim weichen Aufklappen richtig gebund
 	test.skip(info.project.name !== 'android', 'nur Android'); // skip: Das Menü erscheint nur nach abgelehntem Install-Angebot von Chrome auf Android
 	await page.goto('/willkommen');
 	await bietetInstallationAn(page, 'dismissed');
-	await page.getByRole('button', { name: 'MyTCO installieren' }).click();
+	await page.getByRole('button', { name: 'Badibeach installieren' }).click();
 	const menue = page.locator('details.klappe', { hasText: 'Klappt nicht? Über das Menü' });
 	const titel = menue.locator('summary');
 	const inhalt = menue.locator('summary ~ *');

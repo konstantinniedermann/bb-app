@@ -62,7 +62,7 @@ describe('/api/status', () => {
 		const url = process.env.DATABASE_URL;
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 		vi.resetModules();
-		process.env.DATABASE_URL = 'postgres://mytco:x@127.0.0.1:1/keine';
+		process.env.DATABASE_URL = 'postgres://badibeach:x@127.0.0.1:1/keine';
 		try {
 			const { GET: frischesGet } = await import('./+server.ts');
 			const res = await frischesGet();
@@ -104,7 +104,7 @@ describe('/api/status', () => {
 	});
 
 	test('Datenbank nicht erreichbar → fehler ohne Details', async () => {
-		const tot = erstelleDb('postgres://mytco:x@127.0.0.1:1/keine');
+		const tot = erstelleDb('postgres://badibeach:x@127.0.0.1:1/keine');
 		const antwort = await ermittleStatus(() => tot);
 		expect(antwort).toEqual({ status: 'fehler', version: APP_VERSION });
 	});

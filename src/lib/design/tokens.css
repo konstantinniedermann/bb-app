@@ -1,5 +1,5 @@
 /*
- * Design-Tokens von MyTCO — die einzige Stelle im Code mit Farb-, Grössen- und Abstandswerten.
+ * Design-Tokens von Badibeach — die einzige Stelle im Code mit Farb-, Grössen- und Abstandswerten.
  * Bedeutung und Regeln: docs/ui-leitbild.md. Die CI gleicht beide ab (design-tokens);
  * ausserhalb dieser Datei sind Farbwerte und px verboten (design-festwerte).
  * Ändern: zuerst das Leitbild, dann hier.

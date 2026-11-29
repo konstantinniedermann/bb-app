@@ -41,7 +41,7 @@ describe('Änderungsverlauf', () => {
 		]);
 	});
 
-	test('A-MITGLIED-06: ladeVerlauf zeigt Urheber mit Namen, automatisch als MyTCO, neueste zuerst', async () => {
+	test('A-MITGLIED-06: ladeVerlauf zeigt Urheber mit Namen, automatisch als Badibeach, neueste zuerst', async () => {
 		const urheber = await legeMitgliedAn(db, { vorname: 'Uma', nachname: 'Urheber' });
 		const m = await legeMitgliedAn(db, { vorname: 'Max', nachname: 'Mitglied' });
 		await schreibeVerlauf(
@@ -69,7 +69,7 @@ describe('Änderungsverlauf', () => {
 			},
 			{
 				zeitpunkt: nach(0),
-				urheber: 'MyTCO',
+				urheber: 'Badibeach',
 				aktion: 'angelegt',
 				detail: null,
 				mitglied: { id: m.mitgliedId, name: 'Mitglied, Max' }
@@ -179,7 +179,7 @@ describe('Änderungsverlauf', () => {
 		expect(oktober.map((z) => z.aktion)).toEqual(['feld-geaendert', 'rolle-vergeben']);
 
 		const automatisch = await ladeVerlauf(db, { name: nachname, wer: 'mytco', grenze: 100 });
-		expect(automatisch.map((z) => z.urheber)).toEqual(['MyTCO']);
+		expect(automatisch.map((z) => z.urheber)).toEqual(['Badibeach']);
 		const wortlich = await ladeVerlauf(db, { name: nachname, wer: '50%', grenze: 100 });
 		expect(wortlich).toHaveLength(3);
 		expect(await ladeVerlauf(db, { name: nachname, wer: '5_%', grenze: 100 })).toEqual([]);

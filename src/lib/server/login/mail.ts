@@ -3,9 +3,9 @@ import type { Mailer } from './dienst.ts';
 
 export function baueCodeMail(code: string): { betreff: string; text: string } {
 	return {
-		betreff: 'Dein Code für MyTCO',
+		betreff: 'Dein Code für Badibeach',
 		text: [
-			`${code} ist dein Code für MyTCO.`,
+			`${code} ist dein Code für Badibeach.`,
 			'',
 			'Der Code gilt 15 Minuten und nur einmal. Gib ihn auf der Anmeldeseite ein.',
 			'',
@@ -23,11 +23,11 @@ export function baueWechselCodeMail(
 	const fuer = art === 'alt' ? 'die bisherige Adresse' : 'die neue Adresse';
 	const anderer = art === 'alt' ? 'an deine neue Adresse' : 'an deine bisherige Adresse';
 	return {
-		betreff: 'Dein Code für die Änderung deiner E-Mail-Adresse bei MyTCO',
+		betreff: 'Dein Code für die Änderung deiner E-Mail-Adresse bei Badibeach',
 		text: [
 			`${code} ist dein Code für ${fuer}.`,
 			'',
-			`Du willst deine E-Mail-Adresse bei MyTCO ändern. Gib diesen Code im Feld für ${fuer} ein, zusammen mit dem Code, der ${anderer} ging.`,
+			`Du willst deine E-Mail-Adresse bei Badibeach ändern. Gib diesen Code im Feld für ${fuer} ein, zusammen mit dem Code, der ${anderer} ging.`,
 			'',
 			'Der Code gilt 15 Minuten und nur einmal.',
 			'',
@@ -41,11 +41,11 @@ export function baueWechselCodeMail(
 // SI-04: Geht statt eines Codes an eine neue Adresse, die schon einem anderen Mitglied gehört.
 export function baueAdresseVergebenMail(kontakt: string): { betreff: string; text: string } {
 	return {
-		betreff: 'Änderung der E-Mail-Adresse bei MyTCO nicht möglich',
+		betreff: 'Änderung der E-Mail-Adresse bei Badibeach nicht möglich',
 		text: [
-			'Jemand wollte diese Adresse bei MyTCO als neue E-Mail-Adresse eintragen.',
+			'Jemand wollte diese Adresse bei Badibeach als neue E-Mail-Adresse eintragen.',
 			'',
-			'Diese Adresse ist bei MyTCO schon in Gebrauch, eine Änderung ist nicht möglich.',
+			'Diese Adresse ist bei Badibeach schon in Gebrauch, eine Änderung ist nicht möglich.',
 			'',
 			`Hast du Fragen dazu? Dann melde dich bei ${kontakt}.`
 		].join('\n')

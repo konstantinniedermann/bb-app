@@ -29,7 +29,7 @@ import {
 import { istMytcoAdmin, ladeRollen } from './rollen.ts';
 import { utcZuZuerich } from '../../anlass/zeit.ts';
 
-// «Letzter MyTCO-Admin» ist global; darum eine eigene Datenbank statt der gemeinsamen.
+// «Letzter App-Admin» ist global; darum eine eigene Datenbank statt der gemeinsamen.
 let eigene: EigeneDatenbank | undefined;
 let db: Db;
 
@@ -49,14 +49,14 @@ const hash = (kennung: string) => createHash('sha256').update(kennung).digest('h
 let admin: Awaited<ReturnType<typeof legeMitgliedAn>>;
 let urheber: { art: 'admin'; mitgliedId: number };
 
-// Jeder Test beginnt mit genau einem zählenden MyTCO-Admin, der die Schritte auslöst.
+// Jeder Test beginnt mit genau einem zählenden App-Admin, der die Schritte auslöst.
 beforeEach(async () => {
 	await db.delete(kontoRolle);
 	admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
 	urheber = { art: 'admin', mitgliedId: admin.mitgliedId };
 });
 
-// RR-10: Den eigenen Austritt erfasst ein anderer; dieser zählt nicht als MyTCO-Admin (RR-03).
+// RR-10: Den eigenen Austritt erfasst ein anderer; dieser zählt nicht als App-Admin (RR-03).
 async function andererMitgliederAdmin() {
 	const m = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
 	return { art: 'admin' as const, mitgliedId: m.mitgliedId };
@@ -90,7 +90,7 @@ async function mitLogin(kontoId: number) {
 		kennung: randomUUID(),
 		kontoId,
 		oeffentlicherSchluessel: 'schluessel',
-		rpId: 'mytco.example.org',
+		rpId: 'badibeach.example.org',
 		geraet: 'iPhone',
 		eingerichtetAm: jetzt
 	});
@@ -164,7 +164,7 @@ describe('Austritt', () => {
 		expect(await erfasseAustritt(db, urheber, -1, jetzt)).toBe('nicht-gefunden');
 	});
 
-	test('RR-03: der letzte MyTCO-Admin kann nicht austreten, nichts geändert', async () => {
+	test('RR-03: der letzte App-Admin kann nicht austreten, nichts geändert', async () => {
 		const kennung = await erstelleSitzung(db, admin.kontoId, jetzt);
 		const anderer = await andererMitgliederAdmin();
 		expect(await erfasseAustritt(db, anderer, admin.mitgliedId, jetzt)).toBe('letzter-mytco');
@@ -173,7 +173,7 @@ describe('Austritt', () => {
 		expect(await aktionen(admin.mitgliedId)).toEqual([]);
 	});
 
-	test('RR-03: mit einem zweiten MyTCO-Admin geht der Austritt', async () => {
+	test('RR-03: mit einem zweiten App-Admin geht der Austritt', async () => {
 		const zweiter = await legeMitgliedAn(db, { rollen: ['mytco'] });
 		const durchZweiten = { art: 'admin' as const, mitgliedId: zweiter.mitgliedId };
 		expect(await erfasseAustritt(db, durchZweiten, admin.mitgliedId, jetzt)).toBe('ok');
@@ -181,7 +181,7 @@ describe('Austritt', () => {
 	});
 
 	test('RR-10: Mitglieder-Admin kann den eigenen Austritt nicht erfassen', async () => {
-		// Auch ohne MyTCO-Admin-Rolle (RR-03 greift dann nicht) und beim MyTCO-Admin vor RR-03.
+		// Auch ohne App-Admin-Rolle (RR-03 greift dann nicht) und beim App-Admin vor RR-03.
 		const selbst = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
 		const kennung = await mitLogin(selbst.kontoId);
 		const ich = { art: 'admin' as const, mitgliedId: selbst.mitgliedId };
@@ -297,7 +297,7 @@ describe('Löschung vormerken und rückgängig', () => {
 		expect(await istMytcoAdmin(db, m.kontoId)).toBe(true);
 	});
 
-	test('RR-03: den letzten MyTCO-Admin nicht vormerken; vorgemerkt → veraltet; rückgängig nur aus vorgemerkt', async () => {
+	test('RR-03: den letzten App-Admin nicht vormerken; vorgemerkt → veraltet; rückgängig nur aus vorgemerkt', async () => {
 		const anderer = await andererMitgliederAdmin();
 		expect(await merkeZumLoeschenVor(db, anderer, admin.mitgliedId, jetzt)).toBe('letzter-mytco');
 		expect((await zeile(admin.mitgliedId)).status).toBe('aktiv');
@@ -450,7 +450,7 @@ describe('Gleichzeitig (Review-Fokus 1)', () => {
 		}
 	});
 
-	test('RR-03 parallel: zwei MyTCO-Admins treten gleichzeitig aus, einer bleibt', async () => {
+	test('RR-03 parallel: zwei App-Admins treten gleichzeitig aus, einer bleibt', async () => {
 		const zweiter = await legeMitgliedAn(db, { rollen: ['mytco'] });
 		const anderer = await andererMitgliederAdmin();
 		const ergebnisse = await Promise.all([

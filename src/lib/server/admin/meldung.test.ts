@@ -13,12 +13,12 @@ describe('Meldungen der Verwaltung (FR-56)', () => {
 
 	test('Rolle vergeben und entzogen', () => {
 		expect(rolleMeldung('mytco', 'vergeben')).toEqual({
-			titel: 'MyTCO',
-			text: 'Du hast neu die Rolle «MyTCO-Admin».',
+			titel: 'Badibeach',
+			text: 'Du hast neu die Rolle «App-Admin».',
 			pfad: '/'
 		});
 		expect(rolleMeldung('mitglieder', 'entzogen')).toEqual({
-			titel: 'MyTCO',
+			titel: 'Badibeach',
 			text: 'Deine Rolle «Mitglieder-Admin» wurde entfernt.',
 			pfad: '/'
 		});
@@ -26,8 +26,8 @@ describe('Meldungen der Verwaltung (FR-56)', () => {
 
 	test('Zugang wieder offen', () => {
 		expect(zugangMeldung()).toEqual({
-			titel: 'MyTCO',
-			text: 'Dein Zugang zu MyTCO ist wieder offen.',
+			titel: 'Badibeach',
+			text: 'Dein Zugang zu Badibeach ist wieder offen.',
 			pfad: '/'
 		});
 	});

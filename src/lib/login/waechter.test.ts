@@ -78,7 +78,7 @@ function speicherMit(wartet: boolean) {
 	const eintraege = new Map<string, string>();
 	if (wartet) {
 		eintraege.set(
-			'mytco-mailanfrage',
+			'badibeach-mailanfrage',
 			JSON.stringify({ email: 'wartet@example.org', zeit: Date.now() })
 		);
 	}

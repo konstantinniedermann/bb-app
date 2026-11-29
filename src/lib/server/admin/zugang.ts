@@ -49,9 +49,9 @@ export function baueAdminCodeMail(
 	kontakt: string
 ): { betreff: string; text: string } {
 	return {
-		betreff: 'Dein Code für die Verwaltung von MyTCO',
+		betreff: 'Dein Code für die Verwaltung von Badibeach',
 		text: [
-			`${code} ist dein Code für die Verwaltung von MyTCO.`,
+			`${code} ist dein Code für die Verwaltung von Badibeach.`,
 			'',
 			'Der Code gilt 15 Minuten und nur einmal.',
 			'',

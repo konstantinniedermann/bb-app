@@ -356,7 +356,7 @@
 </script>
 
 <svelte:head>
-	<title>Profil – MyTCO</title>
+	<title>Profil – Badibeach</title>
 </svelte:head>
 
 <h1>Profil</h1>
@@ -413,7 +413,7 @@
 						{/if}
 					</div>
 					<p class="leise" id="angabe-hilfe-rufname">
-						Freiwillig. Unter diesem Namen sehen dich die anderen im Club.
+						Freiwillig. Unter diesem Namen sehen dich die anderen im Verein.
 					</p>
 					<div class="leiste">
 						<button type="submit" class="taste-haupt">Rufname speichern</button>

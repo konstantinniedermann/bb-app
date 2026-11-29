@@ -32,7 +32,7 @@ vi.mock('nodemailer', async (original) => {
 describe('baueCodeMail', () => {
 	test('Betreff, Text beginnt mit dem Code, ohne Link', () => {
 		const { betreff, text } = baueCodeMail('123456');
-		expect(betreff).toBe('Dein Code für MyTCO');
+		expect(betreff).toBe('Dein Code für Badibeach');
 		expect(text.startsWith('123456')).toBe(true);
 		expect(text).toContain('15 Minuten');
 		expect(text).toContain(
@@ -76,11 +76,11 @@ describe('baueAdresseVergebenMail', () => {
 
 describe('erstelleSmtpMailer', () => {
 	test('verschickt from, to, subject und text, ohne html', async () => {
-		const mailer = erstelleSmtpMailer({ jsonTransport: true }, 'MyTCO <absender@example.org>');
+		const mailer = erstelleSmtpMailer({ jsonTransport: true }, 'Badibeach <absender@example.org>');
 		await mailer({ an: 'mitglied@example.org', betreff: 'Betreff', text: 'Inhalt 123456' });
 		expect(gebaut).toHaveLength(1);
 		const nachricht = JSON.parse(gebaut[0].message);
-		expect(nachricht.from).toEqual({ name: 'MyTCO', address: 'absender@example.org' });
+		expect(nachricht.from).toEqual({ name: 'Badibeach', address: 'absender@example.org' });
 		expect(nachricht.to).toEqual([{ address: 'mitglied@example.org', name: '' }]);
 		expect(nachricht.subject).toBe('Betreff');
 		expect(nachricht.text).toBe('Inhalt 123456');
@@ -92,7 +92,7 @@ describe('erstelleSmtpMailer', () => {
 	test('setzt bei einer SMTP-URL feste Zeitlimits', () => {
 		transporte.length = 0;
 		const url = 'smtp://mail.example.org:587?requireTLS=true';
-		erstelleSmtpMailer(url, 'MyTCO <absender@example.org>');
+		erstelleSmtpMailer(url, 'Badibeach <absender@example.org>');
 		expect(transporte).toEqual([
 			{ url, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 }
 		]);
@@ -120,13 +120,13 @@ describe('leiteUm', () => {
 			'pl@example.org'
 		)({
 			an: 'erika.beispiel@example.org',
-			betreff: 'Dein Code für MyTCO',
+			betreff: 'Dein Code für Badibeach',
 			text: 'x'
 		});
 		expect(aufrufe).toEqual([
 			{
 				an: 'pl@example.org',
-				betreff: '[Test für erika.beispiel@example.org] Dein Code für MyTCO',
+				betreff: '[Test für erika.beispiel@example.org] Dein Code für Badibeach',
 				text: 'x'
 			}
 		]);

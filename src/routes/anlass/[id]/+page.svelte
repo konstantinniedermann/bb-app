@@ -91,7 +91,7 @@
 </script>
 
 <svelte:head>
-	<title>{anlass ? `${anlass.titel} – MyTCO` : 'Anlass – MyTCO'}</title>
+	<title>{anlass ? `${anlass.titel} – Badibeach` : 'Anlass – Badibeach'}</title>
 </svelte:head>
 
 {#if !anlass}
@@ -150,7 +150,7 @@
 					<label for="bemerkung">Bemerkung (freiwillig)</label>
 					<span class="feld-hilfe" id="bemerkung-hilfe"
 						>Ein Grund ist nicht nötig, bitte keine Angaben zur Gesundheit. Die Bemerkung sehen nur
-						du, die Mitgliederverwaltung und wer MyTCO technisch betreut.</span
+						du, die Mitgliederverwaltung und wer Badibeach technisch betreut.</span
 					>
 					<textarea
 						id="bemerkung"

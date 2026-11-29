@@ -39,7 +39,7 @@
 </script>
 
 <svelte:head>
-	<title>Für Fairgate – MyTCO</title>
+	<title>Für Fairgate – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf>
@@ -47,8 +47,8 @@
 </Seitenkopf>
 <Seiteninfo>
 	<p>
-		Änderungen, die Mitglieder in MyTCO selbst gemacht haben, zum Übernehmen ins Mitgliedersystem
-		Fairgate; danach abhaken.
+		Änderungen, die Mitglieder in Badibeach selbst gemacht haben, zum Übernehmen ins
+		Mitgliedersystem Fairgate; danach abhaken.
 	</p>
 </Seiteninfo>
 

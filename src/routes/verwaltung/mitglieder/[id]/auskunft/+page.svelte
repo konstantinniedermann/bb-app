@@ -39,7 +39,7 @@
 </script>
 
 <svelte:head>
-	<title>Auskunft – MyTCO</title>
+	<title>Auskunft – Badibeach</title>
 </svelte:head>
 
 <div class="leiste nicht-drucken">
@@ -57,11 +57,11 @@
 		<span class="druckseite-wappen"
 			><img src={asset('wappen.svg')} alt="" width="32" height="32" /></span
 		>
-		<strong>MyTCO · TC Olten</strong>
+		<strong>Badibeach</strong>
 	</div>
 	<h1>Auskunft über die Daten von {titel}</h1>
 	<p>
-		Das speichert MyTCO zu dir, Stand {datumZeitText(a.erstelltAm)}. Erstellt von der
+		Das speichert Badibeach zu dir, Stand {datumZeitText(a.erstelltAm)}. Erstellt von der
 		Mitgliederverwaltung.
 	</p>
 
@@ -233,7 +233,7 @@
 		</div>
 	{/if}
 	<p class="leise">
-		Ohne alte und neue Werte. Wer was sieht und wie lange MyTCO Daten aufbewahrt, steht in der
-		Datenschutzerklärung in MyTCO.
+		Ohne alte und neue Werte. Wer was sieht und wie lange Badibeach Daten aufbewahrt, steht in der
+		Datenschutzerklärung in Badibeach.
 	</p>
 </article>

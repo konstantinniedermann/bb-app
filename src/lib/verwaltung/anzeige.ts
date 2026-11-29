@@ -9,9 +9,9 @@ import type { RollenStand } from '../server/admin/rollen.ts';
 const NUR_ANSEHEN = 'In der Ansicht kannst du nichts speichern.';
 const KEIN_RECHT = 'Das darfst du hier nur ansehen, nicht ändern.';
 
-/** RR-03: Meldung, wenn der letzte MyTCO-Admin sich die Rolle entziehen will. */
+/** RR-03: Meldung, wenn der letzte App-Admin sich die Rolle entziehen will. */
 export const LETZTER_MYTCO =
-	'Du bist der letzte MyTCO-Admin. Gib zuerst jemand anderem die Rolle MyTCO-Admin.';
+	'Du bist der letzte App-Admin. Gib zuerst jemand anderem die Rolle App-Admin.';
 
 /**
  * Meldung für eine Antwort, die keine Seite eigens behandelt: In der Ansicht oder ohne
@@ -24,7 +24,7 @@ export function fehlerText(a: Antwort<unknown>): string {
 	return MELDUNG.stoerung;
 }
 
-/** Rollen als Namen in der Reihenfolge der Rollen-Seite: «MyTCO-Admin, Mitglieder-Admin». */
+/** Rollen als Namen in der Reihenfolge der Rollen-Seite: «App-Admin, Mitglieder-Admin». */
 export function rollenText(rollen: readonly Rolle[]): string {
 	return (Object.keys(ROLLEN_NAME) as Rolle[])
 		.filter((r) => rollen.includes(r))
@@ -32,7 +32,7 @@ export function rollenText(rollen: readonly Rolle[]): string {
 		.join(', ');
 }
 
-/** #96: Zeile der Rollen auf der Seite eines Mitglieds: «Mitglied · MyTCO-Admin · Mitglieder-Admin». */
+/** #96: Zeile der Rollen auf der Seite eines Mitglieds: «Mitglied · App-Admin · Mitglieder-Admin». */
 export function rollenZeile(rollen: readonly Rolle[]): string {
 	const namen = (Object.keys(ROLLEN_NAME) as Rolle[])
 		.filter((r) => rollen.includes(r))

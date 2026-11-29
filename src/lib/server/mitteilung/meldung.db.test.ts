@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 const SITZUNG_ZEIT = new Date('2026-11-02T12:00:00Z');
-const ADRESSE = 'https://mytco.example.org';
+const ADRESSE = 'https://badibeach.example.org';
 const M = { titel: 'Anlass', text: 'Du bist jetzt angemeldet.', pfad: '/anlass/1' };
 
 /** Legt ein Push-Abo mit eigener Sitzung für das Konto an und gibt den Endpunkt zurück. */

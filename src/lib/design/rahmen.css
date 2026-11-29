@@ -167,13 +167,13 @@ html {
 	font-weight: 700;
 }
 
-/* Wappen und «MyTCO» in einer Gruppe, damit sie am PC zusammen in Spalte 1 stehen */
+/* Wappen und «Badibeach» in einer Gruppe, damit sie am PC zusammen in Spalte 1 stehen */
 .kopf-marke {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
 	gap: var(--abstand-3);
-	/* Ein langer Titel hinter «MyTCO» kürzt sich selbst (kein overflow hier: Fokusrahmen und
+	/* Ein langer Titel hinter «Badibeach» kürzt sich selbst (kein overflow hier: Fokusrahmen und
 	   Tippfläche des Wappens würden abgeschnitten), die Zeile bleibt einzeilig */
 	min-width: 0;
 	white-space: nowrap;
@@ -242,7 +242,7 @@ html {
 }
 
 /*
- * Band «Ansicht als …» (UI-Leitbild): über der Kopfleiste, solange der MyTCO-Admin MyTCO mit einer
+ * Band «Ansicht als …» (UI-Leitbild): über der Kopfleiste, solange der App-Admin Badibeach mit einer
  * anderen Rolle ansieht. Reicht wie die Kopfleiste unter die Statusleiste (in der iPhone-App vom
  * Startbildschirm deckt das Statusleisten-Band genau diesen Abstand); die Kopfleiste darunter
  * beginnt dann ohne ihn.
@@ -283,7 +283,7 @@ html {
 }
 
 /* Verwaltung: «Verwaltung» (.kopf-zusatz) und der eingeblendete Titel teilen sich den Platz
-   hinter «MyTCO»; der Titel ersetzt das Wort, statt dahinter anzuhängen */
+   hinter «Badibeach»; der Titel ersetzt das Wort, statt dahinter anzuhängen */
 .verwaltung .kopf-marke {
 	display: grid;
 	grid-template-columns: auto auto minmax(0, 1fr);

@@ -195,7 +195,7 @@ export function hatTabellenwerte<Z>(
 
 export const klemme = (rem: number, b: Breite): number => Math.min(b.max, Math.max(b.min, rem));
 
-const speicherSchluessel = (tabelle: string) => `mytco.breiten.${tabelle}`;
+const speicherSchluessel = (tabelle: string) => `badibeach.breiten.${tabelle}`;
 
 /** Gespeicherte Breiten je Spalte, geklemmt; ohne oder mit kaputtem Speicher die Startbreite. */
 export function ladeBreiten<Z>(

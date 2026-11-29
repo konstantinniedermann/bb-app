@@ -205,17 +205,17 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 20
-    # Wie .env.example, aber mit den Service-Namen und Container-Ports; MYTCO_ADRESSE ist die
+    # Wie .env.example, aber mit den Service-Namen und Container-Ports; BB_ADRESSE ist die
     # baseURL von Playwright (Port 4174 ohne E2E_PORT). Der Mail-Host `mail` gilt nur ohne
     # NODE_ENV=production als erlaubt (einstellungen.ts); die E2E-Tests setzen es nicht.
     env:
       DATABASE_URL: postgres://badibeach:badibeach_lokal@postgres:5432/badibeach
-      MYTCO_CODE_SCHLUESSEL: nur-lokal-nicht-fuer-produktion-0123456789abcdef
-      MYTCO_SMTP_URL: smtp://mail:1025
+      BB_CODE_SCHLUESSEL: nur-lokal-nicht-fuer-produktion-0123456789abcdef
+      BB_SMTP_URL: smtp://mail:1025
       MAILPIT_URL: http://mail:8025
-      MYTCO_MAIL_ABSENDER: 'MyTCO <mytco@example.org>'
-      MYTCO_KONTAKT: 'das Sekretariat (erfunden), sekretariat@example.org'
-      MYTCO_ADRESSE: http://localhost:4174
+      BB_MAIL_ABSENDER: 'Badibeach <app@example.org>'
+      BB_KONTAKT: 'das Sekretariat (erfunden), sekretariat@example.org'
+      BB_ADRESSE: http://localhost:4174
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -231,7 +231,7 @@ jobs:
           GERAET: ${{ matrix.geraet }}
           TEIL: ${{ matrix.teil }}/${{ matrix.teile }}
           # «an» nur beim Handstart mit gesetztem Schalter; bei Push und PR ist `inputs.spur` leer.
-          MYTCO_E2E_SPUR: ${{ inputs.spur && 'an' || 'aus' }}
+          BB_E2E_SPUR: ${{ inputs.spur && 'an' || 'aus' }}
         run: npm run e2e -- --project="$GERAET" --shard="$TEIL"
       - name: Ergebnisse und Screenshots sichern
         if: always()
@@ -287,12 +287,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build -t mytco:ci .
+      - run: docker build -t badibeach:ci .
       # Rauchtest des Codes: Das hier gebaute Image muss starten und seine Prüfpunkte bestehen.
       # Ausgeliefert wird ein Neubau aus `bauen` (nicht bitgleich); dieses Image prüft auf Test die
       # Statusabfrage der Auslieferung, bevor `freigeben` es für Live kennzeichnet.
       - name: Rauchtest
-        run: bash betrieb/nachweis/rauchtest.sh mytco:ci
+        run: bash betrieb/nachweis/rauchtest.sh badibeach:ci
 
   # --- Auslieferung ---------------------------------------------------------------------
   # Alle folgenden Jobs sind ausgeschaltet, solange die Repo-Variablen AUSLIEFERUNG_TEST
@@ -332,7 +332,7 @@ jobs:
         run: |
           repo="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
           stand=$(bash scripts/ci/code-stand.sh)
-          docker build --build-arg MYTCO_COMMIT="$COMMIT" -t "$repo:commit-$COMMIT" .
+          docker build --build-arg BB_COMMIT="$COMMIT" -t "$repo:commit-$COMMIT" .
           printf '%s' "$TOKEN" | docker login ghcr.io -u "$AKTEUR" --password-stdin
           docker push "$repo:commit-$COMMIT"
           digest=$(docker buildx imagetools inspect "$repo:commit-$COMMIT" --format '{{.Manifest.Digest}}')
@@ -457,7 +457,7 @@ jobs:
             if printf '%s' "$TOKEN" | ssh -i "$ordner/schluessel" \
               -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ordner/hosts" \
               -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
-              mytco@"$SERVER" "$digest" >/dev/null 2>&1; then
+              badibeach@"$SERVER" "$digest" >/dev/null 2>&1; then
               echo ok
               exit 0
             fi

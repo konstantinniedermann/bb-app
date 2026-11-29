@@ -58,7 +58,7 @@ afterEach(() => {
 // Sitzungen und fachliche Zeit wie in den übrigen Tests (Aufräumen beim Login).
 const JETZT = new Date('2026-11-02T12:00:00Z');
 const TAG = 24 * 60 * 60 * 1000;
-const ADRESSE = 'https://mytco.example.org';
+const ADRESSE = 'https://badibeach.example.org';
 const WERTE = () => ({
 	titel: `GV ${randomUUID().slice(0, 8)}`,
 	beginn: new Date('2027-03-19T18:30:00Z'),
@@ -335,7 +335,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		expect(s.mails).toEqual([]);
 	});
 
-	test('FR-42: MyTCO-Admin liest den Verlauf, Senden 403', async () => {
+	test('FR-42: App-Admin liest den Verlauf, Senden 403', async () => {
 		const s = baue();
 		const admin = await bestaetigt(s, ['mitglieder']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
@@ -374,7 +374,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		const s = baue();
 		const admin = await bestaetigt(s, ['mitglieder']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
-		// Der MyTCO-Admin sieht MyTCO als Mitglieder-Admin; seine Sitzung trägt die Ansicht.
+		// Der App-Admin sieht Badibeach als Mitglieder-Admin; seine Sitzung trägt die Ansicht.
 		const mytco = await bestaetigt(s, ['mytco']);
 		await setzeAnsicht(db(), mytco.konto.sitzungHash, 'mitglieder');
 		const inAnsicht = (await pruefeSitzung(db(), mytco.konto.kennung, JETZT))!.konto;
@@ -543,7 +543,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 const name = (vorname: string, nachname: string) => ({ rufname: null, vorname, nachname });
 
 describe('Schnittstellen für Mitteilungen an Rollen (Verwaltung)', () => {
-	test('Verein an Rolle: Vorschau enthält eigenes MyTCO-Admin-Mitglied, nicht ein eigenes ohne Rolle', async () => {
+	test('Verein an Rolle: Vorschau enthält eigenes App-Admin-Mitglied, nicht ein eigenes ohne Rolle', async () => {
 		const s = baue();
 		const admin = await bestaetigt(s, ['mitglieder']);
 		const mitRolle = await legeMitgliedAn(db(), {
@@ -552,7 +552,7 @@ describe('Schnittstellen für Mitteilungen an Rollen (Verwaltung)', () => {
 			rollen: ['mytco']
 		});
 		const ohneRolle = await legeMitgliedAn(db(), { vorname: 'Otto', nachname: 'Ohnerolle' });
-		const titel = `An MyTCO ${randomUUID().slice(0, 8)}`;
+		const titel = `An Badibeach ${randomUUID().slice(0, 8)}`;
 		const body = { ...NACHRICHT, titel, auswahl: 'rolle-mytco' };
 		const r = await postVereinVorschau(s.d, schicke(admin.konto, body));
 		expect(r.status).toBe(200);

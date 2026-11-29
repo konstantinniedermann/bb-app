@@ -51,7 +51,7 @@ async function bestaetigterMytcoAdmin(rollen: string[] = ['mytco', 'mitglieder']
 		jetzt: () => start,
 		push: null,
 		mailer: async () => {},
-		adresse: 'https://mytco.example.org'
+		adresse: 'https://badibeach.example.org'
 	};
 	const admin = await legeMitgliedAn(db, { rollen });
 	const kennung = await erstelleSitzung(db, admin.kontoId, start);
@@ -64,7 +64,7 @@ async function bestaetigterMytcoAdmin(rollen: string[] = ['mytco', 'mitglieder']
 }
 
 describe('Admin-Schnittstelle Rollen, eigene Datenbank', () => {
-	test('RR-03: der letzte MyTCO-Admin kann sich mytco nicht entziehen → 409 letzter-mytco', async () => {
+	test('RR-03: der letzte App-Admin kann sich mytco nicht entziehen → 409 letzter-mytco', async () => {
 		const { d, admin, konto } = await bestaetigterMytcoAdmin();
 		const r = await postRolleEntziehen(
 			d,
@@ -78,7 +78,7 @@ describe('Admin-Schnittstelle Rollen, eigene Datenbank', () => {
 		const { d, konto } = await bestaetigterMytcoAdmin();
 		const db = eigene!.db;
 		const ziel = await legeMitgliedAn(db);
-		// Der angemeldete MyTCO-Admin gibt mytco ab und hat danach nur noch mitglieder.
+		// Der angemeldete App-Admin gibt mytco ab und hat danach nur noch mitglieder.
 		await legeMitgliedAn(db, { rollen: ['mytco'] });
 		const abgeben = await postRolleEntziehen(
 			d,
@@ -93,11 +93,11 @@ describe('Admin-Schnittstelle Rollen, eigene Datenbank', () => {
 		expect(await r.json()).toEqual({ fehler: 'kein-admin' });
 	});
 
-	test('RR-03: Austritt und Vormerken des letzten MyTCO-Admins → 409 letzter-mytco', async () => {
+	test('RR-03: Austritt und Vormerken des letzten App-Admins → 409 letzter-mytco', async () => {
 		const { admin } = await bestaetigterMytcoAdmin();
-		// RR-10: Den Austritt erfasst ein anderer Mitglieder-Admin (zählt nicht als MyTCO-Admin).
+		// RR-10: Den Austritt erfasst ein anderer Mitglieder-Admin (zählt nicht als App-Admin).
 		const { d, konto } = await bestaetigterMytcoAdmin(['mitglieder']);
-		// Die Tests davor haben weitere MyTCO-Admins angelegt; dieser soll der einzige sein.
+		// Die Tests davor haben weitere App-Admins angelegt; dieser soll der einzige sein.
 		await eigene!.db
 			.delete(kontoRolle)
 			.where(and(eq(kontoRolle.rolle, 'mytco'), ne(kontoRolle.kontoId, admin.kontoId)));

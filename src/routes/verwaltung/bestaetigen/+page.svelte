@@ -50,7 +50,7 @@
 </script>
 
 <svelte:head>
-	<title>Verwaltung öffnen – MyTCO</title>
+	<title>Verwaltung öffnen – Badibeach</title>
 </svelte:head>
 
 <h1>Verwaltung öffnen</h1>

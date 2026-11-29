@@ -3,9 +3,9 @@ import { istE2eDatenbank } from './scripts/e2e.ts';
 import { DATENBANK_URL, e2eEinstellungen } from './tests/e2e/hilfen/umgebung.ts';
 
 // Nur über `npm run e2e` (scripts/e2e.ts) mit eigener Datenbank und eigenem Build-Ordner; ein
-// direkter Aufruf von Playwright füllte sonst die gemeinsame lokale Datenbank `mytco` mit
+// direkter Aufruf von Playwright füllte sonst die gemeinsame lokale Datenbank `badibeach` mit
 // Testkonten, und ein anderer Build in `build/` veränderte den laufenden Testserver.
-const buildOrdner = process.env.MYTCO_E2E_BUILD ?? '';
+const buildOrdner = process.env.BB_E2E_BUILD ?? '';
 if (!istE2eDatenbank(DATENBANK_URL) || buildOrdner === '') {
 	throw new Error(
 		'E2E nur über «npm run e2e -- <datei>» starten (eigene Datenbank, scripts/e2e.ts).'
@@ -20,9 +20,9 @@ const port =
 		: 4174;
 const baseURL = `http://localhost:${port}`;
 
-// Spur (Playwright-Trace) nur auf Wunsch, für jeden Test: `MYTCO_E2E_SPUR=an`, in der CI über den
+// Spur (Playwright-Trace) nur auf Wunsch, für jeden Test: `BB_E2E_SPUR=an`, in der CI über den
 // Schalter beim Handstart (docs/ci-cd-und-release.md). Ohne ihn zeichnet kein Lauf eine Spur auf.
-const spur = process.env.MYTCO_E2E_SPUR === 'an';
+const spur = process.env.BB_E2E_SPUR === 'an';
 
 export default defineConfig({
 	// Entspricht E2E in scripts/pruefungen/testmuster.ts.
@@ -52,7 +52,7 @@ export default defineConfig({
 	],
 	webServer: {
 		// Mailpit (`make db`) fängt die Code-Mails; die Tests lesen sie über seine API.
-		// Baut nach MYTCO_E2E_BUILD (vite.config.ts) und startet den Server von dort.
+		// Baut nach BB_E2E_BUILD (vite.config.ts) und startet den Server von dort.
 		command: `npm run build && node scripts/migrate.ts && node ${buildOrdner}/build`,
 		url: baseURL,
 		env: {

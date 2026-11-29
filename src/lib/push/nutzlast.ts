@@ -17,7 +17,7 @@ export function leseNutzlast(daten: { json(): unknown } | null): Nutzlast | null
 	}
 }
 
-/** Der Link als volle Adresse, wenn er zu MyTCO selbst führt; sonst die Startseite. */
+/** Der Link als volle Adresse, wenn er zu Badibeach selbst führt; sonst die Startseite. */
 export function sicheresZiel(link: unknown, ursprung: string): string {
 	const start = new URL('/', ursprung).href;
 	if (typeof link !== 'string') return start;
@@ -43,7 +43,7 @@ export type Fensterliste = {
 };
 
 /**
- * Ein offenes Fenster von MyTCO navigiert zum Ziel und bekommt danach den Fokus. Lässt es sich
+ * Ein offenes Fenster von Badibeach navigiert zum Ziel und bekommt danach den Fokus. Lässt es sich
  * nicht navigieren (nicht vom Service Worker gesteuert), öffnet ein neues Fenster. Nie beides.
  */
 export async function oeffneZiel(c: Fensterliste, ziel: string, ursprung: string): Promise<void> {

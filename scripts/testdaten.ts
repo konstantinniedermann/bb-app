@@ -31,7 +31,7 @@ export function baueTestdatenMail(adresse: string): { betreff: string; text: str
 	return {
 		betreff: 'Test-Umgebung neu aufgesetzt',
 		text: [
-			'Die Test-Umgebung von MyTCO ist neu aufgesetzt, mit erfundenen Mitgliedern.',
+			'Die Test-Umgebung von Badibeach ist neu aufgesetzt, mit erfundenen Mitgliedern.',
 			'',
 			`Adresse: ${adresse}`,
 			'',
@@ -79,14 +79,14 @@ async function ladeTestdaten(env: Record<string, string | undefined>): Promise<v
 		const kontoIds = await legeErfundeneMitgliederAn(db);
 		console.log(`testdaten: ${kontoIds.length} erfundene Mitglieder angelegt`);
 		// Das erste erfundene Mitglied ist auf Test der erste Admin; es meldet sich mit einem Code per Mail an.
-		// Der erste Admin ist MyTCO-Admin und Mitglieder-Admin (machAdmin, K-18.4).
+		// Der erste Admin ist App-Admin und Mitglieder-Admin (machAdmin, K-18.4).
 		await machAdmin(db, kontoIds[0], new Date());
 
 		const mailer = leiteUm(
 			erstelleSmtpMailer(einstellungen.smtpUrl, einstellungen.mailAbsender),
 			einstellungen.mailNurAn
 		);
-		const adresse = env.MYTCO_ADRESSE || env.ORIGIN || einstellungen.adresse;
+		const adresse = env.BB_ADRESSE || env.ORIGIN || einstellungen.adresse;
 		try {
 			await mailer({
 				an: ERFUNDENE_MITGLIEDER[0].email,

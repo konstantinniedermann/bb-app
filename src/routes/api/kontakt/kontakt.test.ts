@@ -7,10 +7,10 @@ afterEach(() => {
 
 describe('/api/kontakt', () => {
 	test('A-HILFE-01: Kontakt für Fragen ohne Login abrufbar', async () => {
-		vi.stubEnv('MYTCO_CODE_SCHLUESSEL', 'nur-lokal-nicht-fuer-produktion-0123456789abcdef');
-		vi.stubEnv('MYTCO_SMTP_URL', 'smtp://localhost:52025');
-		vi.stubEnv('MYTCO_MAIL_ABSENDER', 'MyTCO <mytco@example.org>');
-		vi.stubEnv('MYTCO_KONTAKT', 'das Sekretariat (erfunden), sekretariat@example.org');
+		vi.stubEnv('BB_CODE_SCHLUESSEL', 'nur-lokal-nicht-fuer-produktion-0123456789abcdef');
+		vi.stubEnv('BB_SMTP_URL', 'smtp://localhost:52025');
+		vi.stubEnv('BB_MAIL_ABSENDER', 'Badibeach <app@example.org>');
+		vi.stubEnv('BB_KONTAKT', 'das Sekretariat (erfunden), sekretariat@example.org');
 
 		const res = await GET();
 

@@ -10,7 +10,7 @@ vi.mock('@simplewebauthn/server', () => ({
 }));
 
 const mocks = vi.mocked(lib);
-const ort = { rpId: 'tco.example.org', herkunft: 'https://tco.example.org' };
+const ort = { rpId: 'badibeach.example.org', herkunft: 'https://badibeach.example.org' };
 const gespeichert = {
 	kennung: 'kennung-1',
 	oeffentlicherSchluessel: Buffer.from([1, 2, 3]).toString('base64url'),
@@ -45,8 +45,8 @@ describe('erstelleSimpleWebAuthnPruefer', () => {
 		});
 		expect(r.challenge).toBe('ch-1');
 		expect(mocks.generateRegistrationOptions).toHaveBeenCalledWith({
-			rpName: 'MyTCO',
-			rpID: 'tco.example.org',
+			rpName: 'Badibeach',
+			rpID: 'badibeach.example.org',
 			userName: 'a@example.org',
 			userDisplayName: 'Anna',
 			userID: new Uint8Array([9, 8, 7]),
@@ -61,7 +61,7 @@ describe('erstelleSimpleWebAuthnPruefer', () => {
 		const r = await erstelleSimpleWebAuthnPruefer().optionenAnmelden({ ort });
 		expect(r.challenge).toBe('ch-2');
 		expect(mocks.generateAuthenticationOptions).toHaveBeenCalledWith({
-			rpID: 'tco.example.org',
+			rpID: 'badibeach.example.org',
 			userVerification: 'required'
 		});
 	});
@@ -87,8 +87,8 @@ describe('erstelleSimpleWebAuthnPruefer', () => {
 		expect(mocks.verifyRegistrationResponse).toHaveBeenCalledWith({
 			response: antwort,
 			expectedChallenge: 'ch-1',
-			expectedOrigin: 'https://tco.example.org',
-			expectedRPID: 'tco.example.org',
+			expectedOrigin: 'https://badibeach.example.org',
+			expectedRPID: 'badibeach.example.org',
 			requireUserVerification: true
 		});
 		expect(r).toEqual({
@@ -144,8 +144,8 @@ describe('erstelleSimpleWebAuthnPruefer', () => {
 		expect(mocks.verifyAuthenticationResponse).toHaveBeenCalledWith({
 			response: antwort,
 			expectedChallenge: 'ch-2',
-			expectedOrigin: 'https://tco.example.org',
-			expectedRPID: 'tco.example.org',
+			expectedOrigin: 'https://badibeach.example.org',
+			expectedRPID: 'badibeach.example.org',
 			requireUserVerification: true,
 			credential: {
 				id: 'kennung-1',

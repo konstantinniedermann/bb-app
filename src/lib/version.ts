@@ -1,5 +1,5 @@
 export const APP_VERSION: string = __APP_VERSION__;
-/** Kurzform des Commits, aus dem das Image gebaut ist (CI: Build-Argument MYTCO_COMMIT); lokal leer. */
+/** Kurzform des Commits, aus dem das Image gebaut ist (CI: Build-Argument BB_COMMIT); lokal leer. */
 export const APP_COMMIT: string = __APP_COMMIT__;
 
 /**

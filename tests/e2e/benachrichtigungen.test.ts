@@ -69,9 +69,9 @@ test('FR-41: Themen im Profil ab- und wieder einschalten bleibt nach Neuladen', 
 	// Schalter (aus, nichts abonniert).
 	if (info.project.name === 'iphone') {
 		await expect(
-			page.getByText('Push geht auf dem iPhone nur, wenn MyTCO auf dem Startbildschirm liegt.')
+			page.getByText('Push geht auf dem iPhone nur, wenn Badibeach auf dem Startbildschirm liegt.')
 		).toBeVisible();
-		await expect(page.getByRole('link', { name: 'So legst du MyTCO dorthin' })).toHaveAttribute(
+		await expect(page.getByRole('link', { name: 'So legst du Badibeach dorthin' })).toHaveAttribute(
 			'href',
 			'/hilfe#startbildschirm-iphone'
 		);
@@ -123,7 +123,7 @@ test('FR-40: «Nein, danke» blendet den Hinweis auf der Startseite dauerhaft au
 
 	await pushHinweis.getByRole('button', { name: 'Nein, danke' }).click();
 	await expect(pushHinweis).toHaveCount(0);
-	expect(await page.evaluate(() => localStorage.getItem('mytco.pushHinweis'))).toBe('nein');
+	expect(await page.evaluate(() => localStorage.getItem('badibeach.pushHinweis'))).toBe('nein');
 
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Timo' })).toBeVisible();

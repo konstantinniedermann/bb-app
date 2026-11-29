@@ -1,4 +1,4 @@
-// A-MITGLIED-07, Etappe 2b: Mitglieder aus einer CSV-Datei im MyTCO-Schema einlesen. Die Datei
+// A-MITGLIED-07, Etappe 2b: Mitglieder aus einer CSV-Datei im Badibeach-Schema einlesen. Die Datei
 // lebt nur im Arbeitsspeicher; sie wird weder gespeichert noch geloggt (SI-05, DS-06).
 import { inArray, sql } from 'drizzle-orm';
 import { jahrInZuerich } from '../datum.ts';

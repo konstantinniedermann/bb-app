@@ -129,7 +129,7 @@
 </script>
 
 <svelte:head>
-	<title>E-Mail ändern – MyTCO</title>
+	<title>E-Mail ändern – Badibeach</title>
 </svelte:head>
 
 {#if schritt === 'adresse'}

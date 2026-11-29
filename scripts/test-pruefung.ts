@@ -14,29 +14,29 @@ export type Zeile = { punkt: string; ok: boolean; text: string };
 export type Einstellungen = { url: string; ssh: string; schluessel: string };
 
 export const BERICHT = 'test-results/test-server/bericht.json';
-const CONTAINER = 'mytco-test-app-1';
-const PROXY_ENV = '/opt/mytco/proxy/proxy.env';
+const CONTAINER = 'badibeach-test-app-1';
+const PROXY_ENV = '/opt/badibeach/proxy/proxy.env';
 
 export function leseEinstellungen(
 	env: Record<string, string | undefined>,
 	heim = homedir()
 ): Einstellungen | { fehlt: string[] } {
-	const url = env.MYTCO_TEST_URL?.trim().replace(/\/+$/, '') ?? '';
-	const ssh = env.MYTCO_TEST_SSH?.trim() ?? '';
+	const url = env.BB_TEST_URL?.trim().replace(/\/+$/, '') ?? '';
+	const ssh = env.BB_TEST_SSH?.trim() ?? '';
 	const fehlt = [
-		...(url.startsWith('https://') ? [] : ['MYTCO_TEST_URL']),
-		...(ssh === '' ? ['MYTCO_TEST_SSH'] : [])
+		...(url.startsWith('https://') ? [] : ['BB_TEST_URL']),
+		...(ssh === '' ? ['BB_TEST_SSH'] : [])
 	];
 	if (fehlt.length > 0) return { fehlt };
-	const schluessel = env.MYTCO_TEST_SSH_SCHLUESSEL?.trim() || join(heim, '.ssh', 'mytco-server');
+	const schluessel = env.BB_TEST_SSH_SCHLUESSEL?.trim() || join(heim, '.ssh', 'badibeach-server');
 	return { url, ssh, schluessel };
 }
 
-/** Wert von MYTCO_TEST_PASSWORT_HASH aus proxy.env, ohne Anführungszeichen; null ohne Wert. */
+/** Wert von BB_TEST_PASSWORT_HASH aus proxy.env, ohne Anführungszeichen; null ohne Wert. */
 export function leseZugang(proxyEnv: string): string | null {
-	const zeile = proxyEnv.split('\n').find((z) => z.startsWith('MYTCO_TEST_PASSWORT_HASH='));
+	const zeile = proxyEnv.split('\n').find((z) => z.startsWith('BB_TEST_PASSWORT_HASH='));
 	const wert = zeile
-		?.slice('MYTCO_TEST_PASSWORT_HASH='.length)
+		?.slice('BB_TEST_PASSWORT_HASH='.length)
 		.trim()
 		.replace(/^(["'])(.*)\1$/, '$2');
 	return wert ? wert : null;
@@ -114,8 +114,7 @@ function abbruch(text: string): never {
 function starte(env: Record<string, string | undefined>): void {
 	const e = leseEinstellungen(env);
 	if ('fehlt' in e) abbruch(`Einstellung fehlt in .env: ${e.fehlt.join(', ')}`);
-	if (!existsSync(e.schluessel))
-		abbruch('SSH-Schlüssel nicht gefunden (MYTCO_TEST_SSH_SCHLUESSEL)');
+	if (!existsSync(e.schluessel)) abbruch('SSH-Schlüssel nicht gefunden (BB_TEST_SSH_SCHLUESSEL)');
 
 	const ssh = (befehl: string) =>
 		execFileSync(
@@ -142,7 +141,7 @@ function starte(env: Record<string, string | undefined>): void {
 
 	let zugang: string | null = null;
 	try {
-		zugang = leseZugang(ssh(`sudo grep '^MYTCO_TEST_PASSWORT_HASH=' ${PROXY_ENV}`));
+		zugang = leseZugang(ssh(`sudo grep '^BB_TEST_PASSWORT_HASH=' ${PROXY_ENV}`));
 	} catch {
 		// unten gemeldet
 	}
@@ -167,10 +166,10 @@ function starte(env: Record<string, string | undefined>): void {
 			env: {
 				...process.env,
 				PLAYWRIGHT_JSON_OUTPUT_NAME: BERICHT,
-				MYTCO_TEST_URL: e.url,
-				MYTCO_TEST_ZUGANG: zugang,
-				MYTCO_TEST_ERWARTET_VERSION: version,
-				MYTCO_TEST_ERWARTET_DEV: devHash
+				BB_TEST_URL: e.url,
+				BB_TEST_ZUGANG: zugang,
+				BB_TEST_ERWARTET_VERSION: version,
+				BB_TEST_ERWARTET_DEV: devHash
 			}
 		}
 	);

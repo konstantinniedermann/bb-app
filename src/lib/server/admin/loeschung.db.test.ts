@@ -91,7 +91,7 @@ async function ausgetreten(austrittAm: Date) {
 		kennung: randomUUID(),
 		kontoId: m.kontoId,
 		oeffentlicherSchluessel: 'schluessel',
-		rpId: 'mytco.example.org',
+		rpId: 'badibeach.example.org',
 		geraet: 'iPhone',
 		eingerichtetAm: austrittAm
 	});

@@ -70,7 +70,7 @@ describe('pruefeServer', () => {
 		await legeMitgliedAn(e.db, { rollen: ['mytco'] });
 	}
 
-	test('alles ok: Zeitgeber an, MyTCO-Admin da', async () => {
+	test('alles ok: Zeitgeber an, App-Admin da', async () => {
 		await legeMytcoAdminAn();
 		const befunde = await pruefeServer(e.db, TEST_ENV);
 		expect(befunde.map((b) => b.punkt).sort()).toEqual(['admin', 'zeitgeber']);
@@ -84,7 +84,7 @@ describe('pruefeServer', () => {
 		).toBe(false);
 	});
 
-	test('ohne MyTCO-Admin: rot', async () => {
+	test('ohne App-Admin: rot', async () => {
 		expect(befund(await pruefeServer(e.db, TEST_ENV), 'admin')?.ok).toBe(false);
 	});
 

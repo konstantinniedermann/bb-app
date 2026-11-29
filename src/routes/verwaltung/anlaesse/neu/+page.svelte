@@ -34,7 +34,7 @@
 </script>
 
 <svelte:head>
-	<title>Neuer Anlass – MyTCO</title>
+	<title>Neuer Anlass – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf

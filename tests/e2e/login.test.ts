@@ -132,7 +132,7 @@ test('A-LOGIN-10: Code per E-Mail, mit Neuladen zwischen Anfrage und Eingabe', a
 	await expect(page.getByLabel('Code aus der Mail')).toBeFocused();
 	await pruefeBildschirm(page, info, 'login-mail-code');
 
-	// Wechsel in die Mail-App: das iPhone lädt MyTCO danach oft neu.
+	// Wechsel in die Mail-App: das iPhone lädt Badibeach danach oft neu.
 	await page.reload();
 	const feld = page.getByLabel('Code aus der Mail');
 	await expect(feld).toBeVisible();

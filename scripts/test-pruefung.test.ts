@@ -11,35 +11,35 @@ import {
 
 describe('leseEinstellungen', () => {
 	it('nennt fehlende Einstellungen beim Namen', () => {
-		expect(leseEinstellungen({})).toEqual({ fehlt: ['MYTCO_TEST_URL', 'MYTCO_TEST_SSH'] });
+		expect(leseEinstellungen({})).toEqual({ fehlt: ['BB_TEST_URL', 'BB_TEST_SSH'] });
 	});
 	it('nimmt den Schlüssel aus der Vorgabe, wenn er fehlt', () => {
 		expect(
 			leseEinstellungen(
-				{ MYTCO_TEST_URL: 'https://test.example.org/', MYTCO_TEST_SSH: 'ubuntu@host' },
+				{ BB_TEST_URL: 'https://test.example.org/', BB_TEST_SSH: 'ubuntu@host' },
 				'/home/x'
 			)
 		).toEqual({
 			url: 'https://test.example.org',
 			ssh: 'ubuntu@host',
-			schluessel: '/home/x/.ssh/mytco-server'
+			schluessel: '/home/x/.ssh/badibeach-server'
 		});
 	});
 	it('lehnt eine Adresse ohne https ab', () => {
 		expect(
-			leseEinstellungen({ MYTCO_TEST_URL: 'http://test.example.org', MYTCO_TEST_SSH: 'u@h' })
-		).toEqual({ fehlt: ['MYTCO_TEST_URL'] });
+			leseEinstellungen({ BB_TEST_URL: 'http://test.example.org', BB_TEST_SSH: 'u@h' })
+		).toEqual({ fehlt: ['BB_TEST_URL'] });
 	});
 });
 
 describe('leseZugang', () => {
 	it('liest den Wert aus proxy.env, ohne Anführungszeichen', () => {
-		expect(leseZugang('A=1\nMYTCO_TEST_PASSWORT_HASH="abc$def"\n')).toBe('abc$def');
-		expect(leseZugang("MYTCO_TEST_PASSWORT_HASH='xyz'")).toBe('xyz');
+		expect(leseZugang('A=1\nBB_TEST_PASSWORT_HASH="abc$def"\n')).toBe('abc$def');
+		expect(leseZugang("BB_TEST_PASSWORT_HASH='xyz'")).toBe('xyz');
 	});
 	it('gibt null ohne Zeile oder bei leerem Wert', () => {
 		expect(leseZugang('A=1')).toBeNull();
-		expect(leseZugang('MYTCO_TEST_PASSWORT_HASH=')).toBeNull();
+		expect(leseZugang('BB_TEST_PASSWORT_HASH=')).toBeNull();
 	});
 });
 

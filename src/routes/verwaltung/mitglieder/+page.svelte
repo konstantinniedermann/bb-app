@@ -134,7 +134,7 @@
 </script>
 
 <svelte:head>
-	<title>Mitglieder – MyTCO</title>
+	<title>Mitglieder – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf>
@@ -143,7 +143,7 @@
 <Seiteninfo>
 	<p>
 		Alle Mitglieder suchen und über «Bearbeiten» ihre Seite öffnen: Angaben, Mitgliedschaft und
-		Login. Rollen vergibt und entzieht der MyTCO-Admin auf der Seite «Rollen».
+		Login. Rollen vergibt und entzieht der App-Admin auf der Seite «Rollen».
 	</p>
 	<p>Neue Mitglieder kommen einzeln über «Mitglied anlegen» oder als Datei über «Einlesen».</p>
 </Seiteninfo>

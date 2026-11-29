@@ -303,7 +303,7 @@ test('#92: Verlauf filtert auf dem Server und behält die Ansicht', async ({ pag
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
 	const admin = await legeRollenkontoAn('Tanja', ['mitglieder']);
-	// Die Rolle setzt MyTCO automatisch: ein Eintrag «Rolle Mitglieder-Admin vergeben» von MyTCO.
+	// Die Rolle setzt Badibeach automatisch: ein Eintrag «Rolle Mitglieder-Admin vergeben» von Badibeach.
 	await legeRollenkontoAn('Vera', ['mitglieder'], nachname);
 	await oeffneVerwaltung(page, admin, '/verwaltung/verlauf');
 	await expect(page.getByRole('heading', { level: 1, name: 'Änderungsverlauf' })).toBeVisible();
@@ -318,7 +318,7 @@ test('#92: Verlauf filtert auf dem Server und behält die Ansicht', async ({ pag
 	await pruefeBildschirm(page, info, 'verlauf-filter-offen');
 	await page.keyboard.press('Escape');
 	await expect(zeilen(page, nachname)).toHaveCount(1);
-	await expect(zeilen(page, nachname)).toContainText('MyTCO');
+	await expect(zeilen(page, nachname)).toContainText('Badibeach');
 	await expect(status(page)).toHaveText('1 Treffer');
 	await expect(page).toHaveURL(/was=rolle-vergeben/);
 	expect(page.url()).not.toContain(nachname);

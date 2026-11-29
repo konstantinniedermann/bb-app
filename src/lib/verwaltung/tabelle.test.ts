@@ -69,7 +69,7 @@ const SPALTEN: Spalte<Z>[] = [
 			art: 'werte',
 			werte: [
 				{ wert: 'mitglieder', text: 'Mitglieder-Admin' },
-				{ wert: 'mytco', text: 'MyTCO-Admin' }
+				{ wert: 'mytco', text: 'App-Admin' }
 			]
 		},
 		filterwert: (r) => r.rollen,
@@ -322,10 +322,10 @@ describe('Breiten', () => {
 		expect(ladeBreiten('mitglieder', SPALTEN).name).toBe(13);
 	});
 
-	it('speichert unter mytco.breiten.<tabelle> und schluckt Fehler', () => {
+	it('speichert unter badibeach.breiten.<tabelle> und schluckt Fehler', () => {
 		const gesetzt = speicher(() => null);
 		speichereBreiten('verlauf', { name: 20 });
-		expect(JSON.parse(gesetzt['mytco.breiten.verlauf'])).toEqual({ name: 20 });
+		expect(JSON.parse(gesetzt['badibeach.breiten.verlauf'])).toEqual({ name: 20 });
 		vi.stubGlobal('localStorage', {
 			setItem: () => {
 				throw new Error('voll');

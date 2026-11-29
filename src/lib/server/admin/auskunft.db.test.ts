@@ -41,7 +41,7 @@ afterAll(async () => {
 const jetzt = new Date('2026-11-07T08:00:00Z');
 const hash = (kennung: string) => createHash('sha256').update(kennung).digest('hex');
 
-// Mitglied mit allem, was MyTCO speichert; Geheimnisse tragen erkennbare Werte.
+// Mitglied mit allem, was Badibeach speichert; Geheimnisse tragen erkennbare Werte.
 async function vollesMitglied() {
 	const m = await legeMitgliedAn(db, {
 		vorname: 'Erika',
@@ -83,7 +83,7 @@ async function vollesMitglied() {
 		kennung: `GEHEIM-PASSKEY-KENNUNG-${randomUUID()}`,
 		kontoId: m.kontoId,
 		oeffentlicherSchluessel: 'GEHEIM-SCHLUESSEL',
-		rpId: 'mytco.example.org',
+		rpId: 'badibeach.example.org',
 		geraet: 'iPhone',
 		eingerichtetAm: new Date('2026-05-01T10:00:00Z'),
 		zuletztBenutzt: new Date('2026-10-02T09:00:00Z')
@@ -212,7 +212,7 @@ describe('ladeAuskunft (DS-07)', () => {
 		expect(JSON.stringify(a)).not.toContain('GEHEIM');
 	});
 
-	test('«Wer» im Verlauf: Mitgliederverwaltung, MyTCO, eigener Name, gelöschtes Konto; kein Admin-Name', async () => {
+	test('«Wer» im Verlauf: Mitgliederverwaltung, Badibeach, eigener Name, gelöschtes Konto; kein Admin-Name', async () => {
 		const m = await legeMitgliedAn(db, { vorname: 'Erika', nachname: 'Beispiel' });
 		const admin = await legeMitgliedAn(db, { vorname: 'Adam', nachname: 'Verwalterich' });
 		const zeit = (min: number) => new Date(jetzt.getTime() - min * 60_000);
@@ -249,7 +249,7 @@ describe('ladeAuskunft (DS-07)', () => {
 		const a = await ladeAuskunft(db, m.mitgliedId, jetzt);
 		expect(a!.verlauf.map((z) => [z.urheber, z.aktion])).toEqual([
 			['Mitgliederverwaltung', 'ausgetreten'],
-			['MyTCO', 'sitzungen-beendet'],
+			['Badibeach', 'sitzungen-beendet'],
 			['Beispiel, Erika', 'feld-geaendert'],
 			['gelöschtes Konto', 'wiedereingetreten']
 		]);

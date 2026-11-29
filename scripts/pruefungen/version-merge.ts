@@ -10,7 +10,7 @@ import { unveroeffentlicht, versionsabschnitte } from './release.ts';
 // (b) Nummer steigt (der Abgleich): um genau einen Schritt, ihr Abschnitt zuoberst,
 //     «Unveröffentlicht» leer.
 // (c) Reine Doku: keine Forderung an den Eintrag; die Nummer bleibt.
-// Welche Stufe der Abgleich wählt, steht im Skill tco-branching (Schritt 4a).
+// Welche Stufe der Abgleich wählt, steht im Skill bb-branching (Schritt 4a).
 
 export type Versionsschritt = {
 	commit: string;
@@ -61,7 +61,7 @@ export function pruefeVersionsschritte(schritte: Versionsschritt[]): string[] {
 			if (![...nachher].some((zeile) => !vorher.has(zeile)))
 				befunde.push(
 					`${commit}: Merge mit Code ohne neuen Eintrag unter «Unveröffentlicht» in ` +
-						`docs/versionen.md — Eintrag ergänzen (Skill tco-branching, Schritt 4)`
+						`docs/versionen.md — Eintrag ergänzen (Skill bb-branching, Schritt 4)`
 				);
 			continue;
 		}
@@ -75,7 +75,7 @@ export function pruefeVersionsschritte(schritte: Versionsschritt[]): string[] {
 		if (nachher.size > 0)
 			befunde.push(
 				`${commit}: Version steigt auf ${version}, aber «Unveröffentlicht» ist nicht leer — ` +
-					`Einträge in den Abschnitt «## ${version}» (Skill tco-branching, Schritt 4a)`
+					`Einträge in den Abschnitt «## ${version}» (Skill bb-branching, Schritt 4a)`
 			);
 	}
 	return befunde;

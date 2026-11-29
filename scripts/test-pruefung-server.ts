@@ -55,7 +55,7 @@ export async function pruefeServer(
 		{
 			punkt: 'admin',
 			ok: admins > 0,
-			text: admins > 0 ? 'MyTCO-Admin festgelegt' : 'kein aktiver MyTCO-Admin'
+			text: admins > 0 ? 'App-Admin festgelegt' : 'kein aktiver App-Admin'
 		}
 	];
 }

@@ -6,7 +6,7 @@ export type Einstellungen = {
 	mailAbsender: string;
 	/** Annahme K-21: Ansprechperson bei Login-Problemen ist eine Einstellung */
 	kontakt: string;
-	/** App-Adresse my.tcolten.ch (K-10) */
+	/** App-Adresse badibeach.example.org (K-10) */
 	adresse: string;
 	/** Nur Test: alle Mails gehen an diese eine Adresse. Auf Live leer (undefined). */
 	mailNurAn: string | undefined;
@@ -14,8 +14,8 @@ export type Einstellungen = {
 	vapid: { oeffentlich: string; privat: string } | undefined;
 };
 
-/** App-Adresse my.tcolten.ch (K-10), wenn MYTCO_ADRESSE fehlt */
-export const STANDARD_ADRESSE = 'https://my.tcolten.ch';
+/** App-Adresse badibeach.example.org (K-10), wenn BB_ADRESSE fehlt */
+export const STANDARD_ADRESSE = 'https://badibeach.example.org';
 
 /** Schlüssel aus `.env.example`; öffentlich im Repo, darum in Produktion verboten. */
 export const BEISPIEL_SCHLUESSEL = 'nur-lokal-nicht-fuer-produktion-0123456789abcdef';
@@ -31,17 +31,17 @@ export const BEISPIEL_VAPID_OEFFENTLICH =
 export function leseEinstellungen(
 	env: Record<string, string | undefined> = process.env
 ): Einstellungen {
-	const codeSchluessel = env.MYTCO_CODE_SCHLUESSEL;
+	const codeSchluessel = env.BB_CODE_SCHLUESSEL;
 	if (!codeSchluessel || codeSchluessel.length < 32) {
-		throw new Error('MYTCO_CODE_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen');
+		throw new Error('BB_CODE_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen');
 	}
 	if (env.NODE_ENV === 'production' && codeSchluessel === BEISPIEL_SCHLUESSEL) {
-		throw new Error('MYTCO_CODE_SCHLUESSEL ist der Beispielwert aus .env.example');
+		throw new Error('BB_CODE_SCHLUESSEL ist der Beispielwert aus .env.example');
 	}
-	const smtpUrl = pflicht(env, 'MYTCO_SMTP_URL');
+	const smtpUrl = pflicht(env, 'BB_SMTP_URL');
 	if (env.NODE_ENV === 'production' && !tlsErzwungen(smtpUrl)) {
 		throw new Error(
-			'MYTCO_SMTP_URL ohne TLS (smtps:// oder requireTLS=true, ohne die Zertifikatsprüfung abzuschalten)'
+			'BB_SMTP_URL ohne TLS (smtps:// oder requireTLS=true, ohne die Zertifikatsprüfung abzuschalten)'
 		);
 	}
 	const mailNurAn = env.MAIL_NUR_AN?.trim() || undefined;
@@ -53,9 +53,9 @@ export function leseEinstellungen(
 	return {
 		codeSchluessel,
 		smtpUrl,
-		mailAbsender: pflicht(env, 'MYTCO_MAIL_ABSENDER'),
-		kontakt: pflicht(env, 'MYTCO_KONTAKT'),
-		adresse: env.MYTCO_ADRESSE || STANDARD_ADRESSE,
+		mailAbsender: pflicht(env, 'BB_MAIL_ABSENDER'),
+		kontakt: pflicht(env, 'BB_KONTAKT'),
+		adresse: env.BB_ADRESSE || STANDARD_ADRESSE,
 		mailNurAn,
 		vapid
 	};
@@ -66,22 +66,22 @@ function leseVapid(
 	env: Record<string, string | undefined>,
 	produktion: boolean
 ): Einstellungen['vapid'] {
-	const oeffentlich = env.MYTCO_VAPID_OEFFENTLICH?.trim() || undefined;
-	const privat = env.MYTCO_VAPID_PRIVAT?.trim() || undefined;
+	const oeffentlich = env.BB_VAPID_OEFFENTLICH?.trim() || undefined;
+	const privat = env.BB_VAPID_PRIVAT?.trim() || undefined;
 	if (oeffentlich === undefined && privat === undefined) return undefined;
 	if (oeffentlich === undefined || privat === undefined) {
-		throw new Error('MYTCO_VAPID_OEFFENTLICH und MYTCO_VAPID_PRIVAT nur zusammen');
+		throw new Error('BB_VAPID_OEFFENTLICH und BB_VAPID_PRIVAT nur zusammen');
 	}
 	// P-256: öffentlicher Schlüssel 65 Byte (87 Zeichen), privater 32 Byte (43 Zeichen).
 	for (const [name, wert, laenge] of [
-		['MYTCO_VAPID_OEFFENTLICH', oeffentlich, 87],
-		['MYTCO_VAPID_PRIVAT', privat, 43]
+		['BB_VAPID_OEFFENTLICH', oeffentlich, 87],
+		['BB_VAPID_PRIVAT', privat, 43]
 	] as const) {
 		if (!/^[A-Za-z0-9_-]+$/.test(wert)) throw new Error(`${name} ist nicht base64url`);
 		if (wert.length !== laenge) throw new Error(`${name} hat nicht ${laenge} Zeichen`);
 	}
 	if (produktion && oeffentlich === BEISPIEL_VAPID_OEFFENTLICH) {
-		throw new Error('MYTCO_VAPID_OEFFENTLICH ist der Beispielwert aus .env.example');
+		throw new Error('BB_VAPID_OEFFENTLICH ist der Beispielwert aus .env.example');
 	}
 	return { oeffentlich, privat };
 }

@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>Datenschutz – MyTCO</title>
+	<title>Datenschutz – Badibeach</title>
 </svelte:head>
 
 {#snippet text(teile: Teil[])}

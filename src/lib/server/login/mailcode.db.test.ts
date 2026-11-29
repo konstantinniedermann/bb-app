@@ -168,7 +168,7 @@ describe('Mail-Code', () => {
 		expect((await holeKonto(ausgetreten.kontoId)).mailCodeHash).toBeNull();
 	});
 
-	// FR-24 (MyTCO): ein neuer Code ersetzt den alten; hier gibt es nur Mail-Codes.
+	// FR-24 (Badibeach): ein neuer Code ersetzt den alten; hier gibt es nur Mail-Codes.
 	test('neuer Mail-Code ersetzt den alten Mail-Code', async () => {
 		const d = baue();
 		const { email } = await legeMitgliedAn(db);

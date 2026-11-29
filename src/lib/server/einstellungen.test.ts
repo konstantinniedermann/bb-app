@@ -8,48 +8,48 @@ import {
 
 const schluessel = 'k'.repeat(32);
 const vollstaendig = {
-	MYTCO_CODE_SCHLUESSEL: schluessel,
-	MYTCO_SMTP_URL: 'smtp://mail.example.org:25',
-	MYTCO_MAIL_ABSENDER: 'MyTCO <mytco@example.org>',
-	MYTCO_KONTAKT: 'das Sekretariat (erfunden), sekretariat@example.org',
-	MYTCO_ADRESSE: 'http://localhost:5173'
+	BB_CODE_SCHLUESSEL: schluessel,
+	BB_SMTP_URL: 'smtp://mail.example.org:25',
+	BB_MAIL_ABSENDER: 'Badibeach <app@example.org>',
+	BB_KONTAKT: 'das Sekretariat (erfunden), sekretariat@example.org',
+	BB_ADRESSE: 'http://localhost:5173'
 };
 
 describe('leseEinstellungen', () => {
-	test('wirft ohne MYTCO_CODE_SCHLUESSEL', () => {
-		const ohne = { ...vollstaendig, MYTCO_CODE_SCHLUESSEL: undefined };
+	test('wirft ohne BB_CODE_SCHLUESSEL', () => {
+		const ohne = { ...vollstaendig, BB_CODE_SCHLUESSEL: undefined };
 		expect(() => leseEinstellungen(ohne)).toThrow(
-			'MYTCO_CODE_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen'
+			'BB_CODE_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen'
 		);
 	});
 
 	test('wirft bei einem Schlüssel mit 31 Zeichen', () => {
-		const env = { ...vollstaendig, MYTCO_CODE_SCHLUESSEL: 'k'.repeat(31) };
+		const env = { ...vollstaendig, BB_CODE_SCHLUESSEL: 'k'.repeat(31) };
 		expect(() => leseEinstellungen(env)).toThrow(
-			'MYTCO_CODE_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen'
+			'BB_CODE_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen'
 		);
 	});
 
 	test('Beispielschlüssel steht so in .env.example', () => {
 		expect(readFileSync('.env.example', 'utf-8')).toContain(
-			`MYTCO_CODE_SCHLUESSEL=${BEISPIEL_SCHLUESSEL}\n`
+			`BB_CODE_SCHLUESSEL=${BEISPIEL_SCHLUESSEL}\n`
 		);
 	});
 
 	test('wirft in Produktion beim Beispielschlüssel; der Fehlertext nennt keinen Wert', () => {
 		const env = {
 			...vollstaendig,
-			MYTCO_CODE_SCHLUESSEL: BEISPIEL_SCHLUESSEL,
+			BB_CODE_SCHLUESSEL: BEISPIEL_SCHLUESSEL,
 			NODE_ENV: 'production'
 		};
 		expect(() => leseEinstellungen(env)).toThrow(
-			new Error('MYTCO_CODE_SCHLUESSEL ist der Beispielwert aus .env.example')
+			new Error('BB_CODE_SCHLUESSEL ist der Beispielwert aus .env.example')
 		);
 	});
 
 	test('nimmt den Beispielschlüssel ausserhalb von Produktion an', () => {
 		for (const NODE_ENV of [undefined, 'development', 'test']) {
-			const env = { ...vollstaendig, MYTCO_CODE_SCHLUESSEL: BEISPIEL_SCHLUESSEL, NODE_ENV };
+			const env = { ...vollstaendig, BB_CODE_SCHLUESSEL: BEISPIEL_SCHLUESSEL, NODE_ENV };
 			expect(leseEinstellungen(env).codeSchluessel).toBe(BEISPIEL_SCHLUESSEL);
 		}
 	});
@@ -57,28 +57,28 @@ describe('leseEinstellungen', () => {
 	test('nimmt in Produktion einen eigenen Schlüssel an', () => {
 		const env = {
 			...vollstaendig,
-			MYTCO_SMTP_URL: 'smtps://mail.example.org:465',
+			BB_SMTP_URL: 'smtps://mail.example.org:465',
 			NODE_ENV: 'production'
 		};
 		expect(leseEinstellungen(env).codeSchluessel).toBe(schluessel);
 	});
 
-	test('Standardadresse ist https://my.tcolten.ch', () => {
-		const ohne = { ...vollstaendig, MYTCO_ADRESSE: undefined };
-		expect(leseEinstellungen(ohne).adresse).toBe('https://my.tcolten.ch');
+	test('Standardadresse ist https://badibeach.example.org', () => {
+		const ohne = { ...vollstaendig, BB_ADRESSE: undefined };
+		expect(leseEinstellungen(ohne).adresse).toBe('https://badibeach.example.org');
 	});
 
 	test('liest alle Werte', () => {
 		expect(leseEinstellungen(vollstaendig)).toEqual({
 			codeSchluessel: schluessel,
 			smtpUrl: 'smtp://mail.example.org:25',
-			mailAbsender: 'MyTCO <mytco@example.org>',
+			mailAbsender: 'Badibeach <app@example.org>',
 			kontakt: 'das Sekretariat (erfunden), sekretariat@example.org',
 			adresse: 'http://localhost:5173'
 		});
 	});
 
-	test.each(['MYTCO_SMTP_URL', 'MYTCO_MAIL_ABSENDER', 'MYTCO_KONTAKT'])(
+	test.each(['BB_SMTP_URL', 'BB_MAIL_ABSENDER', 'BB_KONTAKT'])(
 		'%s ist Pflicht; der Fehlertext nennt nur den Namen, nie einen Wert',
 		(name) => {
 			for (const wert of [undefined, '']) {
@@ -119,13 +119,13 @@ describe('leseEinstellungen', () => {
 	});
 
 	describe('TLS-Pflicht in Produktion', () => {
-		const prod = (MYTCO_SMTP_URL: string) => ({
+		const prod = (BB_SMTP_URL: string) => ({
 			...vollstaendig,
-			MYTCO_SMTP_URL,
+			BB_SMTP_URL,
 			NODE_ENV: 'production'
 		});
 		const fehler = new Error(
-			'MYTCO_SMTP_URL ohne TLS (smtps:// oder requireTLS=true, ohne die Zertifikatsprüfung abzuschalten)'
+			'BB_SMTP_URL ohne TLS (smtps:// oder requireTLS=true, ohne die Zertifikatsprüfung abzuschalten)'
 		);
 
 		test.each([
@@ -158,7 +158,7 @@ describe('leseEinstellungen', () => {
 		});
 
 		test('ausserhalb von Produktion ist smtp:// ohne TLS erlaubt', () => {
-			const env = { ...vollstaendig, MYTCO_SMTP_URL: 'smtp://mail.example.org:25' };
+			const env = { ...vollstaendig, BB_SMTP_URL: 'smtp://mail.example.org:25' };
 			expect(leseEinstellungen(env).smtpUrl).toBe('smtp://mail.example.org:25');
 		});
 	});
@@ -169,16 +169,16 @@ describe('leseEinstellungen', () => {
 
 		test('SI-22: ohne VAPID-Schlüssel ist vapid undefined', () => {
 			expect(leseEinstellungen(vollstaendig).vapid).toBeUndefined();
-			const leer = { ...vollstaendig, MYTCO_VAPID_OEFFENTLICH: '', MYTCO_VAPID_PRIVAT: ' ' };
+			const leer = { ...vollstaendig, BB_VAPID_OEFFENTLICH: '', BB_VAPID_PRIVAT: ' ' };
 			expect(leseEinstellungen(leer).vapid).toBeUndefined();
 		});
 
 		test('SI-22: nur ein VAPID-Schlüssel wirft', () => {
-			const nurOeffentlich = { ...vollstaendig, MYTCO_VAPID_OEFFENTLICH: oeffentlich };
-			const nurPrivat = { ...vollstaendig, MYTCO_VAPID_PRIVAT: privat };
+			const nurOeffentlich = { ...vollstaendig, BB_VAPID_OEFFENTLICH: oeffentlich };
+			const nurPrivat = { ...vollstaendig, BB_VAPID_PRIVAT: privat };
 			for (const env of [nurOeffentlich, nurPrivat]) {
 				expect(() => leseEinstellungen(env)).toThrow(
-					'MYTCO_VAPID_OEFFENTLICH und MYTCO_VAPID_PRIVAT nur zusammen'
+					'BB_VAPID_OEFFENTLICH und BB_VAPID_PRIVAT nur zusammen'
 				);
 			}
 		});
@@ -186,8 +186,8 @@ describe('leseEinstellungen', () => {
 		test('SI-22: beide gesetzt ergibt vapid', () => {
 			const env = {
 				...vollstaendig,
-				MYTCO_VAPID_OEFFENTLICH: oeffentlich,
-				MYTCO_VAPID_PRIVAT: privat
+				BB_VAPID_OEFFENTLICH: oeffentlich,
+				BB_VAPID_PRIVAT: privat
 			};
 			expect(leseEinstellungen(env).vapid).toEqual({ oeffentlich, privat });
 		});
@@ -195,32 +195,32 @@ describe('leseEinstellungen', () => {
 		test('SI-22: falsche Länge wirft', () => {
 			const kurz = {
 				...vollstaendig,
-				MYTCO_VAPID_OEFFENTLICH: oeffentlich.slice(1),
-				MYTCO_VAPID_PRIVAT: privat
+				BB_VAPID_OEFFENTLICH: oeffentlich.slice(1),
+				BB_VAPID_PRIVAT: privat
 			};
 			expect(() => leseEinstellungen(kurz)).toThrow(
-				new Error('MYTCO_VAPID_OEFFENTLICH hat nicht 87 Zeichen')
+				new Error('BB_VAPID_OEFFENTLICH hat nicht 87 Zeichen')
 			);
 			const lang = {
 				...vollstaendig,
-				MYTCO_VAPID_OEFFENTLICH: oeffentlich,
-				MYTCO_VAPID_PRIVAT: privat + 'a'
+				BB_VAPID_OEFFENTLICH: oeffentlich,
+				BB_VAPID_PRIVAT: privat + 'a'
 			};
 			expect(() => leseEinstellungen(lang)).toThrow(
-				new Error('MYTCO_VAPID_PRIVAT hat nicht 43 Zeichen')
+				new Error('BB_VAPID_PRIVAT hat nicht 43 Zeichen')
 			);
 		});
 
 		test('SI-22: Beispiel-Paar in Produktion wirft', () => {
 			const env = {
 				...vollstaendig,
-				MYTCO_SMTP_URL: 'smtps://mail.example.org:465',
-				MYTCO_VAPID_OEFFENTLICH: BEISPIEL_VAPID_OEFFENTLICH,
-				MYTCO_VAPID_PRIVAT: privat,
+				BB_SMTP_URL: 'smtps://mail.example.org:465',
+				BB_VAPID_OEFFENTLICH: BEISPIEL_VAPID_OEFFENTLICH,
+				BB_VAPID_PRIVAT: privat,
 				NODE_ENV: 'production'
 			};
 			expect(() => leseEinstellungen(env)).toThrow(
-				new Error('MYTCO_VAPID_OEFFENTLICH ist der Beispielwert aus .env.example')
+				new Error('BB_VAPID_OEFFENTLICH ist der Beispielwert aus .env.example')
 			);
 			expect(leseEinstellungen({ ...env, NODE_ENV: 'development' }).vapid?.oeffentlich).toBe(
 				BEISPIEL_VAPID_OEFFENTLICH
@@ -229,7 +229,7 @@ describe('leseEinstellungen', () => {
 
 		test('SI-22: Beispiel-Schlüssel steht so in .env.example', () => {
 			expect(readFileSync('.env.example', 'utf-8')).toContain(
-				`MYTCO_VAPID_OEFFENTLICH=${BEISPIEL_VAPID_OEFFENTLICH}`
+				`BB_VAPID_OEFFENTLICH=${BEISPIEL_VAPID_OEFFENTLICH}`
 			);
 		});
 
@@ -237,15 +237,15 @@ describe('leseEinstellungen', () => {
 			const geheim = 'kein base64url!/geheim';
 			const env = {
 				...vollstaendig,
-				MYTCO_VAPID_OEFFENTLICH: oeffentlich,
-				MYTCO_VAPID_PRIVAT: geheim
+				BB_VAPID_OEFFENTLICH: oeffentlich,
+				BB_VAPID_PRIVAT: geheim
 			};
 			expect(() => leseEinstellungen(env)).toThrow(
-				new Error('MYTCO_VAPID_PRIVAT ist nicht base64url')
+				new Error('BB_VAPID_PRIVAT ist nicht base64url')
 			);
-			const andersrum = { ...env, MYTCO_VAPID_OEFFENTLICH: geheim, MYTCO_VAPID_PRIVAT: privat };
+			const andersrum = { ...env, BB_VAPID_OEFFENTLICH: geheim, BB_VAPID_PRIVAT: privat };
 			expect(() => leseEinstellungen(andersrum)).toThrow(
-				new Error('MYTCO_VAPID_OEFFENTLICH ist nicht base64url')
+				new Error('BB_VAPID_OEFFENTLICH ist nicht base64url')
 			);
 		});
 	});

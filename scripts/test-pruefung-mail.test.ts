@@ -28,7 +28,7 @@ describe('Mail-Fänger von Test', () => {
 			get: (_url, optionen) => {
 				zeitgrenzen.push(optionen?.timeout);
 				return Promise.resolve(
-					antwort(200, { messages: [{ ID: 'a', Subject: '[Test für p] Dein Code für MyTCO' }] })
+					antwort(200, { messages: [{ ID: 'a', Subject: '[Test für p] Dein Code für Badibeach' }] })
 				);
 			}
 		};
@@ -43,8 +43,8 @@ describe('Mail-Fänger von Test', () => {
 					url.includes('/search')
 						? antwort(200, {
 								messages: [
-									{ ID: 'neu', Subject: '[Test für p] Dein Code für MyTCO' },
-									{ ID: 'alt', Subject: '[Test für p] Dein Code für MyTCO' },
+									{ ID: 'neu', Subject: '[Test für p] Dein Code für Badibeach' },
+									{ ID: 'alt', Subject: '[Test für p] Dein Code für Badibeach' },
 									{ ID: 'anders', Subject: '[Test für p] Neue Mitteilung' }
 								]
 							})

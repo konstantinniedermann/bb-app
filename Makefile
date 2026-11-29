@@ -61,7 +61,7 @@ dev: voraussetzungen-env db ## Entwicklungsserver starten (mit Datenbank, Einste
 dev-handy: voraussetzungen-env db ## Entwicklungsserver fürs iPhone im selben WLAN mit einem festen Namen je Rolle (Kurt, Theo, Mona) (macOS, nur im eigenen WLAN; Login per Code, ohne Passkey)
 	./scripts/dev-handy.sh
 
-seed: voraussetzungen voraussetzungen-env db ## Lokale Datenbank migrieren und Testbestand anlegen (mehrfach ausführbar): 5 Personas (Login mit Code per E-Mail über Mailpit), rund 200 erfundene Mitglieder, eine Beispiel-GV und ein Clubabend, Personen: Erika (MyTCO-Admin und Mitglieder-Admin), Kurt (Mitglied), Hanna Muster (Mitglied), Mona Vorlage (nur Mitglieder-Admin) und Theo Platzhalter (nur MyTCO-Admin) (Einstellungen aus .env)
+seed: voraussetzungen voraussetzungen-env db ## Lokale Datenbank migrieren und Testbestand anlegen (mehrfach ausführbar): 5 Personas (Login mit Code per E-Mail über Mailpit), rund 200 erfundene Mitglieder, eine Beispiel-GV und ein Clubabend, Personen: Erika (App-Admin und Mitglieder-Admin), Kurt (Mitglied), Hanna Muster (Mitglied), Mona Vorlage (nur Mitglieder-Admin) und Theo Platzhalter (nur App-Admin) (Einstellungen aus .env)
 	node --env-file=.env scripts/migrate.ts
 	node --env-file=.env scripts/seed-lokal.ts
 
@@ -83,14 +83,14 @@ build: ## Produktions-Build
 css-vergleich: voraussetzungen ## Gebautes CSS zweier Builds vergleichen, Beweis für Schritt 18: make css-vergleich VORHER=<Ordner> NACHHER=<Ordner> (Ablauf im Kopf von scripts/css-vergleich.ts; nicht Teil von check)
 	node scripts/css-vergleich.ts '$(VORHER)' '$(NACHHER)'
 
-image: voraussetzungen-docker ## Docker-Image bauen (mytco:lokal)
-	docker build -t mytco:lokal .
+image: voraussetzungen-docker ## Docker-Image bauen (badibeach:lokal)
+	docker build -t badibeach:lokal .
 
 rauchtest: image ## Rauchtest: Image mit Datenbank starten, migrieren, auf "healthy" warten
-	bash betrieb/nachweis/rauchtest.sh mytco:lokal
+	bash betrieb/nachweis/rauchtest.sh badibeach:lokal
 
 betrieb-nachweis: voraussetzungen-docker image ## Lokaler Gesamtnachweis auf Docker Desktop: Auslieferung Test/Live, HTTPS, Trennung, Rückfall, Sicherung (nicht Teil von check)
-	bash betrieb/nachweis/nachweis.sh mytco:lokal
+	bash betrieb/nachweis/nachweis.sh badibeach:lokal
 
 secrets: ## Secret-Scan über die ganze Git-Historie (gitleaks)
 	@gitleaks git --no-banner --redact --exit-code 1 .

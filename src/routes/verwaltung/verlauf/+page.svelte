@@ -80,7 +80,7 @@
 </script>
 
 <svelte:head>
-	<title>Änderungsverlauf – MyTCO</title>
+	<title>Änderungsverlauf – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf

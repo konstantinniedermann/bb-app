@@ -113,18 +113,18 @@ describe('Befehl admin-festlegen', () => {
 		await festlegen(args({ ...WERTE, nachname: 'Nachnamex' }), db);
 		expect(process.exitCode).toBeUndefined();
 		expect(ausgabe).toEqual([
-			'admin: Mitglied angelegt, Rollen MyTCO-Admin und Mitglieder-Admin vergeben'
+			'admin: Mitglied angelegt, Rollen App-Admin und Mitglieder-Admin vergeben'
 		]);
 		keineWerteInAusgabe(['7391847', 'Zirkonia', 'Nachnamex', 'zirkonia.q']);
 
 		await festlegen(args({ ...WERTE, nachname: 'Nachnamex' }), db);
-		expect(ausgabe.at(-1)).toBe('admin: Mitglied war schon MyTCO-Admin, nichts geändert');
+		expect(ausgabe.at(-1)).toBe('admin: Mitglied war schon App-Admin, nichts geändert');
 		expect(process.exitCode).toBeUndefined();
 	});
 });
 
 describe('Testdaten', () => {
-	test('testdaten: Erika Beispiel ist auf Test MyTCO-Admin und Mitglieder-Admin', async () => {
+	test('testdaten: Erika Beispiel ist auf Test App-Admin und Mitglieder-Admin', async () => {
 		// Wie ladeTestdaten in scripts/testdaten.ts: anlegen, dann das erste Mitglied zum Admin machen.
 		const kontoIds = await legeErfundeneMitgliederAn(db);
 		await machAdmin(db, kontoIds[0], new Date());

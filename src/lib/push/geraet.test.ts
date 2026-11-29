@@ -68,12 +68,12 @@ describe('Merker «Nein, danke» im Gerätespeicher (FR-40)', () => {
 		};
 	}
 
-	test('FR-40: «Nein, danke» wird unter mytco.pushHinweis gemerkt', () => {
+	test('FR-40: «Nein, danke» wird unter badibeach.pushHinweis gemerkt', () => {
 		const s = speicher();
 		expect(hinweisAbgelehnt(s)).toBe(false);
 		lehneHinweisAb(s);
 		expect(s.werte.get(HINWEIS_SCHLUESSEL)).toBe('nein');
-		expect(HINWEIS_SCHLUESSEL).toBe('mytco.pushHinweis');
+		expect(HINWEIS_SCHLUESSEL).toBe('badibeach.pushHinweis');
 		expect(hinweisAbgelehnt(s)).toBe(true);
 	});
 

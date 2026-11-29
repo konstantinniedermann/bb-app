@@ -157,7 +157,7 @@ test.describe('am PC', () => {
 		const hintergrund = (name: 'Start' | 'Profil') =>
 			reiter(page, name).evaluate((a) => getComputedStyle(a).backgroundColor);
 		expect(await hintergrund('Profil')).not.toBe(await hintergrund('Start'));
-		// Die Gruppe «Wappen + MyTCO» schneidet nichts ab: Fokusrahmen und Tippfläche des Wappens bleiben
+		// Die Gruppe «Wappen + Badibeach» schneidet nichts ab: Fokusrahmen und Tippfläche des Wappens bleiben
 		await page.getByRole('link', { name: 'Zur Startseite' }).focus();
 		expect(
 			await page

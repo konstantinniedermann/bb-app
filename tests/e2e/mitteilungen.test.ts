@@ -238,7 +238,7 @@ test('FR-42: allgemeine Mitteilung an den Verein', async ({ page }, info) => {
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await expect(neu(page).getByLabel('Titel')).toBeFocused();
 	await expect(neu(page).getByLabel('Alle aktiven Mitglieder')).toBeChecked();
-	await expect(neu(page).getByLabel('Alle mit Rolle MyTCO-Admin')).not.toBeChecked();
+	await expect(neu(page).getByLabel('Alle mit Rolle App-Admin')).not.toBeChecked();
 	await expect(neu(page).getByLabel('Kommen', { exact: true })).toHaveCount(0);
 	await neu(page).getByLabel('Titel').fill('Clubhaus offen');
 	await neu(page).getByLabel('Text').fill('Ab Samstag ist das Clubhaus wieder offen.');
@@ -339,7 +339,7 @@ test('FR-43: Eingabe während der Vorschau verwirft die späte Antwort, Senden b
 	expect(fehler).toEqual([]);
 });
 
-test('FR-42: MyTCO-Admin sieht nur den Verlauf, ohne «Neue Mitteilung»', async ({ page }, info) => {
+test('FR-42: App-Admin sieht nur den Verlauf, ohne «Neue Mitteilung»', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const mytco = await legeRollenkontoAn('Theo', ['mytco']);
 	const { titel } = await anlassMitEinemGast(mytco);

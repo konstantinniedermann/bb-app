@@ -19,7 +19,7 @@ describe('Kalenderdatei', () => {
 		expect(zeilen[0]).toBe('BEGIN:VCALENDAR');
 		expect(zeilen).toContain('VERSION:2.0');
 		expect(zeilen).toContain('BEGIN:VEVENT');
-		expect(zeilen).toContain('UID:abc123@mytco');
+		expect(zeilen).toContain('UID:abc123@badibeach');
 		expect(zeilen).toContain('DTSTAMP:20270226T090000Z');
 		expect(zeilen).toContain('DTSTART:20270319T183000Z');
 		expect(zeilen).toContain('DTEND:20270319T203000Z');

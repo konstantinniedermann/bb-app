@@ -25,14 +25,14 @@
 </script>
 
 <svelte:head>
-	<title>Willkommen – MyTCO</title>
+	<title>Willkommen – Badibeach</title>
 </svelte:head>
 
-<h1>Willkommen bei MyTCO</h1>
+<h1>Willkommen bei Badibeach</h1>
 
 <div class="karte">
 	<h2>Zuerst auf den Startbildschirm</h2>
-	<p>Dann öffnest du MyTCO mit einem Tipp, wie eine App. Erst danach meldest du dich an.</p>
+	<p>Dann öffnest du Badibeach mit einem Tipp, wie eine App. Erst danach meldest du dich an.</p>
 	{#if data.geraet === 'iphone'}
 		{#if data.andererBrowser}
 			<p><strong>Öffne diese Seite zuerst in Safari.</strong></p>
@@ -40,15 +40,15 @@
 		<Anleitung geraet="iphone" />
 	{:else if fertig}
 		<p>
-			<strong>Fertig!</strong> Verlass jetzt den Browser und starte MyTCO über das neue Symbol auf deinem
-			Startbildschirm.
+			<strong>Fertig!</strong> Verlass jetzt den Browser und starte Badibeach über das neue Symbol auf
+			deinem Startbildschirm.
 		</p>
 	{:else if installation.angebot}
 		<button type="button" class="taste-haupt taste-breit" onclick={installieren}
-			>MyTCO installieren</button
+			>Badibeach installieren</button
 		>
 		<p class="leise">
-			Android fragt nach. Tippe dort auf «Installieren», dann öffne MyTCO über das neue Symbol.
+			Android fragt nach. Tippe dort auf «Installieren», dann öffne Badibeach über das neue Symbol.
 		</p>
 	{:else if ergebnis !== 'abgelehnt'}
 		<Anleitung geraet="android" />

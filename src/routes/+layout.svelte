@@ -208,7 +208,7 @@ späteres Neuladen abbrechen würde. `goto` und die Zurück-Geste bleiben in der
 						onclick={schliesstNurTastatur}
 						><img class="kopf-wappen" src={asset('wappen.svg')} alt="" /></a
 					>
-					MyTCO
+					Badibeach
 					<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}
 						>{kopftitel}</span
 					>

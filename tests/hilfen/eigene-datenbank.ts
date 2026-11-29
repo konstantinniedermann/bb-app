@@ -35,7 +35,7 @@ async function migriereBis(db: Db, tag: string): Promise<void> {
 	const ende = journal.entries.findIndex((e) => e.tag === tag);
 	if (ende < 0) throw new Error(`Migration ${tag} fehlt`);
 	const eintraege = journal.entries.slice(0, ende + 1);
-	const ordner = await mkdtemp(join(tmpdir(), 'mytco-migrationen-'));
+	const ordner = await mkdtemp(join(tmpdir(), 'badibeach-migrationen-'));
 	try {
 		await mkdir(join(ordner, 'meta'));
 		await writeFile(
@@ -59,7 +59,7 @@ export async function legeEigeneDatenbankAn(
 	praefix: string,
 	optionen: { bis?: string } = {}
 ): Promise<EigeneDatenbank> {
-	const name = `mytco_${praefix}_${randomBytes(4).toString('hex')}`;
+	const name = `badibeach_${praefix}_${randomBytes(4).toString('hex')}`;
 	const loesche = () =>
 		mitAdminVerbindung((c) => c.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`));
 	const url = new URL(process.env.DATABASE_URL!);

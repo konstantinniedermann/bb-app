@@ -1,10 +1,10 @@
 // Merkt sich im Browser, an welche Adresse ein Mail-Code ging. Wechselt das Handy in die
-// Mail-App und lädt MyTCO danach neu, steht wieder das Feld «Code aus der Mail» da.
+// Mail-App und lädt Badibeach danach neu, steht wieder das Feld «Code aus der Mail» da.
 // Der Speicher wird übergeben, damit das ohne Browser testbar ist. Speicher kann fehlen oder
 // gesperrt sein (privates Fenster): jeder Zugriff steht in try/catch, ein Fehler gilt als
 // «kein Eintrag». Der E-Mail-Wechsel im Profil nutzt dasselbe mit eigenem Schlüssel.
 
-export const MAILANFRAGE_SCHLUESSEL = 'mytco-mailanfrage';
+export const MAILANFRAGE_SCHLUESSEL = 'badibeach-mailanfrage';
 
 /** So lange gilt ein Mail-Code (wie MAIL_CODE_GUELTIG_MS auf dem Server). */
 const GUELTIG_MS = 15 * 60_000;

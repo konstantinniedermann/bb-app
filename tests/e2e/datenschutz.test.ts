@@ -9,7 +9,9 @@ test('DS-09: Datenschutzerklärung ohne Login über die Fusszeile erreichbar', a
 	await page.goto('/login');
 	await page.getByRole('contentinfo').getByRole('link', { name: 'Datenschutz' }).click();
 	await expect(page).toHaveURL(/\/datenschutz$/);
-	await expect(page.getByRole('heading', { level: 1, name: 'Datenschutz in MyTCO' })).toBeVisible();
+	await expect(
+		page.getByRole('heading', { level: 1, name: 'Datenschutz in Badibeach' })
+	).toBeVisible();
 	await expect(page.getByText('Entwurf: Der Vorstand gibt diesen Text noch frei.')).toBeVisible();
 	await expect(page.getByText('Kein Tracking:')).toBeVisible();
 	// Die Seite selbst hat keine Fusszeile (UI-Leitbild, Baustein Fusszeile).

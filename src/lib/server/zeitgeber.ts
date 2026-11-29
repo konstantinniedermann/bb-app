@@ -16,7 +16,7 @@ export function starteZeitgeber(
 	takt: Takt = { start: MINUTE, abstand: TAG },
 	art: ZeitgeberArt = LOESCHLAUF
 ): () => void {
-	const merker = Symbol.for(`mytco.zeitgeber.${art.name}`);
+	const merker = Symbol.for(`badibeach.zeitgeber.${art.name}`);
 	const global = globalThis as Record<symbol, unknown>;
 	if (global[merker]) return () => {};
 

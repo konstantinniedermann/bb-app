@@ -10,7 +10,7 @@ import {
 	type Speicher
 } from '../login/mailanfrage.ts';
 
-export const WECHSEL_SCHLUESSEL = 'mytco-email-wechsel';
+export const WECHSEL_SCHLUESSEL = 'badibeach-email-wechsel';
 
 export type WechselZustand = { schritt: 'adresse' | 'codes'; email: string };
 

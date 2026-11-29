@@ -10,8 +10,8 @@ describe('Seed nur für die lokale Datenbank', () => {
 	});
 
 	it.each([
-		'postgres://db.example.org:5432/mytco',
-		'postgres://localhost.example.org/mytco',
+		'postgres://db.example.org:5432/badibeach',
+		'postgres://localhost.example.org/badibeach',
 		'kein url',
 		undefined
 	])('verweigert %s', (url) => {

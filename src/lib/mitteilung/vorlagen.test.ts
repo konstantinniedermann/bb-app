@@ -24,7 +24,7 @@ describe('Vorlagen zum Anlass', () => {
 			{
 				art: 'neu',
 				titel: 'Neuer Anlass: Generalversammlung 2027',
-				text: 'Neu in MyTCO: Generalversammlung 2027 am Freitag, 19. März 2027, 19.30 Uhr. Melde dich an.'
+				text: 'Neu in Badibeach: Generalversammlung 2027 am Freitag, 19. März 2027, 19.30 Uhr. Melde dich an.'
 			}
 		]);
 	});
@@ -51,7 +51,7 @@ describe('Vorlagen zum Anlass', () => {
 			/^x+…: Datum, Zeit oder Ort geändert\. Bitte prüfe deine Antwort\.$/
 		);
 		expect(neu.text).toMatch(
-			/^Neu in MyTCO: x+… am Freitag, 19\. März 2027, 19\.30 Uhr\. Melde dich an\.$/
+			/^Neu in Badibeach: x+… am Freitag, 19\. März 2027, 19\.30 Uhr\. Melde dich an\.$/
 		);
 		expect(neu.text).toHaveLength(MAX_TEXT);
 	});

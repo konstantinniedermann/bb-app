@@ -7,7 +7,7 @@
 # Startbildschirm bleiben gültig, auch wenn der Laptop eine neue Adresse bekommt, und weil ein
 # Login immer zu einer Adresse gehört, hat jeder Name sein eigenes Login. Die Namen nie
 # umbenennen, sonst sind Verknüpfung und Login weg; eine neue Rolle bekommt einen neuen Namen
-# nach dem Muster `mytco-<rolle>admin.local`.
+# nach dem Muster `badibeach-<rolle>admin.local`.
 set -euo pipefail
 
 PORT=5174
@@ -15,9 +15,9 @@ MAILPIT=http://localhost:59025
 
 # Name | Bezeichnung in dns-sd | Persona (Rolle) | Mailadresse der Persona
 PERSONAS=(
-	"mytco-mitglied.local|MyTCO Mitglied|Kurt Erfunden (Mitglied)|kurt.erfunden@example.org"
-	"mytco-mytcoadmin.local|MyTCO MyTCO-Admin|Theo Platzhalter (MyTCO-Admin)|theo.platzhalter@example.org"
-	"mytco-mitgliederadmin.local|MyTCO Mitglieder-Admin|Mona Vorlage (Mitglieder-Admin)|mona.vorlage@example.org"
+	"badibeach-mitglied.local|Badibeach Mitglied|Kurt Erfunden (Mitglied)|kurt.erfunden@example.org"
+	"badibeach-appadmin.local|Badibeach App-Admin|Theo Platzhalter (App-Admin)|theo.platzhalter@example.org"
+	"badibeach-mitgliederadmin.local|Badibeach Mitglieder-Admin|Mona Vorlage (Mitglieder-Admin)|mona.vorlage@example.org"
 )
 
 ip=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)
@@ -54,6 +54,6 @@ erlaubt=$(
 	echo "${namen[*]}"
 )
 
-MYTCO_ADRESSE="http://mytco-mitglied.local:$PORT" \
+BB_ADRESSE="http://badibeach-mitglied.local:$PORT" \
 	__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$erlaubt" \
 	node --env-file=.env node_modules/vite/bin/vite.js dev --host "$ip" --port "$PORT" --strictPort

@@ -20,7 +20,7 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	// Regel 3: Der MyTCO-Admin sieht Beschreibung und Vorlage, einlesen kann nur der Mitglieder-Admin.
+	// Regel 3: Der App-Admin sieht Beschreibung und Vorlage, einlesen kann nur der Mitglieder-Admin.
 	const darfEinlesen = $derived(data.darfSchreiben.mitglieder);
 
 	// DS-06: Der Text der Datei lebt nur in diesem Zustand, bis zur Übernahme oder zur nächsten Wahl.
@@ -106,7 +106,7 @@
 </script>
 
 <svelte:head>
-	<title>Einlesen – MyTCO</title>
+	<title>Einlesen – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf>
@@ -115,7 +115,7 @@
 <Seiteninfo>
 	<p>
 		Für das erste Einlesen oder wenn viele Mitglieder auf einmal dazukommen: neue Mitglieder aus
-		einer CSV-Datei anlegen; wer schon in MyTCO ist, bleibt unverändert.
+		einer CSV-Datei anlegen; wer schon in Badibeach ist, bleibt unverändert.
 	</p>
 	<p>Einzelne Mitglieder kommen unter «Mitglieder» über «Mitglied anlegen» dazu.</p>
 </Seiteninfo>

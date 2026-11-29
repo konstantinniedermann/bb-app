@@ -5,7 +5,7 @@ import type { VerwaltungsRolle } from '../server/admin/rollen.ts';
 export type Bereich = 'mitglieder' | 'rollen';
 export type Art = 'lesen' | 'schreiben';
 
-// Der MyTCO-Admin liest alles und schreibt nur die Rollen (Regel 3); keine Rolle vertritt eine
+// Der App-Admin liest alles und schreibt nur die Rollen (Regel 3); keine Rolle vertritt eine
 // andere (Regel 4).
 export const BEREICHE: Record<
 	Bereich,

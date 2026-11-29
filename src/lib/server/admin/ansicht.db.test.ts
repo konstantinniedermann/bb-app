@@ -65,7 +65,7 @@ function baue() {
 		jetzt: () => start,
 		push: null,
 		mailer: async () => {},
-		adresse: 'https://mytco.example.org'
+		adresse: 'https://badibeach.example.org'
 	};
 	return { d, post };
 }
@@ -101,7 +101,7 @@ async function verlaufVon(mitgliedId: number) {
 }
 
 describe('Ansicht als … (Server)', () => {
-	test('MyTCO-Admin schaltet Ansicht Mitglieder-Admin ein: getZugang zeigt rollen [mitglieder]', async () => {
+	test('App-Admin schaltet Ansicht Mitglieder-Admin ein: getZugang zeigt rollen [mitglieder]', async () => {
 		const a = await angemeldet(['mytco', 'mitglieder'], true);
 		const r = await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' });
 		expect([r.status, await r.json()]).toEqual([200, {}]);
@@ -316,7 +316,7 @@ describe('Ansicht als … (Server)', () => {
 	});
 
 	test('mytco entzogen und wieder vergeben: die alte Ansicht lebt nicht wieder auf', async () => {
-		// Ein zweiter MyTCO-Admin, damit der Entzug nicht an der Untergrenze scheitert.
+		// Ein zweiter App-Admin, damit der Entzug nicht an der Untergrenze scheitert.
 		const anderer = await legeMitgliedAn(db, { rollen: ['mytco'] });
 		const a = await angemeldet(['mytco', 'mitglieder'], true);
 		const zweite = await erstelleSitzung(db, a.kontoId, start);

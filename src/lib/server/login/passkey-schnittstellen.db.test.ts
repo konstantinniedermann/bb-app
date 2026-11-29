@@ -21,7 +21,7 @@ import { erstelleSitzung, pruefeSitzung, SITZUNG_COOKIE } from './sitzung.ts';
 
 const db = erstelleDb(process.env.DATABASE_URL!);
 const start = new Date('2026-11-02T12:00:00Z');
-const URL_ORT = 'https://mytco.example.org/api/passkey';
+const URL_ORT = 'https://badibeach.example.org/api/passkey';
 
 const logs = [
 	vi.spyOn(console, 'error').mockImplementation(() => {}),
@@ -107,7 +107,7 @@ describe('Passkey-Schnittstellen', () => {
 		const o = await postAnmeldenOptionen(d.dienst, anonym({ body: {} }));
 		expect(o.status).toBe(200);
 		const { optionen, vorgang } = (await o.json()) as { optionen: object; vorgang: string };
-		expect(optionen).toMatchObject({ rpId: 'mytco.example.org' });
+		expect(optionen).toMatchObject({ rpId: 'badibeach.example.org' });
 
 		const e = anonym({
 			body: { vorgang, antwort: { id: kennung, ok: true, challenge: challengeAus(optionen) } }

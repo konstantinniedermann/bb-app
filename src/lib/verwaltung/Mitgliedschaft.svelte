@@ -20,7 +20,7 @@
 	import { leiteUm } from './umleiten.ts';
 
 	// Karte «Mitgliedschaft»: Austritt, Wiedereintritt, Löschen und Zurücknehmen (FR-04).
-	// `nurLesen`: Ansicht als … oder MyTCO-Admin; dann keine Tasten, der Link zur Auskunft bleibt.
+	// `nurLesen`: Ansicht als … oder App-Admin; dann keine Tasten, der Link zur Auskunft bleibt.
 	// `eigene`: die eigene Seite des Admins; Austritt und Löschen erfasst ein anderer (RR-10).
 	let { detail, nurLesen, eigene }: { detail: MitgliedDetail; nurLesen: boolean; eigene: boolean } =
 		$props();
@@ -107,7 +107,7 @@
 				titel?.focus();
 			} else if (a.art === 'veraltet') veraltet = true;
 			else if (a.art === 'letzter-mytco')
-				fehler = 'Das ist der letzte MyTCO-Admin. Gib die Rolle zuerst jemand anderem.';
+				fehler = 'Das ist der letzte App-Admin. Gib die Rolle zuerst jemand anderem.';
 			else if (a.art === 'eigenes-konto')
 				fehler =
 					aktion === erfasseAustritt
@@ -146,12 +146,12 @@
 	{:else if status === 'ausgetreten' && mg.austrittAm && mg.loeschtAm}
 		<p>
 			Ausgetreten am {datumText(mg.austrittAm)}. Das Login ist gesperrt. Ohne Wiedereintritt löscht
-			MyTCO die Daten am <strong>{datumText(mg.loeschtAm)}</strong>; dann bleibt nur der Name.
+			Badibeach die Daten am <strong>{datumText(mg.loeschtAm)}</strong>; dann bleibt nur der Name.
 		</p>
 	{:else if status === 'vorgemerkt' && mg.vorgemerktAm && mg.loeschtAm}
 		<p>
-			Zum Löschen vorgemerkt am {datumText(mg.vorgemerktAm)}. Das Login ist gesperrt. MyTCO löscht
-			die Daten am <strong>{datumText(mg.loeschtAm)}</strong>; dann bleibt nur der Name.
+			Zum Löschen vorgemerkt am {datumText(mg.vorgemerktAm)}. Das Login ist gesperrt. Badibeach
+			löscht die Daten am <strong>{datumText(mg.loeschtAm)}</strong>; dann bleibt nur der Name.
 		</p>
 	{/if}
 
@@ -225,7 +225,7 @@
 	<h2 id="loeschen-titel">{name} löschen?</h2>
 	<p>
 		Das Login ist ab sofort gesperrt. Kommende Anmeldungen werden zurückgezogen. Am {loeschDatum}
-		löscht MyTCO die Daten; dann bleibt nur der Name.
+		löscht Badibeach die Daten; dann bleibt nur der Name.
 	</p>
 	<p class="leise">Bis dahin kannst du das rückgängig machen.</p>
 	<div class="leiste">

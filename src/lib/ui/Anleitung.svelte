@@ -105,8 +105,8 @@
 		{/if}
 		<li class={['anleitung-fertig', { aktiv: aktiv === anzahl - 1 }]}>
 			<span
-				><strong>Fertig!</strong> Verlass jetzt den Browser und starte MyTCO über das neue Symbol auf
-				deinem Startbildschirm.</span
+				><strong>Fertig!</strong> Verlass jetzt den Browser und starte Badibeach über das neue Symbol
+				auf deinem Startbildschirm.</span
 			>
 		</li>
 	</ol>

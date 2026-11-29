@@ -302,10 +302,10 @@ describe('Schnittstellen', () => {
 
 	describe('holeLoginDienst', () => {
 		const neu = {
-			MYTCO_CODE_SCHLUESSEL: 'y'.repeat(40),
-			MYTCO_SMTP_URL: 'smtp://localhost:2525',
-			MYTCO_MAIL_ABSENDER: 'mytco@example.org',
-			MYTCO_KONTAKT: 'kontakt@example.org'
+			BB_CODE_SCHLUESSEL: 'y'.repeat(40),
+			BB_SMTP_URL: 'smtp://localhost:2525',
+			BB_MAIL_ABSENDER: 'app@example.org',
+			BB_KONTAKT: 'kontakt@example.org'
 		};
 		const alt = Object.fromEntries(Object.keys(neu).map((k) => [k, process.env[k]]));
 		afterEach(() => {

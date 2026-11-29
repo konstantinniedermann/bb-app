@@ -20,7 +20,7 @@ import { sitzungAbgelaufen } from '../login/sitzung.ts';
 import type { Aktion } from './verlauf.ts';
 
 /**
- * DS-07: alles, was MyTCO zu einer Person speichert, nach «Welche Daten» in `docs/datenschutz.md`.
+ * DS-07: alles, was Badibeach zu einer Person speichert, nach «Welche Daten» in `docs/datenschutz.md`.
  * Geheimnisse fehlen mit Absicht: Passkeys nur mit Datum, Push-Geräte nur als Anzahl, keine
  * Kennungen, Schlüssel, Adressen beim Push-Dienst oder Code-Hashes.
  */
@@ -40,7 +40,7 @@ export type Auskunft = {
 	login: {
 		/**
 		 * Gültige Sitzungen, je angemeldetes Gerät; bei Admins, wann die Verwaltung bestätigt wurde,
-		 * beim MyTCO-Admin eine laufende «Ansicht als …».
+		 * beim App-Admin eine laufende «Ansicht als …».
 		 */
 		geraete: {
 			erstelltAm: Date;
@@ -67,7 +67,7 @@ export type Auskunft = {
 
 /**
  * Eine Zeile des Änderungsverlaufs in der Auskunft. «Wer» nennt keine Dritten: Admins erscheinen
- * als «Mitgliederverwaltung», Automatisches als «MyTCO», eigene Schritte mit dem eigenen Namen.
+ * als «Mitgliederverwaltung», Automatisches als «Badibeach», eigene Schritte mit dem eigenen Namen.
  */
 export type AuskunftVerlauf = {
 	zeitpunkt: Date;
@@ -81,13 +81,13 @@ function wer(
 	id: number,
 	name: string
 ): string {
-	if (z.urheberArt === 'automatisch') return 'MyTCO';
+	if (z.urheberArt === 'automatisch') return 'Badibeach';
 	if (z.urheberMitgliedId === null) return 'gelöschtes Konto';
 	if (z.urheberArt === 'mitglied' && z.urheberMitgliedId === id) return name;
 	return 'Mitgliederverwaltung';
 }
 
-/** `null` für Unbekannte und Gelöschte: Von ihnen speichert MyTCO nur noch den Namen. */
+/** `null` für Unbekannte und Gelöschte: Von ihnen speichert Badibeach nur noch den Namen. */
 export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Auskunft | null> {
 	const m = await ladeMitglied(db, id, jetzt);
 	if (!m || m.status === 'geloescht') return null;

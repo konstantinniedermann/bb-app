@@ -9,11 +9,11 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 };
 
 // SvelteKit 3 liest keine svelte.config.js mehr; die Konfiguration steht im Plugin.
-const spa = process.env.MYTCO_SPA === '1';
+const spa = process.env.BB_SPA === '1';
 // Nur E2E (scripts/e2e.ts): eigener Ordner je Lauf für SvelteKits Zwischenstand und den Server, damit
 // ein anderer Build im selben Ordner den laufenden Testserver nicht verändert. Sonst wie üblich
 // `.svelte-kit/` und `build/`.
-const e2eBuild = process.env.MYTCO_E2E_BUILD || undefined;
+const e2eBuild = process.env.BB_E2E_BUILD || undefined;
 
 export default defineConfig({
 	plugins: [
@@ -53,11 +53,11 @@ export default defineConfig({
 			}
 		})
 	],
-	// Eigener Port, damit Badibeach und MyTCO lokal nebeneinander laufen (BB_ADRESSE in .env).
+	// Eigener Port, damit Badibeach und Badibeach lokal nebeneinander laufen (BB_ADRESSE in .env).
 	server: { port: 5174, strictPort: true },
 	define: {
 		__APP_VERSION__: JSON.stringify(pkg.version),
 		// Kurzform des Commits; nur die Fusszeile auf Test zeigt sie (src/lib/version.ts).
-		__APP_COMMIT__: JSON.stringify((process.env.MYTCO_COMMIT ?? '').slice(0, 7))
+		__APP_COMMIT__: JSON.stringify((process.env.BB_COMMIT ?? '').slice(0, 7))
 	}
 });

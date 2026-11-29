@@ -78,7 +78,7 @@
 </script>
 
 <svelte:head>
-	<title>Code per E-Mail – MyTCO</title>
+	<title>Code per E-Mail – Badibeach</title>
 </svelte:head>
 
 <Zurueck />

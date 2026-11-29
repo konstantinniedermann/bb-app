@@ -24,7 +24,7 @@ afterAll(async () => {
 });
 
 const jetzt = new Date('2026-11-04T12:00:00Z');
-const MYTCO_UND_MITGLIEDER = ['mitglieder', 'mytco'];
+const BB_UND_MITGLIEDER = ['mitglieder', 'mytco'];
 
 function angaben(teil: Record<string, string> = {}) {
 	const eindeutig = randomUUID().replaceAll('-', '').slice(0, 8);
@@ -70,7 +70,7 @@ describe('Erster Admin', () => {
 
 		const erst = await legeAdminFest(db, { ...b, vorname: 'Anders' }, jetzt);
 		expect(erst).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(BB_UND_MITGLIEDER);
 
 		const nochmal = await legeAdminFest(db, { ...b, email: b.email.toUpperCase() }, jetzt);
 		expect(nochmal).toEqual({ ergebnis: 'schon-admin' });
@@ -87,7 +87,7 @@ describe('Erster Admin', () => {
 			jetzt
 		);
 		expect(r).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(BB_UND_MITGLIEDER);
 		const zeilen = await db.select().from(mitglied).where(eq(mitglied.email, b.email));
 		expect(zeilen).toHaveLength(1);
 	});
@@ -101,7 +101,7 @@ describe('Erster Admin', () => {
 			jetzt
 		);
 		expect(r).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(BB_UND_MITGLIEDER);
 	});
 
 	test('legeAdminFest: gleiche E-Mail, Nummer in der Datenbank leer → Rolle', async () => {
@@ -112,7 +112,7 @@ describe('Erster Admin', () => {
 			.returning({ id: mitglied.id });
 		const [k] = await db.insert(konto).values({ mitgliedId: m.id }).returning({ id: konto.id });
 		expect(await legeAdminFest(db, b, jetzt)).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, k.id)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, k.id)).sort()).toEqual(BB_UND_MITGLIEDER);
 	});
 
 	const WIDERSPRUCH = {
@@ -165,7 +165,7 @@ describe('Erster Admin', () => {
 		const [m] = await db.insert(mitglied).values(b).returning({ id: mitglied.id });
 		expect(await legeAdminFest(db, b, jetzt)).toEqual({ ergebnis: 'rolle-vergeben' });
 		const [k] = await db.select({ id: konto.id }).from(konto).where(eq(konto.mitgliedId, m.id));
-		expect((await ladeRollen(db, k.id)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, k.id)).sort()).toEqual(BB_UND_MITGLIEDER);
 	});
 
 	test('legeAdminFest: behält vorhandene Rollen beim Vergeben von mytco und mitglieder', async () => {
@@ -192,7 +192,7 @@ describe('Erster Admin', () => {
 		const { kontoId } = await legeBestehendesAn(b);
 		await db.insert(kontoRolle).values({ kontoId, rolle: 'mitglieder' });
 		expect(await legeAdminFest(db, b, jetzt)).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(BB_UND_MITGLIEDER);
 	});
 
 	test('legeAdminFest: fehlende Pflichtangaben → fehler, nichts angelegt', async () => {
@@ -209,7 +209,7 @@ describe('Erster Admin', () => {
 		const { mitgliedId, kontoId } = await legeBestehendesAn(angaben());
 		await machAdmin(db, kontoId, jetzt);
 		await machAdmin(db, kontoId, jetzt);
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(BB_UND_MITGLIEDER);
 		const verlauf = await db.select().from(aenderung).where(eq(aenderung.mitgliedId, mitgliedId));
 		expect(verlauf).toHaveLength(2);
 	});

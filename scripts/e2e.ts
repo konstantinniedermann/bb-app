@@ -1,11 +1,11 @@
 // `npm run e2e` (auch über `make e2e`, `make check`, den Pre-Push-Hook und die CI): Playwright auf
 // einer eigenen, frisch angelegten Datenbank. Sonst sammelten sich die Testkonten jedes Laufs in
-// der gemeinsamen lokalen Datenbank `mytco`, und Listen über alle Mitglieder liefen in Timeouts.
+// der gemeinsamen lokalen Datenbank `badibeach`, und Listen über alle Mitglieder liefen in Timeouts.
 // Die Datenbank entsteht auf dem Server aus DATABASE_URL (sonst die lokale aus .env.example) und
 // wird nach dem Lauf gelöscht; der Webserver aus playwright.config.ts migriert sie. Reste
 // abgebrochener Läufe, die älter als ein Tag sind, räumt der nächste Lauf weg.
 // Ebenso baut jeder Lauf in einen eigenen Ordner unter `.e2e-build/` (vite.config.ts liest ihn aus
-// MYTCO_E2E_BUILD): Ein anderer Build im selben Ordner (`make check`, `make build`, ein zweiter
+// BB_E2E_BUILD): Ein anderer Build im selben Ordner (`make check`, `make build`, ein zweiter
 // Lauf) verändert den laufenden Testserver sonst, und SvelteKit lädt Fehlerseiten endlos neu.
 // Nur abtrennbare TS-Syntax (läuft mit `node scripts/e2e.ts`).
 import { spawn, spawnSync } from 'node:child_process';
@@ -112,7 +112,7 @@ async function raeumeAlteAuf(basis: string, jetzt: Date): Promise<void> {
 function playwright(args: string[], datenbankUrl: string, ordner: string): Promise<number> {
 	const kind = spawn(join('node_modules', '.bin', 'playwright'), ['test', ...args], {
 		stdio: 'inherit',
-		env: { ...process.env, DATABASE_URL: datenbankUrl, MYTCO_E2E_BUILD: ordner }
+		env: { ...process.env, DATABASE_URL: datenbankUrl, BB_E2E_BUILD: ordner }
 	});
 	// Signale an Playwright weiterreichen und selbst nicht vorzeitig enden, damit die Datenbank
 	// danach noch gelöscht wird (Ctrl-C trifft ohnehin die ganze Prozessgruppe).

@@ -97,7 +97,7 @@ export async function postZugang(d: AdminDienste, e: AdminEreignis): Promise<Res
 	});
 }
 
-// «Ansicht als …»: nur der MyTCO-Admin mit bestätigter Sitzung, geprüft mit den echten Rollen,
+// «Ansicht als …»: nur der App-Admin mit bestätigter Sitzung, geprüft mit den echten Rollen,
 // nicht mit denen einer laufenden Ansicht. Kein Verlaufseintrag: Es ändert sich nur diese Sitzung.
 export async function postAnsicht(d: AdminDienste, e: AdminEreignis): Promise<Response> {
 	if (!istJson(e)) return formatFehler();
@@ -199,7 +199,7 @@ function leseRollenAuftrag(koerper: Record<string, unknown>) {
 	return nummerOk && istRolle(rolle) ? { mitgliedId, rolle } : null;
 }
 
-// A-ROLLE-01, Regel 2: Nur der MyTCO-Admin vergibt Rollen, einzeln auf der Seite «Rollen» (#96).
+// A-ROLLE-01, Regel 2: Nur der App-Admin vergibt Rollen, einzeln auf der Seite «Rollen» (#96).
 // FR-56: `benachrichtigen` (Standard nein) meldet dem Mitglied die neue Rolle.
 export function postRolleVergeben(d: MitteilungAdminDienste, e: AdminEreignis): Promise<Response> {
 	return schreibt(d, e, 'rollen', async (urheber, koerper) => {
@@ -214,7 +214,7 @@ export function postRolleVergeben(d: MitteilungAdminDienste, e: AdminEreignis): 
 	});
 }
 
-// A-ROLLE-01, RR-03: Entziehen; der letzte MyTCO-Admin behält seine Rolle (409 letzter-mytco).
+// A-ROLLE-01, RR-03: Entziehen; der letzte App-Admin behält seine Rolle (409 letzter-mytco).
 export function postRolleEntziehen(d: MitteilungAdminDienste, e: AdminEreignis): Promise<Response> {
 	return schreibt(d, e, 'rollen', async (urheber, koerper) => {
 		const auftrag = leseRollenAuftrag(koerper);
@@ -297,7 +297,7 @@ export const postLoeschen = (d: AdminDienste, e: AdminEreignis) =>
 export const postLoeschenRueckgaengig = (d: MitteilungAdminDienste, e: AdminEreignis) =>
 	mitZugangMeldung(d, e, nimmLoeschungZurueck);
 
-// DS-07: alles, was MyTCO zur Person speichert. Der Aufruf steht im Änderungsverlauf.
+// DS-07: alles, was Badibeach zur Person speichert. Der Aufruf steht im Änderungsverlauf.
 export function getAuskunft(d: AdminDienste, e: AdminEreignis): Promise<Response> {
 	return liest(d, e, 'mitglieder', async (leseId) => {
 		const id = parseId(e.params.id);

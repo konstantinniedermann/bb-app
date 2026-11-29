@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 const start = new Date('2026-11-02T12:00:00Z');
-const ADRESSE = 'https://mytco.example.org';
+const ADRESSE = 'https://badibeach.example.org';
 
 function baue() {
 	const post: { an: string; text: string }[] = [];
@@ -234,7 +234,7 @@ describe('Admin-Schnittstellen', () => {
 		const t = await aendern(admin.konto, 'text/plain');
 		expect([t.status, await t.json()]).toEqual([415, { fehler: 'format' }]);
 
-		// Regel 3: Der MyTCO-Admin liest den Bereich Mitglieder, schreiben darf er dort nicht.
+		// Regel 3: Der App-Admin liest den Bereich Mitglieder, schreiben darf er dort nicht.
 		const mytco = await bestaetigterAdmin(s, ['mytco']);
 		const l = await lesen(mytco.konto);
 		expect([l.status, await l.json()]).toEqual([200, { mitgliedId: mytco.mitgliedId }]);
@@ -698,7 +698,7 @@ describe('Admin-Schnittstellen', () => {
 	// FR-56: Meldung bei Rolle, Wiedereintritt und Rücknahme der Löschung (Standard nein).
 	const mytcoMail = (an: string, text: string) => ({
 		an,
-		betreff: 'MyTCO',
+		betreff: 'Badibeach',
 		text: `${text}\n\n${ADRESSE}/`
 	});
 	const schlechteTypen = ['ja', 1, null];
@@ -811,7 +811,9 @@ describe('Admin-Schnittstellen', () => {
 			expect((await aufruf(s2.d, { benachrichtigen: true })).status).toBe(200);
 			expect(await status()).toBe('aktiv');
 			await vi.waitFor(() =>
-				expect(s2.mails).toEqual([mytcoMail(ziel.email, 'Dein Zugang zu MyTCO ist wieder offen.')])
+				expect(s2.mails).toEqual([
+					mytcoMail(ziel.email, 'Dein Zugang zu Badibeach ist wieder offen.')
+				])
 			);
 		});
 	}

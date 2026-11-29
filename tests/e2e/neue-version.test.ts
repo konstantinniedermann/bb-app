@@ -11,7 +11,7 @@ import { klappeAuf, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/sei
 // daran, dass eine Marke am `window` weg ist.
 // Kein Mail-Code: Die Anmeldung legt die Sitzung direkt an (Grenze der Code-Anfragen pro IP).
 
-const MARKE = 'mytcoOhneNeuladen';
+const MARKE = 'badibeachOhneNeuladen';
 
 async function setzeMarke(page: Page): Promise<void> {
 	await page.evaluate((name) => {

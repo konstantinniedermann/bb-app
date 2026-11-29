@@ -42,8 +42,8 @@
 <section class="karte" aria-labelledby="ansicht-titel">
 	<h2 id="ansicht-titel">Ansicht als …</h2>
 	<p class="leise">
-		Sieh MyTCO so, wie es jemand mit genau dieser Rolle sieht, mit deinem eigenen Konto. Du kannst
-		dabei nichts speichern. Oben steht ein Band mit «Beenden».
+		Sieh Badibeach so, wie es jemand mit genau dieser Rolle sieht, mit deinem eigenen Konto. Du
+		kannst dabei nichts speichern. Oben steht ein Band mit «Beenden».
 	</p>
 	<form onsubmit={ansehen} novalidate>
 		<fieldset class="auswahl-gruppe" aria-describedby={fehler ? 'ansicht-fehler' : 'ansicht-hilfe'}>

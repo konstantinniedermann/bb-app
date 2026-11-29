@@ -45,13 +45,13 @@ describe('Texte der Verwaltung', () => {
 
 	it('#96: die Zeile der Rollen beginnt mit Mitglied, dann in der Reihenfolge der Seite Rollen', () => {
 		expect(rollenZeile([])).toBe('Mitglied');
-		expect(rollenZeile(['mitglieder', 'mytco'])).toBe('Mitglied · MyTCO-Admin · Mitglieder-Admin');
+		expect(rollenZeile(['mitglieder', 'mytco'])).toBe('Mitglied · App-Admin · Mitglieder-Admin');
 	});
 
-	it('RR-03: der letzte MyTCO-Admin erfährt, was zuerst zu tun ist', () => {
+	it('RR-03: der letzte App-Admin erfährt, was zuerst zu tun ist', () => {
 		expect(fehlerText({ art: 'letzter-mytco' })).toBe(LETZTER_MYTCO);
 		expect(LETZTER_MYTCO).toBe(
-			'Du bist der letzte MyTCO-Admin. Gib zuerst jemand anderem die Rolle MyTCO-Admin.'
+			'Du bist der letzte App-Admin. Gib zuerst jemand anderem die Rolle App-Admin.'
 		);
 	});
 
@@ -64,7 +64,7 @@ describe('Texte der Verwaltung', () => {
 			'Rolle Mitglieder-Admin vergeben'
 		);
 		expect(aktionText({ aktion: 'rolle-vergeben', detail: 'mytco' })).toBe(
-			'Rolle MyTCO-Admin vergeben'
+			'Rolle App-Admin vergeben'
 		);
 		// Einträge von vor dem Umbau der Rollen nennen die alte Rolle.
 		expect(aktionText({ aktion: 'rolle-entzogen', detail: 'admin' })).toBe('Rolle Admin entzogen');
@@ -139,8 +139,8 @@ describe('Texte der Verwaltung', () => {
 
 describe('Rollen als Text', () => {
 	it('RR-08: Namen in fester Reihenfolge, durch Komma', () => {
-		expect(rollenText(['mitglieder', 'mytco'])).toBe('MyTCO-Admin, Mitglieder-Admin');
-		expect(rollenText(['mytco'])).toBe('MyTCO-Admin');
+		expect(rollenText(['mitglieder', 'mytco'])).toBe('App-Admin, Mitglieder-Admin');
+		expect(rollenText(['mytco'])).toBe('App-Admin');
 		expect(rollenText([])).toBe('');
 	});
 });

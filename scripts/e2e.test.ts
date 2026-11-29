@@ -64,7 +64,7 @@ describe('E2E baut in einen eigenen Ordner', () => {
 
 	/** Leerer Ordner im Temp-Verzeichnis, der nach dem Test verschwindet. */
 	function leererOrdner(): string {
-		const pfad = mkdtempSync(join(tmpdir(), 'mytco-e2e-build-'));
+		const pfad = mkdtempSync(join(tmpdir(), 'badibeach-e2e-build-'));
 		ordner.push(pfad);
 		return pfad;
 	}

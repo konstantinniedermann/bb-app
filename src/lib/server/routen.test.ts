@@ -202,15 +202,15 @@ const aufrufe: { funktion: unknown; args: unknown[]; antwort: Response }[] = [];
 const echt = new WeakMap<object, unknown>();
 
 beforeAll(() => {
-	vi.stubEnv('MYTCO_CODE_SCHLUESSEL', 'nur-lokal-nicht-fuer-produktion-0123456789abcdef');
-	vi.stubEnv('MYTCO_SMTP_URL', 'smtp://127.0.0.1:1');
-	vi.stubEnv('MYTCO_MAIL_ABSENDER', 'MyTCO <mytco@example.org>');
-	vi.stubEnv('MYTCO_KONTAKT', 'kontakt@example.org');
+	vi.stubEnv('BB_CODE_SCHLUESSEL', 'nur-lokal-nicht-fuer-produktion-0123456789abcdef');
+	vi.stubEnv('BB_SMTP_URL', 'smtp://127.0.0.1:1');
+	vi.stubEnv('BB_MAIL_ABSENDER', 'Badibeach <app@example.org>');
+	vi.stubEnv('BB_KONTAKT', 'kontakt@example.org');
 	vi.stubEnv('MAIL_NUR_AN', '');
-	vi.stubEnv('MYTCO_VAPID_OEFFENTLICH', '');
-	vi.stubEnv('MYTCO_VAPID_PRIVAT', '');
+	vi.stubEnv('BB_VAPID_OEFFENTLICH', '');
+	vi.stubEnv('BB_VAPID_PRIVAT', '');
 	// Die Verbindung wird nie benutzt: Die Aufzeichner fragen die Datenbank nicht ab.
-	vi.stubEnv('DATABASE_URL', 'postgres://mytco:x@127.0.0.1:1/keine');
+	vi.stubEnv('DATABASE_URL', 'postgres://badibeach:x@127.0.0.1:1/keine');
 	for (const pfad of Object.keys(schnittstellenModule)) {
 		vi.doMock(pfad, async (importOriginal) => {
 			const original = await importOriginal<Record<string, unknown>>();

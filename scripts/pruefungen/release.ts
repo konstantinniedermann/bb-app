@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { meldeErgebnis } from './dateien.ts';
 import { istNurDoku } from './nur-doku.ts';
 
-// Abgleich vor dem Release dev → main (`make release-check`, Ablauf im Skill tco-branching):
+// Abgleich vor dem Release dev → main (`make release-check`, Ablauf im Skill bb-branching):
 // Version in package.json, Abschnitte in docs/versionen.md und Tags müssen zusammenpassen.
 // Eine Nummer entsteht nur beim Release (ADR-012): Der Doku-Abgleich setzt sie und macht aus
 // «Unveröffentlicht» ihren Abschnitt; Merges nach dev sammeln dort ihre Einträge (Prüfung beim
@@ -101,7 +101,7 @@ export function pruefeRelease(stand: Releasestand): string[] {
 		befunde.push(
 			`package.json: Release enthält Code, aber die Version bleibt ${stand.version} — im ` +
 				`Doku-Abgleich eine neue Nummer setzen, aus «Unveröffentlicht» wird ihr Abschnitt ` +
-				`(Skill tco-branching, Schritt 4a)`
+				`(Skill bb-branching, Schritt 4a)`
 		);
 
 	const offen = unveroeffentlicht(stand.versionen);
@@ -116,7 +116,7 @@ export function pruefeRelease(stand: Releasestand): string[] {
 				`von ${stand.versionMain} auf ${stand.version} ändert — noch keine neue Nummer für dieses ` +
 				`Release gesetzt: neue Nummer setzen, aus «Unveröffentlicht» wird ihr Abschnitt; Nummer ` +
 				`${stand.version} schon für dieses Release gesetzt und ein Merge kam danach: seine ` +
-				`Einträge in den Abschnitt «## ${stand.version}» nachrücken (Skill tco-branching, Schritt 4a)`
+				`Einträge in den Abschnitt «## ${stand.version}» nachrücken (Skill bb-branching, Schritt 4a)`
 		);
 	}
 

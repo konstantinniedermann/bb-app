@@ -15,7 +15,7 @@ test.afterAll(async () => {
 
 test.beforeEach(async ({ page }, info) => {
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Das Profil ist fürs Handy gebaut; am Computer prüft verwaltung.test.ts die Liste Für Fairgate
-	// Das Mitglied nutzt MyTCO vom Symbol aus; im Handy-Browser käme die Einstiegsseite (A-HILFE-02).
+	// Das Mitglied nutzt Badibeach vom Symbol aus; im Handy-Browser käme die Einstiegsseite (A-HILFE-02).
 	await startetVomSymbol(page);
 });
 
@@ -147,7 +147,7 @@ test('Rufname setzen und löschen', async ({ page }, info) => {
 
 	await kachel(page, 'Rufname').getByRole('button', { name: 'Ändern' }).click();
 	await expect(
-		page.getByText('Freiwillig. Unter diesem Namen sehen dich die anderen im Club.')
+		page.getByText('Freiwillig. Unter diesem Namen sehen dich die anderen im Verein.')
 	).toBeVisible();
 	const feld = page.getByLabel('Rufname (freiwillig)');
 	await feld.fill('Hannes');

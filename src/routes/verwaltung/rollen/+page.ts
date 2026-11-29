@@ -3,7 +3,7 @@ import { leiteUmBeimLaden } from '../../../lib/login/waechter.ts';
 import { ladeRollenListe } from '../../../lib/verwaltung/zugang-api.ts';
 import type { PageLoad } from './$types';
 
-// Läuft nur im Browser (ssr = false). Regel 2: wer welche Rolle hat; nur der MyTCO-Admin (das
+// Läuft nur im Browser (ssr = false). Regel 2: wer welche Rolle hat; nur der App-Admin (das
 // Layout leitet die anderen schon um). Fehlt die Bestätigung mitten in der Sitzung, geht es zurück
 // zur Seite «Verwaltung öffnen».
 export const load: PageLoad = async ({ fetch }) => {

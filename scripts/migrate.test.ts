@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 
 describe('scripts/migrate.ts', () => {
 	test('nennt bei einem Fehler Code und Meldung, aber nie die DATABASE_URL', () => {
-		const url = 'postgres://mytco:geheim_pw@127.0.0.1:1/keine';
+		const url = 'postgres://badibeach:geheim_pw@127.0.0.1:1/keine';
 		const lauf = spawnSync(process.execPath, ['scripts/migrate.ts'], {
 			env: { ...process.env, DATABASE_URL: url },
 			encoding: 'utf-8'

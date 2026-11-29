@@ -95,7 +95,7 @@
 </script>
 
 <svelte:head>
-	<title>{detail.titel} – MyTCO</title>
+	<title>{detail.titel} – Badibeach</title>
 </svelte:head>
 
 <Seitenkopf

@@ -27,7 +27,7 @@ export function pushMoeglich(f: Umgebung): PushMoeglich {
 }
 
 /** Gerätespeicher: «Nein, danke» zum Hinweis auf der Startseite gilt auf diesem Gerät. */
-export const HINWEIS_SCHLUESSEL = 'mytco.pushHinweis';
+export const HINWEIS_SCHLUESSEL = 'badibeach.pushHinweis';
 
 export function hinweisAbgelehnt(s: Speicher): boolean {
 	try {
