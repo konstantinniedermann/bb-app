@@ -104,6 +104,9 @@
 	async function einladen() {
 		const a = await ladeEin([...auswahl]);
 		ergebnis = a.art === 'ok' ? a.daten : null;
+		// Ohne Antwort kann der Server trotzdem schon gesendet haben: neuen Stand laden, damit ein
+		// zweiter Versuch nachfragt und niemand still doppelt angeschrieben wird.
+		if (a.art !== 'ok') await invalidate('app:einladungen');
 		return a;
 	}
 

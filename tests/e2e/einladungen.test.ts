@@ -130,3 +130,32 @@ test('BB-FR-15: ausgefiltertes Mitglied wird nicht eingeladen', async ({ page },
 	await warteAufMail(sichtbar.email, BETREFF, 'Hallo Dora');
 	expect(await mailTexte(versteckt.email, BETREFF)).toEqual([]);
 });
+
+test('BB-FR-15: bricht die Antwort ab, nachdem der Server gesendet hat, zeigt die Liste den neuen Stand', async ({
+	page
+}) => {
+	const nachname = zufall();
+	const admin = await legeRollenkontoAn('Alma', ['mitglieder']);
+	const a = await legeKontoAn('Fritz', nachname);
+	await oeffneEinladungen(page, admin);
+	// Der Server verschickt die Mail, der Browser sieht aber einen Fehler (z. B. Netz weg).
+	await page.route('**/api/admin/einladungen', async (route) => {
+		if (route.request().method() !== 'POST') return route.continue();
+		await route.fetch();
+		await route.fulfill({ status: 503, body: '' });
+	});
+
+	await waehle(page, a, nachname);
+	await page.getByRole('button', { name: '1 Mitglied einladen' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Mitglieder einladen' });
+	await dialog.getByRole('button', { name: 'Einladen' }).click();
+	await expect(dialog.getByRole('alert')).toBeVisible();
+	await warteAufMail(a.email, BETREFF, 'Hallo Fritz');
+
+	// Ein zweiter Versuch fragt nach, weil die Liste den Versand schon kennt.
+	await expect(dialog).toContainText('schon eingeladen oder angemeldet');
+	await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+	await expect(page.getByRole('row').filter({ hasText: `${nachname}, Fritz` })).toContainText(
+		'eingeladen am'
+	);
+});
