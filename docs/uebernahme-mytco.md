@@ -122,7 +122,8 @@ Beim Nachziehen einer Korrektur aus MyTCO sind diese Stellen von Hand zu prüfen
   ([Beobachtungen](beobachtungen.md)).
 - **Doku, die Code und Prüfskripte lesen:** [UI-Leitbild](ui-leitbild.md) und
   [Testkonzept](testkonzept.md) sind auf Badibeach angepasst; [Datenschutzkonzept](datenschutz.md)
-  und [Datenschutzerklärung](datenschutzerklaerung.md) sind Entwürfe, inhaltlich noch MyTCO.
+  ist ein Entwurf, inhaltlich noch MyTCO; die [Datenschutzerklärung](datenschutzerklaerung.md)
+  ist um die weggeschnittenen Teile gekürzt, Angaben des Vereins stehen als «noch offen (K-19)».
 
 ## Weggelassen
 

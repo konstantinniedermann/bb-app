@@ -64,19 +64,29 @@ describe('Datenschutzerklärung aus der Doku (DS-09)', () => {
 		expect(text).not.toMatch(/\*|"#|\\n/);
 	});
 
-	it('DS-09: Erklärung nennt CM-Anmeldungen und ihre Aufbewahrung', () => {
+	it('DS-09: Erklärung nennt Anlass-Anmeldungen und ihre Aufbewahrung', () => {
 		const text = JSON.stringify(leseErklaerung(roh));
-		expect(text).toContain('Anmeldungen zur Clubmeisterschaft');
-		expect(text).toContain('Namen der bestätigten Anmeldungen');
-		expect(text).toContain('bei deinen Anmeldungen zur Clubmeisterschaft');
+		expect(text).toContain('An- oder Abmeldung zu Anlässen');
+		expect(text).toContain('löschen wir ein Jahr nach Beginn des Anlasses');
+		expect(text).toContain(
+			'Deine An- oder Abmeldung zu einem Anlass und deine Bemerkung sehen nur du'
+		);
 	});
 
 	it('DS-09: Erklärung sagt, wer Klassierung, Geschlecht und Jahrgang ändert (FR-37)', () => {
 		const text = JSON.stringify(leseErklaerung(roh));
-		expect(text).toContain('Klassierung änderst du jederzeit im Profil');
-		expect(text).toContain('stimmt sie nicht, korrigieren sie auch die CM-Admins');
+		expect(text).toContain('Deine Klassierung änderst du jederzeit im Profil');
+		expect(text).toContain('Geschlecht und Jahrgang ändert nur die Mitgliederverwaltung');
+	});
+
+	it('zeigt den Entwurf-Hinweis und nennt nichts von weggeschnittenen Teilen', () => {
+		const text = JSON.stringify(leseErklaerung(roh));
 		expect(text).toContain(
-			'Geschlecht und Jahrgang trägst du einmal auf der Seite der Clubmeisterschaft ein'
+			'Entwurf: Diese Datenschutzerklärung ist noch nicht vom Verein geprüft (K-19).'
+		);
+		expect(text).toContain('noch offen (K-19)');
+		expect(text).not.toMatch(
+			/Swiss Tennis|Interclub|Clubmeisterschaft|CM-Admin|Wildcard|Turnierleitung|Brief/
 		);
 	});
 

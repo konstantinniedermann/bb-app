@@ -1,12 +1,12 @@
-> **Entwurf:** Wörtliche Kopie aus der [tco-app](https://github.com/konstantinniedermann/tco-app) (Stand `45086c3`), noch nicht auf Badibeach angepasst. Code und Prüfskripte lesen diese Datei; die Anpassung folgt vor der Etappe *Test beim Vorstand* (K-19).
+> **Entwurf:** Text der [tco-app](https://github.com/konstantinniedermann/tco-app) (Stand `45086c3`), gekürzt um die Teile, die Badibeach nicht hat; Angaben des Vereins stehen als «noch offen (K-19)». Code und Prüfskripte lesen diese Datei; die Freigabe folgt vor der Etappe *Test beim Vorstand* (K-19).
 
 [← Datenschutzkonzept](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/datenschutz.md)
 
 # Datenschutzerklärung Badibeach — Entwurf
 
-Text für die Mitglieder, in Badibeach und als Verweis auf den Login-Briefen. Folgt dem
-[Datenschutzkonzept](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/datenschutz.md). Entwurf, Freigabe durch den Gesamtvorstand (K-06.2);
-Platzhalter in eckigen Klammern füllt der Verein aus.
+Text für die Mitglieder, in Badibeach. Folgt dem
+[Datenschutzkonzept](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/datenschutz.md). Entwurf, Freigabe durch den Gesamtvorstand;
+Wo eine Angabe für Badibeach fehlt, steht «noch offen (K-19)»; der Verein füllt sie aus.
 
 Die App zeigt den Teil nach der Trennlinie unter «Datenschutz» an (`src/lib/datenschutz/erklaerung.ts`).
 Dort nur: eine Überschrift `##`, Absätze, Aufzählungen mit `- ` und `**fett**`; keine Links,
@@ -16,87 +16,50 @@ keine nummerierten Listen, keine weitere Trennlinie.
 
 ## Datenschutz in Badibeach
 
-Stand: [Datum]
+Entwurf: Diese Datenschutzerklärung ist noch nicht vom Verein geprüft (K-19).
+
+Stand: noch offen (K-19)
 
 Badibeach ist die Mitglieder-App des Beachvolleyball-Vereins. Fragen zum Datenschutz an:
-[Ansprechperson], [E-Mail-Adresse des Vereins].
+noch offen (K-19).
 
 **Welche Daten:** Name, freiwillig ein Rufname, Postadresse, E-Mail, Telefon, Geschlecht, Jahrgang, Mitgliedernummer,
-Lizenznummer und Klassierung, deine Anmeldungen zur Clubmeisterschaft (im Doppel auch Anfragen an Partner), deine Nachrichten an die Turnierleitung, Resultate und Lizenzanträge, deine An- oder
-Abmeldung zu Anlässen wie der Generalversammlung mit einer freiwilligen Bemerkung. Deine Grunddaten übernimmt
-der Verein aus seiner Mitgliederliste. Legt die Verwaltung einen Anlass an, speichert Badibeach, wer ihn
-angelegt hat, damit sich Rückfragen klären lassen. Spielst du Interclub, übernimmt Badibeach von Swiss Tennis
-deine Einzelpartien mit Name, Klassierung, Platz in der Rangliste und deiner Nummer bei Swiss Tennis.
+Lizenznummer und Klassierung, deine An- oder Abmeldung zu Anlässen wie der Generalversammlung mit einer freiwilligen
+Bemerkung. Deine Grunddaten übernimmt der Verein aus seiner Mitgliederliste. Legt die Verwaltung einen Anlass an,
+speichert Badibeach, wer ihn angelegt hat, damit sich Rückfragen klären lassen.
 
-**Wozu:** für dein Konto, die Clubmeisterschaft, die Interclub-Resultate, Anlässe, Lizenzanträge und Benachrichtigungen, die
-du selbst einschaltest. Für nichts anderes.
+**Wozu:** für dein Konto, Anlässe und Benachrichtigungen, die du selbst einschaltest. Für nichts anderes.
 
 **Wer sieht was:**
 
 - Die **Mitglieder-Admins** führen die Mitgliederliste. Sie sehen alle deine Daten und, ohne
   Inhalt, wer wann welche Angabe geändert oder welche Aktion ausgelöst hat (12 Monate).
 - Die **App-Admins** betreuen Badibeach technisch und vergeben die Rollen
-  [Personen: Projektleiter und Hauptansprechperson im Vorstand (K-18.4)]. Sie sehen dieselben
+  noch offen (K-19). Sie sehen dieselben
   Daten wie alle anderen Rollen, ändern sie aber nicht. Das brauchen sie, um den anderen zu
   helfen, Fehler zu finden und die Vergabe der Rollen zu prüfen.
-- Die **CM-Admins** und **Lizenz-Admins** sehen nur, was sie für ihre Aufgabe brauchen. Deine
-  E-Mail und Telefonnummer sehen die CM-Admins, wenn du bei einer Clubmeisterschaft angemeldet
-  bist oder eine Partner-Anfrage offen hast (bis Ende des Turnierjahres), die Lizenz-Admins,
-  wenn du eine Lizenz hast oder beantragst. Die CM-Admins sehen dazu
-  dein Geschlecht und deinen Jahrgang, um dich in die passenden Kategorien einzuordnen; ändern
-  können sie beides nicht.
 - Deinen Einmal-Code kann nach dem Versand niemand mehr abrufen.
 - Deine An- oder Abmeldung zu einem Anlass und deine Bemerkung sehen nur du, die
   Mitglieder-Admins und die App-Admins. Schreib in die Bemerkung bitte keine Angaben zur
   Gesundheit.
-- Deinen Wildcard-Antrag und seinen Kommentar sehen nur du, die CM-Admins und die App-Admins.
-  Schreib in den Kommentar bitte keine Angaben zur Gesundheit.
 - Deinen Rufnamen sehen eingeloggte Mitglieder neben deinem Namen, öffentliche Seiten zeigen ihn nicht. Du kannst ihn jederzeit im Profil ändern oder löschen.
-- Bist du CM-Admin und für ein Turnier als Kontaktperson gewählt, sehen alle Mitglieder deinen Namen auf der Seite
-  dieser Clubmeisterschaft, nicht aber deine E-Mail oder Telefonnummer.
-- Schreibst du der Turnierleitung, lesen nur die CM-Admins und die App-Admins dein Gespräch mit; du siehst als Absender nur «Turnierleitung». Schreib bitte keine Angaben zur Gesundheit. Wir löschen alle Gespräche eines Turniers am 1. Januar nach dem Turnierjahr, dein Gespräch auch, wenn du endgültig gelöscht wirst.
-- Alle Mitglieder sehen Name, Kategorien (Namen der bestätigten Anmeldungen) und Resultate der Clubmeisterschaft. Wer einen
-  Doppelpartner sucht, sieht Name und Klassierung der Mitglieder, die für die Kategorie in Frage kommen. Fehlt
-  eine Angabe, steht dort «Klassierung fehlt» oder «Angaben fehlen» (Geschlecht).
-- Meldest du dich im Doppel allein an, steht dort «sucht Partner», für alle Mitglieder sichtbar. Du kannst einen
-  kurzen Kommentar dazuschreiben (höchstens 120 Zeichen, freiwillig, bitte keine Angaben zur Gesundheit). Er
-  wird gelöscht, sobald du einen Partner hast oder dich abmeldest.
-- Fragst du jemanden als Doppelpartner an, sieht er deinen Namen, deine Klassierung und deine Telefonnummer
-  (ohne Telefon deine E-Mail), damit er dich anrufen kann. Seine Kontaktdaten siehst du erst, wenn er annimmt.
-  Anfragen, die abgelehnt, zurückgezogen oder hinfällig sind, löschen wir.
-  Deine Anfragen an Partner sieht auch die Turnierleitung (CM-Admin), die App-Admins nur zum Lesen.
-- Deine Gegner und dein Doppelpartner sehen während der Clubmeisterschaft deine E-Mail und
-  Telefonnummer, damit ihr die Spiele absprechen könnt. Trittst du aus, sieht dein Doppelpartner deine E-Mail und Telefonnummer nicht mehr.
-- Den Spielplan des Finalwochenendes sehen alle, auch ohne Login [**Vorschlag K-39**].
 - Die Kalenderdatei eines Anlasses (Titel, Zeit, Ort, Einladung) ist über ihren Link auch ohne
   Login abrufbar; sie enthält keine Angaben zu Personen.
-- Alle eingeloggten Mitglieder sehen die Interclub-Resultate der TCO-Teams, auch die Einzelpartien mit Name und
-  Klassierung der TCO-Spieler, auch von Junioren. Badibeach übernimmt sie von Swiss Tennis, wo sie öffentlich sind,
-  ab der Saison 2021, auch von Spielern, die heute nicht mehr im Verein sind. Einen Spielbericht übernimmt Badibeach
-  einmal nach dem Spiel; korrigiert oder entfernt Swiss Tennis ihn später, bleibt in Badibeach der frühere Stand, bis
-  wir ihn auf deinen Hinweis nachführen. Bei den Gegnern stehen ebenfalls Name und Klassierung.
-- Swiss Tennis erhält Anmeldungen, Resultate und Lizenzanträge.
 
-**Wo:** Die Daten liegen bei Infomaniak in der Schweiz; E-Mails versendet [E-Mail-Dienst].
-Push-Nachrichten enthalten keine Daten anderer Mitglieder. Ausnahme: Persönliche Meldungen zum
-Doppel nennen deinen Partner bzw. die Person, mit der du eine Anfrage hast, nie Telefonnummer
-oder E-Mail-Adresse (zum Zustellen siehe «Mitteilungen»).
+**Wo:** Wo die Daten liegen: noch offen (K-19). E-Mails versendet: noch offen (K-19).
+Push-Nachrichten enthalten keine Daten anderer Mitglieder (zum Zustellen siehe «Mitteilungen»).
 
-**Mitteilungen:** Der Mitglieder-Admin kann dir Mitteilungen zu Anlässen und zum Verein schicken, als Push und als E-Mail; zum Verein auch an die Inhaber einer Rolle. Der CM-Admin kann dir Mitteilungen zur Clubmeisterschaft schicken, ausgewählt nach deiner Anmeldung und danach, ob du in einer Kategorie mitspielen darfst. Push gibt es nur, wenn du ihn auf einem Gerät selbst einschaltest. Die Nachricht leitet Apple, Google, Mozilla oder Microsoft (je nach deinem Gerät) verschlüsselt weiter; sie sehen, dass eine Nachricht für dein Gerät eintrifft, aber nicht ihren Inhalt. Badibeach speichert dafür je Gerät die Adresse beim Push-Dienst und zwei Schlüssel. Das Abo endet mit dem Abmelden, wenn du Push abschaltest, mit deinem Austritt oder wenn dein Konto zum Löschen vorgemerkt wird, und mit deinem Konto. Im Profil stellst du Mitteilungen je Thema (Anlässe, Clubmeisterschaft, Verein) ab. Folgst du Interclub-Teams, bekommst du nach jedem neuen Endstand einen Push mit Team und Resultat, ohne Namen. Badibeach speichert dafür, welchen Teams du folgst; abwählen kannst du sie auf der Seite des Teams oder, solange das Team in der neusten Saison spielt, im Profil. Bestätigungen, Codes und persönliche Meldungen zu deinen CM-Anmeldungen bleiben davon unberührt. Ändert die Verwaltung etwas an deinen Angaben, deinen Rollen oder deinen CM-Anmeldungen, kann sie dir eine Meldung schicken. Bei deinen Angaben nennt sie nur das geänderte Feld, nie den neuen Wert; bei Rollen und CM-Anmeldungen nennt sie die Änderung (die Rolle, die Kategorie, im Doppel den anderen Spieler). Diese Meldungen gelten unabhängig von deinen Einstellungen je Thema, wie die zu deinen CM-Anmeldungen. Wer wann welche Mitteilung geschickt hat, sehen der Mitglieder-Admin, bei Mitteilungen zur Clubmeisterschaft der CM-Admin und, nur lesend, der App-Admin ein Jahr lang, ohne Namen der Empfänger.
+**Mitteilungen:** Der Mitglieder-Admin kann dir Mitteilungen zu Anlässen und zum Verein schicken, als Push und als E-Mail; zum Verein auch an die Inhaber einer Rolle. Push gibt es nur, wenn du ihn auf einem Gerät selbst einschaltest. Die Nachricht leitet Apple, Google, Mozilla oder Microsoft (je nach deinem Gerät) verschlüsselt weiter; sie sehen, dass eine Nachricht für dein Gerät eintrifft, aber nicht ihren Inhalt. Badibeach speichert dafür je Gerät die Adresse beim Push-Dienst und zwei Schlüssel. Das Abo endet mit dem Abmelden, wenn du Push abschaltest, mit deinem Austritt oder wenn dein Konto zum Löschen vorgemerkt wird, und mit deinem Konto. Im Profil stellst du Mitteilungen je Thema (Anlässe, Verein) ab. Bestätigungen und Codes bleiben davon unberührt. Ändert die Verwaltung etwas an deinen Angaben oder deinen Rollen, kann sie dir eine Meldung schicken. Bei deinen Angaben nennt sie nur das geänderte Feld, nie den neuen Wert; bei Rollen nennt sie die Änderung (die Rolle). Diese Meldungen gelten unabhängig von deinen Einstellungen je Thema. Wer wann welche Mitteilung geschickt hat, sehen der Mitglieder-Admin und, nur lesend, der App-Admin ein Jahr lang, ohne Namen der Empfänger.
 
 **Wie lange:** Solange du Mitglied bist. Nach einem Austritt wird dein Konto gesperrt; deine
-Daten bleiben noch eine Frist lang, falls du zurückkommst [Frist, **Vorschlag K-38:** 1 Jahr], und werden
+Daten bleiben noch eine Frist lang, falls du zurückkommst [Frist: noch offen (K-19)], und werden
 dann gelöscht. Löscht der Verein dein Mitglied, zum Beispiel auf deinen Wunsch, ist dein Konto
-sofort gesperrt, und deine Daten werden nach einer Woche gelöscht. In beiden Fällen bleibt dein
-Name in vergangenen Resultaten und bei deinen Anmeldungen zur Clubmeisterschaft; die Turniergeschichte ist bei Swiss Tennis ohnehin öffentlich. Deine An- oder Abmeldung zu einem Anlass löschen wir ein Jahr
-nach Beginn des Anlasses [**Vorschlag K-50**]. Interclub-Resultate bleiben über die Saisons, wie bei Swiss Tennis.
+sofort gesperrt, und deine Daten werden nach einer Woche gelöscht. Deine An- oder Abmeldung zu einem Anlass löschen wir ein Jahr
+nach Beginn des Anlasses.
 
 Auf Wunsch erhältst du eine Auskunft über alle Daten, die wir von dir gespeichert haben.
 Änderungen, die du bei anderen Mitgliedern ausgelöst hast, stehen nicht darin, weil sie andere
-betreffen. Von der Clubmeisterschaft stehen nur bestätigte Anmeldungen darin; über Wildcard-Anträge,
-zurückgezogene Anmeldungen und dein Gespräch mit der Turnierleitung geben dir die CM-Admins Auskunft.
-Interclub-Resultate stehen nicht darin, weil sie nicht an deinem Konto hängen; du findest sie in Badibeach
-und bei Swiss Tennis.
+betreffen.
 
 **Login:** Du loggst dich mit einem Einmal-Code ein, nicht mit einem Passwort. Danach merkt sich
 dein Gerät das Login mit einem Cookie, bis du Badibeach ein Jahr nicht genutzt hast oder dich
@@ -128,8 +91,5 @@ Push-Dienst an. Keine Werbung, keine Analyse-Dienste.
 
 **Deine Rechte:** Du kannst jederzeit erfahren, welche Daten Badibeach über dich hat, und sie
 berichtigen oder löschen lassen. E-Mail, Telefon, Adresse und Lizenznummer änderst du selbst in
-der App; geänderte Kontaktangaben überträgt der Verein von Hand in seine Mitgliederliste
-(Fairgate). Deine Klassierung änderst du jederzeit im Profil; stimmt sie nicht, korrigieren sie
-auch die CM-Admins.
-Geschlecht und Jahrgang trägst du einmal auf der Seite der Clubmeisterschaft ein, falls sie
-fehlen; danach ändert sie nur die Mitgliederverwaltung.
+der App; geänderte Kontaktangaben überträgt der Verein von Hand in seine Mitgliederliste. Deine Klassierung änderst du jederzeit im Profil.
+Geschlecht und Jahrgang ändert nur die Mitgliederverwaltung.
