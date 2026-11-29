@@ -187,6 +187,22 @@ describe('Schnittstellen', () => {
 			expect([...a.headers]).toEqual([...u.headers]);
 		});
 
+		test('BB-FR-02: Antwort auf die Code-Anfrage ist für aktive, ausgetretene und unbekannte Adressen gleich', async () => {
+			const b = baue();
+			const aktiv = await legeMitgliedAn(db);
+			const weg = await legeMitgliedAn(db, { status: 'ausgetreten' });
+			const unbekannt = 'unbekannt-bbfr02@example.org';
+			geheimnisse.push(aktiv.email, weg.email, unbekannt);
+			const antworten = [];
+			for (const email of [aktiv.email, weg.email, unbekannt]) {
+				const r = await postMailCode(b.dienst, ereignis({ body: { email } }));
+				antworten.push([r.status, await r.text(), [...r.headers]]);
+			}
+			expect(antworten[0][0]).toBe(202);
+			expect(antworten[1]).toEqual(antworten[0]);
+			expect(antworten[2]).toEqual(antworten[0]);
+		});
+
 		test('Mail-Code einlösen setzt Cookie; falscher Code 400', async () => {
 			const b = baue();
 			const m = await legeMitgliedAn(db);

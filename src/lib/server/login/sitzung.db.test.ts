@@ -168,7 +168,17 @@ describe('Sitzungen', () => {
 		expect(await pruefeSitzung(db, kennung, jetzt)).toBeNull();
 	});
 
-	test('abgelaufene Sitzung → null', async () => {
+	test('BB-FR-02: Sitzung gilt nach 364 Tagen ohne Nutzung noch, nach 366 nicht mehr', async () => {
+		const TAG = 24 * 60 * 60 * 1000;
+		const { kontoId } = await legeMitgliedAn(db);
+		const noch = await erstelleSitzung(db, kontoId, jetzt);
+		expect(await pruefeSitzung(db, noch, nach(364 * TAG))).not.toBeNull();
+		const { kontoId: anderes } = await legeMitgliedAn(db);
+		const weg = await erstelleSitzung(db, anderes, jetzt);
+		expect(await pruefeSitzung(db, weg, nach(366 * TAG))).toBeNull();
+	});
+
+	test('BB-FR-02, abgelaufene Sitzung → null', async () => {
 		const { kontoId } = await legeMitgliedAn(db);
 		const kennung = await erstelleSitzung(db, kontoId, jetzt);
 		expect(await pruefeSitzung(db, kennung, nach(SITZUNG_GUELTIG_MS + 1))).toBeNull();
