@@ -51,8 +51,8 @@ Projektleiters.**
   Merge selbst.
 - **Vorgesehen, noch nicht eingerichtet:** Ein Merge nach `dev` löst CI und die Auslieferung auf
   die Test-Umgebung aus, ein Merge nach `main` CI und Auslieferung live. Das kommt mit dem
-  ersten Code, wenn ADR-002 abgelöst ist und das Hosting entschieden ist
-  ([ADR-004](adr-004-technik-wie-tco-app.md)).
+  ersten Code (Gerüst der Etappe *Fundament*, [ADR-006](adr-006-etappen-statt-codesperre.md)),
+  die Auslieferung erst, wenn das Hosting entschieden ist ([ADR-004](adr-004-technik-wie-tco-app.md)).
 
 Der Ablauf (Start, Abschluss, Merge, Release, Aufräumen) steht im Skill `bb-branching`
 (`.claude/skills/bb-branching/SKILL.md`).

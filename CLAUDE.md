@@ -4,9 +4,10 @@
 
 ## Code — Dauerregel
 
-- Kein Produktcode, keine Dependencies, kein Build, solange
-  `docs/adr/adr-002-erst-klaeren-dann-bauen.md` gilt. Erlaubt sind Doku, Fragen, ADRs und
-  Klickentwürfe.
+- Code, Dependencies und Build nur für eine Etappe der `docs/roadmap.md`, deren Spalte
+  «Wartet auf» erledigt ist oder für deren offene Fragen der Projektleiter eine Annahme
+  freigegeben hat (`docs/adr/adr-006-etappen-statt-codesperre.md`). Für alles andere
+  nur Doku, Fragen, ADRs und Klickentwürfe.
 
 ## Übernahme aus MyTCO — Dauerregel
 
@@ -24,7 +25,8 @@
   Echte Vereinsunterlagen, auch Originaldokumente mit Metadaten, liegen nur im gitignorierten
   Ordner `intern/`.
 - Personen aus dem Verein werden in Doku, Commits und Issues mit ihrer Rolle benannt
-  (Co-Präsidium, Kommunikation, Events, Turniere, Projektleiter), nie mit Namen.
+  (Co-Präsidium, Kommunikation, Events, Turniere, Projektleiter), nie mit Namen. Einzige
+  Ausnahme: der Rechteinhaber in `LICENSE` (ADR-007); die Namensprüfung lässt diese Zeile stehen.
 
 ## Branches — Dauerregeln
 

@@ -5,8 +5,8 @@ description: 'Use when working in bb-app (Badibeach-App) on an issue or any chan
 
 # bb-branching — Ablauf pro Änderung und Release dev → main
 
-Abgeleitet aus `tco-branching` (tco-app), ohne Versionen, Prüfläufe und Auslieferung, solange
-ADR-002 gilt. Begründung → `docs/adr/adr-005-branch-und-release-modell.md`. Die Dauerregeln
+Abgeleitet aus `tco-branching` (tco-app), ohne Versionen, Prüfläufe und Auslieferung, bis das
+Gerüst der Etappe *Fundament* CI bringt (`docs/roadmap.md`, ADR-006). Begründung → `docs/adr/adr-005-branch-und-release-modell.md`. Die Dauerregeln
 (nie direkt auf `main` oder `dev`, nie `git add -A`, nur Merge-Commit, Merge nur auf Ok) stehen in
 `CLAUDE.md` und werden hier nicht wiederholt.
 

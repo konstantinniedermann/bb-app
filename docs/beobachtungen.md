@@ -24,6 +24,22 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Die tco-app weiss nicht, dass Korrekturen an ihren Grundteilen nach Badibeach gehören
+
+**Thema:** Übernahme aus MyTCO
+
+**Fundort:** [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md), Konsequenzen; [Übernahme aus MyTCO](uebernahme-mytco.md); tco-app `CLAUDE.md`
+
+**Beobachtung:** ADR-003 verlangt, jede Korrektur an einem kopierten Grundteil in MyTCO auch für
+Badibeach zu prüfen. Eine Session in der tco-app liest diese ADR aber nicht; dort steht der
+Hinweis nirgends.
+
+**Ursprung:** Wrap-up der Session zu Roadmap und Fundament.
+
+**Einschätzung:** Relevant erst, wenn das Gerüst (#7) kopiert hat. Dann eine Zeile in der
+`CLAUDE.md` oder im Branching-Skill der tco-app, die beim Ändern dieser Pfade auf die
+Übernahme-Seite verweist.
+
 ### 2026-11-29 — In der Einsammel-Tabelle sind K-01.1 und K-01.2 vertauscht
 
 **Thema:** Einsammel-Tabelle
@@ -40,35 +56,6 @@ beantwortet, die Antworten passen zu beiden Fassungen.
 **Einschätzung:** Ohne Folgen für den Inhalt. Für Runde 2 die Unterfragen direkt aus den
 Abklärungen in die Tabelle übernehmen.
 
-### 2026-11-29 — Die tco-app hat keine Lizenz; Badibeach dürfte geteilten Code ohne den Projektleiter nicht sicher nutzen
-
-**Thema:** Übernahme aus MyTCO
-
-**Fundort:** tco-app (GitHub zeigt keine Lizenz); hier
-[Mit MyTCO teilen?](k-11-mytco-teilen.md), Abschnitt «Das grössere Risiko ist die Person»
-
-**Beobachtung:** Beide Repos sind öffentlich, aber ohne Lizenz. Ohne Lizenz bleiben alle Rechte
-beim Autor; eine Nachfolge oder der Verein hätten kein belegtes Recht, den Code weiter zu nutzen.
-Das gilt auch für bb-app selbst.
-
-**Ursprung:** Liste mit Pro und Kontra zu K-11.
-
-**Einschätzung:** Vor dem ersten Code eine Lizenz für beide Repos wählen (Entscheid des
-Projektleiters, gehört dann in eine ADR). Hängt mit ADR-003 zusammen.
-
-### 2026-11-16 — Bei der tco-app fehlt eine Frage wie K-11 an den TCO-Vorstand
-
-**Thema:** Übernahme aus MyTCO
-
-**Fundort:** tco-app `docs/abklaerungen.md`; hier [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)
-
-**Beobachtung:** ADR-003 Option C (eine App für zwei Vereine) braucht auch die Zustimmung des
-TCO-Vorstands. In den Abklärungen der tco-app gibt es dazu noch keine Frage.
-
-**Ursprung:** Initialisierung des Repos.
-
-**Einschätzung:** In einer Session der tco-app als neue Frage aufnehmen, wenn Option C nach den
-Antworten von Badibeach noch im Rennen ist.
 
 ### 2026-11-16 — Die Namensprüfung vor dem Push steht in ADR-001, aber nirgends als Regel oder Hook
 
