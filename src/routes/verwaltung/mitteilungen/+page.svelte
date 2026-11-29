@@ -32,7 +32,7 @@
 	<p>An einen Teil der Mitglieder geht eine Mitteilung über die Seite eines Anlasses.</p>
 </Seiteninfo>
 
-{#if data.darfSchreiben.mitglieder}
+{#if data.darfSchreiben.mitteilungen}
 	<Mitteilungsformular
 		bezug={{ art: 'verein' }}
 		vorlagen={[]}
