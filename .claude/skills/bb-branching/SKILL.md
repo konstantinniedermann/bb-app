@@ -5,8 +5,9 @@ description: 'Use when working in bb-app (Badibeach-App) on an issue or any chan
 
 # bb-branching — Ablauf pro Änderung und Release dev → main
 
-Abgeleitet aus `tco-branching` (tco-app), ohne Versionen, Prüfläufe und Auslieferung, bis das
-Gerüst der Etappe *Fundament* CI bringt (`docs/roadmap.md`, ADR-006). Begründung → `docs/adr/adr-005-branch-und-release-modell.md`. Die Dauerregeln
+Abgeleitet aus `tco-branching` (tco-app), ohne Versionsnummern und Auslieferung, solange es kein
+nummeriertes Release und keinen Server gibt (`docs/roadmap.md`, ADR-006). Begründung →
+`docs/adr/adr-005-branch-und-release-modell.md`. Die Dauerregeln
 (nie direkt auf `main` oder `dev`, nie `git add -A`, nur Merge-Commit, Merge nur auf Ok) stehen in
 `CLAUDE.md` und werden hier nicht wiederholt.
 
@@ -23,6 +24,19 @@ Gerüst der Etappe *Fundament* CI bringt (`docs/roadmap.md`, ADR-006). Begründu
 - **Gemergt wird nur auf Ok des Projektleiters im Chat**, dann von Claude. Auf GitHub ist nur
   «Create a merge commit» möglich. `main` und `dev` sind geschützt: Ein Push dorthin wird
   abgewiesen, auch für Admins.
+
+## Prüfungen und CI
+
+- **Hooks:** `core.hooksPath` zeigt auf `.githooks` und gilt für alle Worktrees des Repos;
+  `make hooks` ist pro Worktree nicht nötig (nur einmal im Hauptordner, falls
+  `git config core.hooksPath` leer ist).
+- **pre-commit:** Secret-Scan (gitleaks), dann bei reiner Doku `make docs`, sobald Code dabei ist
+  `make check-schnell` (Doku, Lint, Svelte-Check, Prüfskripte, Einheitstests).
+- **pre-push:** Kein Push auf `main`. Enthält der Push Code, läuft `make check`, ausser der
+  Stand ist schon grün geprüft und seither kam nur Doku dazu (gemerkter grüner Stand).
+- **CI:** `check.yml` und `secret-scan.yml` laufen auf jedem PR gegen `dev` oder `main` und auf
+  Pushes nach `dev` und `main`, nicht auf Feature-Branches.
+- **Vor dem PR:** `make check` grün (bei reiner Doku genügt `make docs`). Nie `--no-verify`.
 
 ## Pro Änderung
 
@@ -42,8 +56,8 @@ gelten Pfade relativ zum Worktree; der Hauptordner wird bis zum Aufräumen nicht
 dem Worktree heraus weist Claude Code `git -C <Hauptordner>` ab.
 
 **2 — Arbeiten:** Änderungen im Worktree. Commits sind erlaubt, gepusht wird erst in Schritt 3.
-Zum Nachweis gehört bei Doku, dass alle neuen und geänderten Links auf existierende Dateien
-zeigen.
+Zum Nachweis gehört `make check` grün; bei Doku, dass alle neuen und geänderten Links auf
+existierende Dateien zeigen (`make docs`).
 
 **3 — Abschluss:** Agent `merge-reviewer` über die Änderung, Befunde beheben. Vor **jedem** Push,
 auch bei Korrekturen danach, gilt ADR-001: Im Diff gegen `origin/dev` nach Personennamen suchen
@@ -62,8 +76,10 @@ gh pr create -R konstantinniedermann/bb-app --base dev --title "<typ>: …" --bo
 EOF
 ```
 
-Gehört die Arbeit zu einem Issue, steht `Closes #NNN` in der PR-Beschreibung. Dem
-Projektleiter den Link zum PR geben, kurz sagen, was drin ist, und nach dem Ok fragen.
+Gehört die Arbeit zu einem Issue, steht `Closes #NNN` in der PR-Beschreibung. Auf die CI des
+PRs warten (`gh pr checks <N> -R konstantinniedermann/bb-app --watch`); ist sie rot, beheben und
+neu pushen. Dem Projektleiter den Link zum PR geben, kurz sagen, was drin ist, und nach dem Ok
+fragen.
 
 **4 — Merge:** Nur auf Ok des Projektleiters im Chat, für genau diesen PR. Dann mergt Claude:
 
@@ -106,8 +122,9 @@ Prüfen, welche Issues dadurch frei werden (`Blocked by:` im Body).
 Kein Realign von `dev` auf `main`: `dev` ist geschützt, und der Merge-Commit auf `main` stört den
 nächsten Release-PR nicht.
 
-**Sobald es CI und Test gibt** (ADR-005, «Vorgesehen»): Diesen Abschnitt um CI auf `dev`, die
-Prüfung auf Test und die Freigabe vor dem Release ergänzen, Vorbild `tco-branching`.
+Die CI läuft auch auf dem Release-PR; gemergt wird nur, wenn sie grün ist. **Sobald es eine
+Test-Umgebung gibt** (ADR-005, «Vorgesehen»): Diesen Abschnitt um die Prüfung auf Test und die
+Freigabe vor dem Release ergänzen, Vorbild `tco-branching`.
 
 ## Session-Ende
 
