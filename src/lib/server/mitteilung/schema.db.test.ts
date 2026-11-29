@@ -18,7 +18,7 @@ afterAll(async () => {
 const SITZUNG_ZEIT = new Date('2026-11-02T12:00:00Z');
 
 describe('Mitteilungen: Datenmodell', () => {
-	test('FR-40: Abmelden löscht das Push-Abo der Sitzung', async () => {
+	test('BB-FR-13, FR-40: Abmelden löscht das Push-Abo der Sitzung', async () => {
 		const m = await legeMitgliedAn(db);
 		const kennung = await erstelleSitzung(db, m.kontoId, SITZUNG_ZEIT);
 		const { konto: k } = (await pruefeSitzung(db, kennung, SITZUNG_ZEIT))!;

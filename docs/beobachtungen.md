@@ -24,6 +24,21 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Der Einheitstest «pruefen.sh: alles sicher» lief einmal in die 5 Sekunden
+
+**Thema:** Tests
+
+**Fundort:** `tests/betrieb/server.test.ts`, Test «alles sicher: jede Massnahme ok, letzte Zeile ok,
+Exit 0».
+
+**Beobachtung:** In einem Lauf von `make check-schnell` scheiterte der Test am Zeitablauf von 5000 ms
+(Vorgabe von Vitest). Einzeln und im nächsten ganzen Lauf grün; die Änderung betraf den Test nicht.
+
+**Ursprung:** #11, lokaler Lauf.
+
+**Einschätzung:** Vermutlich Last durch parallele Testdateien. Tritt es wieder auf, dem Test eine
+eigene Zeitgrenze geben.
+
 ### 2026-11-29 — E2E «Administration vergibt eine Rolle» scheiterte in der CI einmal am Dialog «Vorstand vergeben»
 
 **Thema:** Tests

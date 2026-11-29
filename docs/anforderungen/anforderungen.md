@@ -88,8 +88,8 @@ für Fragen an den Verein (`Annahme BB-K-NN:`).
 
 | ID | Anforderung | Quelle | Status | Hängt an | Etappe |
 |----|-------------|--------|--------|----------|--------|
-| A-PROFIL-01 | Jedes Mitglied erstellt und verwaltet sein eigenes Profil | DOK 4.4, 7 | geplant | | 1 |
-| A-PROFIL-02 | Profilangabe Name | DOK 4.4 | geplant | | 1 |
+| A-PROFIL-01 | Jedes Mitglied erstellt und verwaltet sein eigenes Profil | DOK 4.4, 7 | umgesetzt | | 1 |
+| A-PROFIL-02 | Profilangabe Name | DOK 4.4 | umgesetzt | | 1 |
 | A-PROFIL-03 | Profilangabe Spielniveau / Level | DOK 4.4 | offen | K-18 | 3 |
 | A-PROFIL-04 | Profilangabe Spielpräferenzen (freiwillig) | DOK 4.4 | erfasst | | 3 |
 | A-PROFIL-05 | Profilangabe Verfügbarkeit (freiwillig) | DOK 4.4 | erfasst | | 3 |

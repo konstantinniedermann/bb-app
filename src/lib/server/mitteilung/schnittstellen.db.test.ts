@@ -49,7 +49,7 @@ const neuesAbo = () => ({
 });
 
 describe('Schnittstellen für Mitteilungen (Mitglied)', () => {
-	test('FR-40: Abo speichern und pushHier', async () => {
+	test('BB-FR-13, FR-40: Abo speichern und pushHier', async () => {
 		const konto = await einloggen();
 		const vorher = await (
 			await getBenachrichtigungen(d, ereignis({ method: 'GET', konto }))

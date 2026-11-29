@@ -53,7 +53,7 @@ Kopierten an Badibeach an ([Übernahme aus MyTCO](uebernahme-mytco.md)). Fachlic
 | #9 | Rollen, Rechte und Zugang zur Verwaltung | Anpassen: Rollen *Vorstand* und *Administration* statt der Rollen von MyTCO, *Ansicht als …* mit Mitglied und Vorstand; erste Administration | #8 | — |
 | #10 | Mitglieder mit ClubDesk abgleichen | Neu auf Grundlage des kopierten *Einlesen*: CSV hochladen, Vorschau neu / geändert / fehlt, bestätigen; Austritt und Wiedereintritt; Spalten nach `Annahme K-14.2`. Dazu Felder auf Badibeach kürzen, Mitgliedsart mit *Ansicht als Passivmitglied* und RR-09 (Passivmitglieder schreiben nur Eigenes); ob Passivmitglieder in der Liste *Einladungen* stehen, nach K-05.4 | #9 | Issue #4 (Schnittstelle von ClubDesk) |
 | #12 | Änderungen melden (*Für ClubDesk*) | Anpassen: Liste *Für ClubDesk* statt *Für Fairgate*, Adresse wird nicht gespeichert; der Abgleich überschreibt Offenes nicht | #10, #11 | — |
-| #11 | Push einschalten und Profil | Anpassen: Profil ohne Klassierung, Geschlecht, Jahrgang; Benachrichtigungen nur zu *Mitteilungen des Vorstands* | #8 | — |
+| #11 | Push einschalten und Profil | Anpassen: Profil ohne Telefon, Adresse, Lizenznummer, Klassierung, Geschlecht, Jahrgang; Benachrichtigungen nur zu *Mitteilungen des Vorstands* | #8 | — |
 | #13 | Mitteilungen des Vorstands | Anpassen: Absender Vorstand, Empfänger alle aktiven Mitglieder; neu die Übersicht aktuell und vergangen mit Anheften | #9, #11 | — |
 
 Vor *Test beim Vorstand* müssen die Felder von MyTCO, die Badibeach nicht führt (Adresse,
