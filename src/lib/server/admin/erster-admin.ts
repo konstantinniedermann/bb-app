@@ -10,11 +10,11 @@ export type AdminFestgelegt =
 	| { ergebnis: 'angelegt' | 'rolle-vergeben' | 'schon-admin' }
 	| { ergebnis: 'fehler'; fehler: Partial<Record<Feld, string>> };
 
-// Der erste Admin ist Administration und Vorstand, bis die Rollen nach K-18.4 verteilt
-// sind; danach nimmt die Administration sie von Hand auseinander.
-const ERSTER_ADMIN: readonly Rolle[] = ['admin', 'vorstand'];
+// FR-01: Die erste Administration bekommt nur die Rolle Administration; den Vorstand vergibt sie
+// danach selbst auf der Seite «Rollen».
+const ERSTER_ADMIN: readonly Rolle[] = ['admin'];
 
-/** Gibt dem Konto die Rollen des ersten Admins und behält die übrigen. Urheber: automatisch. */
+/** Gibt dem Konto die Rolle der ersten Administration und behält die übrigen. Urheber: automatisch. */
 export async function machAdmin(db: Db, kontoId: number, jetzt: Date): Promise<void> {
 	const rollen = await ladeRollen(db, kontoId);
 	const fehlend = ERSTER_ADMIN.filter((r) => !rollen.includes(r));

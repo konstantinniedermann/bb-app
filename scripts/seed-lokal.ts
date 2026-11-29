@@ -57,8 +57,10 @@ async function seed(): Promise<void> {
 		const clubabend = await legeBeispielClubabendAn(db, erika.id, jetzt);
 		await meldeBeispielAntworten(db, gv, bestand, jetzt, 0);
 		await meldeBeispielAntworten(db, clubabend, bestand, jetzt, 1);
-		// Je eine Persona mit nur einer Admin-Rolle, damit sich die Bereiche einzeln ausprobieren lassen.
+		// Erika bekommt zur ersten Administration den Vorstand dazu (alle Bereiche); Mona und Theo je
+		// eine Rolle, damit sich die Bereiche einzeln ausprobieren lassen.
 		const einzelrollen: [number, Rolle][] = [
+			[0, 'vorstand'],
 			[3, 'vorstand'],
 			[4, 'admin']
 		];

@@ -124,12 +124,12 @@ describe('Befehl admin-festlegen', () => {
 });
 
 describe('Testdaten', () => {
-	test('testdaten: Erika Beispiel ist auf Test Administration und Vorstand', async () => {
+	test('BB-FR-01: testdaten: Erika Beispiel ist auf Test die erste Administration', async () => {
 		// Wie ladeTestdaten in scripts/testdaten.ts: anlegen, dann das erste Mitglied zum Admin machen.
 		const kontoIds = await legeErfundeneMitgliederAn(db);
 		await machAdmin(db, kontoIds[0], new Date());
 		expect(ERFUNDENE_MITGLIEDER[0]).toMatchObject({ vorname: 'Erika', nachname: 'Beispiel' });
-		expect((await ladeRollen(db, kontoIds[0])).sort()).toEqual(['admin', 'vorstand']);
+		expect(await ladeRollen(db, kontoIds[0])).toEqual(['admin']);
 		expect(await ladeRollen(db, kontoIds[1])).toEqual([]);
 	});
 });
