@@ -1,12 +1,13 @@
 # Dokumentation Badibeach-App
 
-Was hier verlinkt ist, existiert. Code gibt es noch keinen
-([ADR-002](adr/adr-002-erst-klaeren-dann-bauen.md)).
+Was hier verlinkt ist, existiert. Code gibt es noch keinen; er entsteht etappenweise nach der
+[Roadmap](roadmap.md) ([ADR-006](adr/adr-006-etappen-statt-codesperre.md)).
 
 ## Projekt
 
 | Dokument | Inhalt |
 |----------|--------|
+| [Roadmap](roadmap.md) | Etappen mit Anforderungen, Übernahme aus MyTCO und offenen Fragen; Issues des Fundaments |
 | [Anforderungen](anforderungen/README.md) | Quellen, heutiger Ablauf laut Website, Änderungsprotokoll |
 | [Anforderungen mit IDs](anforderungen/anforderungen.md) | Jede Anforderung mit ID, Quelle, Status und offener Frage |
 | [Anforderungsdokument (Abschrift)](anforderungen/2026-11-16-anforderungsdokument.md) | Das Dokument des Vereins im Wortlaut |
@@ -19,7 +20,11 @@ Was hier verlinkt ist, existiert. Code gibt es noch keinen
 
 | Dokument | Inhalt |
 |----------|--------|
+| [Architektur (arc42)](arc42.md) | Ziele, Kontext mit ClubDesk und Mailversand, Lösungsstrategie, Bausteine |
 | [ADR-Index](adr/adr-index.md) | Architektur-Entscheidungen mit Begründung, darunter das Verhältnis zur tco-app |
+| [Übernahme aus MyTCO](uebernahme-mytco.md) | Je Baustein: übernehmen, anpassen, neu oder weglassen; Herkunftsvermerk |
+| [Fachmodell](fachmodell.md) | Objekte, Fachregeln und Lebenszyklen des Fundaments |
+| [Rollen und Rechte](rollen-und-rechte.md) | Mitglied, Vorstand, Administration; Passivmitglieder; wer was darf |
 
 ## Arbeitsweise
 
