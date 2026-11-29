@@ -24,6 +24,24 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — E2E «Administration vergibt eine Rolle» scheiterte in der CI einmal am Dialog «Vorstand vergeben»
+
+**Thema:** Tests
+
+**Fundort:** `tests/e2e/verwaltung.test.ts` (Test «A-ROLLE-01, BB-RR-07: Administration vergibt eine
+Rolle …», Schritt «Mitglied suchen»), Seite *Rollen*.
+
+**Beobachtung:** Im PR zu #9 lief der Test auf dem PC in der CI in den Zeitablauf: Die Liste
+*Vorstand* war aufgeklappt, der Dialog nach dem Klick auf «Vorstand vergeben» aber nicht offen. Beim
+erneuten Lauf des Jobs und in drei lokalen Läufen grün. Die Logik ist unverändert aus der tco-app
+(früher «Mitglieder-Admin vergeben»).
+
+**Ursprung:** #9, CI-Lauf des PR.
+
+**Einschätzung:** Vermutlich ein Wettlauf zwischen Klick und Aufbau der Seite bei voller
+gemeinsamer Testdatenbank (29 Inhaber in der Liste). Beobachten; tritt er wieder auf, im Test vor
+dem Klick auf einen geladenen Zustand warten oder den Klick wiederholen, bis der Dialog offen ist.
+
 ### 2026-11-29 — DS-05 im Datenschutzkonzept passt nicht mehr zur Vorschau des Vorstands
 
 **Thema:** Datenschutz
