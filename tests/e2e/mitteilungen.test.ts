@@ -74,11 +74,6 @@ async function oeffneAnlass(page: Page, titel: string) {
 	await expect(page.getByRole('heading', { level: 1, name: titel })).toBeVisible();
 }
 
-async function oeffneMitteilungen(page: Page) {
-	await seitenleiste(page).getByRole('link', { name: 'Mitteilungen' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Mitteilungen' })).toBeVisible();
-}
-
 /** Wartet auf die Mail an `adresse` und gibt ihren Betreff zurück. */
 async function holeBetreff(adresse: string, wartezeitMs = 15_000): Promise<string> {
 	const suche = new URL('/api/v1/search', MAILPIT_URL);
@@ -234,8 +229,8 @@ test('FR-42: Senden-Taste ist während des Sendens gesperrt', async ({ page }) =
 test('FR-42: allgemeine Mitteilung an den Verein', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
+	// Schon auf den Mitteilungen: ein Klick auf denselben Link lüde die Seite neu (Fokus geht verloren).
 	await oeffneVerwaltung(page, admin, NUR_VORSTAND);
-	await oeffneMitteilungen(page);
 
 	// Ohne Vorlage gleich das leere Formular; Empfänger alle oder eine Rolle (Spec B11).
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
@@ -295,8 +290,8 @@ test('FR-43: Eingabe während der Vorschau verwirft die späte Antwort, Senden b
 }) => {
 	const fehler = sammleKonsolenfehler(page);
 	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
+	// Schon auf den Mitteilungen: ein Klick auf denselben Link lüde die Seite neu (Fokus geht verloren).
 	await oeffneVerwaltung(page, admin, NUR_VORSTAND);
-	await oeffneMitteilungen(page);
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await neu(page).getByLabel('Titel').fill('Clubhaus offen');
 	await neu(page).getByLabel('Text').fill('Ab Samstag offen.');
