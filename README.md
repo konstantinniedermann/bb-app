@@ -12,8 +12,8 @@ Das Projekt ist in der **Klärungsphase**. Es gibt noch keinen Code
 Runde 1 der Fragen an den Vorstand ist zurück und eingearbeitet; offen sind noch einige Fragen
 der Priorität 1 ([Abklärungen](docs/abklaerungen.md)). Wie viel die App aus
 [MyTCO](https://github.com/konstantinniedermann/tco-app) übernimmt, der App des Tennis-Club Olten,
-entscheidet [ADR-003](docs/adr/adr-003-verhaeltnis-zur-tco-app.md), sobald der Vorstand zu K-11
-geantwortet hat ([Pro und Kontra](docs/k-11-mytco-teilen.md)). Die Mitglieder kommen künftig aus
+entscheidet [ADR-003](docs/adr/adr-003-verhaeltnis-zur-tco-app.md), sobald die Fragen der
+Priorität 1 beantwortet sind, darunter K-11 ([Pro und Kontra](docs/k-11-mytco-teilen.md)). Die Mitglieder kommen künftig aus
 der Vereinssoftware ClubDesk.
 
 ## Einstieg

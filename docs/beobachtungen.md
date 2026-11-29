@@ -28,7 +28,7 @@ Form eines Eintrags:
 
 **Thema:** Werkzeuge
 
-**Fundort:** [`praesentation/README.md`](praesentation/README.md), `teaser-quelle/Makefile`
+**Fundort:** [`praesentation/README.md`](praesentation/README.md), [`teaser-quelle/Makefile`](praesentation/teaser-quelle/Makefile)
 
 **Beobachtung:** Das Video wird mit `uv run --with playwright`, `numpy` und `scipy` erzeugt. Die
 gemeinsame `CLAUDE.md` erlaubt solche Werkzeuge ausserhalb des Produkts, wenn das Projekt sie
