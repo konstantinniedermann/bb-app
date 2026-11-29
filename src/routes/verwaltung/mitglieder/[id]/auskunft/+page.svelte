@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { asset, resolve } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import {
 		GESCHLECHT_NAME,
@@ -54,10 +54,7 @@
 
 <article class="druckseite">
 	<div class="druckseite-kopf">
-		<span class="druckseite-wappen"
-			><img src={asset('wappen.svg')} alt="" width="32" height="32" /></span
-		>
-		<strong>Badibeach</strong>
+		<strong class="druckseite-wappen">Badibeach</strong>
 	</div>
 	<h1>Auskunft über die Daten von {titel}</h1>
 	<p>

@@ -16,11 +16,14 @@
 	margin-bottom: var(--abstand-4);
 }
 
+/* Schriftzug «Badibeach» wie in der Kopfleiste: Limette auf Petrol */
 .druckseite-wappen {
 	display: inline-flex;
 	background: var(--farbe-marke);
+	color: var(--farbe-marke-hell);
 	border-radius: var(--radius);
-	padding: var(--abstand-2);
+	padding: var(--abstand-1) var(--abstand-3);
+	letter-spacing: -0.02em;
 }
 
 .druckseite h2 {
@@ -70,6 +73,13 @@
 	.druckseite {
 		padding: 0;
 		box-shadow: none;
+	}
+
+	/* Browser lassen Hintergründe beim Drucken weg: Limette auf Weiss wäre unlesbar */
+	.druckseite-wappen {
+		background: none;
+		color: var(--farbe-marke);
+		padding: 0;
 	}
 
 	/* Auf Papier scrollt nichts: Tabellen laufen ganz aus */

@@ -6,26 +6,26 @@
  */
 :root {
 	/* Farben */
-	/* Farbkonzept Variante C (eigenes Grün + Sandplatz-Rot) als Abgrenzung von tcolten.ch (K-13.2) */
-	--farbe-marke: #0f6b4f;
-	--farbe-marke-hover: #187a5c;
-	--farbe-marke-dunkel: #0b5640;
-	--farbe-marke-zart: #e3efdc;
-	/* Lindgrün von tcolten.ch, vom Verein freigegeben (K-13) */
-	--farbe-marke-hell: #cde3b9;
-	/* Sandplatz-Rot nur für die Haupttaste (K-13.2) */
-	--farbe-aktion: #a84f1f;
-	--farbe-aktion-dunkel: #8c4018;
+	/* Petrol und Limette aus der Quelle des Teaser-Videos (docs/praesentation/teaser-quelle) */
+	--farbe-marke: #062628;
+	--farbe-marke-hover: #1f3c3e;
+	--farbe-marke-dunkel: #021314;
+	--farbe-marke-zart: #e7ebe4;
+	--farbe-marke-hell: #e2fd42;
+	/* Limette nur für die Haupttaste, Schrift darauf in Petrol */
+	--farbe-aktion: #e2fd42;
+	--farbe-aktion-dunkel: #c9e62f;
 	--farbe-flaeche: #ffffff;
-	--farbe-hintergrund: #f4f7f2;
-	--farbe-text: #1f2a2a;
-	--farbe-text-leise: #4a5a58;
-	--farbe-rand: #4a5a58;
-	--farbe-linie: #d5ddd9;
-	--farbe-fehler: #b3261e;
-	--farbe-fehler-flaeche: #fce8e6;
-	--farbe-hinweis: #7a5200;
-	--farbe-hinweis-flaeche: #fdf3e7;
+	--farbe-hintergrund: #f2f4ef;
+	--farbe-text: #062628;
+	/* Leise, Fehler und Hinweis: aus den Teaser-Farben abgedunkelt, damit sie WCAG AA erfüllen */
+	--farbe-text-leise: #4d6162;
+	--farbe-rand: #4d6162;
+	--farbe-linie: #dde3dc;
+	--farbe-fehler: #b23a2a;
+	--farbe-fehler-flaeche: #fce9e6;
+	--farbe-hinweis: #765400;
+	--farbe-hinweis-flaeche: #fdf4d8;
 
 	/* Schrift — Grössen in rem, damit sie der Systemeinstellung folgen */
 	--schrift-text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

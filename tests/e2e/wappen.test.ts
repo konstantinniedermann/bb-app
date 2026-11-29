@@ -17,7 +17,8 @@ import {
 	wartetAufVorladen
 } from './hilfen/seite.ts';
 
-// Wappen führt zur Startseite, Rückfrage bei ungespeicherten Änderungen.
+// Schriftzug «Badibeach» in der Kopfleiste führt zur Startseite, Rückfrage bei ungespeicherten
+// Änderungen. Die Datei heisst noch nach dem Wappen der Vorlage.
 // Regeln: docs/ui-leitbild.md, Baustein Kopfleiste, «Eingabe mit Tastatur», «Ungespeicherte Änderungen».
 
 test.afterAll(async () => {
@@ -36,13 +37,14 @@ async function meldeAn(page: Page, konto: Konto): Promise<void> {
 	await wartetAufVorladen(page);
 }
 
-const wappen = (page: Page) => page.getByRole('link', { name: 'Zur Startseite', exact: true });
+const wappen = (page: Page) =>
+	page.getByRole('link', { name: 'Badibeach, zur Startseite', exact: true });
 const reiter = (page: Page, name: 'Start' | 'Profil') =>
 	page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name });
-/** Die Kopfleiste sieht aus wie ohne Link: Der Link ist genau so gross wie das Wappen. */
+/** Die Kopfleiste sieht aus wie ohne Link: Der Link ist genau so gross wie der Schriftzug. */
 async function sitztWieVorher(page: Page): Promise<void> {
 	const link = await wappen(page).boundingBox();
-	const bild = await wappen(page).locator('img').boundingBox();
+	const bild = await wappen(page).locator('.kopf-wappen').boundingBox();
 	expect(link).not.toBeNull();
 	expect(link).toEqual(bild);
 }
@@ -50,7 +52,7 @@ async function sitztWieVorher(page: Page): Promise<void> {
 const rueckfrage = (page: Page) =>
 	page.getByRole('dialog', { name: 'Nicht gespeichert – trotzdem verlassen?' });
 
-/** Tippt aufs Wappen: auf dem Handy mit dem Finger, am PC mit der Maus. */
+/** Tippt auf den Schriftzug: auf dem Handy mit dem Finger, am PC mit der Maus. */
 async function tippeWappen(page: Page, finger: boolean): Promise<void> {
 	if (finger) await wappen(page).tap();
 	else await wappen(page).click();
@@ -76,7 +78,7 @@ async function oeffneTelefon(page: Page) {
 	return feld;
 }
 
-test('Wappen führt in der App zur Startseite', async ({ page }) => {
+test('Schriftzug führt in der App zur Startseite', async ({ page }) => {
 	const fehler = sammleKonsolenfehler(page);
 	const konto = await legeKontoAn('Wanda');
 	await meldeAn(page, konto);
@@ -89,7 +91,7 @@ test('Wappen führt in der App zur Startseite', async ({ page }) => {
 	expect(fehler).toEqual([]);
 });
 
-test('Wappen bei offener Tastatur schliesst nur die Tastatur', async ({ page }, info) => {
+test('Schriftzug bei offener Tastatur schliesst nur die Tastatur', async ({ page }, info) => {
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Die Tastatur des Handys gibt es nur per Finger, am PC bleibt das Feld ohne data-tastatur
 	const konto = await legeKontoAn('Tilda');
 	await meldeAn(page, konto);
@@ -183,7 +185,7 @@ test('Antwort auf einen Anlass: Rückfrage nur, solange die Antwort nicht gesend
 	await tippeWappen(page, finger);
 	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Yvonne' })).toBeVisible();
 
-	// Gewählt, nicht gesendet: das Wappen fragt; Abbrechen bleibt.
+	// Gewählt, nicht gesendet: der Schriftzug fragt; Abbrechen bleibt.
 	await page.goto(`/anlass/${id}`);
 	await page.getByRole('radio', { name: 'Ich komme nicht' }).check();
 	await page.getByLabel('Bemerkung (freiwillig)').fill('Bin in den Ferien.');
@@ -201,7 +203,7 @@ test('Antwort auf einen Anlass: Rückfrage nur, solange die Antwort nicht gesend
 	await expect(rueckfrage(page)).toBeHidden();
 });
 
-test('Verwaltung: Wappen zur ersten Seite, Rückfrage auch bei Links der Seitenleiste', async ({
+test('Verwaltung: Schriftzug zur ersten Seite, Rückfrage auch bei Links der Seitenleiste', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
@@ -240,7 +242,7 @@ test('Verwaltung: Wappen zur ersten Seite, Rückfrage auch bei Links der Seitenl
 	await seitenleiste.getByRole('link', { name: 'Anlässe' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Anlässe' })).toBeVisible();
 
-	// Neuer Anlass angefangen: das Wappen fragt, «Verlassen» führt zur ersten Seite.
+	// Neuer Anlass angefangen: der Schriftzug fragt, «Verlassen» führt zur ersten Seite.
 	await page.getByRole('link', { name: 'Neuer Anlass' }).click();
 	await page.getByLabel('Titel').fill('Probeanlass');
 	await schliesseTastatur(page);

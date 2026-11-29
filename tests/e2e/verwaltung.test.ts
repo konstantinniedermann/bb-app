@@ -643,8 +643,8 @@ test('RR-07, Regel 3: App-Admin sieht Mitglied nur lesend (fieldset disabled, Hi
 	await expect(page.getByRole('link', { name: 'Auf der Seite «Rollen» ändern' })).toBeVisible();
 	await pruefeBildschirm(page, info, 'mytco-mitglied-nur-lesen');
 
-	// Gesperrt heisst nicht ungespeichert: Das Wappen fragt nicht nach.
-	await page.getByRole('link', { name: 'Zur Startseite', exact: true }).click();
+	// Gesperrt heisst nicht ungespeichert: Der Schriftzug fragt nicht nach.
+	await page.getByRole('link', { name: 'Badibeach, zur Startseite', exact: true }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Mitglieder' })).toBeVisible();
 	expect(fehler).toEqual([]);
 });

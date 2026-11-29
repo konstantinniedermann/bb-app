@@ -483,14 +483,16 @@
 	font-size: 0.75rem;
 }
 
-/* Tipp-Kreis in Sandplatz-Rot: Ausnahme zu UI-04, sagt wie die Haupttaste «hier tippen» */
+/* Tipp-Kreis in Petrol mit Saum in Limette: Ausnahme zu UI-04, sagt wie die Haupttaste «hier
+   tippen»; Petrol sieht man auf heller, Limette auf dunkler Zeichnung */
 .anleitung-tipp {
 	position: absolute;
 	width: 1.6rem;
 	height: 1.6rem;
 	margin: -0.8rem 0 0 -0.8rem;
 	border-radius: 50%;
-	border: 0.2rem solid var(--farbe-aktion);
+	border: 0.2rem solid var(--farbe-marke);
+	box-shadow: 0 0 0 0.15rem var(--farbe-aktion);
 }
 
 .anleitung-tipp-ios-1 {

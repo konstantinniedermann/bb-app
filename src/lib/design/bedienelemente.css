@@ -16,16 +16,16 @@
 	cursor: pointer;
 }
 
+/* Rand in Petrol: Limette allein hebt sich von heller Fläche nicht ab (3 : 1 für Bedienelemente) */
 .taste-haupt {
 	background: var(--farbe-aktion);
-	color: var(--farbe-flaeche);
-	border: var(--rand-dick) solid var(--farbe-aktion);
+	color: var(--farbe-marke);
+	border: var(--rand-dick) solid var(--farbe-marke);
 }
 
 .taste-haupt:hover,
 .taste-haupt:active {
 	background: var(--farbe-aktion-dunkel);
-	border-color: var(--farbe-aktion-dunkel);
 }
 
 .taste-neben {

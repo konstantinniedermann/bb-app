@@ -12,7 +12,7 @@
 	import '../lib/design/verlauf.css';
 	import { onMount } from 'svelte';
 	import { afterNavigate, beforeNavigate, goto, onNavigate, refreshAll } from '$app/navigation';
-	import { asset, resolve } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { page, updated } from '$app/state';
 	import Reiter from '../lib/ui/Reiter.svelte';
 	import { beobachteKopftitel } from '../lib/ui/kopftitel.ts';
@@ -204,11 +204,9 @@ späteres Neuladen abbrechen würde. `goto` und die Zurück-Geste bleiben in der
 					<a
 						class="kopf-start"
 						href={resolve('/')}
-						aria-label="Zur Startseite"
-						onclick={schliesstNurTastatur}
-						><img class="kopf-wappen" src={asset('wappen.svg')} alt="" /></a
+						aria-label="Badibeach, zur Startseite"
+						onclick={schliesstNurTastatur}><span class="kopf-wappen">Badibeach</span></a
 					>
-					Badibeach
 					<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}
 						>{kopftitel}</span
 					>

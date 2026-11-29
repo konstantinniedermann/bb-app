@@ -68,7 +68,7 @@ a {
 	outline-offset: var(--fokus-abstand);
 }
 
-/* Auf grünen Flächen wäre ein grüner Rahmen unsichtbar (UI-03) */
+/* Auf Flächen in Petrol wäre ein Rahmen in Petrol unsichtbar (UI-03) */
 .kopf :focus-visible,
 .seitenleiste :focus-visible {
 	outline-color: var(--farbe-marke-hell);
@@ -108,7 +108,7 @@ a:active {
 	background-color: var(--farbe-marke-zart);
 }
 
-/* Auf grünen Flächen wäre das helle Grün unter weisser Schrift kaum lesbar */
+/* Auf Flächen in Petrol wäre die zarte Fläche unter weisser Schrift kaum lesbar */
 .kopf a:active,
 .seitenleiste a:active {
 	background-color: transparent;

@@ -22,21 +22,19 @@ test('Startseite ohne Sitzung leitet vom Symbol aus auf die Login-Seite; Version
 	expect(fehler).toEqual([]); // fängt u. a. CSP-Verletzungen
 });
 
-test('Kopfleiste mit Wappen und Badibeach', async ({ page }) => {
+test('Kopfleiste mit dem Schriftzug Badibeach statt eines Logos', async ({ page }) => {
 	await oeffneLoginSeite(page);
 	const kopf = page.getByRole('banner');
-	await expect(kopf).toContainText('Badibeach');
-	// Wappen ist Schmuck neben dem Namen: leerer Alternativtext
-	const wappen = kopf.locator('img');
-	await expect(wappen).toHaveAttribute('alt', '');
-	// Bild wurde wirklich geladen und gezeichnet (ungültiges SVG hätte Breite 0)
-	expect(
-		await wappen.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)
-	).toBeGreaterThan(0);
+	// Schriftzug als Text, kein Bild (das Vereinslogo steht nicht im Repo)
+	const schriftzug = kopf.locator('.kopf-wappen');
+	await expect(schriftzug).toHaveText('Badibeach');
+	await expect(kopf.locator('img')).toHaveCount(0);
+	// Der Link nennt den sichtbaren Schriftzug und das Ziel (WCAG 2.5.3)
+	await expect(kopf.getByRole('link', { name: 'Badibeach, zur Startseite' })).toBeVisible();
 });
 
 test('App-Symbole sind gültige Bilder', async ({ request }) => {
-	for (const pfad of ['/wappen.svg', '/favicon.svg']) {
+	for (const pfad of ['/favicon.svg']) {
 		const res = await request.get(pfad);
 		expect(res.status(), pfad).toBe(200);
 		// XML verbietet «--» in Kommentaren; sonst zeigt der Browser das SVG nicht an

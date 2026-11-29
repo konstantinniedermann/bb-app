@@ -63,7 +63,7 @@ function folgeFeld(feld: Feld): Feld | null {
 let offenBeimDruck = false;
 
 /**
- * Wappen bei offener Tastatur: Der Tipp schliesst nur die Tastatur, wie ein Tipp auf den
+ * Schriftzug in der Kopfleiste bei offener Tastatur: Der Tipp schliesst nur die Tastatur, wie ein Tipp auf den
  * Hintergrund, und führt nicht weiter. Gibt `true` zurück, wenn der Klick so verbraucht ist.
  * Ein Klick ohne Finger (Eingabetaste auf dem Link, `detail` 0) führt immer weiter.
  */

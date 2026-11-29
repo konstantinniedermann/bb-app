@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { asset, resolve } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { beobachteKopftitel } from '../../lib/ui/kopftitel.ts';
 	import { schliesstNurTastatur } from '../../lib/ui/tastatur.ts';
@@ -48,11 +48,9 @@
 				<a
 					class="kopf-start"
 					href={resolve(startziel(data.rollen))}
-					aria-label="Zur Startseite"
-					onclick={schliesstNurTastatur}
-					><img class="kopf-wappen" src={asset('wappen.svg')} alt="" /></a
+					aria-label="Badibeach, zur Startseite"
+					onclick={schliesstNurTastatur}><span class="kopf-wappen">Badibeach</span></a
 				>
-				Badibeach
 				<span class="kopf-zusatz">Verwaltung</span>
 				<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}
 					>{kopftitel}</span

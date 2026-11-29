@@ -108,7 +108,7 @@ html {
 }
 
 /* Verwaltung auf dem Handy: Das Dokument scrollt unter der klebenden Kopfleiste durch; ein
-   Fokussprung landet unter ihr (Abstände plus Wappen, das die Höhe der Kopfleiste bestimmt) */
+   Fokussprung landet unter ihr (Abstände plus Schriftzug, der die Höhe der Kopfleiste bestimmt) */
 @media (width < 60rem) {
 	html:has(.verwaltung) {
 		scroll-padding-top: calc(
@@ -120,9 +120,9 @@ html {
 /*
  * Nur in der iPhone-App vom Startbildschirm (standalone; -webkit-touch-callout gibt es nur auf
  * iOS, so bleiben installierte Apps auf Android und am PC unverändert): Das Band reicht über den
- * oberen Rand der Kopfleiste (gleiches Grün, unsichtbar) und bleibt so über 10 px, auch wenn iOS
- * den Abstand als 0 meldet. Der grüne Seitenhintergrund färbt den Rest-Schleier beim Scrollen
- * grün. Am iPhone geprüft (Spike 05.11.2026). Gilt auch in der Verwaltung, deren Kopfleiste
+ * oberen Rand der Kopfleiste (gleiches Petrol, unsichtbar) und bleibt so über 10 px, auch wenn iOS
+ * den Abstand als 0 meldet. Der Seitenhintergrund in Petrol färbt den Rest-Schleier beim Scrollen
+ * dunkel. Am iPhone geprüft (Spike 05.11.2026). Gilt auch in der Verwaltung, deren Kopfleiste
  * ebenfalls oben stehen bleibt.
  */
 @supports (-webkit-touch-callout: default) {
@@ -167,14 +167,14 @@ html {
 	font-weight: 700;
 }
 
-/* Wappen und «Badibeach» in einer Gruppe, damit sie am PC zusammen in Spalte 1 stehen */
+/* Schriftzug und Titel in einer Gruppe, damit sie am PC zusammen in Spalte 1 stehen */
 .kopf-marke {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
 	gap: var(--abstand-3);
 	/* Ein langer Titel hinter «Badibeach» kürzt sich selbst (kein overflow hier: Fokusrahmen und
-	   Tippfläche des Wappens würden abgeschnitten), die Zeile bleibt einzeilig */
+	   Tippfläche des Schriftzugs würden abgeschnitten), die Zeile bleibt einzeilig */
 	min-width: 0;
 	white-space: nowrap;
 }
@@ -212,12 +212,15 @@ html {
 	}
 }
 
+/* Schriftzug «Badibeach» statt eines Logos: Limette auf Petrol; die Zeilenhöhe 1.8 bestimmt die
+   Höhe der Kopfleiste (damit rechnet scroll-padding-top der Verwaltung oben) */
 .kopf-wappen {
-	height: 1.8em;
-	width: auto;
+	color: var(--farbe-marke-hell);
+	line-height: 1.8;
+	letter-spacing: -0.02em;
 }
 
-/* Das Wappen als Link zur Startseite: sieht aus wie das Wappen allein; die Tippfläche reicht
+/* Der Schriftzug als Link zur Startseite: sieht aus wie der Schriftzug allein; die Tippfläche reicht
    unsichtbar auf --tippflaeche (UI-03), ohne die Kopfleiste zu vergrössern. Mit `.kopf`
    davor, damit die Links der Seitenleiste (Verwaltung) ihm kein Polster geben. */
 .kopf .kopf-start {
@@ -225,6 +228,7 @@ html {
 	display: flex;
 	min-height: 0;
 	padding: 0;
+	text-decoration: none;
 }
 
 .kopf .kopf-start::before {
@@ -286,12 +290,12 @@ html {
    hinter «Badibeach»; der Titel ersetzt das Wort, statt dahinter anzuhängen */
 .verwaltung .kopf-marke {
 	display: grid;
-	grid-template-columns: auto auto minmax(0, 1fr);
+	grid-template-columns: auto minmax(0, 1fr);
 }
 
 .verwaltung .kopf-marke > .kopf-zusatz,
 .verwaltung .kopf-marke > .kopf-titel {
-	grid-area: 1 / 3;
+	grid-area: 1 / 2;
 }
 
 .kopf-zusatz {
@@ -341,7 +345,7 @@ html {
 	font-weight: 700;
 }
 
-/* Gedrückt: grün, Symbol etwas kleiner; kein Hintergrund wie bei Textlinks */
+/* Gedrückt: Petrol, Symbol etwas kleiner; kein Hintergrund wie bei Textlinks */
 .reiter a:active {
 	color: var(--farbe-marke);
 	background-color: transparent;

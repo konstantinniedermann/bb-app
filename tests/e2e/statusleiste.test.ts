@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// Statusleisten-Band (UI-Leitbild): fest oben, deckend grün, ausserhalb des App-Rahmens. Den
+// Statusleisten-Band (UI-Leitbild): fest oben, deckend in Petrol, ausserhalb des App-Rahmens. Den
 // Schleier von iOS 26 selbst kann Playwright nicht nachstellen (kein Startbildschirm, kein
 // Abstand zur Statusleiste); geprüft wird, dass das Band so gebaut ist, wie iOS es verlangt,
 // und dass es ohne Statusleiste nichts verdeckt.
@@ -22,7 +22,7 @@ test('Statusleisten-Band: fest, deckend, ausserhalb des App-Rahmens, ohne Status
 	expect(stil).toEqual({
 		position: 'fixed',
 		hoehe: 0,
-		farbe: 'rgb(15, 107, 79)',
+		farbe: 'rgb(6, 38, 40)',
 		imRahmen: false
 	});
 });
@@ -30,7 +30,7 @@ test('Statusleisten-Band: fest, deckend, ausserhalb des App-Rahmens, ohne Status
 // Die Regeln für die App vom Startbildschirm kann Playwright nicht auslösen (kein
 // display-mode standalone); geprüft wird, dass sie im ausgelieferten Stil stehen und dass ohne
 // sie (Browser, Mockups) der helle Seitenhintergrund bleibt. Am iPhone bestätigt.
-test('Statusleisten-Band: in der App vom Startbildschirm höher und grüner Seitenhintergrund', async ({
+test('Statusleisten-Band: in der App vom Startbildschirm höher und Seitenhintergrund in Petrol', async ({
 	page
 }) => {
 	await page.goto('/login');
@@ -59,5 +59,5 @@ test('Statusleisten-Band: in der App vom Startbildschirm höher und grüner Seit
 	expect(regeln).toMatch(/html, body \{ background: var\(--farbe-marke\)/);
 	expect(regeln).toMatch(/\.app \{ background: var\(--farbe-hintergrund\)/);
 	const hintergrund = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-	expect(hintergrund).not.toBe('rgb(15, 107, 79)');
+	expect(hintergrund).not.toBe('rgb(6, 38, 40)');
 });

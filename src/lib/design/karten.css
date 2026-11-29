@@ -148,8 +148,9 @@ a.kachel:active {
 	font-size: var(--groesse-gross);
 }
 
+/* Balken in Petrol: Limette hätte auf der weissen Karte keinen Kontrast */
 .kachel.hervor {
-	border-left: var(--rand-akzent) solid var(--farbe-aktion);
+	border-left: var(--rand-akzent) solid var(--farbe-marke);
 }
 
 /* Trefferliste: Ergebnisse einer Suche, je Treffer eine Kachel */

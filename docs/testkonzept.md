@@ -247,7 +247,7 @@ Desktop, nachgestellt). Was nur ein echtes Gerät zeigt, steht zusätzlich in ei
 - Hilfe ohne Login über die Fusszeile, der Kontakt steht da (A-HILFE-01): `tests/e2e/hilfe.test.ts`
 - Selbständerung erscheint in der Verwaltung unter *Für Fairgate* und verschwindet nach dem
   Abhaken (A-KONTO-02): `tests/e2e/verwaltung.test.ts`
-- Wappen führt zur Startseite, mit offener Tastatur schliesst es nur die Tastatur, Rückfrage
+- Schriftzug «Badibeach» führt zur Startseite, mit offener Tastatur schliesst er nur die Tastatur, Rückfrage
   «Nicht gespeichert – trotzdem verlassen?» mit *Abbrechen* und *Verlassen* (Leitbild
   «Ungespeicherte Änderungen»): `tests/e2e/wappen.test.ts`
 - Rollen: Rolle CM-Admin vergeben, *Ansicht als CM-Admin* mit Band, ohne Speicher-Tasten,
@@ -312,7 +312,7 @@ Projektleiter; Android prüft eine externe Person (Zugang wie im [Probelauf der 
   Schleier über Uhr und Akku (Leitbild «Statusleisten-Band»); Tipp auf einen Reiter wirkt auch,
   während der Inhalt nachläuft; mit offener Tastatur sind die Reiter weg, die Kopfleiste bleibt,
   nichts springt, «Weiter» führt ins nächste Feld (Leitbild «Eingabe mit Tastatur», #54)
-- [ ] Tipp aufs Wappen in der App vom Startbildschirm führt zur Startseite; mit offener Tastatur
+- [ ] Tipp auf den Schriftzug «Badibeach» in der App vom Startbildschirm führt zur Startseite; mit offener Tastatur
   schliesst er nur die Tastatur (Leitbild «Ungespeicherte Änderungen»)
 
 #### Android-Runde (Chrome)
@@ -328,7 +328,7 @@ Passwort von Test, ihre erfundene Persona, und meldet pro Punkt «klappt» oder 
   Tipp-Blitz, «Bewegung reduzieren» (UI-09, #54)
 - [ ] Kopfleiste, Reiter und Tastatur wie in der iPhone-Runde (Leitbild «Statusleisten-Band»,
   «Eingabe mit Tastatur», #54)
-- [ ] Tipp aufs Wappen in der App vom Startbildschirm führt zur Startseite; mit offener Tastatur
+- [ ] Tipp auf den Schriftzug «Badibeach» in der App vom Startbildschirm führt zur Startseite; mit offener Tastatur
   schliesst er nur die Tastatur (Leitbild «Ungespeicherte Änderungen»)
 
 #### PC- und Papier-Runde (Projektleiter)

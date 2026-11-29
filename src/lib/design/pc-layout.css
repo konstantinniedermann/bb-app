@@ -431,17 +431,17 @@
 	}
 
 	.verwaltung .kopf-marke {
-		grid-template-columns: auto minmax(0, 1fr);
-		column-gap: var(--abstand-3);
+		grid-template-columns: minmax(0, 1fr);
 		row-gap: 0;
 	}
 
+	/* Der Link bleibt so breit wie der Schriftzug (Tippfläche über ::before) */
 	.verwaltung .kopf-marke > .kopf-start {
-		grid-row: span 2;
+		justify-self: start;
 	}
 
 	.verwaltung .kopf-marke > .kopf-zusatz {
-		grid-area: 2 / 2;
+		grid-area: 2 / 1;
 	}
 
 	.verwaltung .inhalt {
