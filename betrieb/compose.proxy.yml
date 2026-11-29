@@ -7,8 +7,8 @@ services:
     env_file:
       - proxy.env
     ports:
-      - '${MYTCO_HTTP_PORT:-80}:80'
-      - '${MYTCO_HTTPS_PORT:-443}:443'
+      - '${BB_HTTP_PORT:-80}:80'
+      - '${BB_HTTPS_PORT:-443}:443'
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./caddy/umgebungen:/etc/caddy/umgebungen:ro
@@ -28,6 +28,6 @@ volumes:
 
 networks:
   proxy-test:
-    name: mytco-proxy-test
+    name: badibeach-proxy-test
   proxy-live:
-    name: mytco-proxy-live
+    name: badibeach-proxy-live

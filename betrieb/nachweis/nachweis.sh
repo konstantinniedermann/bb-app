@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Lokaler Gesamtnachweis auf Docker Desktop: nachweis.sh [image] (Standard mytco:lokal).
-# Baut in einem Temp-Ordner einen Wegwerf-Server (MYTCO_BASIS) auf, schiebt das Image in eine
+# Lokaler Gesamtnachweis auf Docker Desktop: nachweis.sh [image] (Standard badibeach:lokal).
+# Baut in einem Temp-Ordner einen Wegwerf-Server (BB_BASIS) auf, schiebt das Image in eine
 # lokale Registry und liefert über den Türsteher bin/ausliefern-ssh nach Test und Live aus,
 # so wie es der Server tut. Prüft die Testdaten auf Test, HTTPS über Caddy, die Trennung der
 # Umgebungen, den Rückfall, Sicherung/Probe/Wiederherstellung (auch einer älteren Sicherung nach
@@ -9,18 +9,18 @@
 # Einrichtung, dass Test seine Datenbank behält und nur über den Zähler test-neu-aufsetzen neu
 # aufgesetzt wird, und dass der Proxy keine IP-Adressen protokolliert.
 # Ausgabe je Prüfung "prüfung: <name> … ok|fehler", am Ende die Summe; Exit 1 bei einem Fehler.
-# Alle Werte sind erfunden. Bei jedem Ende wird aufgeräumt: Compose-Projekte mytco-test,
-# mytco-live, mytco-proxy samt Netzen und Volumes, Registry, gebaute Images, Temp-Ordner.
+# Alle Werte sind erfunden. Bei jedem Ende wird aufgeräumt: Compose-Projekte badibeach-test,
+# badibeach-live, badibeach-proxy samt Netzen und Volumes, Registry, gebaute Images, Temp-Ordner.
 # Die Prüfungen laufen über `pruefung <name> <funktion>`; shellcheck sieht diese Aufrufe nicht.
 # shellcheck disable=SC2329
 set -euo pipefail
 
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BETRIEB="$(cd "$HIER/.." && pwd)"
-QUELLE="${1:-mytco:lokal}"
-# Eigene Markierung des Images für diesen Lauf: eine parallele Session kann mytco:lokal
+QUELLE="${1:-badibeach:lokal}"
+# Eigene Markierung des Images für diesen Lauf: eine parallele Session kann badibeach:lokal
 # jederzeit neu bauen, der Nachweis prüft aber durchgehend dasselbe Image.
-BILD="mytco-nachweis:d1-$$"
+BILD="badibeach-nachweis:d1-$$"
 
 # Registry nur für diesen Nachweis, per Digest gepinnt (Index-Digest von registry:3.1.2).
 REGISTRY_IMAGE="registry:3.1.2@sha256:d4032d4cc323c1731c707931ecada07a53076eac38e3b61ae57533f170f2c6c3"
@@ -28,11 +28,11 @@ REGISTRY_IMAGE="registry:3.1.2@sha256:d4032d4cc323c1731c707931ecada07a53076eac38
 CADDY_IMAGE=$(sed -n 's/^[[:space:]]*image:[[:space:]]*\(caddy:[^[:space:]]*\)[[:space:]]*$/\1/p' \
 	"$BETRIEB/compose.proxy.yml" | sed -n 1p)
 KENNUNG="nachweis-$$"
-REGISTRY_NAME="mytco-$KENNUNG-registry"
-EIGENE_IMAGES="$BILD mytco-nachweis:d2-$$ mytco-nachweis:d3-$$ mytco-nachweis:d4-$$ mytco-nachweis:d5-$$
-mytco-nachweis:d6-$$ mytco-nachweis:d7-$$ mytco-nachweis:d8-$$"
-PROJEKTE="mytco-test mytco-live mytco-proxy"
-NETZE="mytco-proxy-test mytco-proxy-live"
+REGISTRY_NAME="badibeach-$KENNUNG-registry"
+EIGENE_IMAGES="$BILD badibeach-nachweis:d2-$$ badibeach-nachweis:d3-$$ badibeach-nachweis:d4-$$ badibeach-nachweis:d5-$$
+badibeach-nachweis:d6-$$ badibeach-nachweis:d7-$$ badibeach-nachweis:d8-$$"
+PROJEKTE="badibeach-test badibeach-live badibeach-proxy"
+NETZE="badibeach-proxy-test badibeach-proxy-live"
 WARTEZEIT=60
 BENUTZER=nachweis
 PASSWORT="nachweis-erfunden-$$"
@@ -60,7 +60,7 @@ for netz in $NETZE; do
 	fi
 done
 
-TEMP="$(mktemp -d "${TMPDIR:-/tmp}/mytco-nachweis.XXXXXX")"
+TEMP="$(mktemp -d "${TMPDIR:-/tmp}/badibeach-nachweis.XXXXXX")"
 TEMP="$(cd "$TEMP" && pwd -P)"
 BASIS="$TEMP/basis"
 LOG="$TEMP/nachweis.log"
@@ -75,8 +75,8 @@ aufraeumen() {
 			done
 		done
 		# Reste einer abgebrochenen Probe (sie räumt sonst selbst auf).
-		for id in $(docker ps -aq --filter "name=^mytco-probe-"); do docker rm -f "$id"; done
-		for id in $(docker network ls -q --filter "name=^mytco-probe-"); do docker network rm "$id"; done
+		for id in $(docker ps -aq --filter "name=^badibeach-probe-"); do docker rm -f "$id"; done
+		for id in $(docker network ls -q --filter "name=^badibeach-probe-"); do docker network rm "$id"; done
 		docker rm -f "$REGISTRY_NAME"
 		for projekt in $PROJEKTE; do
 			for id in $(docker volume ls -q --filter "label=com.docker.compose.project=$projekt"); do
@@ -88,7 +88,7 @@ aufraeumen() {
 		done
 		for netz in $NETZE; do docker network rm "$netz"; done
 		# Images nur über ihre Namen entfernen, nie über die ID: D1 ist dasselbe Image wie
-		# mytco:lokal, das bleiben muss.
+		# badibeach:lokal, das bleiben muss.
 		if [ -n "${REPO-}" ]; then
 			for ref in $(docker image ls --digests --format '{{.Repository}}@{{.Digest}}' "$REPO"); do
 				case "$ref" in *@sha256:*) docker image rm "$ref" ;; esac
@@ -165,7 +165,7 @@ pruefsumme() {
 # Ruft den Türsteher so auf wie sshd mit command="…/bin/ausliefern-ssh <umgebung>": die
 # Anfrage des Clients steht in SSH_ORIGINAL_COMMAND, die Standardeingabe ist leer (kein Token).
 tuersteher() {
-	SSH_ORIGINAL_COMMAND="$2" MYTCO_BASIS="$BASIS" MYTCO_REPO="$REPO" MYTCO_WARTEZEIT="$WARTEZEIT" \
+	SSH_ORIGINAL_COMMAND="$2" BB_BASIS="$BASIS" BB_REPO="$REPO" BB_WARTEZEIT="$WARTEZEIT" \
 		"$BASIS/bin/ausliefern-ssh" "$1" </dev/null
 }
 
@@ -173,7 +173,7 @@ tuersteher() {
 gemeinsam() {
 	local skript="$1"
 	shift
-	MYTCO_BASIS="$BASIS" MYTCO_REPO="$REPO" "$BASIS/gemeinsam/bin/$skript" "$@" </dev/null
+	BB_BASIS="$BASIS" BB_REPO="$REPO" "$BASIS/gemeinsam/bin/$skript" "$@" </dev/null
 }
 
 # erwarte_ausgabe <ok|fehler> <rc> <ausgabe>: nur Zeilen "schritt: …", genau ein Ergebnis am
@@ -261,12 +261,12 @@ status_ok() {
 }
 
 live_status_ok() {
-	warte_status mytco.localhost /api/status 200
+	warte_status badibeach.localhost /api/status 200
 	status_ok
 }
 
 test_status_ok() {
-	warte_status test.mytco.localhost /api/status 200 -u "$BENUTZER:$PASSWORT"
+	warte_status test.badibeach.localhost /api/status 200 -u "$BENUTZER:$PASSWORT"
 	status_ok
 }
 
@@ -286,13 +286,13 @@ container_ip() {
 }
 
 psql_live() {
-	docker exec mytco-live-db-1 psql -U mytco -d mytco -At -c "$1"
+	docker exec badibeach-live-db-1 psql -U badibeach -d badibeach -At -c "$1"
 }
 
 # restic wie auf dem Server: über restic_docker aus der von Hand eingerichteten lib.sh.
 restic_nachweis() {
 	(
-		MYTCO_BASIS="$BASIS"
+		BB_BASIS="$BASIS"
 		# shellcheck source=../bin/lib.sh
 		source "$BASIS/bin/lib.sh"
 		restic_docker "$@" </dev/null
@@ -325,10 +325,10 @@ zaehlung_von() {
 
 # Manifest-Abrufe eines Digests im Zugriffsprotokoll der Registry.
 manifest_abrufe() {
-	docker logs "$REGISTRY_NAME" 2>&1 | grep -cE "\"(GET|HEAD) /v2/mytco/manifests/$1 " || true
+	docker logs "$REGISTRY_NAME" 2>&1 | grep -cE "\"(GET|HEAD) /v2/badibeach/manifests/$1 " || true
 }
 
-# baue <kürzel> <Dockerfile-Inhalt> [Datei…]: Image mytco-nachweis:<kürzel>-PID aus einem
+# baue <kürzel> <Dockerfile-Inhalt> [Datei…]: Image badibeach-nachweis:<kürzel>-PID aus einem
 # eigenen Kontext (die Dateien werden hineinkopiert).
 baue() {
 	local kuerzel="$1" inhalt="$2" kontext="$TEMP/bau-$1"
@@ -336,7 +336,7 @@ baue() {
 	mkdir -p "$kontext"
 	printf '%s\n' "$inhalt" >"$kontext/Dockerfile"
 	if [ "$#" -gt 0 ]; then cp "$@" "$kontext/"; fi
-	docker build -q -t "mytco-nachweis:$kuerzel-$$" "$kontext" >>"$LOG" 2>&1
+	docker build -q -t "badibeach-nachweis:$kuerzel-$$" "$kontext" >>"$LOG" 2>&1
 }
 
 # schiebe <quelle> <kürzel>: in die Registry, Digest aus RepoDigests (gegengeprüft mit der
@@ -366,7 +366,7 @@ HTTP_PORT=$(freier_port)
 HTTPS_PORT=$(freier_port)
 while [ "$HTTP_PORT" = "$REG_PORT" ]; do HTTP_PORT=$(freier_port); done
 while [ "$HTTPS_PORT" = "$REG_PORT" ] || [ "$HTTPS_PORT" = "$HTTP_PORT" ]; do HTTPS_PORT=$(freier_port); done
-REPO="localhost:$REG_PORT/mytco"
+REPO="localhost:$REG_PORT/badibeach"
 
 einrichten() {
 	docker run --rm --entrypoint test "$BILD" -x /app/betrieb/bin/ausliefern || {
@@ -400,32 +400,32 @@ einrichten() {
 	}
 	# Hash in einfachen Anführungszeichen, sonst frisst Compose die $-Zeichen.
 	{
-		echo "MYTCO_ADRESSE_LIVE=mytco.localhost"
-		echo "MYTCO_ADRESSE_TEST=test.mytco.localhost"
-		echo "MYTCO_TLS=internal"
-		echo "MYTCO_TEST_BENUTZER=$BENUTZER"
-		echo "MYTCO_TEST_PASSWORT_HASH='$hash'"
-		echo "MYTCO_HTTP_PORT=127.0.0.1:$HTTP_PORT"
-		echo "MYTCO_HTTPS_PORT=127.0.0.1:$HTTPS_PORT"
+		echo "BB_ADRESSE_LIVE=badibeach.localhost"
+		echo "BB_ADRESSE_TEST=test.badibeach.localhost"
+		echo "BB_TLS=internal"
+		echo "BB_TEST_BENUTZER=$BENUTZER"
+		echo "BB_TEST_PASSWORT_HASH='$hash'"
+		echo "BB_HTTP_PORT=127.0.0.1:$HTTP_PORT"
+		echo "BB_HTTPS_PORT=127.0.0.1:$HTTPS_PORT"
 	} >"$BASIS/proxy/proxy.env"
 	login_einstellungen() {
-		echo "MYTCO_CODE_SCHLUESSEL=$(openssl rand -base64 48 | tr -d '\n/+=')"
-		echo "MYTCO_SMTP_URL=smtp://mail.invalid:25"
-		echo "MYTCO_MAIL_ABSENDER=MyTCO <mytco@example.org>"
-		echo "MYTCO_KONTAKT=Sekretariat (erfunden), sekretariat@example.org"
+		echo "BB_CODE_SCHLUESSEL=$(openssl rand -base64 48 | tr -d '\n/+=')"
+		echo "BB_SMTP_URL=smtp://mail.invalid:25"
+		echo "BB_MAIL_ABSENDER=Badibeach <badibeach@example.org>"
+		echo "BB_KONTAKT=Sekretariat (erfunden), sekretariat@example.org"
 	}
 	{
 		echo "POSTGRES_PASSWORD=nachweis-erfunden-test"
 		login_einstellungen
 		# Test schickt an den Mail-Fänger (Mailpit, Name mail.invalid im internen Netz).
-		echo "MYTCO_SMTP_URL=smtp://mail.invalid:1025"
-		echo "ORIGIN=https://test.mytco.localhost:$HTTPS_PORT"
+		echo "BB_SMTP_URL=smtp://mail.invalid:1025"
+		echo "ORIGIN=https://test.badibeach.localhost:$HTTPS_PORT"
 		echo "MAIL_NUR_AN=nachweis@example.org"
 	} >"$BASIS/test/geheim.env"
 	{
 		echo "POSTGRES_PASSWORD=nachweis-erfunden-live"
 		login_einstellungen
-		echo "ORIGIN=https://mytco.localhost:$HTTPS_PORT"
+		echo "ORIGIN=https://badibeach.localhost:$HTTPS_PORT"
 		echo "MAIL_NUR_AN="
 	} >"$BASIS/live/geheim.env"
 	{
@@ -453,9 +453,9 @@ p1_pull() {
 p1_laeuft() {
 	local u bild
 	for u in test live; do
-		bild=$(docker inspect -f '{{.Config.Image}}' "mytco-$u-app-1")
+		bild=$(docker inspect -f '{{.Config.Image}}' "badibeach-$u-app-1")
 		[ "$bild" = "$REPO@$(lies d1)" ] || {
-			echo "mytco-$u-app-1 läuft mit $bild"
+			echo "badibeach-$u-app-1 läuft mit $bild"
 			return 1
 		}
 		[ "$(head -n 1 "$BASIS/$u/zustand/aktuell")" = "$(lies d1)" ] || {
@@ -466,7 +466,7 @@ p1_laeuft() {
 }
 
 psql_test() {
-	docker exec mytco-test-db-1 psql -U mytco -d mytco -At -c "$1"
+	docker exec badibeach-test-db-1 psql -U badibeach -d badibeach -At -c "$1"
 }
 
 # Zähler «Test neu aufsetzen», den ein Image mitbringt (die eine Zeile ohne #).
@@ -540,7 +540,7 @@ p1_behalten() {
 # Von Hand ein zweites Mal: bricht ab, weil schon Mitglieder da sind; nichts doppelt.
 p1_testdaten_zweimal() {
 	local ausgabe rc=0
-	ausgabe=$(docker exec mytco-test-app-1 node scripts/testdaten.ts 2>&1) || rc=$?
+	ausgabe=$(docker exec badibeach-test-app-1 node scripts/testdaten.ts 2>&1) || rc=$?
 	echo "$ausgabe"
 	[ "$rc" != 0 ] || {
 		echo "zweiter Lauf endete mit Exit 0"
@@ -558,7 +558,7 @@ p1_testdaten_zweimal() {
 p1_live_umleitung_pruefen() {
 	local vorher="$1" ausgabe rc=0
 	erwarte_lauf fehler live "$(lies d1)" || return 1
-	ausgabe=$(MYTCO_BASIS="$BASIS" MYTCO_REPO="$REPO" "$BASIS/live/betrieb/bin/zurueck" live </dev/null) || rc=$?
+	ausgabe=$(BB_BASIS="$BASIS" BB_REPO="$REPO" "$BASIS/live/betrieb/bin/zurueck" live </dev/null) || rc=$?
 	erwarte_ausgabe fehler "$rc" "$ausgabe" || return 1
 	[ "$(head -n 1 "$BASIS/live/zustand/aktuell")" = "$vorher" ] || {
 		echo "live/zustand/aktuell hat sich geändert"
@@ -592,7 +592,7 @@ p1_live_umleitung() {
 # --- 2 HTTPS über Caddy -------------------------------------------------------------------
 p2_test_ohne_passwort() {
 	local status
-	status=$(abfrage test.mytco.localhost /api/status)
+	status=$(abfrage test.badibeach.localhost /api/status)
 	[ "$status" = 401 ] || {
 		echo "erwartet 401, erhalten $status"
 		return 1
@@ -627,7 +627,7 @@ p2_test_ohne_passwort() {
 # weiterreicht, ist mit demselben Image gemessen (Commit «Test-Sperre reicht das Test-Passwort …»).
 p2_test_ohne_authorization() {
 	local konfig
-	konfig=$(docker exec mytco-proxy-caddy-1 wget -qO- http://127.0.0.1:2019/config/apps/http)
+	konfig=$(docker exec badibeach-proxy-caddy-1 wget -qO- http://127.0.0.1:2019/config/apps/http)
 	node -e '
 		const weiter = [];
 		(function lauf(o) {
@@ -647,7 +647,7 @@ p2_test_ohne_authorization() {
 }
 
 erwarte_kein_zugangscookie() {
-	if tr -d '\r' <"$TEMP/kopf" | grep -qi '^set-cookie: *mytco_test_zugang='; then
+	if tr -d '\r' <"$TEMP/kopf" | grep -qi '^set-cookie: *badibeach_test_zugang='; then
 		echo "Antwort setzt das Zugangscookie"
 		return 1
 	fi
@@ -655,7 +655,7 @@ erwarte_kein_zugangscookie() {
 
 p2_test_falsches_passwort() {
 	local status
-	status=$(abfrage test.mytco.localhost /api/status -u "$BENUTZER:falsch")
+	status=$(abfrage test.badibeach.localhost /api/status -u "$BENUTZER:falsch")
 	[ "$status" = 401 ] || {
 		echo "erwartet 401, erhalten $status"
 		return 1
@@ -667,7 +667,7 @@ p2_test_falsches_passwort() {
 p2_test_cookie() {
 	local cookie wert status teil
 	test_status_ok
-	cookie=$(tr -d '\r' <"$TEMP/kopf" | grep -i '^set-cookie: *mytco_test_zugang=' | sed -n 1p |
+	cookie=$(tr -d '\r' <"$TEMP/kopf" | grep -i '^set-cookie: *badibeach_test_zugang=' | sed -n 1p |
 		sed 's/^[^:]*:[[:space:]]*//')
 	[ -n "$cookie" ] || {
 		echo "kein Zugangscookie nach der Anmeldung"
@@ -680,19 +680,19 @@ p2_test_cookie() {
 		}
 	done
 	wert="${cookie%%;*}"
-	warte_status test.mytco.localhost /api/status 200 -H "Cookie: andere=1; $wert"
+	warte_status test.badibeach.localhost /api/status 200 -H "Cookie: andere=1; $wert"
 	status_ok
-	status=$(abfrage test.mytco.localhost /_mail/api/v1/messages -H "Cookie: $wert")
+	status=$(abfrage test.badibeach.localhost /_mail/api/v1/messages -H "Cookie: $wert")
 	[ "$status" = 200 ] || {
 		echo "mail-fänger mit cookie: erwartet 200, erhalten $status"
 		return 1
 	}
-	status=$(abfrage test.mytco.localhost /api/status -H "Cookie: ${wert%?}x")
+	status=$(abfrage test.badibeach.localhost /api/status -H "Cookie: ${wert%?}x")
 	[ "$status" = 401 ] || {
 		echo "falsches cookie: erwartet 401, erhalten $status"
 		return 1
 	}
-	status=$(abfrage test.mytco.localhost /api/status -H "Cookie: mytco_test_zugang=")
+	status=$(abfrage test.badibeach.localhost /api/status -H "Cookie: badibeach_test_zugang=")
 	[ "$status" = 401 ] || {
 		echo "leeres cookie: erwartet 401, erhalten $status"
 		return 1
@@ -705,7 +705,7 @@ p2_test_frei() {
 	local pfad status
 	for pfad in /manifest.webmanifest /service-worker.js /favicon.svg /apple-touch-icon.png \
 		/icon-192.png /icon-512.png; do
-		warte_status test.mytco.localhost "$pfad" 200 || return 1
+		warte_status test.badibeach.localhost "$pfad" 200 || return 1
 		erwarte_kein_zugangscookie || return 1
 	done
 	# Frei ist nur der Pfad genau so, wie er ankommt: Caddy bereinigt für `path` `..`, `%2f`,
@@ -713,7 +713,7 @@ p2_test_frei() {
 	for pfad in '/api/x/..%2f..%2fmanifest.webmanifest' '/api/x/../../icon-192.png' \
 		'/_mail/api/v1/message/%2e%2e%2f%2e%2e%2f%2e%2e%2f%2e%2e%2fservice-worker.js' \
 		'//manifest.webmanifest' '/MANIFEST.webmanifest' '/manifest.webmanifest/../api/status'; do
-		status=$(abfrage test.mytco.localhost "$pfad" --path-as-is)
+		status=$(abfrage test.badibeach.localhost "$pfad" --path-as-is)
 		[ "$status" = 401 ] || {
 			echo "$pfad: erwartet 401, erhalten $status"
 			return 1
@@ -725,12 +725,12 @@ p2_test_frei() {
 # Live hat keinen.
 p2_mailfaenger() {
 	local status
-	status=$(abfrage test.mytco.localhost /_mail/api/v1/messages)
+	status=$(abfrage test.badibeach.localhost /_mail/api/v1/messages)
 	[ "$status" = 401 ] || {
 		echo "ohne passwort: erwartet 401, erhalten $status"
 		return 1
 	}
-	warte_status test.mytco.localhost /_mail/api/v1/messages 200 -u "$BENUTZER:$PASSWORT"
+	warte_status test.badibeach.localhost /_mail/api/v1/messages 200 -u "$BENUTZER:$PASSWORT"
 	grep -q '"Address":"nachweis@example.org"' "$TEMP/inhalt" || {
 		echo "keine Mail an nachweis@example.org im Mail-Fänger"
 		return 1
@@ -739,7 +739,7 @@ p2_mailfaenger() {
 		echo "Betreff ohne [Test für …]"
 		return 1
 	}
-	[ -z "$(docker ps -q --filter name=mytco-live-mailpit)" ] || {
+	[ -z "$(docker ps -q --filter name=badibeach-live-mailpit)" ] || {
 		echo "live hat einen mail-fänger"
 		return 1
 	}
@@ -747,14 +747,14 @@ p2_mailfaenger() {
 
 p2_app_datei() {
 	local datei pfad
-	datei=$(docker exec mytco-live-app-1 find build/client/_app -type f | sort | sed -n 1p)
+	datei=$(docker exec badibeach-live-app-1 find build/client/_app -type f | sort | sed -n 1p)
 	[ -n "$datei" ] || {
 		echo "keine Datei unter build/client/_app"
 		return 1
 	}
 	pfad="${datei#build/client}"
 	echo "Datei: $pfad"
-	warte_status mytco.localhost "$pfad" 200
+	warte_status badibeach.localhost "$pfad" 200
 	erwarte_kopf_einmal Strict-Transport-Security
 	erwarte_kopf_einmal X-Content-Type-Options
 	erwarte_kopf_einmal Referrer-Policy
@@ -768,7 +768,7 @@ p2_app_datei() {
 
 p2_seite() {
 	local csp
-	warte_status mytco.localhost / 200
+	warte_status badibeach.localhost / 200
 	erwarte_kopf_einmal Strict-Transport-Security
 	erwarte_kopf_einmal X-Content-Type-Options
 	erwarte_kopf_einmal Referrer-Policy
@@ -784,21 +784,21 @@ p2_seite() {
 # --- 3 Trennung ---------------------------------------------------------------------------
 p3_gegenprobe() {
 	local ergebnis live_ip
-	ergebnis=$(tcp_versuch mytco-test-app-1 db)
+	ergebnis=$(tcp_versuch badibeach-test-app-1 db)
 	[ "$ergebnis" = verbunden ] || {
 		echo "test-app erreicht ihre eigene db nicht: $ergebnis"
 		return 1
 	}
-	live_ip=$(container_ip mytco-live-db-1 | sed -n 1p)
-	ergebnis=$(tcp_versuch mytco-live-app-1 "$live_ip")
+	live_ip=$(container_ip badibeach-live-db-1 | sed -n 1p)
+	ergebnis=$(tcp_versuch badibeach-live-app-1 "$live_ip")
 	[ "$ergebnis" = verbunden ] || {
 		echo "live-app erreicht live-db ($live_ip) nicht: $ergebnis"
 		return 1
 	}
 	# Gegenprobe zur Prüfung per Name: der Containername löst im eigenen Netz auf.
-	ergebnis=$(tcp_versuch mytco-live-app-1 mytco-live-db-1)
+	ergebnis=$(tcp_versuch badibeach-live-app-1 badibeach-live-db-1)
 	[ "$ergebnis" = verbunden ] || {
-		echo "live-app erreicht mytco-live-db-1 per Name nicht: $ergebnis"
+		echo "live-app erreicht badibeach-live-db-1 per Name nicht: $ergebnis"
 		return 1
 	}
 }
@@ -817,22 +817,22 @@ erwarte_gescheitert() {
 
 p3_ip() {
 	local live_ip ergebnis
-	live_ip=$(container_ip mytco-live-db-1)
+	live_ip=$(container_ip badibeach-live-db-1)
 	[ "$(wc -l <<<"$live_ip" | tr -d ' ')" = 1 ] || {
 		echo "live-db hat nicht genau eine Adresse: $live_ip"
 		return 1
 	}
-	ergebnis=$(tcp_versuch mytco-test-app-1 "$live_ip")
+	ergebnis=$(tcp_versuch badibeach-test-app-1 "$live_ip")
 	echo "test-app -> $live_ip:5432: $ergebnis"
 	erwarte_gescheitert "$ergebnis"
 }
 
 p3_db_name() {
 	local aufgeloest test_ip live_ip
-	aufgeloest=$(docker exec mytco-test-app-1 node -e \
+	aufgeloest=$(docker exec badibeach-test-app-1 node -e \
 		"require('dns').lookup('db', (e, a) => { console.log(e ? 'gescheitert' : a); })")
-	test_ip=$(container_ip mytco-test-db-1)
-	live_ip=$(container_ip mytco-live-db-1)
+	test_ip=$(container_ip badibeach-test-db-1)
+	live_ip=$(container_ip badibeach-live-db-1)
 	echo "db -> $aufgeloest, test-db $test_ip, live-db $live_ip"
 	[ -n "$test_ip" ] && [ "$aufgeloest" = "$test_ip" ] || {
 		echo "db löst nicht auf die Test-DB auf"
@@ -846,8 +846,8 @@ p3_db_name() {
 
 p3_live_name() {
 	local ergebnis
-	ergebnis=$(tcp_versuch mytco-test-app-1 mytco-live-db-1)
-	echo "test-app -> mytco-live-db-1:5432: $ergebnis"
+	ergebnis=$(tcp_versuch badibeach-test-app-1 badibeach-live-db-1)
+	echo "test-app -> badibeach-live-db-1:5432: $ergebnis"
 	erwarte_gescheitert "$ergebnis"
 }
 
@@ -855,7 +855,7 @@ p3_live_name() {
 p4_bauen() {
 	baue d2 "FROM $BILD
 CMD [\"node\",\"-e\",\"process.exit(1)\"]"
-	schiebe "mytco-nachweis:d2-$$" d2
+	schiebe "badibeach-nachweis:d2-$$" d2
 }
 
 p4_rueckfall() {
@@ -878,7 +878,7 @@ p4_danach() {
 		echo "aktuell: $(cat "$BASIS/test/zustand/aktuell")"
 		return 1
 	}
-	[ "$(docker inspect -f '{{.Config.Image}}' mytco-test-app-1)" = "$REPO@$(lies d1)" ]
+	[ "$(docker inspect -f '{{.Config.Image}}' badibeach-test-app-1)" = "$REPO@$(lies d1)" ]
 	# Ohne neuen Zähler fällt Test wie Live zurück, die Datenbank bleibt.
 	test_behalten ""
 }
@@ -1029,7 +1029,7 @@ p5_fremder_lauf() {
 		echo "keine neue Meldung 'kein Snapshot dieser Umgebung' im Protokoll"
 		return 1
 	}
-	[ -z "$(docker exec mytco-test-db-1 psql -U mytco -d mytco -At -c "select to_regclass('public.nachweis')")" ] || {
+	[ -z "$(docker exec badibeach-test-db-1 psql -U badibeach -d badibeach -At -c "select to_regclass('public.nachweis')")" ] || {
 		echo "Live-Tabelle ist in der Test-Datenbank gelandet"
 		return 1
 	}
@@ -1175,7 +1175,7 @@ fs.writeFileSync(process.argv[2], JSON.stringify(j, null, 2));
 	baue d5 "FROM $BILD
 COPY 0001_nachweis.sql /app/drizzle/0001_nachweis.sql
 COPY _journal.json /app/drizzle/meta/_journal.json" "$TEMP/0001_nachweis.sql" "$TEMP/_journal.json"
-	schiebe "mytco-nachweis:d5-$$" d5
+	schiebe "badibeach-nachweis:d5-$$" d5
 }
 
 # Anzahl der Migrationen im Image ohne D5 (aus dem Journal), damit der Nachweis neue Migrationen übersteht.
@@ -1273,16 +1273,16 @@ p5_live_d5_erneut() {
 p6_bauen() {
 	# Absichtlich kaputt: eine Direktive, die es nicht gibt. Den Platzhalter löst Caddy auf.
 	# shellcheck disable=SC2016
-	printf '%s\n' '{$MYTCO_ADRESSE_TEST} {' '	diese_direktive_gibt_es_nicht' '}' >"$TEMP/test.caddy"
+	printf '%s\n' '{$BB_ADRESSE_TEST} {' '	diese_direktive_gibt_es_nicht' '}' >"$TEMP/test.caddy"
 	baue d3 "FROM $BILD
 COPY test.caddy /app/betrieb/caddy/umgebungen/test.caddy" "$TEMP/test.caddy"
-	schiebe "mytco-nachweis:d3-$$" d3
+	schiebe "badibeach-nachweis:d3-$$" d3
 	# Gültig, aber mit einer geänderten gemeinsamen Datei: Test darf sie nicht übernehmen.
 	cp "$BETRIEB/caddy/Caddyfile" "$TEMP/Caddyfile"
 	echo "# nachweis: geänderte gemeinsame Datei" >>"$TEMP/Caddyfile"
 	baue d4 "FROM $BILD
 COPY Caddyfile /app/betrieb/caddy/Caddyfile" "$TEMP/Caddyfile"
-	schiebe "mytco-nachweis:d4-$$" d4
+	schiebe "badibeach-nachweis:d4-$$" d4
 }
 
 p6_kaputt() {
@@ -1357,14 +1357,14 @@ p7_bauen() {
 	printf '# nachweis: erhöht\n%s\n' "$((n + 1))" >"$TEMP/zaehler-neu"
 	baue d6 "FROM $BILD
 COPY zaehler-neu /app/betrieb/test-neu-aufsetzen" "$TEMP/zaehler-neu"
-	schiebe "mytco-nachweis:d6-$$" d6
-	baue d7 "FROM mytco-nachweis:d6-$$
+	schiebe "badibeach-nachweis:d6-$$" d6
+	baue d7 "FROM badibeach-nachweis:d6-$$
 CMD [\"node\",\"-e\",\"process.exit(1)\"]"
-	schiebe "mytco-nachweis:d7-$$" d7
+	schiebe "badibeach-nachweis:d7-$$" d7
 	printf '%s\n' "$((n + 1))" zwei >"$TEMP/zaehler-kaputt"
 	baue d8 "FROM $BILD
 COPY zaehler-kaputt /app/betrieb/test-neu-aufsetzen" "$TEMP/zaehler-kaputt"
-	schiebe "mytco-nachweis:d8-$$" d8
+	schiebe "badibeach-nachweis:d8-$$" d8
 }
 
 # Neuer Zähler, aber die App startet nicht: Test fällt samt Testdaten auf das vorige Image
@@ -1464,8 +1464,8 @@ p7_ungueltig() {
 # --- 8 Fehlerseite von Caddy --------------------------------------------------------------
 p8_fehlerseite() {
 	local status
-	docker stop mytco-test-app-1 >>"$LOG" 2>&1
-	status=$(abfrage test.mytco.localhost /api/status -u "$BENUTZER:$PASSWORT")
+	docker stop badibeach-test-app-1 >>"$LOG" 2>&1
+	status=$(abfrage test.badibeach.localhost /api/status -u "$BENUTZER:$PASSWORT")
 	echo "Status bei gestoppter App: $status, Inhalt: $(head -c 100 "$TEMP/inhalt")"
 	# Caddy erreicht app-test nicht: 502 aus handle_errors, nicht 200.
 	[ "$status" = 502 ] || {
@@ -1490,7 +1490,7 @@ p8_fehlerseite() {
 # Ohne Filter trägt u. a. jeder Eintrag der Admin-Schnittstelle remote_ip (im Lauf gesehen).
 p8_keine_ip() {
 	local log konfig feld netz ip gateways
-	konfig=$(docker exec mytco-proxy-caddy-1 wget -qO- http://127.0.0.1:2019/config/logging/logs/default)
+	konfig=$(docker exec badibeach-proxy-caddy-1 wget -qO- http://127.0.0.1:2019/config/logging/logs/default)
 	for feld in remote_ip remote_port 'request\u003eremote_ip' 'request\u003eremote_port' \
 		'request\u003eclient_ip' 'request\u003eheaders\u003eX-Forwarded-For' \
 		'request\u003eheaders\u003eX-Real-Ip' 'request\u003eheaders\u003eForwarded'; do
@@ -1499,7 +1499,7 @@ p8_keine_ip() {
 			return 1
 		}
 	done
-	log=$(docker logs mytco-proxy-caddy-1 2>&1)
+	log=$(docker logs badibeach-proxy-caddy-1 2>&1)
 	# Gegenprobe: Es gibt Einträge, die ohne Filter eine Adresse trügen (Anfragen an die
 	# Admin-Schnittstelle bei jedem caddy reload und die Abfrage eben).
 	grep -qF '"logger":"admin.api","msg":"received request"' <<<"$log" || {
@@ -1520,7 +1520,7 @@ p8_keine_ip() {
 		return 1
 	fi
 	# Die Adresse, unter der Docker die Anfragen an den Proxy weiterreicht (Gateway der Netze).
-	for netz in mytco-proxy-test mytco-proxy-live; do
+	for netz in badibeach-proxy-test badibeach-proxy-live; do
 		gateways=$(docker network inspect -f '{{range .IPAM.Config}}{{.Gateway}} {{end}}' "$netz") || {
 			echo "Netz $netz nicht lesbar"
 			return 1
@@ -1541,15 +1541,15 @@ p8_keine_ip() {
 # Fehlen Benutzer und Hash in proxy.env (wie in der Vorlage), bleibt Test zu: Ein leeres oder
 # fremdes Zugangscookie darf weder die App noch den Mail-Fänger öffnen. Danach zurück.
 proxy_neu() {
-	docker compose -p mytco-proxy -f "$BASIS/proxy/compose.proxy.yml" \
+	docker compose -p badibeach-proxy -f "$BASIS/proxy/compose.proxy.yml" \
 		--env-file "$BASIS/proxy/proxy.env" up -d >>"$LOG" 2>&1
 }
 
 p8_ohne_zugangsdaten_pruefen() {
 	local status pfad cookie
 	for pfad in /_mail/api/v1/messages /api/status /manifest.webmanifest; do
-		for cookie in 'mytco_test_zugang=' 'andere=mytco_test_zugang=1'; do
-			status=$(abfrage test.mytco.localhost "$pfad" -H "Cookie: $cookie")
+		for cookie in 'badibeach_test_zugang=' 'andere=badibeach_test_zugang=1'; do
+			status=$(abfrage test.badibeach.localhost "$pfad" -H "Cookie: $cookie")
 			[ "$status" = 503 ] || {
 				echo "$pfad mit «${cookie}»: erwartet 503, erhalten $status"
 				return 1
@@ -1561,16 +1561,16 @@ p8_ohne_zugangsdaten_pruefen() {
 p8_ohne_zugangsdaten() {
 	local env="$BASIS/proxy/proxy.env" rc=0
 	cp -p "$env" "$env.voll"
-	sed -e 's/^MYTCO_TEST_BENUTZER=.*/MYTCO_TEST_BENUTZER=/' \
-		-e 's/^MYTCO_TEST_PASSWORT_HASH=.*/MYTCO_TEST_PASSWORT_HASH=/' "$env.voll" >"$env"
+	sed -e 's/^BB_TEST_BENUTZER=.*/BB_TEST_BENUTZER=/' \
+		-e 's/^BB_TEST_PASSWORT_HASH=.*/BB_TEST_PASSWORT_HASH=/' "$env.voll" >"$env"
 	proxy_neu
-	warte_status test.mytco.localhost /api/status 503 || rc=1
+	warte_status test.badibeach.localhost /api/status 503 || rc=1
 	[ "$rc" = 1 ] || p8_ohne_zugangsdaten_pruefen || rc=1
 	mv "$env.voll" "$env"
 	proxy_neu
 	[ "$rc" = 0 ] || return 1
 	# Wieder die Sperre (die Test-App steht seit der Prüfung der Fehlerseite still).
-	warte_status test.mytco.localhost /api/status 401
+	warte_status test.badibeach.localhost /api/status 401
 }
 
 # --- Ablauf -------------------------------------------------------------------------------
@@ -1606,7 +1606,7 @@ pruefung "2 seite /: CSP der app unverändert, köpfe je einmal" p2_seite
 pruefung "3 gegenprobe: verbindungen innerhalb einer umgebung gelingen" p3_gegenprobe
 pruefung "3 test-app erreicht live-db per ip nicht" p3_ip
 pruefung "3 db löst in test-app auf die test-db auf" p3_db_name
-pruefung "3 test-app erreicht mytco-live-db-1 per name nicht" p3_live_name
+pruefung "3 test-app erreicht badibeach-live-db-1 per name nicht" p3_live_name
 
 pruefung "4 image mit fehlerhaftem start (D2)" p4_bauen
 pruefung "4 ausliefern-ssh test D2 → fehler mit rückfall" p4_rueckfall

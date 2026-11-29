@@ -37,7 +37,7 @@ for angabe in "$@"; do
 	fi
 done
 
-LOG="$MYTCO_BASIS/$UMGEBUNG/protokoll.log"
+LOG="$BB_BASIS/$UMGEBUNG/protokoll.log"
 GEMELDET=0
 GESPERRT=0
 GESTOPPT=0
@@ -61,9 +61,9 @@ scheitern() {
 	exit 1
 }
 
-mkdir -p "$MYTCO_BASIS/$UMGEBUNG"
+mkdir -p "$BB_BASIS/$UMGEBUNG"
 exec 2>>"$LOG"
-[ -f "$MYTCO_BASIS/sicherung.env" ] || scheitern "sicherung.env fehlt"
+[ -f "$BB_BASIS/sicherung.env" ] || scheitern "sicherung.env fehlt"
 sicherungsziel >/dev/null || scheitern "Sicherungsziel ungültig"
 
 # Der Lauf wird vor der Sicherung bestimmt, sonst wäre ohne Lauf-Angabe der eben gesicherte
@@ -71,8 +71,8 @@ sicherungsziel >/dev/null || scheitern "Sicherungsziel ungültig"
 schritt "snapshot suchen"
 LAUF=$(finde_lauf "$UMGEBUNG" "$LAUF_WUNSCH") || scheitern "kein Snapshot dieser Umgebung gefunden"
 
-# Compose verlangt MYTCO_IMAGE bei jedem Befehl, der den Dienst app betrifft: das laufende Image.
-AKTUELL="$MYTCO_BASIS/$UMGEBUNG/zustand/aktuell"
+# Compose verlangt BB_IMAGE bei jedem Befehl, der den Dienst app betrifft: das laufende Image.
+AKTUELL="$BB_BASIS/$UMGEBUNG/zustand/aktuell"
 [ -s "$AKTUELL" ] || scheitern "keine ausgelieferte Fassung (zustand/aktuell fehlt)"
 image_aus_zustand "$UMGEBUNG"
 
@@ -101,8 +101,8 @@ sql_zum_einspielen() {
 		'DROP SCHEMA IF EXISTS public CASCADE;' \
 		'DROP SCHEMA IF EXISTS drizzle CASCADE;' \
 		'CREATE SCHEMA public;'
-	restic_docker dump --tag "$UMGEBUNG,$LAUF" --path "/mytco-$UMGEBUNG.dump" latest \
-		"/mytco-$UMGEBUNG.dump" </dev/null |
+	restic_docker dump --tag "$UMGEBUNG,$LAUF" --path "/badibeach-$UMGEBUNG.dump" latest \
+		"/badibeach-$UMGEBUNG.dump" </dev/null |
 		compose "$UMGEBUNG" exec -T db pg_restore -f - || return 1
 	printf '%s\n' 'COMMIT;'
 }
@@ -111,7 +111,7 @@ schritt "einspielen"
 # Die Standardausgabe von psql (u. a. die setval-Ergebnisse des Dumps) trägt Werte aus der
 # Datenbank und wird verworfen; Fehler (nur SQLSTATE) gehen über stderr ins Protokoll.
 sql_zum_einspielen |
-	compose "$UMGEBUNG" exec -T db psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -U mytco -d mytco >/dev/null ||
+	compose "$UMGEBUNG" exec -T db psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -U badibeach -d badibeach >/dev/null ||
 	scheitern "Einspielen gescheitert"
 
 schritt "app starten"

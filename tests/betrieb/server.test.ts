@@ -40,11 +40,11 @@ const SICHER_JOURNALD = [
 	'#MaxRetentionSec=0',
 	'#MaxFileSec=1month',
 	'',
-	'# /etc/systemd/journald.conf.d/mytco.conf',
-	mitgeliefert('journald-mytco.conf')
+	'# /etc/systemd/journald.conf.d/badibeach.conf',
+	mitgeliefert('journald-badibeach.conf')
 ].join('\n');
 
-const SICHER_LOGROTATE = mitgeliefert('logrotate-mytco');
+const SICHER_LOGROTATE = mitgeliefert('logrotate-badibeach');
 
 const anmeldung = (name: string) =>
 	mitgeliefert('logrotate-anmeldung').replace('NAME', name).replace('MODUS', '0660');
@@ -54,17 +54,17 @@ const SICHER: Record<string, string> = {
 	STUB_UFW: SICHER_UFW,
 	STUB_AKTIV_unattended_upgrades: 'active',
 	STUB_AKTIV_rsyslog: 'inactive',
-	STUB_AKTIV_mytco_anmeldungen_timer: 'active',
+	STUB_AKTIV_badibeach_anmeldungen_timer: 'active',
 	STUB_SUDO_OK: '1',
 	STUB_APT: 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";',
 	STUB_JOURNALD: SICHER_JOURNALD,
-	STUB_STAT_BASIS: 'mytco:mytco 750',
+	STUB_STAT_BASIS: 'badibeach:badibeach 750',
 	STUB_STAT_BIN: 'root:root 755',
-	STUB_ID: 'mytco docker'
+	STUB_ID: 'badibeach docker'
 };
 
 const SICHERE_DATEIEN: Record<string, string> = {
-	'etc/logrotate.d/mytco': SICHER_LOGROTATE,
+	'etc/logrotate.d/badibeach': SICHER_LOGROTATE,
 	'etc/logrotate.d/wtmp': anmeldung('wtmp'),
 	'etc/logrotate.d/btmp': anmeldung('btmp')
 };
@@ -74,7 +74,7 @@ function pruefen(
 	dateien: Record<string, string | null> = {},
 	args: string[] = ['verwalter']
 ) {
-	const wurzel = tempOrdner('mytco-wurzel-');
+	const wurzel = tempOrdner('badibeach-wurzel-');
 	for (const [pfad, inhalt] of Object.entries({ ...SICHERE_DATEIEN, ...dateien })) {
 		if (inhalt === null) continue;
 		mkdirSync(dirname(join(wurzel, pfad)), { recursive: true });
@@ -85,7 +85,7 @@ function pruefen(
 		env: {
 			...process.env,
 			PATH: `${STUBS}:${process.env.PATH ?? ''}`,
-			MYTCO_WURZEL: wurzel,
+			BB_WURZEL: wurzel,
 			...SICHER,
 			...ersetzt
 		}
@@ -182,9 +182,9 @@ describe('pruefen.sh', () => {
 		// Review Focus: rsyslog schreibt IP-Adressen nach /var/log/auth.log mit Wochenrotation
 		['rsyslog', { STUB_AKTIV_rsyslog: 'active' }],
 		['betrieb', { STUB_STAT_BASIS: 'root:root 755' }],
-		['betrieb', { STUB_STAT_BIN: 'mytco:mytco 755' }],
-		['betrieb', { STUB_ID: 'mytco' }],
-		['anmeldungen', { STUB_AKTIV_mytco_anmeldungen_timer: 'inactive' }],
+		['betrieb', { STUB_STAT_BIN: 'badibeach:badibeach 755' }],
+		['betrieb', { STUB_ID: 'badibeach' }],
+		['anmeldungen', { STUB_AKTIV_badibeach_anmeldungen_timer: 'inactive' }],
 		// Der Admin kommt nach dem Abschalten von root nur über sudo ohne Passwort zu root
 		['admin', { STUB_SUDO_OK: '' }]
 	])('unsicher → fehler %s, Exit 1', (name, ersetzt) => {
@@ -205,14 +205,14 @@ describe('pruefen.sh', () => {
 	);
 
 	test.each([
-		['protokolle', { 'etc/logrotate.d/mytco': null }],
+		['protokolle', { 'etc/logrotate.d/badibeach': null }],
 		[
 			'protokolle',
-			{ 'etc/logrotate.d/mytco': SICHER_LOGROTATE.replace(/maxage 30/g, 'maxage 60') }
+			{ 'etc/logrotate.d/badibeach': SICHER_LOGROTATE.replace(/maxage 30/g, 'maxage 60') }
 		],
 		[
 			'protokolle',
-			{ 'etc/logrotate.d/mytco': SICHER_LOGROTATE.replace(/^\/var\/lib\/docker[\s\S]*$/m, '') }
+			{ 'etc/logrotate.d/badibeach': SICHER_LOGROTATE.replace(/^\/var\/lib\/docker[\s\S]*$/m, '') }
 		],
 		['anmeldungen', { 'etc/logrotate.d/btmp': '/var/log/btmp {\n\tmonthly\n\trotate 1\n}\n' }]
 	])('unsichere Datei → fehler %s', (name, dateien) => {

@@ -13,16 +13,16 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 UMGEBUNG="${1-}"
 DIGEST="${2-}"
-MYTCO_REPO="${MYTCO_REPO:-$MYTCO_REPO_STANDARD}"
-MYTCO_WARTEZEIT="${MYTCO_WARTEZEIT:-60}"
+BB_REPO="${BB_REPO:-$BB_REPO_STANDARD}"
+BB_WARTEZEIT="${BB_WARTEZEIT:-60}"
 
 pruefe_umgebung "$UMGEBUNG" || exit 1
 pruefe_digest "$DIGEST" || exit 1
 
-U="$MYTCO_BASIS/$UMGEBUNG"
-FASSUNG="$MYTCO_BASIS/fassungen/$DIGEST/betrieb"
-PROXY="$MYTCO_BASIS/proxy"
-GEMEINSAM="$MYTCO_BASIS/gemeinsam/bin"
+U="$BB_BASIS/$UMGEBUNG"
+FASSUNG="$BB_BASIS/fassungen/$DIGEST/betrieb"
+PROXY="$BB_BASIS/proxy"
+GEMEINSAM="$BB_BASIS/gemeinsam/bin"
 LOG="$U/protokoll.log"
 SICHERUNG=""
 BETRIEB_NEU=0
@@ -62,8 +62,8 @@ scheitern() {
 rueckfall() {
 	if [ -n "$ALT_DIGEST" ]; then
 		schritt "rueckfall"
-		MYTCO_IMAGE="$MYTCO_REPO@$ALT_DIGEST" protokoll "$UMGEBUNG" \
-			compose "$UMGEBUNG" up -d --wait --wait-timeout "$MYTCO_WARTEZEIT" app &&
+		BB_IMAGE="$BB_REPO@$ALT_DIGEST" protokoll "$UMGEBUNG" \
+			compose "$UMGEBUNG" up -d --wait --wait-timeout "$BB_WARTEZEIT" app &&
 			echo "ausliefern: Rückfall auf $ALT_DIGEST läuft gesund" >>"$LOG" ||
 			echo "ausliefern: Rückfall auf $ALT_DIGEST ebenfalls nicht gesund" >>"$LOG"
 	fi
@@ -79,14 +79,14 @@ rueckfall_test() {
 	if [ -n "$ALT_DIGEST" ]; then
 		schritt "rueckfall"
 		# Gilt bis zum Ende des Laufs: rueckfall_test endet immer mit scheitern.
-		export MYTCO_IMAGE="$MYTCO_REPO@$ALT_DIGEST"
+		export BB_IMAGE="$BB_REPO@$ALT_DIGEST"
 		if protokoll test compose test down --volumes &&
 			protokoll test compose test up -d --wait db mailpit &&
 			protokoll test compose test run --rm --no-deps app node scripts/migrate.ts &&
 			if protokoll test compose test run --rm --no-deps app test -f scripts/testdaten.ts; then
 				protokoll test compose test run --rm --no-deps app node scripts/testdaten.ts
 			fi &&
-			protokoll test compose test up -d --wait --wait-timeout "$MYTCO_WARTEZEIT" app; then
+			protokoll test compose test up -d --wait --wait-timeout "$BB_WARTEZEIT" app; then
 			echo "ausliefern: Rückfall auf $ALT_DIGEST läuft gesund" >>"$LOG"
 		else
 			echo "ausliefern: Rückfall auf $ALT_DIGEST ebenfalls nicht gesund" >>"$LOG"
@@ -129,7 +129,7 @@ fi
 if [ "$UMGEBUNG" = live ] && mail_umleitung_gesetzt live; then
 	scheitern "MAIL_NUR_AN ist auf Live gesetzt"
 fi
-export MYTCO_IMAGE="$MYTCO_REPO@$DIGEST"
+export BB_IMAGE="$BB_REPO@$DIGEST"
 # Test neu aufsetzen nur bei einem anderen Zähler als beim letzten Mal oder bei der ersten
 # Auslieferung. Läuft Test schon ohne gemerkten Zähler, wird er übernommen, nichts gelöscht.
 if [ "$UMGEBUNG" = test ]; then
@@ -158,24 +158,24 @@ fi
 # --- Einrichtung übernehmen ---------------------------------------------------------------
 schritt "einrichtung uebernehmen"
 GEMEINSAME_TEILE=0
-if [ "$UMGEBUNG" = live ] || [ ! -e "$MYTCO_BASIS/live/zustand/aktuell" ]; then
+if [ "$UMGEBUNG" = live ] || [ ! -e "$BB_BASIS/live/zustand/aktuell" ]; then
 	GEMEINSAME_TEILE=1
 fi
 
-# merke <pfad relativ zu MYTCO_BASIS>: Zustand vor der Übernahme festhalten.
+# merke <pfad relativ zu BB_BASIS>: Zustand vor der Übernahme festhalten.
 merke() {
 	echo "$1" >>"$SICHERUNG/liste"
-	if [ -f "$MYTCO_BASIS/$1" ]; then
+	if [ -f "$BB_BASIS/$1" ]; then
 		mkdir -p "$SICHERUNG/dateien/$(dirname "$1")"
-		cp -p "$MYTCO_BASIS/$1" "$SICHERUNG/dateien/$1"
+		cp -p "$BB_BASIS/$1" "$SICHERUNG/dateien/$1"
 	fi
 }
 
-# uebernimm <quelle> <pfad relativ zu MYTCO_BASIS>
+# uebernimm <quelle> <pfad relativ zu BB_BASIS>
 uebernimm() {
 	merke "$2"
-	mkdir -p "$(dirname "$MYTCO_BASIS/$2")"
-	cp -p "$1" "$MYTCO_BASIS/$2"
+	mkdir -p "$(dirname "$BB_BASIS/$2")"
+	cp -p "$1" "$BB_BASIS/$2"
 }
 
 # Stellt alles zurück, was dieser Schritt übernommen hat: gemerkte Dateien an Ort und Stelle,
@@ -186,9 +186,9 @@ alles_zuruecksetzen() {
 	if [ -f "$SICHERUNG/liste" ]; then
 		while IFS= read -r rel; do
 			if [ -f "$SICHERUNG/dateien/$rel" ]; then
-				cp -p "$SICHERUNG/dateien/$rel" "$MYTCO_BASIS/$rel"
+				cp -p "$SICHERUNG/dateien/$rel" "$BB_BASIS/$rel"
 			else
-				rm -f "$MYTCO_BASIS/$rel"
+				rm -f "$BB_BASIS/$rel"
 			fi
 		done <"$SICHERUNG/liste"
 	fi
@@ -311,10 +311,10 @@ fi
 # --- App starten --------------------------------------------------------------------------
 schritt "app starten"
 if [ "$NEU_AUFSETZEN" = 1 ]; then
-	protokoll test compose test up -d --wait --wait-timeout "$MYTCO_WARTEZEIT" app ||
+	protokoll test compose test up -d --wait --wait-timeout "$BB_WARTEZEIT" app ||
 		rueckfall_test "App nicht gesund"
 else
-	protokoll "$UMGEBUNG" compose "$UMGEBUNG" up -d --wait --wait-timeout "$MYTCO_WARTEZEIT" app ||
+	protokoll "$UMGEBUNG" compose "$UMGEBUNG" up -d --wait --wait-timeout "$BB_WARTEZEIT" app ||
 		rueckfall
 fi
 
@@ -331,11 +331,11 @@ fi
 # Images des Repos löschen, ausser aktuell/vorher beider Umgebungen. Fehler nur ins Protokoll.
 BEHALTEN=""
 for datei in test/zustand/aktuell test/zustand/vorher live/zustand/aktuell live/zustand/vorher; do
-	if [ -s "$MYTCO_BASIS/$datei" ]; then
-		BEHALTEN="$BEHALTEN $(head -n 1 "$MYTCO_BASIS/$datei")"
+	if [ -s "$BB_BASIS/$datei" ]; then
+		BEHALTEN="$BEHALTEN $(head -n 1 "$BB_BASIS/$datei")"
 	fi
 done
-VORHANDEN=$(docker image ls --digests --format '{{.Digest}}' "$MYTCO_REPO" 2>>"$LOG" || true)
+VORHANDEN=$(docker image ls --digests --format '{{.Digest}}' "$BB_REPO" 2>>"$LOG" || true)
 for kandidat in $VORHANDEN; do
 	case "$kandidat" in
 	sha256:*) ;;
@@ -344,7 +344,7 @@ for kandidat in $VORHANDEN; do
 	case " $BEHALTEN " in
 	*" $kandidat "*) continue ;;
 	esac
-	protokoll "$UMGEBUNG" docker image rm "$MYTCO_REPO@$kandidat" || true
+	protokoll "$UMGEBUNG" docker image rm "$BB_REPO@$kandidat" || true
 done
 
 GEMELDET=1

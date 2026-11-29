@@ -20,17 +20,17 @@ const LIVE = 'sha256:' + 'd4'.repeat(32);
 const LIVE_VOR = 'sha256:' + '07'.repeat(32);
 const MUELL1 = 'sha256:' + 'e5'.repeat(32);
 const MUELL2 = 'sha256:' + 'f6'.repeat(32);
-const REPO = 'ghcr.io/konstantinniedermann/tco-app';
+const REPO = 'ghcr.io/konstantinniedermann/bb-app';
 
 type Aufbau = {
-	// Dateien relativ zu MYTCO_BASIS (Inhalt)
+	// Dateien relativ zu BB_BASIS (Inhalt)
 	dateien?: Record<string, string>;
-	// ausführbare Dateien relativ zu MYTCO_BASIS
+	// ausführbare Dateien relativ zu BB_BASIS
 	ausfuehrbar?: Record<string, string>;
 };
 
 const FAKE_SICHERN =
-	'#!/usr/bin/env bash\necho "sichern $*" >>"$MYTCO_BASIS/sichern-aufrufe"\nexit "${STUB_SICHERN_EXIT:-0}"\n';
+	'#!/usr/bin/env bash\necho "sichern $*" >>"$BB_BASIS/sichern-aufrufe"\nexit "${STUB_SICHERN_EXIT:-0}"\n';
 
 // Ein bereits ausgeliefertes Live: Einrichtung, gemeinsame Teile, Proxy-Dateien, Zustand.
 const BESTEHENDES_LIVE: Aufbau = {
@@ -49,9 +49,9 @@ const BESTEHENDES_LIVE_PFADE = [
 	'gemeinsam/bin/sichern'
 ];
 
-// Baut ein MYTCO_BASIS mit der Einrichtung des Repos als entnommene Fassung (mit Ersatz-sichern).
+// Baut ein BB_BASIS mit der Einrichtung des Repos als entnommene Fassung (mit Ersatz-sichern).
 function baue(aufbau: Aufbau = {}): string {
-	const basis = tempOrdner('mytco-basis-');
+	const basis = tempOrdner('badibeach-basis-');
 	const betrieb = join(basis, 'fassungen', NEU, 'betrieb');
 	mkdirSync(dirname(betrieb), { recursive: true });
 	cpSync('betrieb', betrieb, { recursive: true });
@@ -157,7 +157,9 @@ describe('ausliefern: erster Lauf auf Test', () => {
 
 	test('validiert Caddy in einem Wegwerf-Container und startet den Proxy', () => {
 		expect(index(lauf, 'run --rm --no-deps caddy caddy validate')).toBeGreaterThanOrEqual(0);
-		expect(lauf.aufrufe.some((a) => a.includes('mytco-proxy') && a.includes('up -d'))).toBe(true);
+		expect(lauf.aufrufe.some((a) => a.includes('badibeach-proxy') && a.includes('up -d'))).toBe(
+			true
+		);
 	});
 
 	test('sichert nicht, löscht keine Images, gibt die Sperre frei, Docker-Ausgabe im Protokoll', () => {
@@ -552,7 +554,7 @@ describe('ausliefern: Caddy', () => {
 	const proxyUp = (lauf: Ergebnis) =>
 		lauf.aufrufe
 			.map((a, i) => ({ a, i }))
-			.filter(({ a }) => a.includes('-p mytco-proxy') && a.endsWith(' up -d'));
+			.filter(({ a }) => a.includes('-p badibeach-proxy') && a.endsWith(' up -d'));
 
 	// Neu geladen wird sofort; `up -d` erstellt den Container danach nur neu, wenn sich
 	// compose.proxy.yml (z. B. der Caddy-Digest) oder proxy.env geändert hat.
@@ -705,7 +707,7 @@ describe('Verbindung zum Aufrufer bricht ab', () => {
 	});
 
 	test('zurueck läuft zu Ende und tauscht die Zustände', async () => {
-		const basis = tempOrdner('mytco-basis-');
+		const basis = tempOrdner('badibeach-basis-');
 		mkdirSync(join(basis, 'test/zustand'), { recursive: true });
 		writeFileSync(join(basis, 'test/zustand/aktuell'), `${NEU}\n`);
 		writeFileSync(join(basis, 'test/zustand/vorher'), `${ALT}\n`);
@@ -719,7 +721,7 @@ describe('Verbindung zum Aufrufer bricht ab', () => {
 
 describe('zurueck', () => {
 	test('ohne vorher: fehler, kein Start', () => {
-		const basis = tempOrdner('mytco-basis-');
+		const basis = tempOrdner('badibeach-basis-');
 		mkdirSync(join(basis, 'test/zustand'), { recursive: true });
 		writeFileSync(join(basis, 'test/zustand/aktuell'), `${NEU}\n`);
 		const lauf = zurueck('test', basis);
@@ -731,7 +733,7 @@ describe('zurueck', () => {
 	});
 
 	test('MAIL_NUR_AN auf Live gesetzt: fehler, kein Start, Zustand unverändert', () => {
-		const basis = tempOrdner('mytco-basis-');
+		const basis = tempOrdner('badibeach-basis-');
 		mkdirSync(join(basis, 'live/zustand'), { recursive: true });
 		writeFileSync(join(basis, 'live/zustand/aktuell'), `${NEU}\n`);
 		writeFileSync(join(basis, 'live/zustand/vorher'), `${ALT}\n`);
@@ -749,7 +751,7 @@ describe('zurueck', () => {
 	});
 
 	test('mit vorher: startet diesen Digest und tauscht die Zustände', () => {
-		const basis = tempOrdner('mytco-basis-');
+		const basis = tempOrdner('badibeach-basis-');
 		mkdirSync(join(basis, 'test/zustand'), { recursive: true });
 		writeFileSync(join(basis, 'test/zustand/aktuell'), `${NEU}\n`);
 		writeFileSync(join(basis, 'test/zustand/vorher'), `${ALT}\n`);
@@ -763,7 +765,7 @@ describe('zurueck', () => {
 	});
 
 	test('App startet nicht: fehler, Zustände unverändert', () => {
-		const basis = tempOrdner('mytco-basis-');
+		const basis = tempOrdner('badibeach-basis-');
 		mkdirSync(join(basis, 'test/zustand'), { recursive: true });
 		writeFileSync(join(basis, 'test/zustand/aktuell'), `${NEU}\n`);
 		writeFileSync(join(basis, 'test/zustand/vorher'), `${ALT}\n`);
@@ -780,7 +782,7 @@ describe('zurueck', () => {
 	});
 
 	test('ungültige Umgebung: fehler ohne docker-Aufruf', () => {
-		const lauf = zurueck('prod', tempOrdner('mytco-basis-'));
+		const lauf = zurueck('prod', tempOrdner('badibeach-basis-'));
 		expect(lauf.stdout).toBe('fehler\n');
 		expect(lauf.aufrufe).toHaveLength(0);
 	});

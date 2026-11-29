@@ -8,26 +8,26 @@ const ZAEHLUNG = 'public.mitglied|3\npublic.rolle|2';
 const eintrag = (umgebung: string, lauf: string, pfad: string, id: string) => ({
 	time: '2026-01-01T02:30:00Z',
 	paths: [pfad],
-	hostname: 'mytco',
+	hostname: 'badibeach',
 	tags: [umgebung, lauf],
 	short_id: id
 });
 const SNAP = (umgebung: string, ...laeufe: string[]) =>
 	JSON.stringify(
 		laeufe.flatMap((l, i) => [
-			eintrag(umgebung, l, `/mytco-${umgebung}.dump`, `d${i}`),
+			eintrag(umgebung, l, `/badibeach-${umgebung}.dump`, `d${i}`),
 			eintrag(umgebung, l, '/zaehlung.txt', `z${i}`)
 		])
 	);
 // Nur der Dump, die Zählung fehlt: der Lauf ist nicht abgeschlossen.
 const SNAP_OHNE_ZAEHLUNG = (umgebung: string, lauf: string) =>
-	JSON.stringify([eintrag(umgebung, lauf, `/mytco-${umgebung}.dump`, 'd0')]);
+	JSON.stringify([eintrag(umgebung, lauf, `/badibeach-${umgebung}.dump`, 'd0')]);
 const SNAP_LEER = '[]';
 const AKTUELL = `sha256:${'a'.repeat(64)}`;
 
-// MYTCO_BASIS mit sicherung.env und der Einrichtung der Umgebungen (für die Postgres-Fassung).
+// BB_BASIS mit sicherung.env und der Einrichtung der Umgebungen (für die Postgres-Fassung).
 function baue(repository = 's3:https://beispiel.invalid/bucket'): string {
-	const basis = tempOrdner('mytco-basis-');
+	const basis = tempOrdner('badibeach-basis-');
 	writeFileSync(
 		join(basis, 'sicherung.env'),
 		`RESTIC_REPOSITORY=${repository}\nRESTIC_PASSWORD=test\n`
@@ -81,7 +81,7 @@ describe('sichern', () => {
 	test('legt Dump und Zählung mit den Tags live und lauf-… ab', () => {
 		const ablagen = mit(e, ' backup ');
 		expect(ablagen).toHaveLength(2);
-		const dump = ablagen.find((a) => a.includes('--stdin-filename mytco-live.dump'));
+		const dump = ablagen.find((a) => a.includes('--stdin-filename badibeach-live.dump'));
 		const zaehl = ablagen.find((a) => a.includes('--stdin-filename zaehlung.txt'));
 		expect(dump).toBeDefined();
 		expect(zaehl).toBeDefined();
@@ -96,7 +96,9 @@ describe('sichern', () => {
 
 	test('dumpt mit pg_dump -Fc aus der Datenbank der Umgebung', () => {
 		expect(
-			e.aufrufe.some((a) => a.includes('-p mytco-live') && a.includes('pg_dump -U mytco -Fc mytco'))
+			e.aufrufe.some(
+				(a) => a.includes('-p badibeach-live') && a.includes('pg_dump -U badibeach -Fc badibeach')
+			)
 		).toBe(true);
 	});
 
@@ -108,7 +110,7 @@ describe('sichern', () => {
 
 	test('zählt vor und nach dem Dump', () => {
 		const aufrufe = e.aufrufe;
-		const dump = aufrufe.findIndex((a) => a.includes('mytco-live.dump'));
+		const dump = aufrufe.findIndex((a) => a.includes('badibeach-live.dump'));
 		const zaehlen = aufrufe.map((a, i) => ({ a, i })).filter(({ a }) => a.includes('psql'));
 		expect(zaehlen).toHaveLength(2);
 		expect(zaehlen[0].i).toBeLessThan(dump);
@@ -124,7 +126,7 @@ describe('sichern', () => {
 			expect(a).toContain('sicherung.env');
 			expect(a).not.toContain(' -v ');
 			// fester Host (sonst löscht forget nie), kein Docker-Log der Ausgabe, Schloss abwarten
-			expect(a).toContain('--hostname mytco');
+			expect(a).toContain('--hostname badibeach');
 			expect(a).toContain('--log-driver none');
 			expect(a).toContain('--retry-lock 2m');
 		}
@@ -134,12 +136,12 @@ describe('sichern', () => {
 		expect(index(e, ' init')).toBe(-1);
 	});
 
-	// Compose verlangt MYTCO_IMAGE; der nächtliche Lauf aus systemd hat es nicht von selbst.
-	test('setzt MYTCO_IMAGE aus zustand/aktuell für die Compose-Aufrufe', () => {
+	// Compose verlangt BB_IMAGE; der nächtliche Lauf aus systemd hat es nicht von selbst.
+	test('setzt BB_IMAGE aus zustand/aktuell für die Compose-Aufrufe', () => {
 		const compose = e.aufrufe.map((a, i) => ({ a, i })).filter(({ a }) => a.startsWith('compose '));
 		expect(compose.length).toBeGreaterThan(0);
 		for (const { i } of compose) {
-			expect(e.umwelt[i].image).toBe(`ghcr.io/konstantinniedermann/tco-app@${AKTUELL}`);
+			expect(e.umwelt[i].image).toBe(`ghcr.io/konstantinniedermann/bb-app@${AKTUELL}`);
 		}
 	});
 });
@@ -187,7 +189,7 @@ describe('sichern: Sonderfälle', () => {
 		expect(letzteZeile(x)).toBe('ok');
 	});
 
-	test('ohne zustand/aktuell trotzdem ok (MYTCO_IMAGE bleibt, wie es ist)', () => {
+	test('ohne zustand/aktuell trotzdem ok (BB_IMAGE bleibt, wie es ist)', () => {
 		const basis = baue();
 		rmSync(join(basis, 'live', 'zustand', 'aktuell'));
 		const x = lauf('sichern', ['live'], {}, basis);
@@ -227,7 +229,7 @@ describe('sichern: Sonderfälle', () => {
 			STUB_AUSGABE_S: SNAP_OHNE_ZAEHLUNG('live', 'lauf-x')
 		});
 		expect(letzteZeile(x)).toBe('ok');
-		expect(mit(x, '--stdin-filename mytco-live.dump')).toHaveLength(2);
+		expect(mit(x, '--stdin-filename badibeach-live.dump')).toHaveLength(2);
 		expect(mit(x, ' forget d0')).toHaveLength(1);
 		expect(mit(x, '--stdin-filename zaehlung.txt')).toHaveLength(1);
 	});
@@ -240,7 +242,7 @@ describe('sichern: Sonderfälle', () => {
 			STUB_AUSGABE_S: SNAP_OHNE_ZAEHLUNG('live', 'lauf-x')
 		});
 		expect(letzteZeile(x)).toBe('fehler');
-		expect(mit(x, '--stdin-filename mytco-live.dump')).toHaveLength(3);
+		expect(mit(x, '--stdin-filename badibeach-live.dump')).toHaveLength(3);
 		expect(index(x, 'zaehlung.txt')).toBe(-1);
 		expect(mit(x, ' forget d0')).toHaveLength(3);
 	});
@@ -325,7 +327,7 @@ describe('wiederherstellen', () => {
 		expect(psql).toHaveLength(1);
 		// Fehler nur als SQLSTATE: DETAIL, CONTEXT und Hauptzeile tragen sonst Werte (DS-06).
 		expect(psql[0]).toContain(
-			'exec -T db psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -U mytco -d mytco'
+			'exec -T db psql -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -U badibeach -d badibeach'
 		);
 		expect(eingabe(x)).toBe(
 			[
@@ -420,7 +422,7 @@ describe('wiederherstellen', () => {
 			STUB_MUSTER_S: 'snapshots',
 			STUB_AUSGABE_S: JSON.stringify([
 				eintrag('live', 'lauf-20260101T020000Z', '/zaehlung.txt', 'z0'),
-				eintrag('live', 'lauf-20260301T020000Z', '/mytco-live.dump', 'd1')
+				eintrag('live', 'lauf-20260301T020000Z', '/badibeach-live.dump', 'd1')
 			])
 		});
 		expect(letzteZeile(x)).toBe('ok');
@@ -472,14 +474,12 @@ describe('wiederherstellen', () => {
 		expect(index(x, 'start app')).toBeGreaterThan(index(x, 'pg_restore'));
 	});
 
-	// Compose löst MYTCO_IMAGE (Pflichtwert) bei jedem Befehl auf, der den Dienst app betrifft.
+	// Compose löst BB_IMAGE (Pflichtwert) bei jedem Befehl auf, der den Dienst app betrifft.
 	test('stop und start der App laufen mit dem Image aus zustand/aktuell', () => {
 		const x = lauf('wiederherstellen', ['test', 'lauf-x'], SNAP_TEST);
 		expect(letzteZeile(x)).toBe('ok');
 		for (const teil of ['stop app', 'start app']) {
-			expect(x.umwelt[index(x, teil)].image).toBe(
-				`ghcr.io/konstantinniedermann/tco-app@${AKTUELL}`
-			);
+			expect(x.umwelt[index(x, teil)].image).toBe(`ghcr.io/konstantinniedermann/bb-app@${AKTUELL}`);
 		}
 	});
 
@@ -593,18 +593,20 @@ describe('probe', () => {
 		expect(x.status).toBe(0);
 		expect(letzteZeile(x)).toBe('ok');
 		expect(mit(x, 'network create --internal')).toHaveLength(1);
-		expect(mit(x, 'rm -f mytco-probe-live-')).toHaveLength(1);
-		expect(mit(x, 'network rm mytco-probe-live-')).toHaveLength(1);
+		expect(mit(x, 'rm -f badibeach-probe-live-')).toHaveLength(1);
+		expect(mit(x, 'network rm badibeach-probe-live-')).toHaveLength(1);
 		// Wegwerf-Postgres: dieselbe Fassung (Digest) wie in compose.umgebung.yml
-		const run = mit(x, 'run -d --name mytco-probe-live-')[0];
+		const run = mit(x, 'run -d --name badibeach-probe-live-')[0];
 		expect(run).toMatch(/postgres:[\w.-]+@sha256:[0-9a-f]{64}/);
-		expect(run).toContain('--network mytco-probe-live-');
+		expect(run).toContain('--network badibeach-probe-live-');
 	});
 
 	test('spielt in die Wegwerf-Datenbank ein, nicht in die Umgebung', () => {
 		const x = lauf('probe', ['live', 'lauf-p'], { ...SNAP_LIVE, ...ZAEHL_DATEI });
-		expect(mit(x, 'pg_restore').every((a) => a.startsWith('exec -i mytco-probe-live-'))).toBe(true);
-		expect(mit(x, '-p mytco-live')).toHaveLength(0);
+		expect(mit(x, 'pg_restore').every((a) => a.startsWith('exec -i badibeach-probe-live-'))).toBe(
+			true
+		);
+		expect(mit(x, '-p badibeach-live')).toHaveLength(0);
 	});
 
 	test('abweichende Zählung: fehler, Container und Netz werden trotzdem entfernt', () => {
@@ -615,8 +617,8 @@ describe('probe', () => {
 		});
 		expect(x.status).toBe(1);
 		expect(letzteZeile(x)).toBe('fehler');
-		expect(mit(x, 'rm -f mytco-probe-live-')).toHaveLength(1);
-		expect(mit(x, 'network rm mytco-probe-live-')).toHaveLength(1);
+		expect(mit(x, 'rm -f badibeach-probe-live-')).toHaveLength(1);
+		expect(mit(x, 'network rm badibeach-probe-live-')).toHaveLength(1);
 	});
 
 	test('Einspielen scheitert: fehler, Aufräumen läuft trotzdem', () => {
@@ -626,8 +628,8 @@ describe('probe', () => {
 			STUB_FEHLER_BEI: 'pg_restore'
 		});
 		expect(letzteZeile(x)).toBe('fehler');
-		expect(mit(x, 'rm -f mytco-probe-live-')).toHaveLength(1);
-		expect(mit(x, 'network rm mytco-probe-live-')).toHaveLength(1);
+		expect(mit(x, 'rm -f badibeach-probe-live-')).toHaveLength(1);
+		expect(mit(x, 'network rm badibeach-probe-live-')).toHaveLength(1);
 	});
 
 	// Von der Ausgabe von pg_restore kommt nur die Zahl der Fehlerzeilen ins Protokoll (DS-06).
@@ -667,12 +669,12 @@ describe('probe', () => {
 describe('systemd', () => {
 	test('Service und Timer wie vorgesehen', async () => {
 		const { readFileSync } = await import('node:fs');
-		const dienst = readFileSync('betrieb/systemd/mytco-sicherung.service', 'utf-8');
-		const timer = readFileSync('betrieb/systemd/mytco-sicherung.timer', 'utf-8');
+		const dienst = readFileSync('betrieb/systemd/badibeach-sicherung.service', 'utf-8');
+		const timer = readFileSync('betrieb/systemd/badibeach-sicherung.timer', 'utf-8');
 		expect(dienst).toContain('Type=oneshot');
-		expect(dienst).toContain('User=mytco');
-		expect(dienst).toContain('ExecStart=/opt/mytco/gemeinsam/bin/sichern live');
-		expect(dienst).toContain('ExecStartPost=/opt/mytco/gemeinsam/bin/probe live');
+		expect(dienst).toContain('User=badibeach');
+		expect(dienst).toContain('ExecStart=/opt/badibeach/gemeinsam/bin/sichern live');
+		expect(dienst).toContain('ExecStartPost=/opt/badibeach/gemeinsam/bin/probe live');
 		expect(timer).toContain('OnCalendar=*-*-* 02:30:00');
 		expect(timer).toContain('Persistent=true');
 	});

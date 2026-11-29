@@ -12,12 +12,12 @@ import { describe, expect, test } from 'vitest';
 import { fuehreAus, fuehreAusOhneLeser, tempOrdner, type Ergebnis } from './hilfe.ts';
 
 const DIGEST = 'sha256:' + 'a1'.repeat(32);
-const REPO = 'ghcr.io/konstantinniedermann/tco-app';
+const REPO = 'ghcr.io/konstantinniedermann/bb-app';
 const TOKEN = 'ghp_GEHEIMES-TOKEN-123';
 
 // Temp-Basis mit von Hand eingerichtetem bin/ (Türsteher und lib.sh), wie auf dem Server.
 function baue(): string {
-	const basis = tempOrdner('mytco-basis-');
+	const basis = tempOrdner('badibeach-basis-');
 	mkdirSync(join(basis, 'bin'));
 	copyFileSync('betrieb/bin/ausliefern-ssh', join(basis, 'bin', 'ausliefern-ssh'));
 	copyFileSync('betrieb/bin/lib.sh', join(basis, 'bin', 'lib.sh'));
@@ -111,7 +111,7 @@ describe('ausliefern-ssh: Ablauf', () => {
 		expect(lauf.status).toBe(0);
 		expect(lauf.stdout.trim().split('\n').pop()).toBe('ok');
 		expect(lauf.aufrufe).toEqual([
-			'login ghcr.io -u mytco --password-stdin',
+			'login ghcr.io -u badibeach --password-stdin',
 			`pull ${REPO}@${DIGEST}`,
 			`create ${REPO}@${DIGEST}`,
 			expect.stringMatching(
@@ -128,21 +128,21 @@ describe('ausliefern-ssh: Ablauf', () => {
 	});
 
 	test('Token nie in einer Argumentzeile; Temp-DOCKER_CONFIG danach weg', () => {
-		const tmp = tempOrdner('mytco-tmpdir-');
+		const tmp = tempOrdner('badibeach-tmpdir-');
 		const lauf = tuersteher({ args: ['live'], ssh: DIGEST, stdin: TOKEN, env: { TMPDIR: tmp } });
 		expect(lauf.status).toBe(0);
 		expect(lauf.aufrufe.join('\n')).not.toContain(TOKEN);
 		expect(readdirSync(tmp)).toEqual([]);
 	});
 
-	test('Registry-Host aus MYTCO_REPO', () => {
+	test('Registry-Host aus BB_REPO', () => {
 		const lauf = tuersteher({
 			args: ['test'],
 			ssh: DIGEST,
 			stdin: TOKEN,
-			env: { MYTCO_REPO: 'registry.example:5000/x/y' }
+			env: { BB_REPO: 'registry.example:5000/x/y' }
 		});
-		expect(lauf.aufrufe[0]).toBe('login registry.example:5000 -u mytco --password-stdin');
+		expect(lauf.aufrufe[0]).toBe('login registry.example:5000 -u badibeach --password-stdin');
 		expect(lauf.aufrufe[1]).toBe(`pull registry.example:5000/x/y@${DIGEST}`);
 	});
 
@@ -163,7 +163,7 @@ describe('ausliefern-ssh: Ablauf', () => {
 		const basis = baue();
 		const ausl = join(basis, 'fassungen', DIGEST, 'betrieb', 'bin', 'ausliefern');
 		mkdirSync(join(basis, 'fassungen', DIGEST, 'betrieb', 'bin'), { recursive: true });
-		writeFileSync(ausl, '#!/usr/bin/env bash\necho BESTEHEND >"$MYTCO_BASIS/marke"\necho ok\n');
+		writeFileSync(ausl, '#!/usr/bin/env bash\necho BESTEHEND >"$BB_BASIS/marke"\necho ok\n');
 		chmodSync(ausl, 0o755);
 		const lauf = tuersteher({ args: ['test'], ssh: DIGEST }, basis);
 		expect(lauf.status).toBe(0);
@@ -214,7 +214,7 @@ describe('ausliefern-ssh: Ablauf', () => {
 	});
 
 	test('login und pull laufen mit dem Temp-DOCKER_CONFIG, das danach weg ist', () => {
-		const tmp = tempOrdner('mytco-tmpdir-');
+		const tmp = tempOrdner('badibeach-tmpdir-');
 		const lauf = tuersteher({ args: ['test'], ssh: DIGEST, stdin: TOKEN, env: { TMPDIR: tmp } });
 		expect(lauf.status).toBe(0);
 		const [login, pull, , cp] = lauf.dockerConfig;
@@ -242,7 +242,7 @@ describe('ausliefern-ssh: Ablauf', () => {
 	});
 
 	test('login scheitert -> fehler, kein pull, Temp-DOCKER_CONFIG weg', () => {
-		const tmp = tempOrdner('mytco-tmpdir-');
+		const tmp = tempOrdner('badibeach-tmpdir-');
 		const lauf = tuersteher({
 			args: ['test'],
 			ssh: DIGEST,

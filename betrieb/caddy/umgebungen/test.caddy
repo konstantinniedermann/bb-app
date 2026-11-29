@@ -1,5 +1,5 @@
-{$MYTCO_ADRESSE_TEST} {
-	import tls_{$MYTCO_TLS:automatisch}
+{$BB_ADRESSE_TEST} {
+	import tls_{$BB_TLS:automatisch}
 	import sicherheit
 
 	# Test-Sperre. Die App auf dem iPhone-Startbildschirm behält ein Passwort aus dem Fenster des
@@ -11,21 +11,21 @@
 	# und Mail-Fänger bekämen aber den unbereinigten Pfad (z. B. /api/x/..%2f..%2fmanifest.webmanifest).
 	@gesperrt {
 		not expression `{http.request.uri.path} in ['/manifest.webmanifest', '/service-worker.js', '/favicon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png']`
-		not header Cookie *mytco_test_zugang={$MYTCO_TEST_PASSWORT_HASH}*
+		not header Cookie *badibeach_test_zugang={$BB_TEST_PASSWORT_HASH}*
 	}
 
 	# Fehlen Benutzer und Hash in proxy.env, startet basic_auth ohne Konto, und der Cookie-Matcher
-	# hiesse `*mytco_test_zugang=*`: Test wäre für jeden offen. Darum dann alles abweisen.
-	@ohne_zugangsdaten expression `'{$MYTCO_TEST_PASSWORT_HASH}' == '' || '{$MYTCO_TEST_BENUTZER}' == ''`
+	# hiesse `*badibeach_test_zugang=*`: Test wäre für jeden offen. Darum dann alles abweisen.
+	@ohne_zugangsdaten expression `'{$BB_TEST_PASSWORT_HASH}' == '' || '{$BB_TEST_BENUTZER}' == ''`
 
 	# In `route` gilt die geschriebene Reihenfolge: Das Cookie entsteht erst nach geprüftem Passwort.
 	route {
 		respond @ohne_zugangsdaten "Test ist nicht eingerichtet." 503
 		route @gesperrt {
 			basic_auth {
-				{$MYTCO_TEST_BENUTZER} {$MYTCO_TEST_PASSWORT_HASH}
+				{$BB_TEST_BENUTZER} {$BB_TEST_PASSWORT_HASH}
 			}
-			header Set-Cookie "mytco_test_zugang={$MYTCO_TEST_PASSWORT_HASH}; Max-Age=31536000; Path=/; Secure; HttpOnly; SameSite=Lax"
+			header Set-Cookie "badibeach_test_zugang={$BB_TEST_PASSWORT_HASH}; Max-Age=31536000; Path=/; Secure; HttpOnly; SameSite=Lax"
 		}
 		# Das Test-Passwort bleibt bei Caddy: Den Kopf `Authorization` (Benutzer und Passwort, nur
 		# Base64) braucht dahinter niemand, ohne `-Authorization` bekämen ihn App und Mail-Fänger.
@@ -58,7 +58,7 @@
 			<meta charset="utf-8">
 			<meta name="viewport" content="width=device-width, initial-scale=1">
 			<meta name="theme-color" content="#0f6b4f">
-			<title>MyTCO Test</title>
+			<title>Badibeach Test</title>
 			<style>
 			body { font-family: system-ui, sans-serif; background: #f4f7f2; color: #1d2b24; margin: 0; padding: 2rem 1rem; }
 			main { max-width: 22rem; margin: 0 auto; }
@@ -71,7 +71,7 @@
 			</head>
 			<body>
 			<main>
-			<h1>MyTCO Test</h1>
+			<h1>Badibeach Test</h1>
 			<p>Die Test-Umgebung ist geschützt.</p>
 			<form id="sperre">
 			<label for="benutzer">Benutzer</label>

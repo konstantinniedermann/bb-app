@@ -9,10 +9,10 @@ umask 077
 # Aufrufers der env-Datei vor, die Live-Sperre (mail_umleitung_gesetzt) liest aber nur die Datei.
 unset MAIL_NUR_AN
 
-MYTCO_BASIS="${MYTCO_BASIS:-/opt/mytco}"
-# Repo der Images, wenn MYTCO_REPO nicht gesetzt ist (auf dem Server immer).
+BB_BASIS="${BB_BASIS:-/opt/badibeach}"
+# Repo der Images, wenn BB_REPO nicht gesetzt ist (auf dem Server immer).
 # shellcheck disable=SC2034 # wird von den Skripten genutzt, die lib.sh laden
-MYTCO_REPO_STANDARD="ghcr.io/konstantinniedermann/tco-app"
+BB_REPO_STANDARD="ghcr.io/konstantinniedermann/bb-app"
 
 # Eingabeprüfung: bei Abweichung genau "fehler" auf stdout, Exit 1.
 pruefe_umgebung() {
@@ -57,8 +57,8 @@ schritt() {
 protokoll() {
 	local umgebung="$1"
 	shift
-	local datei="$MYTCO_BASIS/$umgebung/protokoll.log"
-	mkdir -p "$MYTCO_BASIS/$umgebung"
+	local datei="$BB_BASIS/$umgebung/protokoll.log"
+	mkdir -p "$BB_BASIS/$umgebung"
 	local rc=0
 	"$@" >>"$datei" 2>&1 || rc=$?
 	return "$rc"
@@ -68,7 +68,7 @@ protokoll() {
 # prüfen, dass noch die beobachtete PID drinsteht, erst dann aufräumen und neu anlegen.
 # Steht eine andere PID drin, war die Sperre inzwischen neu vergeben: zurücklegen, Exit 1.
 sperre_uebernehmen() {
-	local dir="$MYTCO_BASIS/$1/sperre" gesehen="$2"
+	local dir="$BB_BASIS/$1/sperre" gesehen="$2"
 	local alt="$dir.alt.$$"
 	mv "$dir" "$alt" 2>/dev/null || return 1
 	local jetzt=""
@@ -85,8 +85,8 @@ sperre_uebernehmen() {
 # Sperre per mkdir (atomar). Eine Sperre, deren PID nicht mehr lebt, wird übernommen.
 # Eine Sperre ohne lesbare PID gilt als belegt (der Halter schreibt sie gerade).
 sperre_nehmen() {
-	local dir="$MYTCO_BASIS/$1/sperre"
-	mkdir -p "$MYTCO_BASIS/$1"
+	local dir="$BB_BASIS/$1/sperre"
+	mkdir -p "$BB_BASIS/$1"
 	if mkdir "$dir" 2>/dev/null; then
 		echo "$$" >"$dir/pid"
 		return 0
@@ -101,7 +101,7 @@ sperre_nehmen() {
 
 # Gibt nur eine Sperre frei, die dieser Prozess selbst hält.
 sperre_freigeben() {
-	local dir="$MYTCO_BASIS/$1/sperre" pid=""
+	local dir="$BB_BASIS/$1/sperre" pid=""
 	[ -f "$dir/pid" ] && pid=$(cat "$dir/pid" 2>/dev/null || true)
 	if [ "$pid" = "$$" ]; then
 		rm -rf "$dir"
@@ -115,25 +115,25 @@ sperre_freigeben() {
 compose() {
 	local umgebung="$1" datei name
 	shift
-	datei="$MYTCO_BASIS/$umgebung/geheim.env"
-	export MYTCO_UMGEBUNG="$umgebung"
+	datei="$BB_BASIS/$umgebung/geheim.env"
+	export BB_UMGEBUNG="$umgebung"
 	(
 		if [ -f "$datei" ]; then
 			while IFS= read -r name; do
 				unset "$name"
 			done < <(sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*[=:].*/\2/p' "$datei")
 		fi
-		docker compose -p "mytco-$umgebung" \
-			-f "$MYTCO_BASIS/$umgebung/betrieb/compose.umgebung.yml" \
+		docker compose -p "badibeach-$umgebung" \
+			-f "$BB_BASIS/$umgebung/betrieb/compose.umgebung.yml" \
 			--env-file "$datei" "$@"
 	)
 }
 
-# Compose-Aufruf für den gemeinsamen Webserver (Projekt mytco-proxy, Dateien unter proxy/).
+# Compose-Aufruf für den gemeinsamen Webserver (Projekt badibeach-proxy, Dateien unter proxy/).
 compose_proxy() {
-	docker compose -p mytco-proxy \
-		-f "$MYTCO_BASIS/proxy/compose.proxy.yml" \
-		--env-file "$MYTCO_BASIS/proxy/proxy.env" "$@"
+	docker compose -p badibeach-proxy \
+		-f "$BB_BASIS/proxy/compose.proxy.yml" \
+		--env-file "$BB_BASIS/proxy/proxy.env" "$@"
 }
 
 # restic-Image, per Digest gepinnt (Index-Digest von restic/restic:0.18.1).
@@ -145,7 +145,7 @@ RESTIC_IMAGE="restic/restic:0.18.1@sha256:39d9072fb5651c80d75c7a811612eb60b4c06b
 # restic schriebe in den Wegwerf-Container. Erlaubt: absoluter Pfad oder ein Schema von restic.
 sicherungsziel() {
 	local ziel=""
-	ziel=$(sed -n 's/^RESTIC_REPOSITORY=//p' "$MYTCO_BASIS/sicherung.env" | head -n 1)
+	ziel=$(sed -n 's/^RESTIC_REPOSITORY=//p' "$BB_BASIS/sicherung.env" | head -n 1)
 	case "$ziel" in
 	*[\"\'[:space:]]* | "") ;;
 	/* | s3:?* | sftp:?* | rest:?* | b2:?* | azure:?* | gs:?* | swift:?* | rclone:?*)
@@ -163,27 +163,27 @@ sicherungsziel() {
 # --log-driver none: Docker darf die Standardausgabe (z. B. restic dump) nicht mitschreiben.
 # --retry-lock: kurz auf ein Repo-Schloss warten, statt sofort zu scheitern.
 restic_docker() {
-	local env_datei="$MYTCO_BASIS/sicherung.env" ziel=""
+	local env_datei="$BB_BASIS/sicherung.env" ziel=""
 	ziel=$(sicherungsziel) || return 1
 	case "$ziel" in
 	/*)
-		docker run --rm -i --hostname mytco --log-driver none --env-file "$env_datei" \
+		docker run --rm -i --hostname badibeach --log-driver none --env-file "$env_datei" \
 			-v "$ziel:$ziel" "$RESTIC_IMAGE" --retry-lock 2m "$@"
 		;;
 	*)
-		docker run --rm -i --hostname mytco --log-driver none --env-file "$env_datei" \
+		docker run --rm -i --hostname badibeach --log-driver none --env-file "$env_datei" \
 			"$RESTIC_IMAGE" --retry-lock 2m "$@"
 		;;
 	esac
 }
 
-# Setzt MYTCO_IMAGE auf das laufende Image der Umgebung (Compose verlangt es bei jedem Aufruf).
+# Setzt BB_IMAGE auf das laufende Image der Umgebung (Compose verlangt es bei jedem Aufruf).
 # Ohne zustand/aktuell bleibt der Wert, wie er ist.
 image_aus_zustand() {
-	local datei="$MYTCO_BASIS/$1/zustand/aktuell"
+	local datei="$BB_BASIS/$1/zustand/aktuell"
 	[ -s "$datei" ] || return 0
-	MYTCO_IMAGE="${MYTCO_REPO:-$MYTCO_REPO_STANDARD}@$(head -n 1 "$datei")"
-	export MYTCO_IMAGE
+	BB_IMAGE="${BB_REPO:-$BB_REPO_STANDARD}@$(head -n 1 "$datei")"
+	export BB_IMAGE
 }
 
 # Snapshots als eine Zeile je Eintrag (restic liefert ein JSON-Array; Einträge beginnen mit "time").
@@ -238,7 +238,7 @@ ZAEHL_SQL="SELECT table_schema || '.' || table_name || '|' || (xpath('/row/c/tex
 # mehrere Zeilen; er gilt immer als gesetzt (lieber eine verweigerte Auslieferung als eine
 # Umleitung auf Live). Fehlt die Datei: Exit 1.
 mail_umleitung_gesetzt() {
-	local datei="$MYTCO_BASIS/$1/geheim.env" roh wert
+	local datei="$BB_BASIS/$1/geheim.env" roh wert
 	[ -f "$datei" ] || return 1
 	roh=$(sed -nE 's/^[[:space:]]*(export[[:space:]]+)?MAIL_NUR_AN[[:space:]]*[=:][[:space:]]*//p' "$datei" |
 		tail -n 1 | tr -d '\r' | sed -E 's/[[:space:]]+$//')

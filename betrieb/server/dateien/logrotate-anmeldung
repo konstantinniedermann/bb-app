@@ -1,4 +1,4 @@
-# MyTCO, DS-06: Anmeldungen mit IP-Adresse höchstens 24 Stunden (ersetzt die Datei der Distribution).
+# Badibeach, DS-06: Anmeldungen mit IP-Adresse höchstens 24 Stunden (ersetzt die Datei der Distribution).
 /var/log/NAME {
 	daily
 	rotate 0

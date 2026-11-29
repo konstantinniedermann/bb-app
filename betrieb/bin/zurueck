@@ -9,12 +9,12 @@ trap '' PIPE HUP
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 UMGEBUNG="${1-}"
-MYTCO_REPO="${MYTCO_REPO:-$MYTCO_REPO_STANDARD}"
-MYTCO_WARTEZEIT="${MYTCO_WARTEZEIT:-60}"
+BB_REPO="${BB_REPO:-$BB_REPO_STANDARD}"
+BB_WARTEZEIT="${BB_WARTEZEIT:-60}"
 
 pruefe_umgebung "$UMGEBUNG" || exit 1
 
-U="$MYTCO_BASIS/$UMGEBUNG"
+U="$BB_BASIS/$UMGEBUNG"
 LOG="$U/protokoll.log"
 GESPERRT=0
 GEMELDET=0
@@ -65,13 +65,13 @@ if [ -s "$U/zustand/aktuell" ]; then
 fi
 
 schritt "app starten"
-export MYTCO_IMAGE="$MYTCO_REPO@$VORHER"
-if ! protokoll "$UMGEBUNG" compose "$UMGEBUNG" up -d --wait --wait-timeout "$MYTCO_WARTEZEIT" app; then
+export BB_IMAGE="$BB_REPO@$VORHER"
+if ! protokoll "$UMGEBUNG" compose "$UMGEBUNG" up -d --wait --wait-timeout "$BB_WARTEZEIT" app; then
 	# Das bisherige Image wieder starten (Ergebnis nur ins Protokoll), dann fehler.
 	if [ -n "$AKTUELL" ]; then
 		schritt "rueckfall"
-		if MYTCO_IMAGE="$MYTCO_REPO@$AKTUELL" protokoll "$UMGEBUNG" \
-			compose "$UMGEBUNG" up -d --wait --wait-timeout "$MYTCO_WARTEZEIT" app; then
+		if BB_IMAGE="$BB_REPO@$AKTUELL" protokoll "$UMGEBUNG" \
+			compose "$UMGEBUNG" up -d --wait --wait-timeout "$BB_WARTEZEIT" app; then
 			echo "zurueck: bisheriges Image läuft wieder gesund" >>"$LOG"
 		else
 			echo "zurueck: bisheriges Image ebenfalls nicht gesund" >>"$LOG"

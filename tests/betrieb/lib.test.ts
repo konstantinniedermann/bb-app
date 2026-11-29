@@ -138,7 +138,7 @@ describe('compose', () => {
 		const lauf = lib('compose', 'live', 'up', '-d');
 		const b = lauf.basis;
 		expect(lauf.aufrufe).toEqual([
-			`compose -p mytco-live -f ${b}/live/betrieb/compose.umgebung.yml --env-file ${b}/live/geheim.env up -d`
+			`compose -p badibeach-live -f ${b}/live/betrieb/compose.umgebung.yml --env-file ${b}/live/geheim.env up -d`
 		]);
 		expect(lauf.umwelt[0].umgebung).toBe('live');
 	});
@@ -155,16 +155,16 @@ describe('compose', () => {
 
 	// Compose zieht jeden Wert aus der Shell der env-Datei vor; massgebend ist allein geheim.env.
 	function mitGeheim(env: Record<string, string>) {
-		const basis = tempOrdner('mytco-compose-');
+		const basis = tempOrdner('badibeach-compose-');
 		mkdirSync(join(basis, 'live'), { recursive: true });
 		writeFileSync(
 			join(basis, 'live', 'geheim.env'),
-			'POSTGRES_PASSWORD=datei\nexport ORIGIN=https://datei.invalid\nMYTCO_KONTAKT: datei\n'
+			'POSTGRES_PASSWORD=datei\nexport ORIGIN=https://datei.invalid\nBB_KONTAKT: datei\n'
 		);
 		const lauf = fuehreAus(TREIBER, ['compose', 'live', 'up', '-d'], {
 			basis,
 			env,
-			stub: { STUB_UMWELT_NAMEN: 'POSTGRES_PASSWORD ORIGIN MYTCO_KONTAKT MYTCO_IMAGE' }
+			stub: { STUB_UMWELT_NAMEN: 'POSTGRES_PASSWORD ORIGIN BB_KONTAKT BB_IMAGE' }
 		});
 		const namen = readFileSync(join(basis, 'stub-protokoll.namen'), 'utf-8').trim();
 		return { lauf, namen };
@@ -174,24 +174,24 @@ describe('compose', () => {
 		const { lauf, namen } = mitGeheim({
 			POSTGRES_PASSWORD: 'shell',
 			ORIGIN: 'https://shell.invalid',
-			MYTCO_KONTAKT: 'shell'
+			BB_KONTAKT: 'shell'
 		});
 		expect(lauf.status).toBe(0);
-		expect(namen).toBe('POSTGRES_PASSWORD!|ORIGIN!|MYTCO_KONTAKT!|MYTCO_IMAGE!');
+		expect(namen).toBe('POSTGRES_PASSWORD!|ORIGIN!|BB_KONTAKT!|BB_IMAGE!');
 	});
 
-	test('MYTCO_IMAGE des Aufrufers kommt weiter bei Compose an', () => {
-		const { namen } = mitGeheim({ MYTCO_IMAGE: 'ghcr.io/x/y@sha256:1' });
-		expect(namen.split('|').at(-1)).toBe('MYTCO_IMAGE=ghcr.io/x/y@sha256:1');
+	test('BB_IMAGE des Aufrufers kommt weiter bei Compose an', () => {
+		const { namen } = mitGeheim({ BB_IMAGE: 'ghcr.io/x/y@sha256:1' });
+		expect(namen.split('|').at(-1)).toBe('BB_IMAGE=ghcr.io/x/y@sha256:1');
 	});
 });
 
 describe('compose_proxy', () => {
-	test('ruft docker compose mit Projekt mytco-proxy, Datei und proxy.env auf', () => {
+	test('ruft docker compose mit Projekt badibeach-proxy, Datei und proxy.env auf', () => {
 		const lauf = lib('compose_proxy', 'up', '-d');
 		const b = lauf.basis;
 		expect(lauf.aufrufe).toEqual([
-			`compose -p mytco-proxy -f ${b}/proxy/compose.proxy.yml --env-file ${b}/proxy/proxy.env up -d`
+			`compose -p badibeach-proxy -f ${b}/proxy/compose.proxy.yml --env-file ${b}/proxy/proxy.env up -d`
 		]);
 	});
 });
@@ -226,7 +226,7 @@ describe('ZAEHL_SQL', () => {
 
 describe('mail_umleitung_gesetzt', () => {
 	const mitEnv = (inhalt: string | null) => {
-		const basis = tempOrdner('mytco-basis-');
+		const basis = tempOrdner('badibeach-basis-');
 		if (inhalt !== null) {
 			mkdirSync(join(basis, 'live'), { recursive: true });
 			writeFileSync(join(basis, 'live/geheim.env'), inhalt);

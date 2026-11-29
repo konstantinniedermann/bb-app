@@ -22,7 +22,7 @@ export type Optionen = {
 	env?: Record<string, string>;
 	// Umgebungsvariablen für den Ersatz-docker (STUB_FEHLER_BEI, STUB_AUSGABE_<NAME>)
 	stub?: Record<string, string>;
-	// vorhandenes MYTCO_BASIS statt eines neuen Temp-Ordners
+	// vorhandenes BB_BASIS statt eines neuen Temp-Ordners
 	basis?: string;
 };
 
@@ -32,13 +32,13 @@ export type Ergebnis = {
 	stderr: string;
 	// Argumentzeilen, die der Ersatz-docker protokolliert hat
 	aufrufe: string[];
-	// Pro Aufruf die geerbten Werte von MYTCO_IMAGE, MYTCO_UMGEBUNG (gleicher Index wie aufrufe)
+	// Pro Aufruf die geerbten Werte von BB_IMAGE, BB_UMGEBUNG (gleicher Index wie aufrufe)
 	umwelt: { image: string; umgebung: string }[];
 	// Pro Aufruf der geerbte Wert von DOCKER_CONFIG (gleicher Index wie aufrufe)
 	dockerConfig: string[];
 	// Pro Aufruf der geerbte Wert von MAIL_NUR_AN, null wenn nicht gesetzt (gleicher Index wie aufrufe)
 	mailNurAn: (string | null)[];
-	// Temp-Ordner, der als MYTCO_BASIS diente
+	// Temp-Ordner, der als BB_BASIS diente
 	basis: string;
 };
 
@@ -48,7 +48,7 @@ function umwelt(basis: string, optionen: Optionen): NodeJS.ProcessEnv {
 	return {
 		...process.env,
 		PATH: `${STUBS}:${process.env.PATH ?? ''}`,
-		MYTCO_BASIS: basis,
+		BB_BASIS: basis,
 		STUB_PROTOKOLL: join(basis, 'stub-protokoll'),
 		...optionen.stub,
 		...optionen.env
@@ -83,9 +83,9 @@ function ergebnis(basis: string, status: number, stdout: string, stderr: string)
 	return { status, stdout, stderr, aufrufe, umwelt, dockerConfig, mailNurAn, basis };
 }
 
-// Führt ein Bash-Skript mit Ersatz-docker vor dem PATH und eigenem MYTCO_BASIS aus.
+// Führt ein Bash-Skript mit Ersatz-docker vor dem PATH und eigenem BB_BASIS aus.
 export function fuehreAus(skript: string, args: string[], optionen: Optionen = {}): Ergebnis {
-	const basis = optionen.basis ?? tempOrdner('mytco-basis-');
+	const basis = optionen.basis ?? tempOrdner('badibeach-basis-');
 	const lauf = spawnSync('bash', [resolve(skript), ...args], {
 		input: optionen.stdin,
 		encoding: 'utf-8',
@@ -101,7 +101,7 @@ export function fuehreAusOhneLeser(
 	args: string[],
 	optionen: Optionen = {}
 ): Promise<Ergebnis> {
-	const basis = optionen.basis ?? tempOrdner('mytco-basis-');
+	const basis = optionen.basis ?? tempOrdner('badibeach-basis-');
 	return new Promise((fertig, scheitern) => {
 		const kind = spawn('bash', [resolve(skript), ...args], {
 			env: umwelt(basis, optionen),

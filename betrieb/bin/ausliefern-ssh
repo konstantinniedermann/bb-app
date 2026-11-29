@@ -60,11 +60,11 @@ if ! pruefe_umgebung "$UMGEBUNG" || ! pruefe_digest "$DIGEST"; then
 	exit 1
 fi
 
-MYTCO_REPO="${MYTCO_REPO:-$MYTCO_REPO_STANDARD}"
-export MYTCO_BASIS MYTCO_REPO
-REGISTRY="${MYTCO_REPO%%/*}"
-LOG="$MYTCO_BASIS/$UMGEBUNG/protokoll.log"
-mkdir -p "$MYTCO_BASIS/$UMGEBUNG"
+BB_REPO="${BB_REPO:-$BB_REPO_STANDARD}"
+export BB_BASIS BB_REPO
+REGISTRY="${BB_REPO%%/*}"
+LOG="$BB_BASIS/$UMGEBUNG/protokoll.log"
+mkdir -p "$BB_BASIS/$UMGEBUNG"
 # Eigene Fehlermeldungen der Werkzeuge nie an den Aufrufer, nur ins Protokoll.
 exec 2>>"$LOG"
 
@@ -81,29 +81,29 @@ schritt "image holen"
 TOKEN=""
 if [ ! -t 0 ]; then TOKEN=$(cat || true); fi
 if [ -n "$TOKEN" ]; then
-	DOCKER_CONFIG_TEMP=$(mktemp -d "${TMPDIR:-/tmp}/mytco-docker.XXXXXX")
+	DOCKER_CONFIG_TEMP=$(mktemp -d "${TMPDIR:-/tmp}/badibeach-docker.XXXXXX")
 	export DOCKER_CONFIG="$DOCKER_CONFIG_TEMP"
-	protokoll "$UMGEBUNG" docker login "$REGISTRY" -u mytco --password-stdin <<<"$TOKEN" ||
+	protokoll "$UMGEBUNG" docker login "$REGISTRY" -u badibeach --password-stdin <<<"$TOKEN" ||
 		scheitern "Anmeldung gescheitert"
 fi
 TOKEN=""
-protokoll "$UMGEBUNG" docker pull "$MYTCO_REPO@$DIGEST" || scheitern "pull gescheitert"
+protokoll "$UMGEBUNG" docker pull "$BB_REPO@$DIGEST" || scheitern "pull gescheitert"
 
 # --- Einrichtung entnehmen, ohne das Image zu starten --------------------------------------
 schritt "einrichtung entnehmen"
-ID=$(docker create "$MYTCO_REPO@$DIGEST" 2>>"$LOG") || scheitern "create gescheitert"
+ID=$(docker create "$BB_REPO@$DIGEST" 2>>"$LOG") || scheitern "create gescheitert"
 case "$ID" in
 '' | *[!0-9a-f]*) scheitern "keine Container-ID" ;;
 esac
 CONTAINER="$ID"
-ZIEL="$MYTCO_BASIS/fassungen/$DIGEST"
+ZIEL="$BB_BASIS/fassungen/$DIGEST"
 FERTIG="$ZIEL/betrieb/bin/ausliefern"
 # Erst in einen eigenen Ordner entnehmen, dort auf Vollständigkeit prüfen und nur dann an den
 # Platz verschieben. Am Zielort wird nie etwas gelöscht: existiert er schon, wird er
 # wiederverwendet (der Inhalt hängt allein am Digest). Taucht er zwischen Prüfung und mv auf,
 # verschachtelt mv den Temp-Ordner hinein; dieses Nest wird wieder entfernt.
-mkdir -p "$MYTCO_BASIS/fassungen"
-TEMP_FASSUNG="$MYTCO_BASIS/fassungen/.neu.$$"
+mkdir -p "$BB_BASIS/fassungen"
+TEMP_FASSUNG="$BB_BASIS/fassungen/.neu.$$"
 rm -rf "$TEMP_FASSUNG"
 mkdir "$TEMP_FASSUNG"
 protokoll "$UMGEBUNG" docker cp "$CONTAINER:/app/betrieb" "$TEMP_FASSUNG/" || scheitern "cp gescheitert"

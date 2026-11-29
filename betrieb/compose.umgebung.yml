@@ -1,35 +1,35 @@
 # App und Datenbank einer Umgebung (test, live). Aufruf immer mit
-# `-p mytco-<umgebung>`, `--env-file <umgebung>/geheim.env` und gesetztem
-# MYTCO_UMGEBUNG und MYTCO_IMAGE (der Rauchtest nutzt dieselbe Datei mit Umgebung "rauch").
+# `-p badibeach-<umgebung>`, `--env-file <umgebung>/geheim.env` und gesetztem
+# BB_UMGEBUNG und BB_IMAGE (der Rauchtest nutzt dieselbe Datei mit Umgebung "rauch").
 services:
   app:
-    image: ${MYTCO_IMAGE:?MYTCO_IMAGE fehlt}
+    image: ${BB_IMAGE:?BB_IMAGE fehlt}
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://mytco:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}@db:5432/mytco
+      DATABASE_URL: postgres://badibeach:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}@db:5432/badibeach
       ORIGIN: ${ORIGIN:?ORIGIN fehlt}
       # Hinter Caddy: echte Client-Adresse aus dem letzten X-Forwarded-For-Eintrag.
       ADDRESS_HEADER: X-Forwarded-For
       XFF_DEPTH: '1'
       # Login mit Einmal-Codes (#29); ohne diese Werte startet die App nicht.
-      MYTCO_CODE_SCHLUESSEL: ${MYTCO_CODE_SCHLUESSEL:?MYTCO_CODE_SCHLUESSEL fehlt}
-      MYTCO_SMTP_URL: ${MYTCO_SMTP_URL:?MYTCO_SMTP_URL fehlt}
-      MYTCO_MAIL_ABSENDER: ${MYTCO_MAIL_ABSENDER:?MYTCO_MAIL_ABSENDER fehlt}
-      MYTCO_KONTAKT: ${MYTCO_KONTAKT:?MYTCO_KONTAKT fehlt}
-      MYTCO_ADRESSE: ${MYTCO_ADRESSE:-}
+      BB_CODE_SCHLUESSEL: ${BB_CODE_SCHLUESSEL:?BB_CODE_SCHLUESSEL fehlt}
+      BB_SMTP_URL: ${BB_SMTP_URL:?BB_SMTP_URL fehlt}
+      BB_MAIL_ABSENDER: ${BB_MAIL_ABSENDER:?BB_MAIL_ABSENDER fehlt}
+      BB_KONTAKT: ${BB_KONTAKT:?BB_KONTAKT fehlt}
+      BB_ADRESSE: ${BB_ADRESSE:-}
       # Nur auf Test gesetzt: Mails werden an diese Adresse umgeleitet.
       MAIL_NUR_AN: ${MAIL_NUR_AN:-}
       # Push-Mitteilungen (#63, SI-22): optional, nur zusammen. Ohne Paar ist Push aus.
-      MYTCO_VAPID_OEFFENTLICH: ${MYTCO_VAPID_OEFFENTLICH:-}
-      MYTCO_VAPID_PRIVAT: ${MYTCO_VAPID_PRIVAT:-}
+      BB_VAPID_OEFFENTLICH: ${BB_VAPID_OEFFENTLICH:-}
+      BB_VAPID_PRIVAT: ${BB_VAPID_PRIVAT:-}
     networks:
       intern:
       proxy:
         aliases:
-          - app-${MYTCO_UMGEBUNG:?MYTCO_UMGEBUNG fehlt}
+          - app-${BB_UMGEBUNG:?BB_UMGEBUNG fehlt}
     logging: &logging
       driver: json-file
       options:
@@ -41,15 +41,15 @@ services:
     image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
     restart: unless-stopped
     environment:
-      POSTGRES_USER: mytco
+      POSTGRES_USER: badibeach
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}
-      POSTGRES_DB: mytco
+      POSTGRES_DB: badibeach
     volumes:
       # Postgres 18: Daten liegen in einem Unterordner von /var/lib/postgresql.
       - daten:/var/lib/postgresql
     healthcheck:
       # TCP statt Socket: der Init-Server beim ersten Start lauscht nur auf dem Socket.
-      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U mytco -d mytco']
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U badibeach -d badibeach']
       interval: 2s
       timeout: 3s
       retries: 20
@@ -77,7 +77,7 @@ services:
           - mail.invalid
       proxy:
         aliases:
-          - mailpit-${MYTCO_UMGEBUNG:?MYTCO_UMGEBUNG fehlt}
+          - mailpit-${BB_UMGEBUNG:?BB_UMGEBUNG fehlt}
     logging: *logging
 
 volumes:
@@ -90,4 +90,4 @@ networks:
   # Vom Proxy-Stapel angelegt; daran hängen die App und auf Test der Mail-Fänger (für sein Postfach).
   proxy:
     external: true
-    name: mytco-proxy-${MYTCO_UMGEBUNG:?MYTCO_UMGEBUNG fehlt}
+    name: badibeach-proxy-${BB_UMGEBUNG:?BB_UMGEBUNG fehlt}

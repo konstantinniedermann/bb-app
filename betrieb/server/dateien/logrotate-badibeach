@@ -1,7 +1,7 @@
-# MyTCO, DS-06: Protokolle höchstens 30 Tage. Docker begrenzt seine Logs nur nach Grösse,
+# Badibeach, DS-06: Protokolle höchstens 30 Tage. Docker begrenzt seine Logs nur nach Grösse,
 # copytruncate leert die Datei an Ort und Stelle, ohne die Container neu zu starten.
-/opt/mytco/*/protokoll.log {
-	su mytco mytco
+/opt/badibeach/*/protokoll.log {
+	su badibeach badibeach
 	daily
 	rotate 29
 	maxage 30

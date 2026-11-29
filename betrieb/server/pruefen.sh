@@ -3,11 +3,11 @@
 # Als root ausführen: pruefen.sh [admin-benutzer]. Ändert nichts. Mit Admin-Benutzer prüft es
 # auch, dass er ohne Passwort root wird. Gibt je Massnahme "ok <name>" oder "fehler <name>" aus,
 # am Ende "ok" oder "fehler" (Exit 0 bzw. 1), nie einen Wert.
-# MYTCO_WURZEL (Vorgabe /) lenkt /etc und /opt um, nur für die Tests.
+# BB_WURZEL (Vorgabe /) lenkt /etc und /opt um, nur für die Tests.
 # Die Prüfungen ruft `massnahme` über ihren Namen auf.
 # shellcheck disable=SC2329
 set -uo pipefail
-W="${MYTCO_WURZEL:-/}"
+W="${BB_WURZEL:-/}"
 W="${W%/}"
 ADMIN="${1:-}"
 FEHLER=0
@@ -104,17 +104,17 @@ frist_30() {
 }
 
 protokolle() {
-	local datei="$W/etc/logrotate.d/mytco"
+	local datei="$W/etc/logrotate.d/badibeach"
 	[ -f "$datei" ] || return 1
-	frist_30 "$datei" '/opt/mytco/*/protokoll.log' &&
+	frist_30 "$datei" '/opt/badibeach/*/protokoll.log' &&
 		frist_30 "$datei" '/var/lib/docker/containers/*/*-json.log'
 }
 
 # wtmp und btmp halten die Adressen der Anmeldungen: täglich, alte Datei sofort weg. lastlog,
-# wtmpdb und lastlog2 leert der Timer mytco-anmeldungen täglich.
+# wtmpdb und lastlog2 leert der Timer badibeach-anmeldungen täglich.
 anmeldungen() {
 	local name inhalt
-	systemctl is-active mytco-anmeldungen.timer || return 1
+	systemctl is-active badibeach-anmeldungen.timer || return 1
 	for name in wtmp btmp; do
 		[ -f "$W/etc/logrotate.d/$name" ] || return 1
 		inhalt=$(block "$W/etc/logrotate.d/$name" "/var/log/$name")
@@ -124,9 +124,9 @@ anmeldungen() {
 }
 
 betrieb() {
-	[ "$(stat -c '%U:%G %a' "$W/opt/mytco")" = 'mytco:mytco 750' ] || return 1
-	[ "$(stat -c '%U:%G %a' "$W/opt/mytco/bin")" = 'root:root 755' ] || return 1
-	id -nG mytco | tr ' ' '\n' | grep -qx docker
+	[ "$(stat -c '%U:%G %a' "$W/opt/badibeach")" = 'badibeach:badibeach 750' ] || return 1
+	[ "$(stat -c '%U:%G %a' "$W/opt/badibeach/bin")" = 'root:root 755' ] || return 1
+	id -nG badibeach | tr ' ' '\n' | grep -qx docker
 }
 
 massnahme ssh-passwort ssh_passwort

@@ -2,7 +2,7 @@
 
 Kurznotiz für den Betrieb. Das Konzept der Auslieferung steht in `docs/ci-cd-und-release.md`.
 
-## Aufbau unter `/opt/mytco` (`MYTCO_BASIS`)
+## Aufbau unter `/opt/badibeach` (`BB_BASIS`)
 
 ```
 bin/ausliefern-ssh, bin/lib.sh      Türsteher, von Hand eingerichtet
@@ -18,7 +18,7 @@ gemeinsam/bin/                      sichern, wiederherstellen, probe, lib.sh (f�
 sicherung.env                       von Hand (Rechte 600), Vorlage sicherung.env.example
 ```
 
-`<umgebung>` ist `test` oder `live`. Die Skripte legen alles nur für den Benutzer `mytco`
+`<umgebung>` ist `test` oder `live`. Die Skripte legen alles nur für den Benutzer `badibeach`
 lesbar an; einzig die Caddy-Dateien unter `proxy/caddy/` sind für alle lesbar (der Proxy liest
 sie, Geheimnisse stehen darin keine).
 
@@ -30,7 +30,7 @@ mehrfach ausführbar und endet mit `server/pruefen.sh <admin-benutzer>`, das je 
 `ok <name>` oder `fehler <name>` meldet; `pruefen.sh` lässt sich jederzeit allein laufen und
 ändert nichts.
 
-- **Anmeldung (SI-13):** nur mit Schlüssel, kein root über SSH (`/etc/ssh/sshd_config.d/00-mytco.conf`,
+- **Anmeldung (SI-13):** nur mit Schlüssel, kein root über SSH (`/etc/ssh/sshd_config.d/00-badibeach.conf`,
   vor den Dateien der Distribution gelesen; geprüft wird der wirksame Wert mit `sshd -T`). Der
   Projektleiter meldet sich als `<admin-benutzer>` an (nur `a-z`, `0-9`, `_`, `-`) und wird mit
   `sudo` ohne Passwort root; gibt es den Benutzer nicht, legt das Skript ihn mit den Schlüsseln
@@ -45,26 +45,26 @@ mehrfach ausführbar und endet mit `server/pruefen.sh <admin-benutzer>`, das je 
   443). Ein Port-Scan von aussen belegt es.
 - **Updates:** `unattended-upgrades` spielt die Sicherheits-Updates von Ubuntu täglich ein.
   Docker selbst kommt aus dem Docker-Repository und wird von Hand aktualisiert.
-- **Betriebsbenutzer `mytco`:** in der Gruppe `docker`, Besitzer von `/opt/mytco` (0750);
-  `/opt/mytco/bin` mit Türsteher und `lib.sh` gehört `root:root` (0755). Die Docker-Gruppe ist
-  so viel wie root (Restrisiko im Sicherheitskonzept). `~mytco/.ssh/authorized_keys` enthält nur
+- **Betriebsbenutzer `badibeach`:** in der Gruppe `docker`, Besitzer von `/opt/badibeach` (0750);
+  `/opt/badibeach/bin` mit Türsteher und `lib.sh` gehört `root:root` (0755). Die Docker-Gruppe ist
+  so viel wie root (Restrisiko im Sicherheitskonzept). `~badibeach/.ssh/authorized_keys` enthält nur
   die zwei Schlüssel der CI (siehe unten).
 
 ### Protokolle und ihre Fristen (DS-06)
 
 | Protokoll | Inhalt | Frist |
 |-----------|--------|-------|
-| Systemjournal (auch sshd) | Anmeldungen mit IP-Adresse | 24 Stunden (`journald.conf.d/mytco.conf`: abgelegte Dateien 23 Stunden, neue Datei jede Stunde) |
+| Systemjournal (auch sshd) | Anmeldungen mit IP-Adresse | 24 Stunden (`journald.conf.d/badibeach.conf`: abgelegte Dateien 23 Stunden, neue Datei jede Stunde) |
 | `/var/log/wtmp`, `/var/log/btmp` | Anmeldungen mit IP-Adresse | täglich geleert, keine alte Datei |
-| `/var/log/lastlog`, wtmpdb, lastlog2 | letzte Anmeldung je Benutzer mit IP-Adresse | täglich geleert (Timer `mytco-anmeldungen`) |
+| `/var/log/lastlog`, wtmpdb, lastlog2 | letzte Anmeldung je Benutzer mit IP-Adresse | täglich geleert (Timer `badibeach-anmeldungen`) |
 | rsyslog (`/var/log/auth.log` usw.) | dasselbe wie das Journal | abgeschaltet |
 | Firewall | Adressen abgewiesener Pakete | kein Protokoll |
-| `<umgebung>/protokoll.log` | Ausgaben von Docker, psql und App | 30 Tage (`logrotate.d/mytco`) |
-| Logs der Container | Ausgaben der Container, ohne IP-Adressen | 30 Tage (`logrotate.d/mytco`); Compose hält nur eine Datei bis 10 MB |
+| `<umgebung>/protokoll.log` | Ausgaben von Docker, psql und App | 30 Tage (`logrotate.d/badibeach`) |
+| Logs der Container | Ausgaben der Container, ohne IP-Adressen | 30 Tage (`logrotate.d/badibeach`); Compose hält nur eine Datei bis 10 MB |
 
 ### Mail-Fänger auf Test
 
-Test verschickt keine Mails nach aussen: Mit `MYTCO_SMTP_URL=smtp://mail.invalid:1025` in
+Test verschickt keine Mails nach aussen: Mit `BB_SMTP_URL=smtp://mail.invalid:1025` in
 `test/geheim.env` gehen sie an einen Mailpit-Container (Dienst `mailpit`, nur Test, startet mit
 der Datenbank). Das Postfach steht unter `https://<adresse von test>/_mail/`, hinter demselben
 Passwort wie Test. Er hält höchstens 200 Mails, nur im Container: Er leert sich, wenn
@@ -95,43 +95,43 @@ Test wie früher bei jeder Auslieferung neu auf.
 
 ### Platz für eine Website
 
-Caddy hängt an einem eigenen Netz je Umgebung (`mytco-proxy-test`, `mytco-proxy-live`); die App
+Caddy hängt an einem eigenen Netz je Umgebung (`badibeach-proxy-test`, `badibeach-proxy-live`); die App
 hängt nur an ihrem Proxy-Netz und an ihrem internen Netz, die Datenbank nur am internen. Caddy
 liest jede Datei unter `proxy/caddy/umgebungen/`, und `ausliefern` überschreibt nur die Datei
 seiner Umgebung. Eine Website (K-48) käme darum dazu mit eigenem Compose-Projekt
-(`mytco-website`), eigenem Netz `mytco-proxy-website` in `compose.proxy.yml`, eigener Datei
+(`badibeach-website`), eigenem Netz `badibeach-proxy-website` in `compose.proxy.yml`, eigener Datei
 `umgebungen/website.caddy` und Grenzen für Speicher und CPU. Sie erreicht so weder eine Datenbank
-noch eine App von MyTCO. Gebaut ist davon nichts.
+noch eine App von Badibeach. Gebaut ist davon nichts.
 
 ## Von Hand eingerichtet, nie von der CI
 
 - `bin/ausliefern-ssh` und `bin/lib.sh` aus diesem Ordner, Ordner und Dateien `root:root` mit
-  Rechten 0755 (spielt `server/einrichten.sh` ein): `mytco` kann sie so nicht versehentlich ändern. Ein schädliches Image kann das
-  über den Docker-Zugang von `mytco` trotzdem umgehen (Restrisiko im Sicherheitskonzept).
+  Rechten 0755 (spielt `server/einrichten.sh` ein): `badibeach` kann sie so nicht versehentlich ändern. Ein schädliches Image kann das
+  über den Docker-Zugang von `badibeach` trotzdem umgehen (Restrisiko im Sicherheitskonzept).
   Ändert sich eine der beiden Dateien im Repo, spielt der Betrieb sie als root neu ein; die CI
-  tut das nie. `lib.sh` enthält fest die Container-Ablage (`MYTCO_REPO_STANDARD`), nach einem
+  tut das nie. `lib.sh` enthält fest die Container-Ablage (`BB_REPO_STANDARD`), nach einem
   Umzug des Repos also immer.
 - `geheim.env` je Umgebung, `proxy/proxy.env`, `sicherung.env`, alle mit Rechten 600.
-- `~/.ssh/authorized_keys` des Benutzers `mytco`, ein Schlüssel je Umgebung:
-  `command="/opt/mytco/bin/ausliefern-ssh test",restrict ssh-ed25519 …` (für Live `live`).
+- `~/.ssh/authorized_keys` des Benutzers `badibeach`, ein Schlüssel je Umgebung:
+  `command="/opt/badibeach/bin/ausliefern-ssh test",restrict ssh-ed25519 …` (für Live `live`).
 - **Sicherungsziel einmal anlegen**, bevor Live Daten hat: `sichern` legt nie selbst eines an
   und meldet ohne Ziel `fehler`. `RESTIC_REPOSITORY` in `sicherung.env` ohne Anführungszeichen,
-  als absoluter Pfad oder mit Schema (`s3:…`, `sftp:…`, `rest:…` usw.). Anlegen als `mytco`:
-  `( . /opt/mytco/bin/lib.sh && restic_docker init </dev/null )`
-- systemd-Units `systemd/mytco-sicherung.{service,timer}` nach `/etc/systemd/system/`. Der Timer
+  als absoluter Pfad oder mit Schema (`s3:…`, `sftp:…`, `rest:…` usw.). Anlegen als `badibeach`:
+  `( . /opt/badibeach/bin/lib.sh && restic_docker init </dev/null )`
+- systemd-Units `systemd/badibeach-sicherung.{service,timer}` nach `/etc/systemd/system/`. Der Timer
   startet jede Nacht um 02:30 (Serverzeit; verpasste Läufe holt er nach). Den Timer
   erst einschalten, wenn Live eingeschaltet und einmal ausgeliefert ist (vorher meldet er jede
-  Nacht `fehler`): `systemctl enable --now mytco-sicherung.timer`.
+  Nacht `fehler`): `systemctl enable --now badibeach-sicherung.timer`.
 
 Vorausgesetzt wird `PermitUserEnvironment no` (Standard) und das übliche `AcceptEnv` (nur
 `LANG`/`LC_*`); der Türsteher setzt `LC_ALL=C` selbst.
 
 Der Passwort-Hash für Test kommt aus `caddy hash-password` und steht in `proxy.env` in
-einfachen Anführungszeichen: `MYTCO_TEST_PASSWORT_HASH='$2a$14$…'`. Ohne sie frisst Compose die
+einfachen Anführungszeichen: `BB_TEST_PASSWORT_HASH='$2a$14$…'`. Ohne sie frisst Compose die
 `$`-Zeichen.
 
 Die Test-Sperre (`caddy/umgebungen/test.caddy`) fragt nicht mit dem Passwortfenster des
-Browsers, sondern mit einer Seite mit Formular; danach setzt Caddy das Cookie `mytco_test_zugang`
+Browsers, sondern mit einer Seite mit Formular; danach setzt Caddy das Cookie `badibeach_test_zugang`
 für ein Jahr, und mit ihm fragt er nicht mehr. Der Grund: Die App auf dem iPhone-Startbildschirm
 behält ein Passwort aus dem Browserfenster nicht über einen Neustart und fragt nicht neu, Cookies
 behält sie. Der Wert des Cookies ist der Passwort-Hash; **ein neues Passwort entwertet darum alle
@@ -144,11 +144,11 @@ weiterreicht (`header_up -Authorization`, geprüft in `make betrieb-nachweis`); 
 weiter. Fehlen
 Benutzer oder Hash in `proxy.env`, antwortet Test auf alles mit 503 statt offen zu stehen.
 
-`MYTCO_HTTP_PORT` und `MYTCO_HTTPS_PORT` (Vorgabe 80 und 443) stehen nicht in der Vorlage;
+`BB_HTTP_PORT` und `BB_HTTPS_PORT` (Vorgabe 80 und 443) stehen nicht in der Vorlage;
 sie braucht nur der lokale Nachweis (`nachweis/nachweis.sh`), auf dem Server bleiben sie leer.
 
 **Änderungen an `proxy.env`** wirken mit der nächsten Auslieferung oder sofort mit
-`docker compose -p mytco-proxy -f /opt/mytco/proxy/compose.proxy.yml --env-file /opt/mytco/proxy/proxy.env up -d`.
+`docker compose -p badibeach-proxy -f /opt/badibeach/proxy/compose.proxy.yml --env-file /opt/badibeach/proxy/proxy.env up -d`.
 
 ## Einschalten
 
@@ -164,11 +164,11 @@ trotzdem zu Ende.
 
 | Zweck | Befehl |
 |-------|--------|
-| Auslieferung von Hand (Token für die private Ablage über die Standardeingabe) | `printf %s "$TOKEN" \| /opt/mytco/bin/ausliefern-ssh <umgebung> <digest>` |
-| Auf das vorherige Image zurück | `/opt/mytco/<umgebung>/betrieb/bin/zurueck <umgebung>` |
-| Sichern (mit `ohne-aufraeumen` ohne `forget --prune`) | `/opt/mytco/gemeinsam/bin/sichern <umgebung> [ohne-aufraeumen]` |
-| Wiederherstellen (neuester oder bestimmter Lauf; sichert vorher) | `/opt/mytco/gemeinsam/bin/wiederherstellen <umgebung> [lauf-…] [ohne-sicherung]` |
-| Probe in einer Wegwerf-Datenbank | `/opt/mytco/gemeinsam/bin/probe <umgebung> [lauf-…]` |
+| Auslieferung von Hand (Token für die private Ablage über die Standardeingabe) | `printf %s "$TOKEN" \| /opt/badibeach/bin/ausliefern-ssh <umgebung> <digest>` |
+| Auf das vorherige Image zurück | `/opt/badibeach/<umgebung>/betrieb/bin/zurueck <umgebung>` |
+| Sichern (mit `ohne-aufraeumen` ohne `forget --prune`) | `/opt/badibeach/gemeinsam/bin/sichern <umgebung> [ohne-aufraeumen]` |
+| Wiederherstellen (neuester oder bestimmter Lauf; sichert vorher) | `/opt/badibeach/gemeinsam/bin/wiederherstellen <umgebung> [lauf-…] [ohne-sicherung]` |
+| Probe in einer Wegwerf-Datenbank | `/opt/badibeach/gemeinsam/bin/probe <umgebung> [lauf-…]` |
 
 `sichern` zählt die Datensätze vor und nach dem Dump. Weichen die Zahlen ab, weil jemand
 währenddessen etwas geändert hat, verwirft es den Lauf und versucht es erneut, höchstens
@@ -204,26 +204,26 @@ Sicherung selbst.
 ## Ersten Admin festlegen
 
 Auf Live ist die Datenbank anfangs leer. Der Projektleiter wird einmal per Befehl als Mitglied
-angelegt und bekommt die Rollen MyTCO-Admin und Mitglieder-Admin (Mitgliedernummer, Name, Adresse
+angelegt und bekommt die Rollen App-Admin und Mitglieder-Admin (Mitgliedernummer, Name, Adresse
 und E-Mail sind Pflicht):
 
 ```
-cd /opt/mytco && MYTCO_UMGEBUNG=live \
-  MYTCO_IMAGE="ghcr.io/konstantinniedermann/tco-app@$(head -n 1 live/zustand/aktuell)" \
-  docker compose -p mytco-live \
+cd /opt/badibeach && BB_UMGEBUNG=live \
+  BB_IMAGE="ghcr.io/konstantinniedermann/bb-app@$(head -n 1 live/zustand/aktuell)" \
+  docker compose -p badibeach-live \
   -f live/betrieb/compose.umgebung.yml --env-file live/geheim.env \
   exec app node scripts/admin-festlegen.ts --mitgliedernummer … --vorname … \
   --nachname … --strasse … --plz … --ort … --email …
 ```
 
-Als Benutzer `mytco` ausführen (er liest `live/zustand/aktuell`); `MYTCO_IMAGE` verlangt die
-Compose-Datei bei jedem Aufruf, hier das laufende Image von Live, Ablage wie `MYTCO_REPO_STANDARD`
+Als Benutzer `badibeach` ausführen (er liest `live/zustand/aktuell`); `BB_IMAGE` verlangt die
+Compose-Datei bei jedem Aufruf, hier das laufende Image von Live, Ablage wie `BB_REPO_STANDARD`
 in `bin/lib.sh`. Der Befehl legt nur den ersten Admin selbst an; alle anderen Mitglieder kommen danach über die
 Verwaltung. Gibt es das Mitglied schon (gleiche Nummer oder E-Mail), erhält es nur die fehlenden Rollen.
 Die Angaben landen im Shell-Verlauf: Befehl mit führendem Leerzeichen eingeben (bei
 `HISTCONTROL=ignorespace`) oder den Verlauf danach bereinigen. Die Ausgabe nennt das Ergebnis und bei Fehlern Feldnamen mit Grund, nie Werte. Danach meldet
 sich der erste Admin über «Code per E-Mail» an und verteilt die Rollen auf der Seite *Rollen*. Auf Test
-ist Erika Beispiel (erfunden) automatisch MyTCO- und Mitglieder-Admin.
+ist Erika Beispiel (erfunden) automatisch Badibeach- und Mitglieder-Admin.
 
 ## Auslieferung ohne CI
 
@@ -232,15 +232,15 @@ sind aufgebraucht), baut sie auch kein Image. Dann von Hand:
 
 1. Persönliches Token (classic) bei GitHub anlegen, nur mit `write:packages`, kurze Laufzeit.
 2. Lokal bauen und in die Ablage schieben:
-   `docker build --platform linux/amd64 -t ghcr.io/konstantinniedermann/tco-app:hand-<datum> .`
+   `docker build --platform linux/amd64 -t ghcr.io/konstantinniedermann/bb-app:hand-<datum> .`
    (der Server ist x86_64; ohne `--platform` baut ein Mac mit Apple-Chip ein arm64-Image, das
    auf dem Server nicht startet), anmelden mit
    `printf %s "$TOKEN" | docker login ghcr.io -u <github-name> --password-stdin`, dann
    `docker push …` und den Digest lesen:
-   `docker buildx imagetools inspect ghcr.io/konstantinniedermann/tco-app:hand-<datum> --format '{{.Manifest.Digest}}'`.
+   `docker buildx imagetools inspect ghcr.io/konstantinniedermann/bb-app:hand-<datum> --format '{{.Manifest.Digest}}'`.
 3. Ausliefern mit demselben Token, erst Test, dann Live mit demselben Digest:
-   `printf %s "$TOKEN" | ssh -i <schlüssel der umgebung> mytco@<server> <digest>` oder auf dem
-   Server `printf %s "$TOKEN" | /opt/mytco/bin/ausliefern-ssh <umgebung> <digest>`.
+   `printf %s "$TOKEN" | ssh -i <schlüssel der umgebung> badibeach@<server> <digest>` oder auf dem
+   Server `printf %s "$TOKEN" | /opt/badibeach/bin/ausliefern-ssh <umgebung> <digest>`.
 4. Token danach löschen.
 
 Die Regel «Live nur mit dem Image, das auf Test `ok` meldete» prüft dabei niemand

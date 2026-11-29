@@ -12,12 +12,12 @@ fi
 
 hier="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 compose_datei="$hier/../compose.umgebung.yml"
-projekt=mytco-rauch
-netz=mytco-proxy-rauch
+projekt=badibeach-rauch
+netz=badibeach-proxy-rauch
 temp="$(mktemp -d)"
 
-export MYTCO_UMGEBUNG=rauch
-export MYTCO_IMAGE="$image"
+export BB_UMGEBUNG=rauch
+export BB_IMAGE="$image"
 
 # Direkt docker compose statt lib.sh: dort sind nur test und live als Umgebung erlaubt.
 rauch_compose() {
@@ -37,10 +37,10 @@ cat >"$temp/geheim.env" <<EOF
 POSTGRES_PASSWORD=rauchtest-erfunden
 ORIGIN=http://localhost:3000
 MAIL_NUR_AN=
-MYTCO_CODE_SCHLUESSEL=$schluessel
-MYTCO_SMTP_URL=smtp://mail.invalid:25
-MYTCO_MAIL_ABSENDER=MyTCO <mytco@example.org>
-MYTCO_KONTAKT=Sekretariat (erfunden), sekretariat@example.org
+BB_CODE_SCHLUESSEL=$schluessel
+BB_SMTP_URL=smtp://mail.invalid:25
+BB_MAIL_ABSENDER=Badibeach <badibeach@example.org>
+BB_KONTAKT=Sekretariat (erfunden), sekretariat@example.org
 EOF
 
 if {

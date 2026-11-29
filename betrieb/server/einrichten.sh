@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Richtet einen frischen Ubuntu-LTS-Server für MyTCO ein (SI-13, DS-06) und prüft ihn danach
+# Richtet einen frischen Ubuntu-LTS-Server für Badibeach ein (SI-13, DS-06) und prüft ihn danach
 # mit pruefen.sh. Als root, aus einem Checkout des Repos (nur betrieb/ wird gebraucht):
 #   sudo betrieb/server/einrichten.sh <admin-benutzer>
 # <admin-benutzer> meldet sich danach per SSH-Schlüssel an und wird mit sudo ohne Passwort root.
@@ -21,7 +21,7 @@ schritt() { echo "schritt: $1"; }
 
 [ "$(id -u)" = 0 ] || abbruch "als root ausführen"
 [ -n "$ADMIN" ] || abbruch "Aufruf: einrichten.sh <admin-benutzer>"
-[ "$ADMIN" != root ] && [ "$ADMIN" != mytco ] || abbruch "admin-benutzer weder root noch mytco"
+[ "$ADMIN" != root ] && [ "$ADMIN" != badibeach ] || abbruch "admin-benutzer weder root noch badibeach"
 # sudo übergeht Dateien in sudoers.d mit Punkt im Namen; darum nur Kleinbuchstaben, Ziffern, _ -.
 printf '%s' "$ADMIN" | grep -qE '^[a-z][a-z0-9_-]{0,30}$' || abbruch "admin-benutzer: nur a-z, 0-9, _ und -"
 # shellcheck source=/dev/null
@@ -69,7 +69,7 @@ if grep -qE '^[^#]*command=' "$ADMIN_HOME/.ssh/authorized_keys"; then
 	abbruch "$ADMIN: Schlüssel mit command=… (Anmeldung gesperrt)"
 fi
 # Anmeldung nur mit Schlüssel, darum sudo ohne Passwort. Erst geprüft, dann an den Platz.
-SUDOERS="/etc/sudoers.d/90-mytco-$ADMIN"
+SUDOERS="/etc/sudoers.d/90-badibeach-$ADMIN"
 printf '%s ALL=(ALL) NOPASSWD:ALL\n' "$ADMIN" >"$SUDOERS.neu"
 chmod 0440 "$SUDOERS.neu"
 if ! visudo -cf "$SUDOERS.neu" >/dev/null; then
@@ -78,14 +78,14 @@ if ! visudo -cf "$SUDOERS.neu" >/dev/null; then
 fi
 mv "$SUDOERS.neu" "$SUDOERS"
 sudo -u "$ADMIN" sudo -n true || abbruch "$ADMIN wird ohne Passwort nicht root"
-if ! id mytco >/dev/null 2>&1; then
-	useradd --create-home --shell /bin/bash mytco
+if ! id badibeach >/dev/null 2>&1; then
+	useradd --create-home --shell /bin/bash badibeach
 fi
-usermod -aG docker mytco
-install -d -o mytco -g mytco -m 0700 /home/mytco/.ssh
+usermod -aG docker badibeach
+install -d -o badibeach -g badibeach -m 0700 /home/badibeach/.ssh
 
 schritt "ssh"
-install -o root -g root -m 0644 "$DATEIEN/sshd-mytco.conf" /etc/ssh/sshd_config.d/00-mytco.conf
+install -o root -g root -m 0644 "$DATEIEN/sshd-badibeach.conf" /etc/ssh/sshd_config.d/00-badibeach.conf
 # sshd -t braucht /run/sshd, das sonst erst der Dienst anlegt.
 install -d -m 0755 /run/sshd
 sshd -t
@@ -107,7 +107,7 @@ systemctl enable --now unattended-upgrades
 
 schritt "protokolle"
 install -d -m 0755 /etc/systemd/journald.conf.d
-install -o root -g root -m 0644 "$DATEIEN/journald-mytco.conf" /etc/systemd/journald.conf.d/mytco.conf
+install -o root -g root -m 0644 "$DATEIEN/journald-badibeach.conf" /etc/systemd/journald.conf.d/badibeach.conf
 systemctl restart systemd-journald
 # Die laufende Datei abschliessen, sonst bleibt sie vom Löschen ausgenommen.
 journalctl --rotate >/dev/null
@@ -118,20 +118,20 @@ if systemctl list-unit-files rsyslog.service >/dev/null 2>&1; then
 	systemctl mask rsyslog.service >/dev/null 2>&1 || true
 fi
 rm -f /var/log/auth.log* /var/log/syslog* /var/log/kern.log* /var/log/ufw.log*
-install -o root -g root -m 0644 "$DATEIEN/logrotate-mytco" /etc/logrotate.d/mytco
+install -o root -g root -m 0644 "$DATEIEN/logrotate-badibeach" /etc/logrotate.d/badibeach
 sed -e 's/NAME/wtmp/' -e 's/MODUS/0664/' "$DATEIEN/logrotate-anmeldung" >/etc/logrotate.d/wtmp
 sed -e 's/NAME/btmp/' -e 's/MODUS/0660/' "$DATEIEN/logrotate-anmeldung" >/etc/logrotate.d/btmp
 chmod 0644 /etc/logrotate.d/wtmp /etc/logrotate.d/btmp
-install -o root -g root -m 0644 "$DATEIEN/mytco-anmeldungen.service" "$DATEIEN/mytco-anmeldungen.timer" /etc/systemd/system/
+install -o root -g root -m 0644 "$DATEIEN/badibeach-anmeldungen.service" "$DATEIEN/badibeach-anmeldungen.timer" /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now mytco-anmeldungen.timer
-systemctl start mytco-anmeldungen.service
+systemctl enable --now badibeach-anmeldungen.timer
+systemctl start badibeach-anmeldungen.service
 logrotate --debug /etc/logrotate.conf >/dev/null 2>&1 || abbruch "logrotate-Konfiguration ungültig"
 
 schritt "betrieb"
-install -d -o mytco -g mytco -m 0750 /opt/mytco
-install -d -o root -g root -m 0755 /opt/mytco/bin
-install -o root -g root -m 0755 "$BETRIEB/bin/ausliefern-ssh" "$BETRIEB/bin/lib.sh" /opt/mytco/bin/
+install -d -o badibeach -g badibeach -m 0750 /opt/badibeach
+install -d -o root -g root -m 0755 /opt/badibeach/bin
+install -o root -g root -m 0755 "$BETRIEB/bin/ausliefern-ssh" "$BETRIEB/bin/lib.sh" /opt/badibeach/bin/
 
 schritt "pruefen"
 "$HIER/pruefen.sh" "$ADMIN"
