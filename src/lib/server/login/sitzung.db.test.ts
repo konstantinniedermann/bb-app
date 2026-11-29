@@ -184,7 +184,7 @@ describe('Sitzungen', () => {
 		expect(await pruefeSitzung(db, kennung, nach(SITZUNG_GUELTIG_MS + 1))).toBeNull();
 	});
 
-	test('gleitend: nach 25 h wird zuletzt_genutzt neu gesetzt und verlaengert gemeldet', async () => {
+	test('BB-FR-02, gleitend: nach 25 h wird zuletzt_genutzt neu gesetzt und verlaengert gemeldet', async () => {
 		const { kontoId } = await legeMitgliedAn(db);
 		const kennung = await erstelleSitzung(db, kontoId, jetzt);
 		const spaeter = nach(25 * STUNDE);
@@ -193,7 +193,7 @@ describe('Sitzungen', () => {
 		expect((await zeile(kennung)).zuletztGenutzt).toEqual(spaeter);
 	});
 
-	test('gleitend: nach 1 h keine Verlängerung und Zeile unverändert', async () => {
+	test('BB-FR-02, gleitend: nach 1 h keine Verlängerung und Zeile unverändert', async () => {
 		const { kontoId } = await legeMitgliedAn(db);
 		const kennung = await erstelleSitzung(db, kontoId, jetzt);
 		const r = await pruefeSitzung(db, kennung, nach(STUNDE));
