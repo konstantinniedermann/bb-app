@@ -31,7 +31,7 @@ async function roh(sql: string) {
 describe('/api/status', () => {
 	test('Testlauf nutzt eine eigene Datenbank', async () => {
 		const { rows } = await roh('select current_database() as name');
-		expect(rows[0].name).toMatch(/^mytco_test_[0-9a-f]{8}$/);
+		expect(rows[0].name).toMatch(/^badibeach_test_[0-9a-f]{8}$/);
 	});
 
 	test('GET /api/status mit erreichbarer Datenbank → 200', async () => {

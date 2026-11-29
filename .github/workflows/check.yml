@@ -117,18 +117,18 @@ jobs:
       postgres:
         image: postgres:18-alpine
         env:
-          POSTGRES_USER: mytco
-          POSTGRES_PASSWORD: mytco_lokal
-          POSTGRES_DB: mytco
+          POSTGRES_USER: badibeach
+          POSTGRES_PASSWORD: badibeach_lokal
+          POSTGRES_DB: badibeach
         ports:
-          - 55432:5432
+          - 56432:5432
         options: >-
-          --health-cmd "pg_isready -U mytco -d mytco"
+          --health-cmd "pg_isready -U badibeach -d badibeach"
           --health-interval 2s
           --health-timeout 3s
           --health-retries 20
     env:
-      DATABASE_URL: postgres://mytco:mytco_lokal@localhost:55432/mytco
+      DATABASE_URL: postgres://badibeach:badibeach_lokal@localhost:56432/badibeach
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -189,11 +189,11 @@ jobs:
       postgres:
         image: postgres:18-alpine
         env:
-          POSTGRES_USER: mytco
-          POSTGRES_PASSWORD: mytco_lokal
-          POSTGRES_DB: mytco
+          POSTGRES_USER: badibeach
+          POSTGRES_PASSWORD: badibeach_lokal
+          POSTGRES_DB: badibeach
         options: >-
-          --health-cmd "pg_isready -U mytco -d mytco"
+          --health-cmd "pg_isready -U badibeach -d badibeach"
           --health-interval 2s
           --health-timeout 3s
           --health-retries 20
@@ -206,16 +206,16 @@ jobs:
           --health-timeout 3s
           --health-retries 20
     # Wie .env.example, aber mit den Service-Namen und Container-Ports; MYTCO_ADRESSE ist die
-    # baseURL von Playwright (Port 4173 ohne E2E_PORT). Der Mail-Host `mail` gilt nur ohne
+    # baseURL von Playwright (Port 4174 ohne E2E_PORT). Der Mail-Host `mail` gilt nur ohne
     # NODE_ENV=production als erlaubt (einstellungen.ts); die E2E-Tests setzen es nicht.
     env:
-      DATABASE_URL: postgres://mytco:mytco_lokal@postgres:5432/mytco
+      DATABASE_URL: postgres://badibeach:badibeach_lokal@postgres:5432/badibeach
       MYTCO_CODE_SCHLUESSEL: nur-lokal-nicht-fuer-produktion-0123456789abcdef
       MYTCO_SMTP_URL: smtp://mail:1025
       MAILPIT_URL: http://mail:8025
       MYTCO_MAIL_ABSENDER: 'MyTCO <mytco@example.org>'
       MYTCO_KONTAKT: 'das Sekretariat (erfunden), sekretariat@example.org'
-      MYTCO_ADRESSE: http://localhost:4173
+      MYTCO_ADRESSE: http://localhost:4174
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -17,7 +17,7 @@ const e2ePort = process.env.E2E_PORT ?? '';
 const port =
 	/^\d{1,5}$/.test(e2ePort) && Number(e2ePort) > 0 && Number(e2ePort) < 65536
 		? Number(e2ePort)
-		: 4173;
+		: 4174;
 const baseURL = `http://localhost:${port}`;
 
 // Spur (Playwright-Trace) nur auf Wunsch, für jeden Test: `MYTCO_E2E_SPUR=an`, in der CI über den

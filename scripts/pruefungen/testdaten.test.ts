@@ -36,7 +36,7 @@ describe('pruefeTestdaten', () => {
 	});
 	it('zählt Verbindungs-URLs nicht als Mailadresse', () => {
 		expect(
-			pruefeTestdaten(new Map([['tests/a.test.ts', 'postgres://user:pass@localhost:55432/db']]))
+			pruefeTestdaten(new Map([['tests/a.test.ts', 'postgres://user:pass@localhost:56432/db']]))
 		).toEqual([]);
 	});
 	it('meldet Telefonnummern ausser mit der Vorwahl 00 (+41 00 …, 000 …)', () => {

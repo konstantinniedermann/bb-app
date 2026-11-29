@@ -4,7 +4,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import type { TestProject } from 'vitest/node';
 
-const STANDARD_URL = 'postgres://mytco:mytco_lokal@localhost:55432/mytco';
+const STANDARD_URL = 'postgres://badibeach:badibeach_lokal@localhost:56432/badibeach';
 
 declare module 'vitest' {
 	export interface ProvidedContext {
@@ -14,7 +14,7 @@ declare module 'vitest' {
 
 export default async function setup(project: TestProject) {
 	const basisUrl = process.env.DATABASE_URL ?? STANDARD_URL;
-	const name = `mytco_test_${randomBytes(4).toString('hex')}`;
+	const name = `badibeach_test_${randomBytes(4).toString('hex')}`;
 
 	const admin = new pg.Client({ connectionString: basisUrl });
 	await admin.connect();

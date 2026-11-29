@@ -5,6 +5,7 @@ export default defineConfig({
 	schema: './src/lib/server/db/schema.ts',
 	out: './drizzle',
 	dbCredentials: {
-		url: process.env.DATABASE_URL ?? 'postgres://mytco:mytco_lokal@localhost:55432/mytco'
+		url:
+			process.env.DATABASE_URL ?? 'postgres://badibeach:badibeach_lokal@localhost:56432/badibeach'
 	}
 });

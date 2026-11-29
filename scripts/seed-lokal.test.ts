@@ -3,8 +3,8 @@ import { istLokaleDatenbank } from './seed-lokal.ts';
 
 describe('Seed nur für die lokale Datenbank', () => {
 	it.each([
-		'postgres://mytco:mytco_lokal@localhost:55432/mytco',
-		'postgres://mytco:mytco_lokal@127.0.0.1:55432/mytco'
+		'postgres://badibeach:badibeach_lokal@localhost:56432/badibeach',
+		'postgres://badibeach:badibeach_lokal@127.0.0.1:56432/badibeach'
 	])('erlaubt %s', (url) => {
 		expect(istLokaleDatenbank(url)).toBe(true);
 	});

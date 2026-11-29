@@ -17,7 +17,7 @@ describe('E2E auf eigener Datenbank', () => {
 	const jetzt = new Date('2026-11-08T17:05:00Z');
 
 	it('benennt die Datenbank mit Zeit (UTC) und Zufall', () => {
-		expect(e2eDatenbankName(jetzt, 'ab12cd34')).toBe('mytco_e2e_202611081705_ab12cd34');
+		expect(e2eDatenbankName(jetzt, 'ab12cd34')).toBe('badibeach_e2e_202611081705_ab12cd34');
 	});
 
 	it('hält einen eben angelegten Namen nicht für veraltet', () => {
@@ -31,21 +31,26 @@ describe('E2E auf eigener Datenbank', () => {
 		expect(istVeralteteE2eDatenbank(name, new Date(jetzt.getTime() + 60_000))).toBe(true);
 	});
 
-	it.each(['mytco', 'mytco_test_ab12cd34', 'mytco_e2e_kaputt', 'mytco_e2e_202611081705_XY'])(
-		'lässt %s stehen',
-		(name) => {
-			expect(istVeralteteE2eDatenbank(name, new Date('2099-01-01T00:00:00Z'))).toBe(false);
-		}
-	);
+	it.each([
+		'mytco',
+		'badibeach_test_ab12cd34',
+		'badibeach_e2e_kaputt',
+		'badibeach_e2e_202611081705_XY'
+	])('lässt %s stehen', (name) => {
+		expect(istVeralteteE2eDatenbank(name, new Date('2099-01-01T00:00:00Z'))).toBe(false);
+	});
 
 	it('ersetzt nur den Datenbanknamen in der URL', () => {
 		expect(
-			urlMitDatenbank('postgres://mytco:mytco_lokal@localhost:55432/mytco', 'mytco_e2e_x')
-		).toBe('postgres://mytco:mytco_lokal@localhost:55432/mytco_e2e_x');
+			urlMitDatenbank(
+				'postgres://badibeach:badibeach_lokal@localhost:56432/badibeach',
+				'badibeach_e2e_x'
+			)
+		).toBe('postgres://badibeach:badibeach_lokal@localhost:56432/badibeach_e2e_x');
 	});
 
 	it('erkennt nur Datenbanken dieses Skripts (Riegel in playwright.config.ts)', () => {
-		const basis = 'postgres://mytco:mytco_lokal@localhost:55432/mytco';
+		const basis = 'postgres://badibeach:badibeach_lokal@localhost:56432/badibeach';
 		expect(istE2eDatenbank(urlMitDatenbank(basis, e2eDatenbankName(jetzt, 'ab12cd34')))).toBe(true);
 		expect(istE2eDatenbank(basis)).toBe(false);
 		expect(istE2eDatenbank('kein url')).toBe(false);
@@ -75,8 +80,8 @@ describe('E2E baut in einen eigenen Ordner', () => {
 
 	it('legt den Ordner je Lauf unter einer gemeinsamen, gitignorierten Wurzel an', () => {
 		expect(BUILD_WURZEL).toBe('.e2e-build');
-		expect(buildOrdner('mytco_e2e_202611081705_ab12cd34')).toBe(
-			join('.e2e-build', 'mytco_e2e_202611081705_ab12cd34')
+		expect(buildOrdner('badibeach_e2e_202611081705_ab12cd34')).toBe(
+			join('.e2e-build', 'badibeach_e2e_202611081705_ab12cd34')
 		);
 	});
 

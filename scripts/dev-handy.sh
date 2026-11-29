@@ -10,8 +10,8 @@
 # nach dem Muster `mytco-<rolle>admin.local`.
 set -euo pipefail
 
-PORT=5173
-MAILPIT=http://localhost:58025
+PORT=5174
+MAILPIT=http://localhost:59025
 
 # Name | Bezeichnung in dns-sd | Persona (Rolle) | Mailadresse der Persona
 PERSONAS=(

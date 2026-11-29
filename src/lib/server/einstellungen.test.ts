@@ -149,7 +149,7 @@ describe('leseEinstellungen', () => {
 		});
 
 		test.each([
-			'smtp://localhost:51025',
+			'smtp://localhost:52025',
 			'smtp://127.0.0.1:25',
 			'smtp://[::1]:25',
 			'smtp://mail.invalid:25'

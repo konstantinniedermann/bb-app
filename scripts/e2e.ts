@@ -14,15 +14,15 @@ import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import pg from 'pg';
 
-const STANDARD_URL = 'postgres://mytco:mytco_lokal@localhost:55432/mytco';
-export const PRAEFIX = 'mytco_e2e_';
+const STANDARD_URL = 'postgres://badibeach:badibeach_lokal@localhost:56432/badibeach';
+export const PRAEFIX = 'badibeach_e2e_';
 const EIN_TAG_MS = 24 * 60 * 60 * 1000;
 
 function zweistellig(n: number): string {
 	return String(n).padStart(2, '0');
 }
 
-/** `mytco_e2e_JJJJMMTTHHMM_<zufall>` in UTC; die Zeit im Namen erlaubt das Aufräumen alter Reste. */
+/** `badibeach_e2e_JJJJMMTTHHMM_<zufall>` in UTC; die Zeit im Namen erlaubt das Aufräumen alter Reste. */
 export function e2eDatenbankName(jetzt: Date, zufall: string): string {
 	const zeit =
 		`${jetzt.getUTCFullYear()}${zweistellig(jetzt.getUTCMonth() + 1)}` +
@@ -33,7 +33,7 @@ export function e2eDatenbankName(jetzt: Date, zufall: string): string {
 
 /** Eine E2E-Datenbank, die länger als ein Tag besteht, gehört zu keinem laufenden Lauf mehr. */
 export function istVeralteteE2eDatenbank(name: string, jetzt: Date): boolean {
-	const treffer = /^mytco_e2e_(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})_[0-9a-f]+$/.exec(name);
+	const treffer = /^badibeach_e2e_(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})_[0-9a-f]+$/.exec(name);
 	if (!treffer) return false;
 	const [, jahr, monat, tag, stunde, minute] = treffer.map(Number);
 	const angelegt = Date.UTC(jahr, monat - 1, tag, stunde, minute);

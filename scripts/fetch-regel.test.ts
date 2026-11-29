@@ -83,7 +83,7 @@ describe('kein Aufruf fetch unter src/', () => {
 		['src/lib/anlass/neu.ts', "window.fetchen('/x');\nwindow.fetch;"],
 		// Ausserhalb von src/ gilt die Regel nicht (Skripte, E2E-Hilfen).
 		['scripts/neu.ts', "await fetch('https://example.org');"],
-		['tests/e2e/hilfen/neu.ts', "await fetch('http://127.0.0.1:58025/api/v1/messages');"]
+		['tests/e2e/hilfen/neu.ts', "await fetch('http://127.0.0.1:59025/api/v1/messages');"]
 	])('lässt in %s zu: %s', async (datei, code) => {
 		expect(await meldungen(datei, code)).toEqual([]);
 	});

@@ -30,7 +30,7 @@ export default defineConfig({
 			cookies: [
 				{
 					// Zugang zu Test wie nach dem Passwort-Formular (betrieb/caddy/umgebungen/test.caddy).
-					name: 'mytco_test_zugang',
+					name: 'badibeach_test_zugang',
 					value: zugang,
 					domain: new URL(url).hostname,
 					path: '/',

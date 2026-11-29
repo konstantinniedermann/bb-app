@@ -3,7 +3,7 @@ import { codeMails, holeTestMailCode, type Abruf } from './test-pruefung-mail.ts
 
 // Attrappe für page.request: Playwright schreibt bei Netzfehlern die Request-Header samt
 // Zugangscookie in die Fehlermeldung.
-const GEHEIM = 'mytco_test_zugang=GEHEIMER-HASH';
+const GEHEIM = 'badibeach_test_zugang=GEHEIMER-HASH';
 const kaputt: Abruf = {
 	get: () => Promise.reject(new Error(`connect ECONNRESET\n  cookie: ${GEHEIM}`))
 };
