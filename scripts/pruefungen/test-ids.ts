@@ -15,17 +15,30 @@ export type Dokus = {
 	testkonzept: string;
 };
 
+/**
+ * Der Status steht in der Spalte «Status» der Kopfzeile; ohne Kopfzeile in der letzten Spalte.
+ * Die Anforderungen haben nach dem Status noch «Hängt an» und «Etappe».
+ */
 function umgesetzteIds(markdown: string, idMuster: RegExp): string[] {
 	const ids: string[] = [];
+	let statusSpalte = -1;
 	for (const zeile of markdown.split('\n')) {
-		if (!zeile.trimStart().startsWith('|')) continue;
+		if (!zeile.trimStart().startsWith('|')) {
+			statusSpalte = -1;
+			continue;
+		}
 		const zellen = zeile
 			.trim()
 			.replace(/^\||\|$/g, '')
 			.split('|')
 			.map((zelle) => zelle.trim());
 		const id = zellen[0];
-		const status = (zellen.at(-1) ?? '').replace(/\\?\*/g, '').trim().toLowerCase();
+		if (id === 'ID') {
+			statusSpalte = zellen.indexOf('Status');
+			continue;
+		}
+		const zelle = statusSpalte >= 0 ? zellen[statusSpalte] : zellen.at(-1);
+		const status = (zelle ?? '').replace(/\\?\*/g, '').trim().toLowerCase();
 		if (zellen.length > 1 && idMuster.test(id) && status.startsWith('umgesetzt')) ids.push(id);
 	}
 	return ids;
