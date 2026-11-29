@@ -42,5 +42,8 @@ vermerkt.** Entschieden zusammen mit [ADR-003](adr-003-verhaeltnis-zur-tco-app.m
 ## Reevaluations-Trigger
 
 - Der Verein verlangt doch eine Store-App von Anfang an (heute: nicht nötig, K-08).
+- Das Schloss von Türe und Materialcontainer öffnet nur über NFC oder Bluetooth (K-21): Eine
+  Web-App kann das auf dem iPhone nicht, der Zutritt mit dem Handy (A-ZUTRITT-01) bräuchte die
+  Store-App über Capacitor.
 - Ein Bereich lässt sich mit der Technik von MyTCO nicht sinnvoll bauen (Begründung nach der
   Dauerregel «Übernahme aus MyTCO» in der `CLAUDE.md`).
