@@ -63,7 +63,7 @@ prüfen.
 | Löschfristen mit täglichem Zeitgeber, Löschen mit Bedenkzeit, Auskunft | `src/lib/server/zeitgeber.ts`, `admin/loeschung.ts`, `admin/auskunft.ts` (B) | später, anpassen | Test beim Vorstand (echte Daten auf dem Server) |
 | Datenschutzerklärung in der App | `src/routes/datenschutz/`, `src/lib/datenschutz/` (B) | später, anpassen | Test beim Vorstand (K-19) |
 | Hilfe beim Start | `src/routes/hilfe/`, `src/routes/willkommen/` (B) | später, anpassen | Test beim Vorstand |
-| Auslieferung, Sicherung, Test-Umgebung | `betrieb/`, `Dockerfile` (B) | später, anpassen | Test beim Vorstand (K-09.1) |
+| Auslieferung, Sicherung, Test-Umgebung | `betrieb/`, `Dockerfile` (B) | später, anpassen | Test beim Vorstand |
 | Anlässe mit An- und Abmeldung | `src/lib/server/anlass/` (B) | später, prüfen | Turniere und Open Court (K-16) |
 
 ## Weggelassen

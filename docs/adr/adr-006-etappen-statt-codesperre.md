@@ -11,7 +11,8 @@ Priorität 1 beantwortet sind und [ADR-003](adr-003-verhaeltnis-zur-tco-app.md) 
 ist. Nach Runde 1 sind die meisten Fragen beantwortet, am 29.11.2026 auch K-07 (Projektleiter)
 und K-11 (Vorstand: Code teilen, eigener Server). ADR-003 ist damit entschieden. Offen sind noch
 K-02, K-03.3, K-04, K-09.1, K-14.3 und K-20; K-02, K-03.3, K-04 und K-14.3 betreffen nur die
-Feldreservation, K-09.1 den Server, K-20 die Abschrift im Repo.
+Feldreservation, K-09.1 den Kostenrahmen nach dem ersten Jahr (das erste Jahr ist bis CHF 2000
+freigegeben), K-20 die Abschrift im Repo.
 
 Der Projektleiter legt die Reihenfolge selbst fest (K-01.1) und will mit dem *Fundament*
 beginnen: Login, Rollen, Mitglieder aus ClubDesk, Mitteilungen des Vorstands. Keine der offenen

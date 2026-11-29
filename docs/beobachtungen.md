@@ -36,7 +36,7 @@ Hinweis nirgends.
 
 **Ursprung:** Wrap-up der Session zu Roadmap und Fundament.
 
-**Einschätzung:** Relevant erst, wenn das Gerüst (F1) kopiert hat. Dann eine Zeile in der
+**Einschätzung:** Relevant erst, wenn das Gerüst (#7) kopiert hat. Dann eine Zeile in der
 `CLAUDE.md` oder im Branching-Skill der tco-app, die beim Ändern dieser Pfade auf die
 Übernahme-Seite verweist.
 

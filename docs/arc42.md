@@ -18,7 +18,8 @@ Clubturniere und Open Court, Feldreservation ([README](../README.md),
 | **Datenschutz** | Nur nötige Daten; Mitglieder werden in ClubDesk gepflegt, die App hält eine Kopie | N-DATENSCHUTZ-01, A-MITGLIED-04 |
 | **Übergabefähig** | Ehrenamtlich gebaut und betrieben; eine Nachfolge kann übernehmen, auch ohne MyTCO | N-BETRIEB-01, [ADR-007](adr/adr-007-lizenz-mit.md) |
 
-**Randbedingungen:** laufende Kosten im Rahmen, den der Verein festlegt (N-KOSTEN-01, K-09.1);
+**Randbedingungen:** Kosten im Rahmen, den der Verein festlegt; im ersten Jahr bis CHF 2000 für
+Entwicklung, Hosting und alles Weitere (N-KOSTEN-01, K-09.1);
 Technik wie MyTCO ([ADR-004](adr/adr-004-technik-wie-tco-app.md)); Code geteilt mit MyTCO, eigener
 Server ([ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)); öffentliches Repo ohne
 Mitgliederdaten ([ADR-001](adr/adr-001-repo-oeffentlich.md)).
