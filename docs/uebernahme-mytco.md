@@ -91,7 +91,13 @@ Beim Nachziehen einer Korrektur aus MyTCO sind diese Stellen von Hand zu prüfen
 - **Namen und Ports:** Paket `badibeach`, Umgebungsvariablen `BB_…` statt `MYTCO_…`, Image
   `badibeach:lokal` bzw. `badibeach:ci`, Compose-Projekt `badibeach`; Datenbank auf Port 56432,
   Mailpit 52025 (SMTP) und 59025 (Web), Entwicklungsserver 5174, Playwright 4174. So laufen
-  beide Apps lokal gleichzeitig. Der Rollenwert `mytco` bleibt bis #9.
+  beide Apps lokal gleichzeitig. Der Rollenwert `mytco` bleibt bis #9. Umbenannte Schlüssel:
+  Sitzungs-Cookie `badibeach_sitzung`, Browser-Schlüssel `badibeach-mailanfrage` und
+  `badibeach-email-wechsel`, Präfix der E2E-Datenbanken `badibeach_e2e_`, Git-Merker von
+  `gruener-stand` `badibeach-gruene-staende` und `badibeach-check-beginn`.
+- **`.mcp.json`:** der Svelte-MCP-Server `https://mcp.svelte.dev/mcp` vom Svelte-Projekt,
+  übernommen aus der tco-app (Herkunft fremden ausführbaren Kontexts, wie die `CLAUDE.md` sie
+  verlangt).
 - **Umbenannte und verschobene Dateien** (alt in der tco-app → neu bei Badibeach):
   - `src/lib/turnier/klassierung.ts` (mit Test) → `src/lib/profil/klassierung.ts`, und
     `setzeKlassierung` aus `src/lib/server/cm/angaben.ts` → `src/lib/server/profil/klassierung.ts`:

@@ -24,6 +24,32 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Der Pre-Push-Hook sperrt nur `main`, nicht `dev`
+
+**Thema:** Hooks
+
+**Fundort:** Pre-Push-Hook, `CLAUDE.md` (Abschnitt «Branches»)
+
+**Beobachtung:** Die `CLAUDE.md` verbietet Push auf `main` und `dev`; der Hook der tco-app kennt
+nur `main` (dort ist `dev` per Branch-Schutz gesperrt). Auf GitHub ist `dev` auch hier geschützt.
+
+**Ursprung:** Issue #7, Abschluss-Review.
+
+**Einschätzung:** Optional `dev` im Hook ergänzen; der Branch-Schutz fängt es ab.
+
+### 2026-11-29 — Datenauskunft gab einmal 500, nicht nachgestellt
+
+**Thema:** Auskunft
+
+**Fundort:** Datenauskunft eines Seed-Mitglieds, lokale Datenbank
+
+**Beobachtung:** Beim Design-Schritt meldete die Datenauskunft für ein Seed-Mitglied einmal
+einen 500. Die Nachprüfung über alle 260 Seed-IDs (direkt und per HTTP) blieb ohne Fehler.
+
+**Ursprung:** Issue #7, Abschluss-Review.
+
+**Einschätzung:** Beobachten; bei Wiederauftreten den Stack aus `make dev` sichern.
+
 ### 2026-11-29 — Die Annahmen-Prüfung liest die Doku von Badibeach nicht
 
 **Thema:** Prüfskripte
