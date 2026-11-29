@@ -6,6 +6,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import { setzeRollen, type Rolle } from '../../../src/lib/server/admin/rollen.ts';
+import { schreibeVerlauf } from '../../../src/lib/server/admin/verlauf.ts';
 import { konto, mitglied, pushAbo, sitzung } from '../../../src/lib/server/db/schema.ts';
 import {
 	SITZUNG_COOKIE,
@@ -67,6 +68,34 @@ export async function setzeRufname(mitgliedId: number, rufname: string | null): 
 /** Setzt die Telefonnummer eines erfundenen Mitglieds (FR-19: Doppelpartner sehen sie). */
 export async function setzeTelefon(mitgliedId: number, telefon: string): Promise<void> {
 	await hole().db.update(mitglied).set({ telefon }).where(eq(mitglied.id, mitgliedId));
+}
+
+/**
+ * Wie die frühere Selbständerung der Adresse im Profil (tco-app, Annahme K-19.2): Adresse,
+ * Markierung «für Fairgate offen» und Verlauf. Seit #11 ändert das Mitglied die Adresse nicht mehr
+ * selbst; die Liste «Für Fairgate» ruht bis #12.
+ */
+export async function aendertAdresseSelbst(
+	mitgliedId: number,
+	adresse: { strasse: string; plz: string; ort: string }
+): Promise<void> {
+	const jetzt = new Date();
+	await hole().db.transaction(async (tx) => {
+		await tx
+			.update(mitglied)
+			.set({ ...adresse, fairgateOffenSeit: jetzt })
+			.where(eq(mitglied.id, mitgliedId));
+		await schreibeVerlauf(
+			tx,
+			mitgliedId,
+			{ art: 'mitglied', mitgliedId },
+			(['strasse', 'plz', 'ort'] as const).map((detail) => ({
+				aktion: 'feld-geaendert' as const,
+				detail
+			})),
+			jetzt
+		);
+	});
 }
 
 export async function setzeJahrgang(mitgliedId: number, jahrgang: number | null): Promise<void> {

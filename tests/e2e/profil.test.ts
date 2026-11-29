@@ -83,9 +83,15 @@ test('SI-09, A-KONTO-01: Mitglied wechselt die E-Mail mit zwei Codes', async ({ 
 	// Je ein Code an die bisherige und an die neue Adresse; erst beide zusammen ändern die E-Mail.
 	const alt = await holeMailCode(konto.email);
 	const neuCode = await holeMailCode(neu);
+	// Tastatur am Handy: «Weiter» springt ins nächste Feld, «Fertig» im letzten sendet ab.
 	await codeAlt.fill(alt);
-	await page.getByLabel('Code an die neue Adresse').fill(neuCode);
-	await page.getByRole('button', { name: 'E-Mail ändern' }).click();
+	await expect(codeAlt).toHaveAttribute('enterkeyhint', 'next');
+	await codeAlt.press('Enter');
+	const codeNeu = page.getByLabel('Code an die neue Adresse');
+	await expect(codeNeu).toBeFocused();
+	await expect(codeNeu).toHaveAttribute('enterkeyhint', 'done');
+	await codeNeu.fill(neuCode);
+	await codeNeu.press('Enter');
 	await expect(page).toHaveURL(/\/profil\?email=geaendert$/);
 	const hinweis = page.getByRole('status').filter({ hasText: 'E-Mail geändert.' });
 	await expect(hinweis).toContainText(`Ab sofort meldest du dich mit ${neu} an.`);

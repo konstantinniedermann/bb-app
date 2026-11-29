@@ -12,7 +12,8 @@ import {
 	schalteThemaVereinAb,
 	schliesseLoginHilfen,
 	setzeRufname,
-	meldeMitSitzungAn
+	meldeMitSitzungAn,
+	aendertAdresseSelbst
 } from './hilfen/login.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
 import { holeMailCode, mailTexte, warteAufMail } from './hilfen/mail.ts';
@@ -344,9 +345,7 @@ test('A-MITGLIED-02: zwei Admins am selben Mitglied – die zweite Änderung üb
 });
 
 test('A-KONTO-02: Admin sieht die Selbständerung unter Für Fairgate und hakt ab', async ({
-	page,
-	browser,
-	baseURL
+	page
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur Desktop'); // skip: Die Verwaltung ist für den Computer gebaut; das Profil am Handy prüft profil.test.ts
 	const fehler = sammleKonsolenfehler(page);
@@ -354,23 +353,12 @@ test('A-KONTO-02: Admin sieht die Selbständerung unter Für Fairgate und hakt a
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
 	const mitglied = await legeKontoAn('Kurt', nachname);
 
-	// Das Mitglied ändert auf seinem Gerät die Adresse selbst (Annahme K-19.2).
-	const geraet = await browser.newContext({ baseURL });
-	const seite = await geraet.newPage();
-	await meldeAn(seite, mitglied);
-	await seite.goto('/profil');
-	await klappeAuf(seite, 'Meine Angaben');
-	await seite
-		.locator('.kachel')
-		.filter({ has: seite.getByText('Adresse', { exact: true }) })
-		.getByRole('button', { name: 'Ändern' })
-		.click();
-	await seite.getByLabel('Strasse und Nr.').fill('Probeweg 3');
-	await seite.getByLabel('PLZ').fill('4614');
-	await seite.getByLabel('Ort').fill('Hägendorf');
-	await seite.getByRole('button', { name: 'Adresse speichern' }).click();
-	await expect(seite.getByText('Probeweg 3, 4614 Hägendorf')).toBeVisible();
-	await geraet.close();
+	// Selbständerung der Adresse wie früher im Profil; seit #11 ruht die Liste bis #12.
+	await aendertAdresseSelbst(mitglied.mitgliedId, {
+		strasse: 'Probeweg 3',
+		plz: '4614',
+		ort: 'Hägendorf'
+	});
 
 	// Der Admin sieht den Eintrag mit der geänderten Angabe und ihrem neuen Wert.
 	await oeffneVerwaltung(page, admin);
