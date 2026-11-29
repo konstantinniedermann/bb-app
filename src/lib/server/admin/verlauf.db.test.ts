@@ -178,7 +178,7 @@ describe('Änderungsverlauf', () => {
 		});
 		expect(oktober.map((z) => z.aktion)).toEqual(['feld-geaendert', 'rolle-vergeben']);
 
-		const automatisch = await ladeVerlauf(db, { name: nachname, wer: 'mytco', grenze: 100 });
+		const automatisch = await ladeVerlauf(db, { name: nachname, wer: 'badi', grenze: 100 });
 		expect(automatisch.map((z) => z.urheber)).toEqual(['Badibeach']);
 		const wortlich = await ladeVerlauf(db, { name: nachname, wer: '50%', grenze: 100 });
 		expect(wortlich).toHaveLength(3);
