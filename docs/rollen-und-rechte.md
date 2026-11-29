@@ -20,7 +20,7 @@ umbenennt, kennt der Code die Rollen der tco-app (`mytco`, in der Oberfläche «
 |-------|---------|------------------|-------------|
 | **Mitglied** | Mitteilungen lesen, eigenes Profil und Push, Änderungen melden. Ab der Spielersuche auch Suchanfragen, ab Etappe 5 Anmeldungen, ab Etappe 6 Feldreservation | jedes Konto | A-ROLLE-01 |
 | **Vorstand** | Mitteilungen schreiben, anheften und versenden; ab Etappe 5 Turniere und Open Court | die Ressorts des Vorstands, ohne eigene Rechte je Ressort (K-14.4) | A-ROLLE-02 |
-| **Administration** | Abgleich mit ClubDesk, Mitglieder ansehen, Liste *Für ClubDesk*, Änderungsverlauf, Rollen vergeben, *Ansicht als …* | Co-Präsidium bzw. Aktuariat (K-14.2) und der Projektleiter | A-ROLLE-03 |
+| **Administration** | Abgleich mit ClubDesk, Mitglieder ansehen, Mitglieder zur App einladen, Liste *Für ClubDesk*, Änderungsverlauf, Rollen vergeben, *Ansicht als …* | Co-Präsidium bzw. Aktuariat (K-14.2) und der Projektleiter | A-ROLLE-03 |
 
 **Passivmitglied** ist keine Rolle, sondern die Mitgliedsart aus ClubDesk (`Annahme K-14.2`).
 Passivmitglieder lesen alles, was Mitglieder lesen, und pflegen ihr eigenes Profil; sie
@@ -41,7 +41,7 @@ Passivmitglied ist nie im Vorstand (Projektleiter, 29.11.2026); die App prüft d
 | RR-06 | Wer die Verwaltung öffnet, bestätigt sie höchstens einmal pro 30 Tage mit einem frischen Code per E-Mail (wie MyTCO RR-09) | geplant |
 | RR-07 | Die Administration sieht App und Verwaltung als *Mitglied*, *Passivmitglied* oder *Vorstand* (*Ansicht als …*); in der Ansicht speichert sie nichts | geplant |
 | RR-08 | Ein ausgetretenes oder gesperrtes Konto hat keine Rechte; seine Rollen bleiben gespeichert (FR-06) | geplant |
-| RR-09 | Passivmitglieder schreiben nur Eigenes: Profil, Push, E-Mail-Wechsel, Änderungsmeldung. Jede weitere schreibende Aktion für Mitglieder weist der Server bei ihnen ab | geplant |
+| RR-09 | (`Annahme K-05.4`) Passivmitglieder schreiben nur Eigenes: Profil, Push, E-Mail-Wechsel, Änderungsmeldung. Jede weitere schreibende Aktion für Mitglieder weist der Server bei ihnen ab | geplant |
 
 ## Wer darf was
 
@@ -52,7 +52,7 @@ Passivmitglied ist nie im Vorstand (Projektleiter, 29.11.2026); die App prüft d
 | Mitteilungen ansehen | ✓ | ✓ | ✓ | ✓ |
 | Eigenes Profil, Push, E-Mail ändern, Änderung melden | ✓ | ✓ | ✓ | ✓ |
 | Mitteilungen schreiben, anheften, versenden, löschen | — | — | ✓ | — |
-| Abgleich mit ClubDesk, Mitglieder, *Für ClubDesk*, Verlauf | — | — | — | ✓ |
+| Abgleich mit ClubDesk, Mitglieder, *Einladungen*, *Für ClubDesk*, Verlauf | — | — | — | ✓ |
 | Rollen vergeben, *Ansicht als …* | — | — | — | ✓ |
 
 Wer *Vorstand* und *Administration* ist, hat beide Spalten.

@@ -21,6 +21,7 @@ export type Einladungszeile = {
 export type EinladungAbh = { db: Db; mailer: Mailer; adresse: string; kontakt: string };
 
 // Wer eingeladen werden kann: aktiv und nicht gesperrt (ein gesperrtes Konto bekommt keinen Code).
+// Annahme BB-K-05.4: Passivmitglieder sind eingeschlossen; die Mitgliedsart kommt mit #10.
 const einladbar = and(eq(mitglied.status, 'aktiv'), eq(konto.gesperrt, false));
 
 export async function listeEinladungen(db: Db, jetzt: Date): Promise<Einladungszeile[]> {
