@@ -26,26 +26,6 @@ Form eines Eintrags:
 
 ## Offen
 
-### 2026-11-29 — Die Prüfung der Testnummern liest bei den Anforderungen die Spalte «Etappe» statt «Status»
-
-**Thema:** Prüfskripte
-
-**Fundort:** `scripts/pruefungen/test-ids.ts` (`umgesetzteIds`), `docs/anforderungen/anforderungen.md`.
-
-**Beobachtung:** `umgesetzteIds` nimmt die letzte Zelle einer Zeile als Status. In den Tabellen der
-Anforderungen ist die letzte Spalte aber «Etappe» (Status steht davor). Eine Anforderung mit Status
-`umgesetzt` wird darum nie als fällig erkannt; fehlt ihr `BB-A-…`-Beleg, schlägt die Prüfung nicht an.
-
-**Ursprung:** #9, beim Setzen von A-ROLLE-03 und -04 auf `umgesetzt` (Belege sind vorhanden).
-
-**Einschätzung:** Status über die Spaltenüberschrift suchen statt über die Position; mit Test. In
-der tco-app ist die Funktion gleich, dort ist «Status» aber die letzte Spalte; betroffen ist nur
-Badibeach.
-
-**Verifiziert:** 29.11.2026 gegen `dev` @ `1022cae` — belegt (`scripts/pruefungen/test-ids.ts` →
-`umgesetzteIds`, `zellen.at(-1)`; alle Tabellen in `docs/anforderungen/anforderungen.md` enden auf
-«Etappe»). Heute fehlt kein Beleg; der Fehler versteckt also gerade keine Lücke.
-
 ### 2026-11-29 — Die Annahmen-Prüfung liest die Doku von Badibeach nicht
 
 **Thema:** Prüfskripte

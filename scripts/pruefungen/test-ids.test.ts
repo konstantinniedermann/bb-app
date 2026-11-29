@@ -82,6 +82,19 @@ describe('faelligeIds', () => {
 	it('ignoriert Gross-/Kleinschreibung beim Status', () => {
 		expect(faelligeIds({ ...leer, rollen: '| RR-01 | Regel | Umgesetzt |' })).toEqual(['RR-01']);
 	});
+	it('liest den Status aus der Spalte «Status», wenn die Tabelle eine Kopfzeile hat', () => {
+		const anforderungen = [
+			'| ID | Anforderung | Quelle | Status | Hängt an | Etappe |',
+			'| -- | ----------- | ------ | ------ | -------- | ------ |',
+			'| A-X-01 | x | q | umgesetzt | — | 1 |',
+			'| A-X-02 | y | q | geplant | — | umgesetzt |',
+			'',
+			'| ID | Anforderung | Status |',
+			'| -- | ----------- | ------ |',
+			'| A-Y-01 | z | umgesetzt |'
+		].join('\n');
+		expect(faelligeIds({ ...leer, anforderungen })).toEqual(['A-X-01', 'A-Y-01']);
+	});
 	it('ignoriert Status ausser umgesetzt', () => {
 		expect(
 			faelligeIds({ ...leer, anforderungen: '| A-X-01 | x | q | e | verworfen — nicht nötig |' })
