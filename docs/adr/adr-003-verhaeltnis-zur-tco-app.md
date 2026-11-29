@@ -92,8 +92,17 @@ Was die Wahl entscheidet:
 
 ## Konsequenzen
 
-Folgen erst mit der Entscheidung. Schon jetzt gilt: Die Anforderungen der Badibeach-App stehen
-unabhängig von MyTCO, damit jede Option offen bleibt.
+Folgen erst mit der Entscheidung. Schon jetzt gilt:
+
+- Die Anforderungen der Badibeach-App stehen unabhängig von MyTCO, damit jede Option offen
+  bleibt.
+- **Zuerst MyTCO prüfen** (Entscheid des Projektleiters, 29.11.2026): Bei jeder Kernfunktion und
+  jedem grösseren Feature wird zuerst geprüft, ob MyTCO es schon hat. Dann wird es übernommen
+  oder kopiert und nur angepasst. Denselben Login, dieselben Rollen und denselben Datenschutz
+  zweimal zu bauen, kostet einen ehrenamtlichen Projektleiter am meisten Zeit, und zwei
+  Fassungen derselben Funktion laufen auseinander. Damit fällt Option D (neu bauen) weg; offen
+  ist noch, ob übernommen wird als Kopie (A), als gemeinsamer Baustein (B) oder als eine App (C).
+  Die Dauerregel steht in der `CLAUDE.md`.
 
 ## Reevaluations-Trigger
 
