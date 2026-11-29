@@ -24,6 +24,41 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Die Seite zum E-Mail-Wechsel nennt noch die «Mitgliederverwaltung»
+
+**Thema:** Übernahme aus MyTCO
+
+**Fundort:** `src/routes/profil/email/+page.svelte` (Satz «Dann ändert die Mitgliederverwaltung sie
+für dich», geprüft in `tests/e2e/profil.test.ts`), Hilfe-Seite Abschnitt «Eigene Angaben ändern».
+
+**Beobachtung:** Profil und Hilfe sagen seit #11 «der Verein»; die Seite zum E-Mail-Wechsel sagt
+noch «Mitgliederverwaltung». Die Hilfe nennt bei «stimmt dein Name nicht» die Mitgliedernummer
+nicht, das Profil schon.
+
+**Ursprung:** #11, Code-Review.
+
+**Einschätzung:** Kleine Textangleichung, passt zu #12 (Änderungen melden), wenn dort ohnehin der
+Weg zum Verein neu beschrieben wird.
+
+### 2026-11-29 — Einige Tests nach #11 prüfen schwächer, als ihr Titel sagt
+
+**Thema:** Tests
+
+**Fundort:** `tests/e2e/benachrichtigungen.test.ts` (verborgenes Thema `anlaesse`),
+`src/lib/server/profil/schnittstellen.db.test.ts` («das Profil ändert weder …»),
+`tests/e2e/profil.test.ts` (Namenszeile über `locator('p')`), Testhilfen `selbst` in
+`src/lib/server/admin/fairgate.db.test.ts` und `aendertAdresseSelbst` in `tests/e2e/hilfen/login.ts`.
+
+**Beobachtung:** Der Anlässe-Test sieht nur den Standardwert `true`, den auch ein fest eingetragener
+Wert ergäbe. Der Schnittstellen-Test prüft nur die Schlüssel der Liste (den eigentlichen Beleg gibt
+`routen.test.ts`). Die Namenszeile wird über das Element statt über den Text gesucht. Die zwei
+Testhilfen stellen die entfernte Selbständerung nach; sie prüfen keinen Weg der App mehr.
+
+**Ursprung:** #11, Code-Review und `merge-reviewer`.
+
+**Einschätzung:** Die Testhilfen mit #12 löschen, wenn die Liste *Für ClubDesk* kommt; den Anlässe-Test
+mit einem Ausgangswert `false` schärfen, sobald jemand die Datei anfasst.
+
 ### 2026-11-29 — Datenschutz-Texte versprechen noch Selbständerungen und Themen, die das Profil nicht mehr hat
 
 **Thema:** Datenschutz
@@ -235,6 +270,12 @@ hier fehlt.
 
 **Einschätzung:** Stehen lassen, bis die Datei ohnehin umgebaut wird (nah am Original bleibt
 das Nachziehen einfach), oder gesammelt in einem Schritt aufräumen.
+
+**Ergänzung (#11, Review):** Dazu das Fehlerwort `veraltet` in `Ergebnis` und `VERTRAG` von
+`src/lib/profil/angaben.ts` (keine Profil-Schnittstelle liefert es mehr) und veraltete Kommentare
+und Skip-Gründe in `tests/e2e/profil.test.ts` (Kopf nennt A-KONTO-02, Skip verweist auf Für
+Fairgate), `tests/e2e/verwaltung.test.ts` (Skip des Fairgate-Tests nennt das Profil am Handy) und
+ein Grabstein-Kommentar in `tests/e2e/bewegung.test.ts`.
 
 ### 2026-11-29 — Die Suche beim Vergeben von Rollen lädt die ganze Mitgliederliste
 
