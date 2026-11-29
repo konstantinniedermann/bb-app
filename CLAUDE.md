@@ -5,7 +5,8 @@
 ## Code — Dauerregel
 
 - Code, Dependencies und Build nur für eine Etappe der `docs/roadmap.md`, deren Spalte
-  «Wartet auf» erledigt ist (`docs/adr/adr-006-etappen-statt-codesperre.md`). Für alles andere
+  «Wartet auf» erledigt ist oder für deren offene Fragen der Projektleiter eine Annahme
+  freigegeben hat (`docs/adr/adr-006-etappen-statt-codesperre.md`). Für alles andere
   nur Doku, Fragen, ADRs und Klickentwürfe.
 
 ## Übernahme aus MyTCO — Dauerregel

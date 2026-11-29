@@ -1,6 +1,6 @@
 [← ADR-Index](adr-index.md)
 
-# ADR-003: Verhältnis zur tco-app: Kopie, gemeinsamer Kern oder eine App für zwei Vereine
+# ADR-003: Verhältnis zur tco-app: Code teilen, eigener Server; zuerst als Kopie mit Herkunftsvermerk, später als gemeinsamer Baustein
 
 **Status:** Entschieden (29.11.2026) · **Datum:** 2026-11-16
 

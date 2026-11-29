@@ -50,7 +50,7 @@ Projektleiters. Fachliche Regeln: [Fachmodell](fachmodell.md), Rollen:
 | F2 | Login per Code an die E-Mail | Code anfordern und einlösen, Sitzung je Gerät, Bremse gegen Fehlversuche, Mailversand lokal über Mailpit; ohne Brief-Code | F1 | — |
 | F3 | Rollen, Rechte und Zugang zur Verwaltung | Rollen Vorstand und Administration, Rechteprüfung im Server, Bestätigung der Verwaltung per Code, Rollen vergeben, *Ansicht als …*, erste Administration per Befehl, Passivmitglieder nur lesen | F2 | — |
 | F4 | Mitglieder mit ClubDesk abgleichen | CSV hochladen, Vorschau neu / geändert / fehlt, bestätigen; Austritt und Wiedereintritt; Änderungsverlauf; Spalten nach `Annahme K-14.2` | F3 | Issue #4 (Schnittstelle von ClubDesk) |
-| F5 | Änderungen melden (*Für ClubDesk*) | Mitglied meldet neue Adresse, Telefon usw.; E-Mail sofort nach zwei Codes; Liste *Für ClubDesk* für die Administration; der Abgleich überschreibt Offenes nicht | F4 | — |
+| F5 | Änderungen melden (*Für ClubDesk*) | Mitglied meldet neue Adresse, Telefon usw.; E-Mail sofort nach zwei Codes; Liste *Für ClubDesk* für die Administration; der Abgleich überschreibt Offenes nicht | F4, F6 | — |
 | F6 | Push einschalten und Profil | Push je Gerät ein- und ausschalten, Rufname, Benachrichtigungen | F2 | — |
 | F7 | Mitteilungen des Vorstands | Schreiben, bearbeiten, anheften; Übersicht aktuell und vergangen für alle Mitglieder; Versand wahlweise mit Push oder E-Mail | F3, F6 | — |
 

@@ -31,13 +31,16 @@ Abtretung und bringt unter MIT keinen zusätzlichen Schutz.
 
 ## Konsequenzen
 
-- `LICENSE` liegt im Wurzelordner beider Repos. In der tco-app kommt sie mit einem eigenen
-  Pull Request dort dazu.
+- Die Lizenz liegt im Wurzelordner beider Repos: hier als `LICENSE`, in der tco-app als
+  `LICENSE.md`, weil deren Prüfungen nur `.md`-Dateien als Doku behandeln. Die tco-app hält den
+  Entscheid in ihrer
+  [ADR-014](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-014-lizenz-mit.md)
+  fest (auf `dev` seit 29.11.2026, auf `main` mit dem nächsten Release).
 - Die Lizenz gilt für den Code und die eigene Doku, **nicht für Material des Vereins**: in diesem
   Repo die [Abschrift des Anforderungsdokuments](../anforderungen/2026-11-16-anforderungsdokument.md),
   in der tco-app Wappen und Anforderungsdokument. Daran hält der Projektleiter keine Rechte; die
   READMEs beider Repos sagen das.
-- Der Name des Projektleiters in `LICENSE` ist die einzige benannte Ausnahme von der Regel, dass
+- Der Name des Projektleiters in der Lizenzdatei ist die einzige benannte Ausnahme von der Regel, dass
   Personen aus dem Verein nur mit ihrer Rolle genannt werden (`CLAUDE.md`). Die Namensprüfung vor
   dem Push lässt diese eine Zeile stehen.
 - Kopierte Dateien aus MyTCO brauchen keinen eigenen Vermerk: Rechteinhaber und Lizenz sind

@@ -2,7 +2,7 @@
 
 # Mit MyTCO teilen? Pro und Kontra
 
-Antwort auf die Rückmeldung zu [K-11](abklaerungen.md#priorität-1--vor-dem-entscheid-über-übernahme-und-erste-etappe):
+Antwort auf die Rückmeldung zu [K-11](abklaerungen.md#beantwortet):
 Der Vorstand wünscht eine Liste mit Pro und Kontra, bevor er entscheidet. Er fragt, was
 langfristig folgt und was geschieht, wenn MyTCO eingestellt wird, Badibeach die App aber weiter
 betreiben will. Die technische Herleitung steht in [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md).
@@ -63,7 +63,8 @@ Badibeach bei allen drei Wegen gleich. Dagegen helfen eine gute Dokumentation un
 Übergabe an eine Nachfolge (N-BETRIEB-01). Beides ist bei Weg 1 und 2 einfacher als bei Weg 3.
 
 Der Code beider Apps liegt öffentlich auf GitHub (B). Seit dem 29.11.2026 stehen beide unter der
-Open-Source-Lizenz MIT ([ADR-007](adr/adr-007-lizenz-mit.md)): Der Verein und jede Nachfolge
+Open-Source-Lizenz MIT ([ADR-007](adr/adr-007-lizenz-mit.md); bei MyTCO zuerst im
+Entwicklungsstand, mit dem nächsten Release auch im veröffentlichten): Der Verein und jede Nachfolge
 dürfen den Code ohne den Projektleiter nutzen, ändern und weiter betreiben.
 
 ## Vorschlag des Projektleiters
@@ -71,9 +72,9 @@ dürfen den Code ohne den Projektleiter nutzen, ändern und weiter betreiben.
 **Weg 2: nur den Code teilen, eigener Server.** Badibeach bleibt unabhängig, die Daten liegen
 getrennt, und die Pflege der gemeinsamen Teile fällt nur einmal an. Die Ersparnis von Weg 3 ist
 klein gegenüber der Abhängigkeit, die er schafft. Der Vorstand kann die Antwort «Ja, aber nur den
-Code, eigener Server» wählen. Ob die gemeinsamen Teile als Kopie (Weg 1) oder als gemeinsamer
-Baustein (Weg 2) gepflegt werden, ist dann eine technische Frage, die der Projektleiter in
-[ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md) entscheidet.
+Code, eigener Server» wählen. Ob die gemeinsamen Teile als Kopie oder als gemeinsamer Baustein
+gepflegt werden (Optionen A und B in [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)), ist dann
+eine technische Frage, die der Projektleiter entscheidet.
 
 ## Nachtrag: Entscheid vom 29.11.2026
 
@@ -87,5 +88,6 @@ zwei Schritten ([ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)):
 2. **Später,** wenn beide Apps laufen: Die Teile, die gleich geblieben sind, werden an einem Ort
    gepflegt, den beide Apps nutzen.
 
-Für Badibeach heisst das in beiden Schritten: eigener Server, eigene Daten, eine vollständige
-Kopie des Codes. Wird MyTCO eingestellt, gilt, was oben unter Weg 2 steht.
+Bis zum zweiten Schritt wird eine Verbesserung in beiden Apps eingespielt; dass die gemeinsamen
+Teile nur einmal gepflegt werden, gilt erst ab dem zweiten Schritt. Für Badibeach heisst das in
+beiden Schritten: eigener Server, eigene Daten, eine vollständige Kopie des Codes. Wird MyTCO eingestellt, gilt, was oben unter Weg 2 steht.

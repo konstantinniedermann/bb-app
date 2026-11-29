@@ -114,7 +114,7 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 
 | ID | Anforderung | Quelle | Status | Hängt an | Etappe |
 |----|-------------|--------|--------|----------|--------|
-| A-ROLLE-01 | Rolle *Mitglied*: liest Informationen und Beiträge, tauscht sich über Formulare aus (A-AUSTAUSCH-05), meldet sich zu Turnieren an, nutzt Feldreservation und Spielersuche. Passivmitglieder lesen nur | DOK 5.2, 6, K-05.3, K-12.2 | geplant | | 1 |
+| A-ROLLE-01 | Rolle *Mitglied*: liest Informationen und Beiträge, tauscht sich über Formulare aus (A-AUSTAUSCH-05), meldet sich zu Turnieren an, nutzt Feldreservation und Spielersuche. Passivmitglieder lesen nur | DOK 5.2, 6, K-05.3, K-12.2 | geplant | | 1, erweitert in 3, 5, 6 |
 | A-ROLLE-02 | Rolle *Vorstand*: veröffentlicht offizielle Mitteilungen, verwaltet Vereinsaktivitäten; die Ressorts teilen sich die Aufgaben, ohne eigene Rechte | DOK 5.2, 6, K-14.1, K-14.4 | geplant | | 1 |
 | A-ROLLE-03 | Rolle *Administration*: Benutzerkonten, Profile, Berechtigungen, grundlegende Einstellungen; wahrgenommen vom Co-Präsidium bzw. Aktuariat | DOK 6, K-14.2 | geplant | | 1 |
 | A-ROLLE-04 | Inhalte und Berechtigungen werden über definierte Rollen verwaltet | DOK 5.2 | geplant | | 1 |
@@ -124,7 +124,7 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 | ID | Anforderung | Quelle | Status | Hängt an | Etappe |
 |----|-------------|--------|--------|----------|--------|
 | A-MITGLIED-01 | Jedes Mitglied hat einen eigenen, persönlichen Zugang zur App; Login mit Code an die E-Mail-Adresse, die der Verein kennt; auch die jüngsten Mitglieder (17 und älter) haben ein eigenes Konto | DOK 7, PL, K-06, K-07 | geplant | | 1 |
-| A-MITGLIED-02 | Der Vorstand verwaltet die Mitglieder der App einfach: übernimmt sie aus ClubDesk (A-MITGLIED-04) und verwaltet Zugänge und Rollen | DOK 7, K-05, K-14.2 | geplant | | 1 |
+| A-MITGLIED-02 | Die Administration (Co-Präsidium bzw. Aktuariat, K-14.2) verwaltet die Mitglieder der App einfach: übernimmt sie aus ClubDesk (A-MITGLIED-04) und verwaltet Zugänge und Rollen | DOK 7, K-05, K-14.2 | geplant | | 1 |
 | A-MITGLIED-03 | Mitglieder werden beim Vereinsaustritt aus der App entfernt | DOK 7, K-05 | geplant | | 1 |
 | A-MITGLIED-04 | Mitglieder werden nur an einem Ort gepflegt, künftig in ClubDesk; die App übernimmt sie von dort | K-05.1, K-14.2 | geplant | | 1 |
 | A-MITGLIED-05 | Mitglieder melden Änderungen an E-Mail, Adresse, Telefon und Ähnlichem in der App; die Administration erhält die Meldung und führt sie in ClubDesk nach. Die neue E-Mail-Adresse gilt in der App sofort nach Bestätigung | PL | geplant | | 1 |

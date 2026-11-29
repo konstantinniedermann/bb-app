@@ -41,11 +41,13 @@ classDiagram
 | **Abgleich** | Ein Lauf des Abgleichs mit ClubDesk: Zeitpunkt, durch (Administration), Zahlen *neu*, *geändert*, *ausgetreten*, *wieder eingetreten*, *fehlerhaft*. Ohne Namen; die Datei selbst wird nicht gespeichert | durch |
 | **Aenderungsmeldung** | Mitglied, gemeldet am, Text (1–500 Zeichen, z. B. neue Adresse oder Telefonnummer). Gelöscht, sobald die Administration sie als in ClubDesk nachgeführt abhakt | alle |
 | **PushAbo** | Konto, Sitzung, Adresse beim Push-Dienst, zwei Schlüssel, eingerichtet am; endet mit der Sitzung (wie MyTCO FR-40) | Konto |
-| **Mitteilung** | Titel, Text, Absender (Mitglied mit Rolle Vorstand), erstellt am, geändert am, angeheftet ja/nein; beim Versand Weg, gesendet am und Zahlen (Push zugestellt, E-Mails, ersatzweise per E-Mail, nicht erreichbar), keine Empfängernamen | Absender |
+| **Mitteilung** | Neu gegenüber MyTCO, wo eine Mitteilung nur der Eintrag eines Versands ist. Titel, Text, Absender (Mitglied mit Rolle Vorstand), erstellt am, geändert am, angeheftet ja/nein; beim Versand Weg, gesendet am und Zahlen (Push zugestellt, E-Mails, ersatzweise per E-Mail, nicht erreichbar), keine Empfängernamen | Absender |
 
-Die App speichert keine Adresse, kein Geburtsdatum und keine Telefonnummer: Gepflegt werden sie in
-ClubDesk (A-MITGLIED-04), Änderungen meldet das Mitglied (A-MITGLIED-05). Telefon und Spielniveau
-kommen mit der Spielersuche dazu (Etappe 3, K-18).
+Am Mitglied speichert die App keine Adresse, kein Geburtsdatum und keine Telefonnummer: Gepflegt
+werden sie in ClubDesk (A-MITGLIED-04). Meldet ein Mitglied eine Änderung (A-MITGLIED-05), steht
+die neue Angabe im Text der Änderungsmeldung, bis die Administration sie abhakt. Eine Frist für
+Meldungen, die nie abgehakt werden, legt die Etappe *Test beim Vorstand* mit den übrigen
+Löschfristen fest. Telefon und Spielniveau kommen mit der Spielersuche dazu (Etappe 3, K-18).
 
 ## Fachregeln
 
@@ -53,7 +55,7 @@ kommen mit der Spielersuche dazu (Etappe 3, K-18).
 
 | ID | Regel | Anforderung |
 |----|-------|-------------|
-| FR-01 | Ein Mitglied hat genau ein Konto. Beides entsteht im Abgleich; anlegen von Hand gibt es nicht. Die erste Administration wird einmal per Befehl festgelegt (wie MyTCO) und muss im nächsten Abgleich mit ihrer Mitgliedernummer vorkommen | A-MITGLIED-01, -02 |
+| FR-01 | Ein Mitglied hat genau ein Konto. Beides entsteht im Abgleich; in der Verwaltung gibt es kein Anlegen von Hand. Einzige Ausnahme ist die erste Administration: Ein Befehl auf dem Server legt sie mit Mitgliedernummer, Name und E-Mail an (Vorbild MyTCO); der nächste Abgleich findet sie über die Mitgliedernummer | A-MITGLIED-01, -02 |
 | FR-02 | Login: Das Mitglied gibt seine E-Mail-Adresse ein und bekommt einen Code. Ein Code gilt nur einmal und nur kurz; nach zu vielen Fehlversuchen ist er ungültig; ein neuer Code ersetzt den alten. Danach bleibt das Gerät eingeloggt, bis die Sitzung ein Jahr nicht genutzt wurde (wie MyTCO FR-24). Nur Mitglieder mit Status *aktiv* bekommen einen Code; die Antwort der App verrät nicht, ob eine Adresse bekannt ist | A-MITGLIED-01 |
 | FR-03 | Abgleich: Die Administration lädt einen CSV-Export aus ClubDesk hoch. Die App prüft Kopfzeile und Zeilen und zeigt eine Vorschau: *neu*, *geändert* (mit den geänderten Feldern), *fehlt* (zum Austritt vorgeschlagen), *wieder da*, *fehlerhaft* (mit Grund, ohne den Wert). Gespeichert wird erst nach Bestätigung, und dann der ganze Lauf oder nichts. Die Datei lebt nur im Arbeitsspeicher und wird weder gespeichert noch geloggt (wie MyTCO). Welche Spalten der Export hat, gilt bis zum ersten echten Export als `Annahme K-14.2` | A-MITGLIED-02, -04 |
 | FR-04 | Der Abgleich übernimmt aus ClubDesk Vorname, Nachname, E-Mail und Mitgliedsart. Rufname, Rollen und Benachrichtigungen überschreibt er nie. Ist die E-Mail *für ClubDesk offen*, behält der Abgleich die Adresse aus der App und zeigt in der Vorschau «in ClubDesk noch nachzuführen» | A-MITGLIED-04, -05 |
@@ -64,7 +66,7 @@ kommen mit der Spielersuche dazu (Etappe 3, K-18).
 | FR-09 | Andere Änderungen (Adresse, Telefon, Name) meldet das Mitglied mit einer Änderungsmeldung. Die Administration bekommt eine Meldung (*Push, sonst E-Mail*) und sieht alle offenen Meldungen und offenen E-Mail-Adressen auf der Liste *Für ClubDesk*. Abgehakte Meldungen werden gelöscht. Die Eingabe weist darauf hin, keine Gesundheitsangaben zu machen | A-MITGLIED-05 |
 | FR-10 | Eine Mitteilung schreibt, ändert, heftet an und löscht nur der Vorstand. Titel 1–80 Zeichen, Text 1–2000 Zeichen, nur Text mit Absätzen und Links. Kommentare gibt es nicht (K-12.2) | A-INFO-01 bis -04, A-AUSTAUSCH-04 |
 | FR-11 | Die Übersicht der Mitteilungen sehen alle aktiven Mitglieder, auch Passivmitglieder: angeheftete zuerst, danach die neueste zuerst; ältere bleiben in der Übersicht. Wie lange Mitteilungen aufbewahrt werden, legt die Etappe *Test beim Vorstand* mit dem Datenschutz fest (K-19) | A-INFO-05, -06 |
-| FR-12 | Beim Veröffentlichen wählt der Vorstand den Weg: *kein Versand*, *nur Push*, *Push, sonst E-Mail*, *Push und E-Mail* (wie MyTCO FR-44). Empfänger sind alle aktiven Mitglieder mit eingeschaltetem Thema. Eine spätere Änderung verschickt nichts neu. Der Versand zählt, nennt aber keine Empfänger (wie MyTCO FR-45) | N-APP-02, A-INFO-01 |
+| FR-12 | Beim Veröffentlichen wählt der Vorstand den Weg: *kein Versand* (neu, weil die Mitteilung bei Badibeach auch ohne Versand in der Übersicht steht), *nur Push*, *Push, sonst E-Mail*, *Push und E-Mail* (die drei letzten wie MyTCO FR-44). Empfänger sind alle aktiven Mitglieder mit eingeschaltetem Thema. Eine spätere Änderung verschickt nichts neu. Der Versand zählt, nennt aber keine Empfänger (wie MyTCO FR-45) | N-APP-02, A-INFO-01 |
 | FR-13 | Push gilt je Gerät und nur nach Einschalten durch das Mitglied; das Abo gehört zur Sitzung und endet mit ihr (wie MyTCO FR-40) | N-APP-02 |
 | FR-14 | Ein Eintrag im Änderungsverlauf entsteht bei jeder Änderung am Mitglied und an Rollen, auch durch den Abgleich (*per Abgleich angelegt*, *geändert*, *ausgetreten*, *wieder eingetreten*), bei E-Mail-Wechsel, Änderungsmeldung und Abhaken. Login-Vorgänge erzeugen keinen Eintrag (wie MyTCO FR-26). Die Löschfrist kommt mit dem Zeitgeber in Etappe 2 | A-MITGLIED-02 |
 

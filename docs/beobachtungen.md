@@ -74,20 +74,6 @@ Partner (nuLiga). Im Verein kann das niemand beantworten. Bis dahin gilt `Annahm
 also Sache des Projektleiters. Dringend wird sie erst, wenn ADR-003 entschieden wird oder der
 Bereich Mitglieder gebaut wird.
 
-### 2026-11-16 — Bei der tco-app fehlt eine Frage wie K-11 an den TCO-Vorstand
-
-**Thema:** Übernahme aus MyTCO
-
-**Fundort:** tco-app `docs/abklaerungen.md`; hier [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)
-
-**Beobachtung:** ADR-003 Option C (eine App für zwei Vereine) braucht auch die Zustimmung des
-TCO-Vorstands. In den Abklärungen der tco-app gibt es dazu noch keine Frage.
-
-**Ursprung:** Initialisierung des Repos.
-
-**Einschätzung:** In einer Session der tco-app als neue Frage aufnehmen, wenn Option C nach den
-Antworten von Badibeach noch im Rennen ist.
-
 ### 2026-11-16 — Die Namensprüfung vor dem Push steht in ADR-001, aber nirgends als Regel oder Hook
 
 **Thema:** Öffentliches Repo
