@@ -47,8 +47,10 @@ Projektleiters.**
   Merge-Commit. Danach räumt Claude Worktree und Branch auf.
 - `dev` ist der Standard-Branch auf GitHub.
 - `main` und `dev` sind auf GitHub geschützt: Änderungen nur per Pull Request, auch für Admins;
-  das Repo erlaubt nur Merge-Commits (kein Squash, kein Rebase) und löscht den Branch nach dem
-  Merge selbst.
+  gemergt wird nur, wenn die Prüfungen «Prüfen (Lint, Tests, Build)», «Doku (make docs)» und
+  «gitleaks (ganze Historie)» grün sind (wie bei der tco-app auf `main`; eine übersprungene
+  Prüfung, etwa «Prüfen» bei reiner Doku, zählt als grün). Das Repo erlaubt nur Merge-Commits
+  (kein Squash, kein Rebase) und löscht den Branch nach dem Merge selbst.
 - Die CI läuft auf Pull Requests gegen `dev` und `main` (`.github/workflows/check.yml`).
   **Vorgesehen, noch nicht eingerichtet:** die Auslieferung, ein Merge nach `dev` auf die
   Test-Umgebung, ein Merge nach `main` live, sobald das Hosting entschieden ist
@@ -71,7 +73,8 @@ Der Ablauf (Start, Abschluss, Merge, Release, Aufräumen) steht im Skill `bb-bra
 
 - Der erste Code entsteht: CI und Auslieferung auf `dev` und `main` einrichten und diese ADR
   nachführen.
-- Eine Namensprüfung wird vor einem Push vergessen: dann einen Pre-Push-Hook einrichten
-  ([Beobachtungen](../beobachtungen.md)).
+- Eine Namensprüfung wird vor einem Push vergessen: dann einen Pre-Push-Hook einrichten, der
+  die Namen aus `intern/` sucht (heute ein Schritt im Skill `bb-branching`,
+  [ADR-001](adr-001-repo-oeffentlich.md)).
 - Das Ok pro Pull Request wird zur Last, etwa bei vielen kleinen Doku-Änderungen: Auto-Merge für
   bestimmte Pfade prüfen.

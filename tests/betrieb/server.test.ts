@@ -108,7 +108,9 @@ const NAMEN = [
 	'admin'
 ];
 
-describe('pruefen.sh', () => {
+// Eigene Zeitgrenze: macOS prüft frisch angelegte Skripte beim ersten Start (neuer Worktree).
+// Der erste Aufruf mit den Ersatzbefehlen dauert dann unter voller Testreihe über 5 s.
+describe('pruefen.sh', { timeout: 20_000 }, () => {
 	test('alles sicher: jede Massnahme ok, letzte Zeile ok, Exit 0', () => {
 		const lauf = pruefen();
 		expect(lauf.zeilen).toEqual([...NAMEN.map((n) => `ok ${n}`), 'ok']);
