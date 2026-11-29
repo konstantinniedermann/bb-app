@@ -325,3 +325,20 @@ der Liste nicht zu erkennen.
 
 **Einschätzung:** Mit dem echten Mailversand in *Test beim Vorstand* angehen, spätestens vor dem
 Start für alle; (4) gehört zur Anpassung der Auskunft in Etappe 2.
+
+### 2026-11-29 — «Annahme K-21» in der Betriebsdatei liest sich als Frage zum Schliesssystem
+
+**Thema:** Zutritt
+
+**Fundort:** `betrieb/geheim.env.example` (Zeile 27); im Code `src/lib/server/einstellungen.ts`,
+`src/routes/api/kontakt/+server.ts`, `src/lib/profil/angaben.ts`
+
+**Beobachtung:** Die Markierung «Annahme K-21» stammt aus der tco-app (Ansprechperson bei
+Login-Problemen). Im Code ist das nach der Nummernregel richtig (ohne `BB-` gilt die tco-app). In
+der Betriebsdatei steht keine solche Regel; dort liest man leicht K-21 von Badibeach, die Frage
+zum Schliesssystem, die nun in Priorität 1 steht.
+
+**Ursprung:** `merge-reviewer` zur Hochstufung von K-21.
+
+**Einschätzung:** In der Betriebsdatei «K-21 der tco-app» schreiben oder den Wert auf eine
+Badibeach-Frage umstellen, sobald die Etappe *Test beim Vorstand* den Betrieb anpasst.

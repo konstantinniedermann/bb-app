@@ -3,7 +3,7 @@
 # Abklärungen beim Verein
 
 Fragen an den Vorstand, deren Antwort die **erste Entwicklung** verändert: Datenmodell, Login,
-Hosting, Kosten, Umfang der ersten Etappe, Übernahme aus MyTCO. Detailfragen, die sich beim Bau
+Hosting, Kosten, Umfang der ersten Etappe, Übernahme aus MyTCO, Architektur. Detailfragen, die sich beim Bau
 eines Bereichs klären lassen, stehen unter [Zurückgestellt](#zurückgestellt).
 Ansprechpersonen sind das **Co-Präsidium** und die **Kommunikation**; das Anforderungsdokument
 stammt vom Co-Präsidium. Für Anlässe ist das Ressort
@@ -20,7 +20,8 @@ Namen.
   `Annahme K-NN: <was angenommen ist>`.
 - Zusammengesetzte Fragen haben Unterfragen (`K-03.2`). Die ID der ganzen Frage bleibt gültig.
 - **Priorität 1:** gebraucht für den Entscheid über die Übernahme aus MyTCO
-  ([ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)) und den Umfang der ersten Etappe. Seit
+  ([ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)), den Umfang der ersten Etappe oder einen
+  Entscheid zur Architektur, auch wenn die Etappe dazu erst später kommt (K-21). Seit
   29.11.2026 sperrt eine offene Frage nur noch die Etappe, die in der [Roadmap](roadmap.md) auf sie
   wartet ([ADR-006](adr/adr-006-etappen-statt-codesperre.md)).
   **Priorität 2:** gebraucht, bevor der betroffene Bereich gebaut wird.
@@ -29,7 +30,8 @@ Namen.
 im Drive des Projektleiters. Blätter: Vorstand, Feldreservation & Helfer, Kommunikation, dazu
 *Wer ist wer* und *Beantwortet*. Runde 1 enthält nur die Fragen der Priorität 1, aufgeteilt in
 Unterfragen, mit Auswahlliste und Freitext. Runde 2 bringt die Fragen der Priorität 2 jeweils vor
-ihrer Etappe, zuerst K-19 (seit 29.11.2026). Immer wählbar sind
+ihrer Etappe, zuerst K-19 (seit 29.11.2026). K-21 gehört zur Priorität 1 und geht mit der
+nächsten Runde hinaus, unabhängig von ihrer Etappe. Immer wählbar sind
 auch «Noch offen» und «Weiss ich nicht – bitte jemand anderen fragen». Diese Seite bleibt die
 Hauptliste. Welche Person im Verein welche Aufgabe hat, kommt nur in die Tabelle, nicht ins Repo.
 
@@ -48,13 +50,14 @@ Fragen und Unterfragen. Was zurückkam, ohne die Frage zu beantworten, steht in 
 | K-09 | (K-09.1) Wie viel darf die App pro Jahr höchstens kosten (Server, Mailversand; bei MyTCO geschätzt ca. CHF 95–175 pro Jahr)? K-09.2 ist beantwortet. *Kostenfreigabe des Ressorts Finanzen (Projektleiter, 29.11.2026): bis CHF 2000 für das erste Jahr, für Entwicklung, Hosting und alles Weitere zusammen. K-09.1 bleibt für die Jahre danach offen und blockiert keine Etappe.* | Vorstand | N-KOSTEN-01; Hosting, [ADR-004](adr/adr-004-technik-wie-tco-app.md) |
 | K-14 | (K-14.3) Wer teilt in der App Felder zu oder korrigiert Reservationen? *Rückmeldung (Kommunikation, 28.11.2026):* Hängt an K-02.1. Eine automatische Zuteilung wäre gut, wenn die App die Vorgaben prüft (Angaben vollständig, Helfereinsätze eingetragen). K-14.1, K-14.2 und K-14.4 sind beantwortet. | Vorstand | A-FELD-02; Rollenmodell |
 | K-20 | Das Repo der App ist öffentlich auf GitHub, wie bei MyTCO: Anforderungen, diese Fragen und später der Code sind für alle sichtbar, aber nie Namen oder Daten von Mitgliedern. Ist der Vorstand einverstanden, dass dort auch das Anforderungsdokument im Wortlaut steht (als Abschrift, ohne Personennamen)? | Co-Präsidium | [ADR-001](adr/adr-001-repo-oeffentlich.md) |
+| K-21 | Zutritt mit dem Handy: (K-21.1) Welches Schliesssystem haben Türe und Materialcontainer heute (Hersteller, Art des Badges), und wer verwaltet die Badges? (K-21.2) Lässt das System zu, dass ein Handy statt des Badges öffnet oder dass die App ein Schloss freigibt? (K-21.3) Was kostet das, einmalig und pro Jahr? *Vorgezogen aus Priorität 2 (Projektleiter, 29.11.2026):* Die Funktion ist zentral, und die Antwort entscheidet über die Architektur: Gibt der Hersteller das Schloss über eine Schnittstelle im Internet frei, genügt die Web-App; öffnet es nur über NFC oder Bluetooth, braucht es die Store-App über Capacitor, weil eine Web-App das auf dem iPhone nicht kann; kann es beides nicht, wäre ein neues Schloss eine Kostenfrage. Sperrt nur die Etappe *Später* | Co-Präsidium | A-ZUTRITT-01; entscheidet, ob die Funktion machbar ist und ob die App als Web-App genügt ([ADR-004](adr/adr-004-technik-wie-tco-app.md), [ADR-001 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-001-web-app-zuerst.md)); Hosting ([ADR-008](adr/adr-008-hosting-infomaniak-mail-google.md), vorgeschlagen bis zur Antwort) |
 
 ## Priorität 2 — vor dem Bau des betroffenen Bereichs
 
 Diese Fragen gingen nicht in der ersten Runde hinaus. Sie werden gestellt, bevor ihre Etappe der
 [Roadmap](roadmap.md) beginnt ([ADR-006](adr/adr-006-etappen-statt-codesperre.md)): K-19 vor
 *Test beim Vorstand*, K-22 vor den ersten echten Einladungen in *Test beim Vorstand*, K-18 vor *Spielersuche*, K-05.4 vor *Start für alle Mitglieder*, K-15 und K-16 vor *Turniere und Open Court*,
-K-17 vor *Feldreservation*, K-21 erst für den Zutritt.
+K-17 vor *Feldreservation*.
 
 | ID | Frage | An wen | Wozu |
 |----|-------|--------|------|
@@ -65,7 +68,6 @@ K-17 vor *Feldreservation*, K-21 erst für den Zutritt.
 | K-17 | Feldfreigabe: (K-17.1) Bis wann muss ein Feld freigegeben werden? (K-17.2) Wer ein freigegebenes Feld will: Bekommt es, wer zuerst klickt? (K-17.3) Sollen Mitglieder benachrichtigt werden, wenn ein Feld frei wird (alle, nur Interessierte)? | Zuständige Person Feldreservation | A-FELD-05, -07 |
 | K-18 | Spielniveau: (K-18.1) Wie wird das Niveau beschrieben (z. B. Level 1–5, Einsteiger bis Lizenz)? (K-18.2) Legt es jedes Mitglied selbst fest, oder bestimmt es der Verein? | Turniere | A-PROFIL-03, A-SUCHE-02, -04 |
 | K-19 | Datenschutz, seit 29.11.2026 in der Tabelle (Runde 2, Blatt *Vorstand*): (K-19.1) Wer ist im Verein Ansprechperson für den Datenschutz (Fragen, Auskunft, Löschen)? (K-19.2) Darf die Datenschutzerklärung auf badibeach.ch um die App ergänzt werden, oder bekommt die App eine eigene? (K-19.3) Dürfen die jüngsten Mitglieder (17) der App selbst zustimmen, ohne ihre Eltern (`Annahme K-07`)? | Co-Präsidium (K-19.1, K-19.3), Kommunikation (K-19.2) | N-DATENSCHUTZ-01; vor der Etappe *Test beim Vorstand* |
-| K-21 | Zutritt mit dem Handy: (K-21.1) Welches Schliesssystem haben Türe und Materialcontainer heute (Hersteller, Art des Badges), und wer verwaltet die Badges? (K-21.2) Lässt das System zu, dass ein Handy statt des Badges öffnet oder dass die App ein Schloss freigibt? (K-21.3) Was kostet das, einmalig und pro Jahr? | Co-Präsidium | A-ZUTRITT-01; entscheidet, ob die Funktion überhaupt machbar ist; Hosting ([ADR-008](adr/adr-008-hosting-infomaniak-mail-google.md), vorgeschlagen bis zur Antwort) |
 
 ## Zurückgestellt
 

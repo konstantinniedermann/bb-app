@@ -38,6 +38,10 @@ flowchart LR
 | **6 Feldreservation** | Felder reservieren und zuteilen, Belegungsplan, Freigabe und Übernahme, Sperrtage, eventuell Helfereinsätze | A-FELD-01 bis -11 | — (neu) | K-02.1, K-03.3, K-04, K-14.3, K-17 |
 | Später | Türe und Materialcontainer mit dem Handy, Helfereinsätze (falls nicht in Etappe 6), Eintrag in den App Stores | A-ZUTRITT-01, A-FELD-09 | Store-App über Capacitor ([ADR-001 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-001-web-app-zuerst.md)) | K-21, K-04 |
 
+Der Zutritt mit dem Handy ist zentral, steht aber am Schluss, weil er am Schliesssystem hängt.
+Die Frage dazu (K-21) geht trotzdem jetzt hinaus: Ihre Antwort entscheidet, ob die Web-App genügt
+oder eine Store-App nötig ist, und kann die Reihenfolge der Etappen ändern.
+
 Verworfen und in keiner Etappe: A-AUSTAUSCH-01 bis -03 (nur der Vorstand schreibt, K-12.2).
 
 ## Fundament: Issues
