@@ -51,10 +51,13 @@ export function faelligeIds(dokus: Dokus): string[] {
 	];
 }
 
-/** IDs, die in keiner Testquelle als ganzes Wort vorkommen (`FR-1` ≠ `FR-10`). */
+/**
+ * IDs, die in keiner Testquelle als `BB-<ID>` und ganzes Wort vorkommen (`BB-FR-1` ≠ `BB-FR-10`).
+ * Die ID ohne Präfix gehört im kopierten Test zur tco-app und belegt nichts.
+ */
 export function fehlendeTests(ids: string[], testquellen: string[]): string[] {
 	return ids.filter(
-		(id) => !testquellen.some((quelle) => new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(quelle))
+		(id) => !testquellen.some((quelle) => new RegExp(`(?<![\\w-])BB-${id}(?![\\w-])`).test(quelle))
 	);
 }
 
@@ -77,6 +80,6 @@ if (import.meta.main) {
 	const quellen = [...leseDateien(testpfade.filter(wirdAusgefuehrt)).values()];
 	meldeErgebnis('test-ids', [
 		...nichtAusgefuehrteTests(testpfade),
-		...fehlendeTests(ids, quellen).map((id) => `${id} ist umgesetzt, aber kein Test nennt die ID`)
+		...fehlendeTests(ids, quellen).map((id) => `${id} ist umgesetzt, aber kein Test nennt BB-${id}`)
 	]);
 }

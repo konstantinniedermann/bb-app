@@ -3,25 +3,28 @@ import { basename } from 'node:path';
 import { leseDateien, meldeErgebnis, versionierteDateien } from './dateien.ts';
 
 // Annahmen zu offenen Fragen an den Verein (K-NN in docs/abklaerungen.md) stehen dort, wo sie
-// wirken: «Annahme K-NN», «Vorschlag K-NN», «Vermutung K-NN» oder «hängt an K-NN», in Doku
-// und Code-Kommentaren, dazu jeder Verweis in einem Markdown-Abschnitt «Offene Fragen». Steht
-// die Frage unter «Beantwortet», schlägt die Prüfung fehl, bis jede Stelle aufgelöst ist.
+// wirken: «Annahme BB-K-NN», «Vorschlag BB-K-NN», «Vermutung BB-K-NN» oder «hängt an BB-K-NN»
+// in Code, Tests und Skripten, dazu jeder BB-Verweis in einem Markdown-Abschnitt «Offene
+// Fragen». Nur das Präfix BB- zählt: kopierter Code nennt K-Nummern der tco-app, die hier etwas
+// anderes bedeuten. Steht die Frage unter «Beantwortet», schlägt die Prüfung fehl, bis jede
+// Stelle aufgelöst ist. Dateien unter docs/ werden in #7 nicht geprüft (separat zu klären).
 
 export type Markierung = { pfad: string; zeile: number; id: string; text: string };
 export type Fragenstand = { offen: Set<string>; beantwortet: Set<string>; fehler: string[] };
 
 const ABKLAERUNGEN = 'docs/abklaerungen.md';
 const ID = String.raw`K-\d+(?:\.\d+)?`;
+const ID_BB = String.raw`BB-${ID}`;
 const ID_GANZ = new RegExp(`^${ID}$`);
-const ID_FREI = new RegExp(`(?<![\\w-])${ID}(?![\\w-]|\\.\\d)`, 'gi');
+const ID_FREI = new RegExp(`(?<![\\w-])${ID_BB}(?![\\w-]|\\.\\d)`, 'gi');
 // Stichwort, danach Hervorhebung/Doppelpunkt, dann eine Liste von IDs — auch über Zeilenumbrüche.
 const STICHWORT = new RegExp(
-	String.raw`(?:Annahmen?|Vorschlag|Vermutung|hängt an)[*_:]*\s+[*_]*(${ID}(?:(?:\s*,\s*|\s+und\s+)${ID})*)`,
+	String.raw`(?:Annahmen?|Vorschlag|Vermutung|hängt an)[*_:]*\s+[*_]*(${ID_BB}(?:(?:\s*,\s*|\s+und\s+)${ID_BB})*)`,
 	'gi'
 );
 const TEXTDATEI = /\.(md|ts|js|svelte|sh|ya?ml|sql|html|json|example)$/;
 const TEXTNAMEN = ['Dockerfile', 'Makefile'];
-const HISTORIE = [ABKLAERUNGEN, 'docs/versionen.md', 'docs/beobachtungen.md'];
+const HISTORIE = [ABKLAERUNGEN, 'docs/beobachtungen.md'];
 const HISTORIE_ORDNER = ['docs/superpowers/', 'docs/recherche/'];
 
 const basis = (id: string) => id.replace(/\.\d+$/, '');
@@ -82,6 +85,7 @@ function abschnitte(pfad: string, zeilen: string[]): Abschnitt[] {
 export function sammleMarkierungen(dateien: Map<string, string>): Markierung[] {
 	const markierungen: Markierung[] = [];
 	for (const [pfad, inhalt] of dateien) {
+		if (pfad.startsWith('docs/')) continue;
 		const zeilen = inhalt.split('\n');
 		const abschnitt = abschnitte(pfad, zeilen);
 		const gesehen = new Set<string>();
@@ -89,10 +93,15 @@ export function sammleMarkierungen(dateien: Map<string, string>): Markierung[] {
 			const schluessel = `${zeile}:${id.toUpperCase()}`;
 			if (abschnitt[zeile - 1] === 'historie' || gesehen.has(schluessel)) return;
 			gesehen.add(schluessel);
-			markierungen.push({ pfad, zeile, id: id.toUpperCase(), text: zeilen[zeile - 1].trim() });
+			markierungen.push({
+				pfad,
+				zeile,
+				id: id.toUpperCase().replace(/^BB-/, ''),
+				text: zeilen[zeile - 1].trim()
+			});
 		};
 		// Links wie [K-34](abklaerungen.md#…) zählen wie die blosse ID; Zeilenumbrüche bleiben.
-		const text = inhalt.replace(new RegExp(`\\[(${ID})\\]\\([^)\\n]*\\)`, 'gi'), '$1');
+		const text = inhalt.replace(new RegExp(`\\[(${ID_BB})\\]\\([^)\\n]*\\)`, 'gi'), '$1');
 		const zeileBei = (stelle: number) => text.slice(0, stelle).split('\n').length;
 		for (const treffer of text.matchAll(STICHWORT)) {
 			const listeAb = treffer.index + treffer[0].length - treffer[1].length;

@@ -17,11 +17,35 @@ describe('nichtAusgefuehrteTests', () => {
 
 describe('fehlendeTests', () => {
 	it('beachtet die Wortgrenze', () => {
-		expect(fehlendeTests(['FR-1'], ["test('FR-10: x')"])).toEqual(['FR-1']);
-		expect(fehlendeTests(['FR-10'], ["test('FR-10: x')"])).toEqual([]);
+		expect(fehlendeTests(['FR-1'], ["test('BB-FR-10: x')"])).toEqual(['FR-1']);
+		expect(fehlendeTests(['FR-10'], ["test('BB-FR-10: x')"])).toEqual([]);
 	});
-	it('findet die ID in irgendeiner Quelle', () => {
-		expect(fehlendeTests(['RR-02', 'A-X-01'], ['a', "// RR-02\ntest('A-X-01')"])).toEqual([]);
+	it('findet die ID mit Präfix BB- in irgendeiner Quelle', () => {
+		expect(fehlendeTests(['RR-02', 'A-X-01'], ['a', "// BB-RR-02\ntest('BB-A-X-01')"])).toEqual([]);
+	});
+	it('zählt die ID ohne BB- nicht (Nummer der tco-app)', () => {
+		expect(fehlendeTests(['FR-02'], ["test('FR-02: x')"])).toEqual(['FR-02']);
+		expect(fehlendeTests(['FR-02'], ["test('BB-FR-02: x')"])).toEqual([]);
+	});
+	it('belegt eine umgesetzte Fachmodell-ID nur mit BB-', () => {
+		const ids = faelligeIds({
+			fachmodell: '| FR-02 | y | A-2 | umgesetzt |',
+			rollen: '',
+			anforderungen: '',
+			testkonzept: ''
+		});
+		expect(fehlendeTests(ids, ["test('FR-02')"])).toEqual(['FR-02']);
+		expect(fehlendeTests(ids, ["test('BB-FR-02')"])).toEqual([]);
+	});
+	it('belegt eine umgesetzte Anforderung nur mit BB-', () => {
+		const ids = faelligeIds({
+			fachmodell: '',
+			rollen: '',
+			anforderungen: '| A-MITGLIED-01 | x | q | e | umgesetzt |',
+			testkonzept: ''
+		});
+		expect(fehlendeTests(ids, ["test('A-MITGLIED-01')"])).toEqual(['A-MITGLIED-01']);
+		expect(fehlendeTests(ids, ["test('BB-A-MITGLIED-01')"])).toEqual([]);
 	});
 });
 
