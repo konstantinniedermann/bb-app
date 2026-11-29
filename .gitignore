@@ -14,5 +14,19 @@ NOTES.local.md
 # Arbeitsdateien von superpowers
 .superpowers/
 
+# Betrieb: echte Geheimnisse nur auf dem Server, im Repo nur die Vorlagen
+betrieb/**/*.env
+!betrieb/**/*.env.example
+
+# Code
+node_modules/
+.svelte-kit/
+build/
+# Build je E2E-Lauf (scripts/e2e.ts)
+.e2e-build/
+coverage/
+test-results/
+playwright-report/
+
 # System
 .DS_Store
