@@ -197,7 +197,7 @@ describe('pruefeDatei', () => {
 
 describe('Vorlage', () => {
 	it('A-MITGLIED-07: Vorlage und Spaltenliste der Seite nennen genau die Felder, in ihrer Reihenfolge', () => {
-		const vorlage = readFileSync('static/mytco-einlesen-vorlage.csv', 'utf8');
+		const vorlage = readFileSync('static/badibeach-einlesen-vorlage.csv', 'utf8');
 		expect(vorlage.startsWith('\uFEFF')).toBe(true);
 		expect(vorlage.slice(1).trim().split(';')).toEqual([...FELDER]);
 		expect(SPALTEN.map((s) => s.spalte)).toEqual([...FELDER]);

@@ -132,7 +132,7 @@ test('A-MITGLIED-07: Vorlage herunterladen, Datei aus Excel ohne UTF-8 wird abge
 	const laden = page.waitForEvent('download');
 	await page.getByRole('link', { name: 'Vorlage herunterladen' }).click();
 	const vorlage = await laden;
-	expect(vorlage.suggestedFilename()).toBe('mytco-einlesen-vorlage.csv');
+	expect(vorlage.suggestedFilename()).toBe('badibeach-einlesen-vorlage.csv');
 
 	// Windows-1252: «ü» als ein Byte, im Browser als UTF-8 gelesen ein Ersatzzeichen.
 	const csv = `${KOPF}\r\nW${id};Jürg;Müller${id};Erfundenweg 1;4600;Olten;juerg-${id}@example.org;\r\n`;

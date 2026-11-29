@@ -8,7 +8,7 @@ import { FELD_NAMEN } from '../feld-namen.ts';
 export const MAX_BYTES = 400 * 1024;
 export const MAX_ZEILEN = 2000;
 
-export const VORLAGE = 'mytco-einlesen-vorlage.csv';
+export const VORLAGE = 'badibeach-einlesen-vorlage.csv';
 
 /** Die Spalten in der Reihenfolge der Vorlage, mit der Regel für die Seite. */
 export const SPALTEN: readonly { spalte: Feld; pflicht: boolean; form: string }[] = [
