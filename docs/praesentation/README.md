@@ -19,9 +19,10 @@ Farben und Schrift lehnen sich an badibeach.ch an (Petrol, Limette, PT Sans). Di
 selbst erzeugt, ohne fremde Lizenzen.
 
 **Ablage:** Das Video und das Vereinslogo liegen nur in `intern/teaser/` und nicht im
-öffentlichen Repo: Der Vorstand sieht den Teaser zuerst, und über das Logo im Repo hat der
-Verein nicht entschieden. Die Quelle unter [`teaser-quelle/`](teaser-quelle/) enthält das Logo
-nicht; es wird beim Rendern als Pfad übergeben.
+öffentlichen Repo: Der Vorstand sieht den Teaser zuerst, und über Logo und Video im Repo hat
+der Verein nicht entschieden ([K-20.2](../abklaerungen.md)). Die Quelle unter
+[`teaser-quelle/`](teaser-quelle/) enthält das Logo nicht; es wird beim Rendern als Pfad
+übergeben.
 
 **Ablauf:**
 

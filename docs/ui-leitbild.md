@@ -57,7 +57,7 @@ Schriftzug und App-Symbol:
   `#6fb3e8`. Wo eine Teaser-Farbe ihre Rolle nicht mit WCAG AA erfüllt, steht eine abgeleitete
   Stufe; die Spalte *Herkunft* unter [Farben](#farben) nennt sie. Blau hat noch keine Rolle.
 - **Kein Vereinslogo:** Das Logo von badibeach.ch ist für das öffentliche Repo nicht freigegeben
-  (K-20, [Beobachtungen](beobachtungen.md)). An seiner Stelle steht der Name als
+  ([K-20.2](abklaerungen.md)). An seiner Stelle steht der Name als
   [Schriftzug](#schriftzug-und-app-symbol); das App-Symbol ist ein Platzhalter.
 - **Schrift:** Der Teaser nutzt PT Sans; Badibeach nimmt wie MyTCO die Systemschrift (siehe
   [Schrift](#schrift-und-systemschriftgrösse)).
@@ -87,9 +87,10 @@ Alle Paare von Text und Hintergrund erfüllen mindestens WCAG AA (gemessen).
 | `--farbe-hinweis-flaeche` | `#fdf4d8` | Hintergrund von Hinweisen | — | aus Teaser-Gelb aufgehellt |
 
 Limette taugt nur auf Petrol und als Fläche unter Schrift in Petrol: Auf Weiss oder auf dem
-Hintergrund hat sie kaum Kontrast (1.1 : 1). Darum sind Schrift und Rand der Haupttaste Petrol,
-und Balken und Kreise, die man auf heller Fläche sehen muss, sind Petrol (Bedienelemente und
-Grafik mindestens 3 : 1).
+Hintergrund hat sie kaum Kontrast (1.1 : 1 auf Weiss, 1.03 : 1 auf dem Hintergrund). Darum sind
+Schrift und Rand der Haupttaste Petrol (im Teaser ist sie randlos; die Abweichung hat der
+Projektleiter bestätigt), und Balken und Kreise, die man auf heller Fläche sehen muss, sind Petrol
+(Bedienelemente und Grafik mindestens 3 : 1).
 
 Fest eingebrannt (HTML und Bilder kennen keine Tokens), bei Änderung von Hand nachziehen:
 `--farbe-marke` in `src/app.html` (`theme-color`), `static/manifest.webmanifest` (`theme_color`)
@@ -200,7 +201,7 @@ Komponenten entstehen erst, wenn ein Bildschirm sie braucht, und verwenden diese
 | Seitenhintergrund (iPhone-App vom Startbildschirm) | `html`, `body` in `display-mode: standalone`, nur iOS | `--farbe-marke`; `.app` trägt dann `--farbe-hintergrund`. Was an Schleier bleibt, ist so dunkel statt hell |
 | Reiter | `.reiter` | unten, 3–4 Einträge, Symbol + Text, aktiver Eintrag mit Balken oben (`.reiter-balken`, gleitet zum gewählten Reiter); ab `60rem` stehen sie stattdessen in der Mitte der Kopfleiste ([Layout und Navigation](#layout-und-navigation)), Symbol und Wort nebeneinander; Abstand `env(safe-area-inset-bottom)` über dem Home-Balken; reagiert beim Antippen sofort, auch wenn der Inhalt noch nachläuft; nicht markierbar; weg, solange die Tastatur offen ist ([Eingabe mit Tastatur](#eingabe-mit-tastatur)) ([Bewegung und Bedienung](#bewegung-und-bedienung)) |
 | Seitenleiste | `.seitenleiste` | nur Verwaltung, Bereiche nach Rolle; ab `60rem` bleibt sie beim Scrollen des Inhalts stehen, zusammen mit der Kopfleiste darüber (`.verwaltung-leiste`, `sticky`, volle Bildschirmhöhe); ist sie höher als der Bildschirm, scrollt sie für sich; unter `60rem` steht sie unter der Kopfleiste und scrollt mit der Seite weg; nicht im Druck |
-| Haupttaste | `.taste-haupt` | Limette (`--farbe-aktion`) mit fetter Schrift und Rand `--rand-dick` in Petrol (der Rand hebt sie mit 14 : 1 vom Hintergrund ab, Limette allein hätte 1.1 : 1); gedrückt `--farbe-aktion-dunkel`; höchstens eine pro Bildschirm (UI-04) |
+| Haupttaste | `.taste-haupt` | Limette (`--farbe-aktion`) mit fetter Schrift und Rand `--rand-dick` in Petrol (der Rand hebt sie mit 14 : 1 vom Hintergrund ab, Limette allein hätte 1.03 : 1); gedrückt `--farbe-aktion-dunkel`; höchstens eine pro Bildschirm (UI-04) |
 | Nebentaste | `.taste-neben` | weiss mit Rand und Schrift in Petrol; gedrückt `--farbe-marke-zart` |
 | Link | `a` | Petrol, unterstrichen |
 | Zurück | `.zurueck` | „‹ <Titel der Elternseite>" oben links auf Unterseiten, z. B. „‹ Profil", „‹ Start"; führt eine Stufe höher in der [festen Ordnung](#feste-ordnung), egal woher man kam; immer einzeilig, ein zu langer Name endet mit „…" |
