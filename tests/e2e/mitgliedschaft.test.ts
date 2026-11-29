@@ -42,7 +42,7 @@ async function mailAnzahl(adresse: string): Promise<number> {
 	return ((await antwort.json()) as { messages: unknown[] }).messages.length;
 }
 
-/** Ein Login und ein Admin-Code: danach steht die Verwaltung offen (Badibeach- und Mitglieder-Admin). */
+/** Ein Login und ein Admin-Code: danach steht die Verwaltung offen (App- und Mitglieder-Admin). */
 async function oeffneVerwaltung(page: Page) {
 	const admin = await legeAdminAn('Ada');
 	await meldeMitSitzungAn(page, admin.kontoId);

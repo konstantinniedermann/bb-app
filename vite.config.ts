@@ -53,7 +53,7 @@ export default defineConfig({
 			}
 		})
 	],
-	// Eigener Port, damit Badibeach und Badibeach lokal nebeneinander laufen (BB_ADRESSE in .env).
+	// Eigener Port, damit Badibeach und MyTCO lokal nebeneinander laufen (BB_ADRESSE in .env).
 	server: { port: 5174, strictPort: true },
 	define: {
 		__APP_VERSION__: JSON.stringify(pkg.version),

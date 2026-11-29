@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { bereichVon, nurAnsehen, rechte, startziel, umleitung } from './umleiten.ts';
 
 describe('RR-07: Bereiche der Verwaltung je Rolle', () => {
-	test('startziel: Badibeach- und Mitglieder-Admin beginnen bei den Mitgliedern', () => {
+	test('startziel: App- und Mitglieder-Admin beginnen bei den Mitgliedern', () => {
 		expect(startziel(['mytco'])).toBe('/verwaltung/mitglieder');
 		expect(startziel(['mitglieder'])).toBe('/verwaltung/mitglieder');
 		expect(startziel(['mytco', 'mitglieder'])).toBe('/verwaltung/mitglieder');

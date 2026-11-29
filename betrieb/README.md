@@ -223,7 +223,7 @@ Verwaltung. Gibt es das Mitglied schon (gleiche Nummer oder E-Mail), erhält es 
 Die Angaben landen im Shell-Verlauf: Befehl mit führendem Leerzeichen eingeben (bei
 `HISTCONTROL=ignorespace`) oder den Verlauf danach bereinigen. Die Ausgabe nennt das Ergebnis und bei Fehlern Feldnamen mit Grund, nie Werte. Danach meldet
 sich der erste Admin über «Code per E-Mail» an und verteilt die Rollen auf der Seite *Rollen*. Auf Test
-ist Erika Beispiel (erfunden) automatisch Badibeach- und Mitglieder-Admin.
+ist Erika Beispiel (erfunden) automatisch App- und Mitglieder-Admin.
 
 ## Auslieferung ohne CI
 

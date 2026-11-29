@@ -342,7 +342,7 @@ test.describe('mit Konto (Teil 2)', () => {
 // der Seite (keine Fehlerseite), und die Mitgliederliste fragt beim Öffnen genau einmal. Die
 // Verwaltung ist direkt in der Datenbank bestätigt; kein Fall fordert einen Mail-Code an.
 test.describe('Listen der Verwaltung (Teil 4)', () => {
-	/** Admin (Badibeach und Mitglieder) mit bestätigter Verwaltung; liest alle Bereiche. */
+	/** Admin (App und Mitglieder) mit bestätigter Verwaltung; liest alle Bereiche. */
 	async function meldeAdminAn(page: Page, vorname: string) {
 		const admin = await legeAdminAn(vorname);
 		await meldeAn(page, admin);
