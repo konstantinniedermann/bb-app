@@ -56,7 +56,7 @@ async function bestaetigt(
 }
 
 describe('Zugang zur Verwaltung', () => {
-	test('SI-08, RR-09: Admin bestätigt mit Code, danach 30 Tage bestätigt', async () => {
+	test('BB-RR-06, SI-08, RR-09: Admin bestätigt mit Code, danach 30 Tage bestätigt', async () => {
 		const z = baue();
 		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);

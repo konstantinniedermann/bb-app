@@ -141,7 +141,7 @@ describe('Rollen', () => {
 		);
 	});
 
-	test('RR-07, RR-08: Verwaltungsrollen admin und vorstand, nur ungesperrt und aktiv', async () => {
+	test('BB-RR-08, RR-07, RR-08: Verwaltungsrollen admin und vorstand, nur ungesperrt und aktiv', async () => {
 		const alle = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const nurMitglieder = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 		const ohne = await legeMitgliedAn(db);

@@ -122,8 +122,8 @@ für Fragen an den Verein (`Annahme BB-K-NN:`).
 |----|-------------|--------|--------|----------|--------|
 | A-ROLLE-01 | Rolle *Mitglied*: liest Informationen und Beiträge, tauscht sich über Formulare aus (A-AUSTAUSCH-05), meldet sich zu Turnieren an, nutzt Feldreservation und Spielersuche. Passivmitglieder lesen nur (`Annahme K-05.4`) | DOK 5.2, 6, K-05.3, K-05.4, K-12.2 | geplant | | 1, erweitert in 3, 5, 6 |
 | A-ROLLE-02 | Rolle *Vorstand*: veröffentlicht offizielle Mitteilungen, verwaltet Vereinsaktivitäten; die Ressorts teilen sich die Aufgaben, ohne eigene Rechte | DOK 5.2, 6, K-14.1, K-14.4 | geplant | | 1 |
-| A-ROLLE-03 | Rolle *Administration*: Benutzerkonten, Profile, Berechtigungen, grundlegende Einstellungen; wahrgenommen vom Co-Präsidium bzw. Aktuariat | DOK 6, K-14.2 | geplant | | 1 |
-| A-ROLLE-04 | Inhalte und Berechtigungen werden über definierte Rollen verwaltet | DOK 5.2 | geplant | | 1 |
+| A-ROLLE-03 | Rolle *Administration*: Benutzerkonten, Profile, Berechtigungen, grundlegende Einstellungen; wahrgenommen vom Co-Präsidium bzw. Aktuariat | DOK 6, K-14.2 | umgesetzt | | 1 |
+| A-ROLLE-04 | Inhalte und Berechtigungen werden über definierte Rollen verwaltet | DOK 5.2 | umgesetzt | | 1 |
 
 ### MITGLIED — Mitglieder und Zugang
 

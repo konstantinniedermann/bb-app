@@ -161,7 +161,7 @@ describe('Rechte je Bereich (Matrix «Wer darf was» von Badibeach)', () => {
 		expect(s.d.mailer).not.toHaveBeenCalled();
 	});
 
-	test('BB-RR-05: Vorstand: jede Schnittstelle der Mitglieder und Rollen → 403 kein-admin, nichts geändert', async () => {
+	test('BB-RR-05, BB-A-ROLLE-04: Vorstand: jede Schnittstelle der Mitglieder und Rollen → 403 kein-admin, nichts geändert', async () => {
 		const s = baue();
 		const ziel = await legeMitgliedAn(db());
 		await einloggen(ziel.kontoId);
@@ -200,7 +200,7 @@ describe('Rechte je Bereich (Matrix «Wer darf was» von Badibeach)', () => {
 		expect(s.d.hinweis).not.toHaveBeenCalled();
 	});
 
-	test('BB-RR-05: Administration schreibt im Bereich Mitglieder und vergibt Rollen', async () => {
+	test('BB-RR-05, BB-A-ROLLE-03: Administration schreibt im Bereich Mitglieder und vergibt Rollen', async () => {
 		const s = baue();
 		const administration = await bestaetigt(s, ['admin']);
 		const anlass = await postAdminAnlaesse(
