@@ -68,7 +68,7 @@ Test verschickt keine Mails nach aussen: Mit `MYTCO_SMTP_URL=smtp://mail.invalid
 `test/geheim.env` gehen sie an einen Mailpit-Container (Dienst `mailpit`, nur Test, startet mit
 der Datenbank). Das Postfach steht unter `https://<adresse von test>/_mail/`, hinter demselben
 Passwort wie Test. Er hält höchstens 200 Mails, nur im Container: Er leert sich, wenn
-`ausliefern test` Test neu aufsetzt (danach liegt dort die Mail mit dem Brief-Code der
+`ausliefern test` Test neu aufsetzt (danach liegt dort die Hinweis-Mail der
 Testdaten) und wenn der Container neu entsteht, etwa mit einem neuen Mailpit-Image. Live startet
 ihn nie.
 

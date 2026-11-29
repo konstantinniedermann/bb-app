@@ -5,7 +5,7 @@ import { erfasseAustritt, merkeZumLoeschenVor } from '../admin/mitgliedschaft.ts
 import { erstelleDb } from '../db/index.ts';
 import { konto, mitglied, sitzung } from '../db/schema.ts';
 import { erstelleBremsen } from './bremse.ts';
-import { MAIL_CODE_GUELTIG_MS, erzeugeBriefCode } from './codes.ts';
+import { MAIL_CODE_GUELTIG_MS } from './codes.ts';
 import { erstelleLoginDienst, type Mailer } from './dienst.ts';
 
 const db = erstelleDb(process.env.DATABASE_URL!);
@@ -31,7 +31,6 @@ function baue(mailer?: Mailer) {
 	const dienst = erstelleLoginDienst({
 		db,
 		schluessel: SCHLUESSEL,
-		kontakt: 'kontakt@example.org',
 		mailer:
 			mailer ??
 			(async (n) => {
@@ -169,10 +168,10 @@ describe('Mail-Code', () => {
 		expect((await holeKonto(ausgetreten.kontoId)).mailCodeHash).toBeNull();
 	});
 
-	test('neuer Mail-Code ersetzt nur den alten Mail-Code', async () => {
+	// FR-24 (MyTCO): ein neuer Code ersetzt den alten; hier gibt es nur Mail-Codes.
+	test('neuer Mail-Code ersetzt den alten Mail-Code', async () => {
 		const d = baue();
-		const { email, kontoId } = await legeMitgliedAn(db);
-		const { code: brief } = await d.dienst.stelleBriefCodeAus(kontoId);
+		const { email } = await legeMitgliedAn(db);
 		await fordereAn(d, email);
 		await fordereAn(d, email);
 		// Zufällig gleicher Code (1 zu 1 Million): nochmals anfordern, sonst gälte der alte weiter.
@@ -180,24 +179,9 @@ describe('Mail-Code', () => {
 		expect(await d.dienst.loginMitMailCode(email, codeAus(d.post[0]), 'ip-10')).toEqual({
 			ergebnis: 'falsch'
 		});
-		const k = await holeKonto(kontoId);
-		expect(k.briefCodeHash).not.toBeNull();
-		expect(k.briefCodeBenutztAm).toBeNull();
-		expect((await d.dienst.loginMitBriefCode(brief, 'ip-10')).ergebnis).toBe('ok');
-	});
-
-	test('Login mit Mail-Code macht Brief-Code ungültig', async () => {
-		const d = baue();
-		const { email, kontoId } = await legeMitgliedAn(db);
-		const { code: brief } = await d.dienst.stelleBriefCodeAus(kontoId);
-		await fordereAn(d, email);
-		expect((await d.dienst.loginMitMailCode(email, codeAus(d.post[0]), 'ip-12')).ergebnis).toBe(
+		expect((await d.dienst.loginMitMailCode(email, codeAus(d.post[1]), 'ip-10')).ergebnis).toBe(
 			'ok'
 		);
-		expect(await d.dienst.loginMitBriefCode(brief, 'ip-12')).toEqual({
-			ergebnis: 'benutzt',
-			kontakt: 'kontakt@example.org'
-		});
 	});
 
 	test('SI-03: nach 5 Fehlversuchen ist der Mail-Code ungültig', async () => {
@@ -356,17 +340,6 @@ describe('Mail-Code', () => {
 		expect((await holeKonto(b.kontoId)).mailCodeHash).not.toBeNull();
 	});
 
-	test('Brief-Code-Login macht einen offenen Mail-Code ungültig', async () => {
-		const d = baue();
-		const { email, kontoId } = await legeMitgliedAn(db);
-		const { code: brief } = await d.dienst.stelleBriefCodeAus(kontoId);
-		await fordereAn(d, email);
-		expect((await d.dienst.loginMitBriefCode(brief, 'ip-v')).ergebnis).toBe('ok');
-		expect(await d.dienst.loginMitMailCode(email, codeAus(d.post[0]), 'ip-v')).toEqual({
-			ergebnis: 'falsch'
-		});
-	});
-
 	test('falsche Codes für ein bekanntes Konto erreichen zu-viele pro IP', async () => {
 		const d = baue();
 		const { email } = await legeMitgliedAn(db);
@@ -385,9 +358,10 @@ describe('Mail-Code', () => {
 		const ausgetreten = await legeMitgliedAn(db);
 		const vorgemerkt = await legeMitgliedAn(db);
 		// Codes vor dem Übergang ausgestellt: auch sie führen danach nicht hinein.
-		const { code: brief } = await d.dienst.stelleBriefCodeAus(ausgetreten.kontoId);
+		await fordereAn(d, ausgetreten.email, 'ip-r5-0');
 		await fordereAn(d, vorgemerkt.email, 'ip-r5-1');
-		const mailCode = codeAus(d.post[0]);
+		const ausgetretenCode = codeAus(d.post[0]);
+		const mailCode = codeAus(d.post[1]);
 		expect(await erfasseAustritt(db, urheber, ausgetreten.mitgliedId, start)).toBe('ok');
 		expect(await merkeZumLoeschenVor(db, urheber, vorgemerkt.mitgliedId, start)).toBe('ok');
 		d.post.length = 0;
@@ -407,8 +381,8 @@ describe('Mail-Code', () => {
 		expect(await d.dienst.loginMitMailCode(vorgemerkt.email, mailCode, 'ip-r5-3')).toEqual(
 			falschUnbekannt
 		);
-		expect(await d.dienst.loginMitBriefCode(brief, 'ip-r5-4')).toEqual(
-			await d.dienst.loginMitBriefCode(erzeugeBriefCode(), 'ip-r5-4')
+		expect(await d.dienst.loginMitMailCode(ausgetreten.email, ausgetretenCode, 'ip-r5-4')).toEqual(
+			falschUnbekannt
 		);
 		expect(
 			await db.select().from(sitzung).where(eq(sitzung.kontoId, ausgetreten.kontoId))

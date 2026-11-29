@@ -1,11 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MELDUNG } from '../../src/lib/login/anmelden.ts';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
-import {
-	legeKontoMitBriefCodeAn,
-	schliesseLoginHilfen,
-	stelleBriefCodeAus
-} from './hilfen/login.ts';
+import { legeKontoAn, meldeMitSitzungAn, schliesseLoginHilfen } from './hilfen/login.ts';
 import { browserKannPasskey, virtuellerAuthenticator } from './hilfen/passkey.ts';
 import { klappeAuf, pruefeBildschirm, sammleKonsolenfehler } from './hilfen/seite.ts';
 
@@ -19,11 +14,11 @@ test.afterAll(async () => {
 
 const HINWEIS = 'Nächstes Mal ohne Code?';
 
-async function meldeMitBriefCodeAn(page: Page, code: string, vorname: string) {
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(code).toLowerCase());
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
-	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${vorname}` })).toBeVisible();
+/** Angemeldet wie nach dem Code-Login: Die Sitzung trägt den Passkey-Hinweis. */
+async function meldeAn(page: Page, konto: { kontoId: number; vorname: string }) {
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
+	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
 }
 
 async function meldeAb(page: Page) {
@@ -46,8 +41,8 @@ test.describe('mit virtuellem Authenticator', () => {
 	}, info) => {
 		const fehler = sammleKonsolenfehler(page);
 		const entferne = await virtuellerAuthenticator(page);
-		const konto = await legeKontoMitBriefCodeAn('Pia');
-		await meldeMitBriefCodeAn(page, konto.code, 'Pia');
+		const konto = await legeKontoAn('Pia');
+		await meldeAn(page, konto);
 
 		await expect(page.getByText(HINWEIS)).toBeVisible();
 		await pruefeBildschirm(page, info, 'startseite-passkey-hinweis');
@@ -80,8 +75,8 @@ test.describe('mit virtuellem Authenticator', () => {
 	test('A-LOGIN-07: Nein, danke blendet den Hinweis aus, auch nach Neuladen', async ({ page }) => {
 		const fehler = sammleKonsolenfehler(page);
 		const entferne = await virtuellerAuthenticator(page);
-		const konto = await legeKontoMitBriefCodeAn('Ben');
-		await meldeMitBriefCodeAn(page, konto.code, 'Ben');
+		const konto = await legeKontoAn('Ben');
+		await meldeAn(page, konto);
 
 		await expect(page.getByText(HINWEIS)).toBeVisible();
 		// Die Seite blendet sofort aus und speichert danach; erst neu laden, wenn gespeichert ist.
@@ -108,8 +103,8 @@ test.describe('mit virtuellem Authenticator', () => {
 		await page.addInitScript(() => {
 			Reflect.deleteProperty(PublicKeyCredential, 'signalUnknownCredential');
 		});
-		const konto = await legeKontoMitBriefCodeAn('Lui');
-		await meldeMitBriefCodeAn(page, konto.code, 'Lui');
+		const konto = await legeKontoAn('Lui');
+		await meldeAn(page, konto);
 		await page.getByRole('button', { name: 'Passkey einrichten' }).click();
 		await expect(page.getByText(HINWEIS)).toBeHidden();
 		await page
@@ -142,7 +137,7 @@ test.describe('mit virtuellem Authenticator', () => {
 		await expect(page.getByText(MELDUNG.passkeyFalsch)).toBeVisible();
 		await expect(page).toHaveURL(/\/login$/);
 
-		await meldeMitBriefCodeAn(page, await stelleBriefCodeAus(konto.kontoId), 'Lui');
+		await meldeAn(page, konto);
 		// Die nachgestellte 400 meldet der Browser selbst in der Konsole.
 		expect(fehler).toEqual([]);
 		await entferne();
@@ -169,8 +164,8 @@ test('A-LOGIN-08: Login-Seite zeigt Code-Karte; Passkey-Karte nur, wenn der Brow
 
 test('A-LOGIN-08: Profil-Bildschirm ohne Passkey ohne axe-Verstösse', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const konto = await legeKontoMitBriefCodeAn('Rea');
-	await meldeMitBriefCodeAn(page, konto.code, 'Rea');
+	const konto = await legeKontoAn('Rea');
+	await meldeAn(page, konto);
 	// Der Hinweis erscheint nur, wo der Browser Passkeys kann (auch WebKit).
 	if (await browserKannPasskey(page)) await expect(page.getByText(HINWEIS)).toBeVisible();
 	else await expect(page.getByText(HINWEIS)).toHaveCount(0);

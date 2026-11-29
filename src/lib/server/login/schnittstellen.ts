@@ -21,22 +21,11 @@ export function loginAntwort(e: Ereignis, r: LoginErgebnis): Response {
 		case 'ok':
 			setzeCookie(e, r.kennung);
 			return antwort(200, {});
-		case 'benutzt':
-			return antwort(400, { fehler: 'benutzt', kontakt: r.kontakt });
 		case 'zu-viele':
 			return antwort(429, { fehler: 'zu-viele' });
 		default:
 			return antwort(400, { fehler: 'falsch' });
 	}
-}
-
-export async function postBrief(d: LoginDienst, e: Ereignis): Promise<Response> {
-	if (!istJson(e)) return formatFehler();
-	const { code } = await leseKoerper(e);
-	return loginAntwort(
-		e,
-		await d.loginMitBriefCode(code, e.getClientAddress(), e.cookies.get(SITZUNG_COOKIE))
-	);
 }
 
 export async function postMailCode(d: LoginDienst, e: Ereignis): Promise<Response> {

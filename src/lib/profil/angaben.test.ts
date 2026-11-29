@@ -186,11 +186,11 @@ describe('A-KONTO-01: E-Mail-Wechsel', () => {
 });
 
 describe('A-KONTO-01: Meldungen und Stand', () => {
-	it('fremd nennt den Kontakt, ohne Kontakt den Brief', () => {
+	it('fremd nennt den Kontakt, ohne Kontakt den Verein', () => {
 		expect(fremdMeldung('K')).toBe(
 			'Deine Angaben lassen sich gerade nicht speichern. Bitte melde dich bei K.'
 		);
-		expect(fremdMeldung(null)).toContain('in deinem Brief');
+		expect(fremdMeldung(null)).toContain('Frag beim Verein nach.');
 	});
 
 	it('Stand nach dem Speichern: getrimmt, leeres Telefon und leere Lizenznummer als null', () => {

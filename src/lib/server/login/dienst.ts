@@ -1,17 +1,13 @@
-import { and, eq, gt, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm';
-import type { Db, DbOderTx } from '../db/index.ts';
+import { and, eq, gt, inArray, isNotNull, lt, lte, sql } from 'drizzle-orm';
+import type { Db } from '../db/index.ts';
 import { konto, mitglied } from '../db/schema.ts';
 import type { Bremsen } from './bremse.ts';
 import {
-	BRIEF_CODE_GUELTIG_MS,
 	MAIL_CODE_GUELTIG_MS,
 	MAIL_CODE_MAX_FEHLVERSUCHE,
-	erzeugeBriefCode,
 	erzeugeMailCode,
 	gleich,
-	hashBriefCode,
 	hashMailCode,
-	normalisiereBriefCode,
 	normalisiereMailCode
 } from './codes.ts';
 import { ipSchluessel } from './ip-schluessel.ts';
@@ -23,28 +19,20 @@ export type Mailer = (n: { an: string; betreff: string; text: string }) => Promi
 export type LoginAbh = {
 	db: Db;
 	schluessel: string;
-	kontakt: string;
 	mailer: Mailer;
 	bremsen: Bremsen;
 	jetzt?: () => Date;
 };
 
 export type LoginErgebnis =
-	| { ergebnis: 'ok'; kennung: string }
-	| { ergebnis: 'falsch' }
-	| { ergebnis: 'benutzt'; kontakt: string }
-	| { ergebnis: 'zu-viele' };
+	{ ergebnis: 'ok'; kennung: string } | { ergebnis: 'falsch' } | { ergebnis: 'zu-viele' };
 
 export type LoginDienst = {
-	// RR-04: einziger Moment, in dem der Brief-Code im Klartext existiert.
-	stelleBriefCodeAus(kontoId: number): Promise<{ code: string; gueltigBis: Date }>;
-	loginMitBriefCode(eingabe: unknown, ip: string, alteKennung?: string): Promise<LoginErgebnis>;
 	// SI-04: `annahme` hängt nie vom Konto ab; `arbeit` läuft ohne Warten des Aufrufers und lehnt nie ab.
 	fordereMailCodeAn(
 		email: unknown,
 		ip: string
 	): { annahme: 'ok' | 'zu-viele'; arbeit: Promise<void> };
-	// B-02: liefert nie 'benutzt'.
 	loginMitMailCode(
 		email: unknown,
 		eingabe: unknown,
@@ -56,7 +44,6 @@ export type LoginDienst = {
 	beendeSitzung(kennung: string): Promise<void>;
 };
 
-const MAX_VERSUCHE_AUSSTELLEN = 3;
 const MAX_ADRESSE = 254;
 
 function normalisiereAdresse(email: unknown): string | null {
@@ -75,107 +62,9 @@ export function istEindeutigkeitsfehler(fehler: unknown): boolean {
 	return false;
 }
 
-/**
- * RR-04, FR-24: stellt einen neuen Brief-Code aus und ersetzt den alten; gespeichert wird nur
- * der Hash. Jeder Versuch läuft in einem Savepoint: Eine Hash-Kollision bricht so eine äussere
- * Transaktion nicht ab, es wird mit neuem Code wiederholt.
- */
-export async function stelleBriefCodeAusIn(
-	tx: DbOderTx,
-	schluessel: string,
-	kontoId: number,
-	jetzt: Date
-): Promise<{ code: string; gueltigBis: Date }> {
-	const gueltigBis = new Date(jetzt.getTime() + BRIEF_CODE_GUELTIG_MS);
-	for (let versuch = 1; ; versuch++) {
-		const code = erzeugeBriefCode();
-		try {
-			await tx.transaction(async (sp) => {
-				const zeilen = await sp
-					.update(konto)
-					.set({
-						briefCodeHash: hashBriefCode(schluessel, code),
-						briefCodeAblauf: gueltigBis,
-						briefCodeBenutztAm: null
-					})
-					.where(eq(konto.id, kontoId))
-					.returning({ id: konto.id });
-				if (zeilen.length === 0) throw new Error('Konto nicht gefunden');
-			});
-			return { code, gueltigBis };
-		} catch (fehler) {
-			if (!istEindeutigkeitsfehler(fehler) || versuch >= MAX_VERSUCHE_AUSSTELLEN) throw fehler;
-		}
-	}
-}
-
 export function erstelleLoginDienst(abh: LoginAbh): LoginDienst {
-	const { db, schluessel, kontakt, bremsen } = abh;
+	const { db, schluessel, bremsen } = abh;
 	const jetzt = abh.jetzt ?? (() => new Date());
-
-	const aktivesMitglied = inArray(
-		konto.mitgliedId,
-		db.select({ id: mitglied.id }).from(mitglied).where(eq(mitglied.status, 'aktiv'))
-	);
-
-	const stelleBriefCodeAus = (kontoId: number) =>
-		stelleBriefCodeAusIn(db, schluessel, kontoId, jetzt());
-
-	async function loginMitBriefCode(
-		eingabe: unknown,
-		ip: string,
-		alteKennung?: string
-	): Promise<LoginErgebnis> {
-		const ipKey = ipSchluessel(ip);
-		if (!bremsen.briefFehlerProIp.erlaubt(ipKey)) return { ergebnis: 'zu-viele' };
-		const code = typeof eingabe === 'string' ? normalisiereBriefCode(eingabe) : null;
-		if (code === null) {
-			bremsen.briefFehlerProIp.zaehle(ipKey);
-			return { ergebnis: 'falsch' };
-		}
-		const hash = hashBriefCode(schluessel, code);
-		const t = jetzt();
-		// Ein bedingtes UPDATE entscheidet atomar, wer den Code einlöst (Review Focus 4).
-		const [eingeloest] = await db
-			.update(konto)
-			.set({
-				briefCodeBenutztAm: t,
-				mailCodeHash: null,
-				mailCodeAblauf: null,
-				mailCodeFehlversuche: 0
-			})
-			.where(
-				and(
-					eq(konto.briefCodeHash, hash),
-					isNull(konto.briefCodeBenutztAm),
-					gt(konto.briefCodeAblauf, t),
-					eq(konto.gesperrt, false),
-					aktivesMitglied
-				)
-			)
-			.returning({ id: konto.id });
-		if (eingeloest) {
-			const kennung = await erstelleSitzung(db, eingeloest.id, t, alteKennung, {
-				passkeyHinweis: true
-			});
-			return { ergebnis: 'ok', kennung };
-		}
-		// Nichts eingelöst: «benutzt» nur für einen gültigen, bereits verbrauchten Code.
-		const [verbraucht] = await db
-			.select({ id: konto.id })
-			.from(konto)
-			.where(
-				and(
-					eq(konto.briefCodeHash, hash),
-					gt(konto.briefCodeAblauf, t),
-					eq(konto.gesperrt, false),
-					aktivesMitglied
-				)
-			);
-		if (verbraucht) return { ergebnis: 'benutzt', kontakt };
-		bremsen.briefFehlerProIp.zaehle(ipKey);
-		return { ergebnis: 'falsch' };
-	}
 
 	const aktivesKonto = (adresse: string) =>
 		and(
@@ -266,8 +155,7 @@ export function erstelleLoginDienst(abh: LoginAbh): LoginDienst {
 			.set({
 				mailCodeHash: null,
 				mailCodeAblauf: null,
-				mailCodeFehlversuche: 0,
-				briefCodeBenutztAm: sql`COALESCE(${konto.briefCodeBenutztAm}, ${t})`
+				mailCodeFehlversuche: 0
 			})
 			.where(
 				and(
@@ -286,8 +174,6 @@ export function erstelleLoginDienst(abh: LoginAbh): LoginDienst {
 	}
 
 	return {
-		stelleBriefCodeAus,
-		loginMitBriefCode,
 		fordereMailCodeAn,
 		loginMitMailCode,
 		beendeAlleSitzungen: (kontoId) => beendeAlleSitzungen(db, kontoId),

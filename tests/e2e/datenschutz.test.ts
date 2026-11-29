@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import { pruefeBildschirm, sammleKonsolenfehler } from './hilfen/seite.ts';
 
 // DS-09: Die Datenschutzerklärung ist ohne Login erreichbar, über die Fusszeile wie die Hilfe.
-// Der Brief verweist auf /datenschutz (src/lib/server/brief/brief.ts).
 test('DS-09: Datenschutzerklärung ohne Login über die Fusszeile erreichbar', async ({
 	page
 }, info) => {

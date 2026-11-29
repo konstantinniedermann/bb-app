@@ -13,7 +13,7 @@ describe('Datum in Schweizer Zeit', () => {
 		expect(jahrInZuerich(new Date('2026-12-31T22:30:00Z'))).toBe(2026);
 	});
 
-	it('A-LOGIN-01: Datum wie im Brief', () => {
+	it('A-LOGIN-01: Datum in Schweizer Zeit', () => {
 		expect(formatiereDatum(new Date('2027-01-31T23:30:00Z'))).toBe('01.02.2027');
 	});
 

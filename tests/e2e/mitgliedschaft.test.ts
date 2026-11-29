@@ -1,11 +1,11 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
-	legeAdminMitBriefCodeAn,
+	legeAdminAn,
 	legeEhemaligesAn,
 	legeKontoAn,
-	schliesseLoginHilfen
+	schliesseLoginHilfen,
+	meldeMitSitzungAn
 } from './hilfen/login.ts';
 import { holeMailCode, mailTexte, warteAufMail } from './hilfen/mail.ts';
 import { MAILPIT_URL } from './hilfen/umgebung.ts';
@@ -18,7 +18,7 @@ import {
 } from './hilfen/seite.ts';
 
 // Alle Browser kommen von 127.0.0.1 an denselben Server (Grenzen pro IP): pro Test ein
-// Brief-Login und ein Admin-Code, im ersten dazu eine Code-Anfrage des ausgetretenen Mitglieds.
+// Login (Sitzung direkt angelegt) und ein Admin-Code, im ersten dazu eine Code-Anfrage des ausgetretenen Mitglieds.
 
 // Bilder für den Vergleich mit dem Entwurf (#43): nur mit SCREENSHOTS=<Ordner>, nie im normalen Lauf.
 const BILDER = process.env.SCREENSHOTS;
@@ -42,12 +42,11 @@ async function mailAnzahl(adresse: string): Promise<number> {
 	return ((await antwort.json()) as { messages: unknown[] }).messages.length;
 }
 
-/** Ein Brief-Login und ein Admin-Code: danach steht die Verwaltung offen (MyTCO- und Mitglieder-Admin). */
+/** Ein Login und ein Admin-Code: danach steht die Verwaltung offen (MyTCO- und Mitglieder-Admin). */
 async function oeffneVerwaltung(page: Page) {
-	const admin = await legeAdminMitBriefCodeAn('Ada');
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(admin.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	const admin = await legeAdminAn('Ada');
+	await meldeMitSitzungAn(page, admin.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Ada' })).toBeVisible();
 	await wartetAufVorladen(page);
 	await page.goto('/verwaltung');

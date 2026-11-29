@@ -23,7 +23,7 @@ import { defineConfig } from 'eslint/config';
 // die Liste leer, die Regel gilt damit ohne Ausnahme. Eine neue Ausnahme braucht einen Entscheid des
 // Projektleiters. Im Code unter `src/` steht dafür kein `eslint-disable`.
 const SERVER = 'src/lib/server';
-const THEMEN = ['admin', 'anlass', 'brief', 'mitteilung', 'profil', 'sitzung'];
+const THEMEN = ['admin', 'anlass', 'mitteilung', 'profil', 'sitzung'];
 const JEDE_DATEI = '[^/]+';
 // Vorsatz aus Kleinbuchstaben mit Bindestrich: `passkey-schnittstellen`, `verwaltung-schnittstellen`.
 const SCHNITTSTELLEN = '(?:[a-z]+-)?schnittstellen';

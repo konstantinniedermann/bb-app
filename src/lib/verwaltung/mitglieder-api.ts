@@ -1,11 +1,10 @@
-// Mitglieder in der Verwaltung: Liste, Angaben, Rollen, Mitgliedschaft, Auskunft, Verlauf, Briefe,
+// Mitglieder in der Verwaltung: Liste, Angaben, Rollen, Mitgliedschaft, Auskunft, Verlauf,
 // Einlesen und Fairgate (Anfragen an `/api/admin/mitglieder` und Verwandtes). Antwort und Abruf
 // stehen in `api.ts`.
 import type { Holen, Json } from '../abruf.ts';
 import type { Angaben } from '../server/admin/angaben.ts';
 import type { FairgateZeile as ServerFairgateZeile } from '../server/admin/fairgate.ts';
 import type { Auskunft } from '../server/admin/auskunft.ts';
-import type { AusgestellterBrief, BriefZeile } from '../server/admin/briefe.ts';
 import type { Vorschau } from '../server/admin/einlesen.ts';
 import type { Detail, Listenzeile, MitgliedStatus } from '../server/admin/mitglieder.ts';
 import type { Rolle } from '../server/admin/rollen.ts';
@@ -17,8 +16,6 @@ export type AuskunftAnsicht = Json<Auskunft>;
 export type MitgliedZeile = Json<Listenzeile>;
 export type VerlaufEintrag = Json<VerlaufZeile>;
 export type FairgateZeile = Json<ServerFairgateZeile>;
-export type BriefListe = Json<BriefZeile>[];
-export type { AusgestellterBrief };
 export type { Vorschau };
 export type { Angaben, MitgliedStatus, Rolle };
 
@@ -32,20 +29,6 @@ export function ladeMitglieder(
 	const abfrage = q.size > 0 ? `?${q}` : '';
 	return lese(`${ADMIN}/mitglieder${abfrage}`, holen);
 }
-
-/** A-LOGIN-01: aktive Mitglieder, die MyTCO noch nie geöffnet haben. */
-export const ladeBriefe = (holen: Holen = fetch) => lese<BriefListe>(`${ADMIN}/briefe`, holen);
-
-/**
- * A-LOGIN-01: stellt für jedes Mitglied einen neuen Brief-Code aus (alles oder nichts). Die Antwort
- * enthält die Codes im Klartext (RR-04: nur für die Druckansicht, nie speichern).
- */
-export const erzeugeBriefe = (ids: number[], holen: Holen = fetch) =>
-	schicke<{ briefe: AusgestellterBrief[] }>(`${ADMIN}/briefe`, { ids }, holen);
-
-/** Wie `erzeugeBriefe`, für ein einzelnes Mitglied. */
-export const erzeugeBrief = (id: number, holen: Holen = fetch) =>
-	schicke<{ briefe: AusgestellterBrief[] }>(`${ADMIN}/mitglieder/${id}/brief`, {}, holen);
 
 /** A-MITGLIED-07: Vorschau einer Datei; nichts wird gespeichert. */
 export const zeigeEinleseVorschau = (text: string, holen: Holen = fetch) =>

@@ -5,13 +5,12 @@ import { erstelleDb } from '../db/index.ts';
 import { holeLoginDienst } from '../dienste.ts';
 import { getSitzung } from '../sitzung/schnittstellen.ts';
 import { erstelleBremsen } from './bremse.ts';
-import { erzeugeBriefCode, erzeugeMailCode } from './codes.ts';
+import { erzeugeMailCode } from './codes.ts';
 import { erstelleLoginDienst, type LoginDienst } from './dienst.ts';
 import {
 	behandleFehler,
 	ladeSitzung,
 	ladeSitzungSicher,
-	postBrief,
 	postLogout,
 	postMail,
 	postMailCode
@@ -46,7 +45,6 @@ function baue() {
 	const dienst = erstelleLoginDienst({
 		db,
 		schluessel: 'x'.repeat(40),
-		kontakt: 'kontakt@example.org',
 		mailer: async (n) => {
 			post.push(n);
 		},
@@ -56,20 +54,27 @@ function baue() {
 	return { dienst, zeit, post };
 }
 
+// Fordert einen Code an und liest ihn aus der aufgezeichneten Mail.
+async function holeMailCode(b: ReturnType<typeof baue>, email: string, bisher = 0) {
+	await postMailCode(b.dienst, ereignis({ body: { email } }));
+	await vi.waitFor(() => expect(b.post).toHaveLength(bisher + 1));
+	return b.post[bisher].text.slice(0, 6);
+}
+
 async function meldeAn() {
 	const b = baue();
 	const m = await legeMitgliedAn(db, { vorname: 'Erika' });
-	const { code } = await b.dienst.stelleBriefCodeAus(m.kontoId);
+	const code = await holeMailCode(b, m.email);
 	geheimnisse.push(code, m.email);
-	const e = ereignis({ body: { code } });
-	const antwort = await postBrief(b.dienst, e);
+	const e = ereignis({ body: { email: m.email, code } });
+	const antwort = await postMail(b.dienst, e);
 	const kennung = e.gesetzt.get(SITZUNG_COOKIE)!.wert;
 	geheimnisse.push(kennung);
 	return { ...b, ...m, code, kennung, antwort, e };
 }
 
 describe('Schnittstellen', () => {
-	describe('POST /api/login/brief', () => {
+	describe('POST /api/login/mail: Sitzung', () => {
 		test('gültiger Code: 200, Cookie mit den Sitzungs-Optionen', async () => {
 			const s = await meldeAn();
 			expect(s.antwort.status).toBe(200);
@@ -85,26 +90,25 @@ describe('Schnittstellen', () => {
 			expect((c.opt as { secure?: boolean }).secure).not.toBe(false);
 		});
 
-		test('benutzt: 400 mit Kontakt', async () => {
-			const s = await meldeAn();
-			const r = await postBrief(s.dienst, ereignis({ body: { code: s.code } }));
-			expect(r.status).toBe(400);
-			expect(await r.json()).toEqual({ fehler: 'benutzt', kontakt: 'kontakt@example.org' });
-		});
-
 		test('falsch: 400', async () => {
-			const r = await postBrief(baue().dienst, ereignis({ body: { code: erzeugeBriefCode() } }));
+			const r = await postMail(
+				baue().dienst,
+				ereignis({ body: { email: 'unbekannt-falsch@example.org', code: erzeugeMailCode() } })
+			);
 			expect(r.status).toBe(400);
 			expect(await r.json()).toEqual({ fehler: 'falsch' });
 		});
 
-		test('zu viele Fehlversuche: 429', async () => {
+		test('zu viele Versuche: 429', async () => {
 			const d = baue().dienst;
 			let r!: Response;
 			for (let i = 0; i < 11; i++) {
-				r = await postBrief(
+				r = await postMail(
 					d,
-					ereignis({ body: { code: erzeugeBriefCode() }, ip: '198.51.100.9' })
+					ereignis({
+						body: { email: 'unbekannt-zuviele@example.org', code: erzeugeMailCode() },
+						ip: '198.51.100.9'
+					})
 				);
 			}
 			expect(r.status).toBe(429);
@@ -114,17 +118,15 @@ describe('Schnittstellen', () => {
 
 		test('alte Kennung wird ersetzt', async () => {
 			const s = await meldeAn();
-			const m = await legeMitgliedAn(db);
-			const { code } = await s.dienst.stelleBriefCodeAus(m.kontoId);
+			const code = await holeMailCode(s, s.email, 1);
 			geheimnisse.push(code);
-			await postBrief(s.dienst, ereignis({ body: { code }, cookie: s.kennung }));
+			await postMail(s.dienst, ereignis({ body: { email: s.email, code }, cookie: s.kennung }));
 			expect(await s.dienst.pruefeSitzung(s.kennung)).toBeNull();
 		});
 	});
 
 	describe('Review Focus 1: Content-Type', () => {
 		test.each([
-			['brief', postBrief],
 			['mail-code', postMailCode],
 			['mail', postMail],
 			['logout', postLogout]
@@ -153,11 +155,9 @@ describe('Schnittstellen', () => {
 			['Feld ist Zahl', { code: 5, email: 7 }]
 		])('Login: %s gibt 400 falsch', async (_n, body) => {
 			const d = baue().dienst;
-			for (const f of [postBrief, postMail]) {
-				const r = await f(d, ereignis({ body }));
-				expect(r.status).toBe(400);
-				expect(await r.json()).toEqual({ fehler: 'falsch' });
-			}
+			const r = await postMail(d, ereignis({ body }));
+			expect(r.status).toBe(400);
+			expect(await r.json()).toEqual({ fehler: 'falsch' });
 		});
 
 		test.each([
@@ -322,7 +322,7 @@ describe('Schnittstellen', () => {
 
 	describe('Fehlerbehandlung (SI-05)', () => {
 		const geheimeMeldung = () => {
-			const m = `insert ... params: ${'geheim-' + erzeugeMailCode()}@example.org, ${erzeugeBriefCode()}`;
+			const m = `insert ... params: ${'geheim-' + erzeugeMailCode()}@example.org, ${erzeugeMailCode()}`;
 			geheimnisse.push(m);
 			return m;
 		};

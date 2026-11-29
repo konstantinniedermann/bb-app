@@ -1,5 +1,5 @@
 {
-  "id": "7ba76c32-f284-4301-9d60-19a342a042bb",
+  "id": "322ab34d-dbed-46d9-8383-e191a6da7789",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -348,24 +348,6 @@
           "notNull": true,
           "default": false
         },
-        "brief_code_hash": {
-          "name": "brief_code_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "brief_code_ablauf": {
-          "name": "brief_code_ablauf",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "brief_code_benutzt_am": {
-          "name": "brief_code_benutzt_am",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "mail_code_hash": {
           "name": "mail_code_hash",
           "type": "text",
@@ -429,13 +411,6 @@
           "nullsNotDistinct": false,
           "columns": [
             "mitglied_id"
-          ]
-        },
-        "konto_brief_code_hash_unique": {
-          "name": "konto_brief_code_hash_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "brief_code_hash"
           ]
         },
         "konto_passkey_kennung_unique": {

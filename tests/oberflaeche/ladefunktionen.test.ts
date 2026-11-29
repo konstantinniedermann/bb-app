@@ -8,7 +8,6 @@ import { load as verwaltungLayout } from '../../src/routes/verwaltung/+layout.ts
 import { load as verwaltungEinstieg } from '../../src/routes/verwaltung/+page.ts';
 import { load as anlass } from '../../src/routes/verwaltung/anlaesse/[id]/+page.ts';
 import { load as anlaesse } from '../../src/routes/verwaltung/anlaesse/+page.ts';
-import { load as briefe } from '../../src/routes/verwaltung/briefe/+page.ts';
 import { load as fairgate } from '../../src/routes/verwaltung/fairgate/+page.ts';
 import { load as mitglied } from '../../src/routes/verwaltung/mitglieder/[id]/+page.ts';
 import { load as mitglieder } from '../../src/routes/verwaltung/mitglieder/+page.ts';
@@ -101,13 +100,6 @@ const SEITEN: Seite[] = [
 		stoerung: 503
 	},
 	{
-		name: 'briefe',
-		load: briefe,
-		keinAdmin: '/',
-		nichtGefunden: { fehler: 503, text: 'Die Liste lässt sich gerade nicht laden.' },
-		stoerung: 503
-	},
-	{
 		name: 'fairgate',
 		load: fairgate,
 		keinAdmin: '/',
@@ -178,7 +170,7 @@ describe('Seiten der Verwaltung: der Block hinter dem Layout', () => {
 
 	// Die Verwaltung verlangt einen lesbaren Körper (Vertrag in src/lib/verwaltung/api.ts).
 	test('ein 401 ohne lesbaren Körper ist eine Störung, keine Umleitung', async () => {
-		expect(await ergebnis(() => briefe(ereignis(stelle({ status: 401 }).holen)))).toEqual({
+		expect(await ergebnis(() => fairgate(ereignis(stelle({ status: 401 }).holen)))).toEqual({
 			fehler: 503,
 			text: 'Die Liste lässt sich gerade nicht laden.'
 		});

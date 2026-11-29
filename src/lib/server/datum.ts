@@ -24,7 +24,7 @@ const DATUM = new Intl.DateTimeFormat('de-CH', {
 	timeZone: 'Europe/Zurich'
 });
 
-/** Datum in Schweizer Zeit, z. B. `31.01.2027` (Brief und Mail mit dem Brief-Code). */
+/** Datum in Schweizer Zeit, z. B. `31.01.2027`. */
 export function formatiereDatum(datum: Date): string {
 	return DATUM.format(datum);
 }

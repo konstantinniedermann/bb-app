@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { MELDUNG } from '../../src/lib/login/anmelden.ts';
 import { MAILANFRAGE_SCHLUESSEL } from '../../src/lib/login/mailanfrage.ts';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
 	bestaetigeVerwaltungDirekt,
-	legeAdminMitBriefCodeAn,
-	legeKontoMitBriefCodeAn,
-	schliesseLoginHilfen
+	legeAdminAn,
+	legeKontoAn,
+	schliesseLoginHilfen,
+	meldeMitSitzungAn
 } from './hilfen/login.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
 import {
@@ -36,14 +36,13 @@ const handy = (info: TestInfo) => info.project.name !== 'desktop';
 /** Die Seiten der Mitglieder-App ausser der Startseite; der Server prüft die Sitzung vor der Nummer. */
 const MITGLIEDER_SEITEN = ['/profil', '/profil/email', '/anlass/1'];
 
-/** Alle 15 Adressen der Verwaltung, Nummern beliebig. */
+/** Alle 14 Adressen der Verwaltung, Nummern beliebig. */
 const VERWALTUNG = [
 	'/verwaltung',
 	'/verwaltung/anlaesse',
 	'/verwaltung/anlaesse/1',
 	'/verwaltung/anlaesse/neu',
 	'/verwaltung/bestaetigen',
-	'/verwaltung/briefe',
 	'/verwaltung/einlesen',
 	'/verwaltung/fairgate',
 	'/verwaltung/mitglieder',
@@ -130,13 +129,12 @@ async function setzeMarke(page: Page) {
 const hatMarke = (page: Page) =>
 	page.evaluate(() => (window as unknown as { waechterMarke?: boolean }).waechterMarke === true);
 
-type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>>;
+type Konto = Awaited<ReturnType<typeof legeKontoAn>>;
 
-/** Login mit dem Brief-Code direkt auf /login; mit Sitzung zeigt / die Startseite, auch im Browser. */
+/** Anmeldung per Sitzung; mit Sitzung zeigt / die Startseite, auch im Browser. */
 async function meldeAn(page: Page, konto: Konto) {
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
 	await wartetAufVorladen(page);
 }
@@ -209,13 +207,13 @@ test.describe('ohne Sitzung (Teil 1)', () => {
 
 test.describe('mit Konto (Teil 2)', () => {
 	test('ohne Rolle führt jede Adresse der Verwaltung zur Startseite', async ({ page }) => {
-		const konto = await legeKontoMitBriefCodeAn('Wanda');
+		const konto = await legeKontoAn('Wanda');
 		await meldeAn(page, konto);
 		await fuehrtZu(page, VERWALTUNG, { start: 'Wanda' });
 	});
 
 	test('ein Admin ohne Bestätigung landet überall bei «Verwaltung öffnen»', async ({ page }) => {
-		const admin = await legeAdminMitBriefCodeAn('Waltraud');
+		const admin = await legeAdminAn('Waltraud');
 		await meldeAn(page, admin);
 		await fuehrtZu(
 			page,
@@ -228,7 +226,7 @@ test.describe('mit Konto (Teil 2)', () => {
 		page
 	}) => {
 		const fehler = sammleKonsolenfehler(page);
-		const konto = await legeKontoMitBriefCodeAn('Wilma');
+		const konto = await legeKontoAn('Wilma');
 		await meldeAn(page, konto);
 		await setzeMarke(page);
 		await meldungLaeuftAb(page);
@@ -245,7 +243,7 @@ test.describe('mit Konto (Teil 2)', () => {
 		page
 	}) => {
 		const fehler = sammleKonsolenfehler(page);
-		const konto = await legeKontoMitBriefCodeAn('Wiebke');
+		const konto = await legeKontoAn('Wiebke');
 		await meldeAn(page, konto);
 		await meldungLaeuftAb(page);
 		await mailAnfrageWartetJetzt(page);
@@ -259,7 +257,7 @@ test.describe('mit Konto (Teil 2)', () => {
 
 	test('Anlass: Antwort senden nach abgelaufener Anmeldung führt zum Login', async ({ page }) => {
 		const fehler = sammleKonsolenfehler(page);
-		const konto = await legeKontoMitBriefCodeAn('Werner');
+		const konto = await legeKontoAn('Werner');
 		const titel = `Wächterabend ${randomUUID().slice(0, 6)}`;
 		const anlassId = await legeOffenenAnlassAn(konto.mitgliedId, titel);
 		await meldeAn(page, konto);
@@ -278,7 +276,7 @@ test.describe('mit Konto (Teil 2)', () => {
 		page
 	}) => {
 		const fehler = sammleKonsolenfehler(page);
-		const konto = await legeKontoMitBriefCodeAn('Wenke');
+		const konto = await legeKontoAn('Wenke');
 		await meldeAn(page, konto);
 		await page
 			.getByRole('navigation', { name: 'Hauptnavigation' })
@@ -300,7 +298,7 @@ test.describe('mit Konto (Teil 2)', () => {
 		page
 	}) => {
 		const fehler = sammleKonsolenfehler(page);
-		const konto = await legeKontoMitBriefCodeAn('Wiltrud');
+		const konto = await legeKontoAn('Wiltrud');
 		await meldeAn(page, konto);
 		await page
 			.getByRole('navigation', { name: 'Hauptnavigation' })
@@ -327,7 +325,7 @@ test.describe('mit Konto (Teil 2)', () => {
 		page
 	}) => {
 		const fehler = sammleKonsolenfehler(page);
-		const admin = await legeAdminMitBriefCodeAn('Wolfram');
+		const admin = await legeAdminAn('Wolfram');
 		await meldeAn(page, admin);
 		await page.goto('/verwaltung');
 		await istAuf(page, 'bestaetigen', '/verwaltung');
@@ -346,7 +344,7 @@ test.describe('mit Konto (Teil 2)', () => {
 test.describe('Listen der Verwaltung (Teil 4)', () => {
 	/** Admin (MyTCO und Mitglieder) mit bestätigter Verwaltung; liest alle Bereiche. */
 	async function meldeAdminAn(page: Page, vorname: string) {
-		const admin = await legeAdminMitBriefCodeAn(vorname);
+		const admin = await legeAdminAn(vorname);
 		await meldeAn(page, admin);
 		await bestaetigeVerwaltungDirekt(admin.kontoId);
 		return admin;

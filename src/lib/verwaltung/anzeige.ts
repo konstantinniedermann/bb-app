@@ -98,8 +98,6 @@ export function aktionText(z: Pick<VerlaufEintrag, 'aktion' | 'detail'>): string
 			return 'Löschung rückgängig gemacht';
 		case 'auskunft-erstellt':
 			return 'Auskunft erstellt';
-		case 'brief-code-ausgestellt':
-			return 'Brief-Code ausgestellt';
 		default:
 			return z.aktion;
 	}
@@ -127,14 +125,12 @@ export function neueAngaben(z: Pick<FairgateZeile, 'felder' | 'angaben'>): strin
 }
 
 /** Plakette der Mitgliederliste: Status des Kontos, bei Austritt oder Löschung der Status. */
-export type KontoZustand =
-	'aktiv' | 'brief-offen' | 'ohne-brief' | 'gesperrt' | 'ausgetreten' | 'vorgemerkt';
+export type KontoZustand = 'aktiv' | 'ohne-login' | 'gesperrt' | 'ausgetreten' | 'vorgemerkt';
 
 /** #92: Zustände der Spalte Konto für den Filter, in der Reihenfolge der Plaketten. */
 export const KONTO_ZUSTAENDE: readonly { wert: KontoZustand; text: string }[] = [
 	{ wert: 'aktiv', text: 'aktiv' },
-	{ wert: 'brief-offen', text: 'Brief offen' },
-	{ wert: 'ohne-brief', text: 'ohne Brief' },
+	{ wert: 'ohne-login', text: 'ohne Login' },
 	{ wert: 'gesperrt', text: 'gesperrt' },
 	{ wert: 'ausgetreten', text: 'ausgetreten' },
 	{ wert: 'vorgemerkt', text: 'wird gelöscht' }
@@ -145,8 +141,8 @@ export function kontoZustand(z: Pick<MitgliedZeile, 'login' | 'status'>): KontoZ
 	if (z.status === 'ausgetreten') return 'ausgetreten';
 	if (z.status === 'vorgemerkt') return 'vorgemerkt';
 	if (z.login === 'eingeloggt') return 'aktiv';
-	if (z.login === 'brief-offen' || z.login === 'gesperrt') return z.login;
-	return 'ohne-brief';
+	if (z.login === 'gesperrt') return z.login;
+	return 'ohne-login';
 }
 
 export function plakette(z: Pick<MitgliedZeile, 'login' | 'status'>): {
@@ -160,12 +156,10 @@ export function plakette(z: Pick<MitgliedZeile, 'login' | 'status'>): {
 	switch (z.login) {
 		case 'eingeloggt':
 			return { text: 'aktiv', klasse: 'plakette plakette-ok' };
-		case 'brief-offen':
-			return { text: 'Brief offen', klasse: 'plakette plakette-offen' };
 		case 'gesperrt':
 			return { text: 'gesperrt', klasse: 'plakette plakette-gesperrt' };
 		default:
-			return { text: 'ohne Brief', klasse: 'plakette' };
+			return { text: 'ohne Login', klasse: 'plakette' };
 	}
 }
 
@@ -176,7 +170,7 @@ const ZEIT = new Intl.DateTimeFormat('de-CH', {
 	timeStyle: 'short',
 	timeZone: ZONE
 });
-// Wie der Brief (formatiereDatum): der Zürcher Kalendertag, nicht der des Browsers.
+// Wie formatiereDatum: der Zürcher Kalendertag, nicht der des Browsers.
 const TAG = new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium', timeZone: ZONE });
 
 /** «01.02.27, 00:30» in Zürcher Zeit, nicht in der des Browsers. */

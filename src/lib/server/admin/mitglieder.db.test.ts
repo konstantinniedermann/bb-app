@@ -52,15 +52,15 @@ async function anlegen(teil: Partial<Angaben> = {}) {
 }
 
 describe('legeMitgliedAn', () => {
-	test('A-MITGLIED-01, FR-01: Admin legt Mitglied mit Konto an, ohne Brief-Code, Verlauf «angelegt»', async () => {
+	test('A-MITGLIED-01, FR-01: Admin legt Mitglied mit Konto an, ohne Code, Verlauf «angelegt»', async () => {
 		const id = await anlegen();
 		const [k] = await db.select().from(konto).where(eq(konto.mitgliedId, id));
-		expect(k.briefCodeHash).toBeNull();
+		expect(k.mailCodeHash).toBeNull();
 		const verlauf = await ladeVerlauf(db, { mitgliedId: id, grenze: 10 });
 		expect(verlauf.map((v) => v.aktion)).toEqual(['angelegt']);
 		const d = await ladeMitglied(db, id, jetzt);
 		expect(d?.status).toBe('aktiv');
-		expect(d?.login.stand).toBe('ohne-brief');
+		expect(d?.login.stand).toBe('ohne-login');
 	});
 
 	test('FR-25: gleiche E-Mail in anderer Schreibweise → vergeben (email)', async () => {
@@ -313,27 +313,18 @@ describe('listeMitglieder', () => {
 		expect(await listeMitglieder(db, { suche: u, status: 'geloescht' }, jetzt)).toEqual([]);
 	});
 
-	test('Liste zeigt Login-Stand: ohne-brief, brief-offen, eingeloggt, gesperrt', async () => {
+	test('Liste zeigt Login-Stand: ohne-login, eingeloggt, gesperrt', async () => {
 		const ohne = await erfinde(db);
-		const offen = await erfinde(db);
 		const drin = await erfinde(db);
 		const gesperrt = await erfinde(db, { gesperrt: true });
-		await db
-			.update(konto)
-			.set({ briefCodeHash: 'h' + randomUUID(), briefCodeAblauf: new Date(jetzt.getTime() + MIN) })
-			.where(eq(konto.id, offen.kontoId));
 		await erstelleSitzung(db, drin.kontoId, jetzt);
 		const stand = async (m: { email: string }, zeit = jetzt) =>
 			(await listeMitglieder(db, { suche: m.email }, zeit))[0].login;
-		expect(await stand(ohne)).toBe('ohne-brief');
-		expect(await stand(offen)).toBe('brief-offen');
+		expect(await stand(ohne)).toBe('ohne-login');
 		expect(await stand(drin)).toBe('eingeloggt');
 		expect(await stand(gesperrt)).toBe('gesperrt');
-		// benutzter Brief-Code zählt nicht als offen
-		await db.update(konto).set({ briefCodeBenutztAm: jetzt }).where(eq(konto.id, offen.kontoId));
-		expect(await stand(offen)).toBe('ohne-brief');
 		// abgelaufene Sitzung zählt nicht als eingeloggt
-		expect(await stand(drin, new Date(jetzt.getTime() + 400 * 24 * 60 * MIN))).toBe('ohne-brief');
+		expect(await stand(drin, new Date(jetzt.getTime() + 400 * 24 * 60 * MIN))).toBe('ohne-login');
 	});
 
 	test('Detail: Rollen, Geräte und zuletzt genutzt', async () => {

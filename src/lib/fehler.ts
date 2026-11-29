@@ -10,7 +10,6 @@ export const FEHLERWOERTER = [
 	// 400
 	'eingabe',
 	'falsch',
-	'benutzt',
 	'datei',
 	'gleich',
 	// 401
@@ -53,7 +52,6 @@ export type FehlerStatus = 400 | 401 | 403 | 404 | 409 | 415 | 429;
 export const STATUS_DES_WORTS = {
 	eingabe: 400,
 	falsch: 400,
-	benutzt: 400,
 	datei: 400,
 	gleich: 400,
 	abgemeldet: 401,
@@ -85,8 +83,6 @@ export type Feldmeldungen = { readonly [feld: string]: string | undefined };
 type Zusatz = {
 	/** `fremd`: Die Prüfung scheitert an einem Feld, das das Mitglied nicht selbst ändert (Profil). */
 	eingabe: { fremd?: true };
-	/** Kontakt des Vereins, wenn ein Brief-Code schon benutzt ist. */
-	benutzt: { kontakt: string };
 	/** Welches Feld schon vergeben ist; den Satz schreibt die Seite. */
 	vergeben: { feld: string };
 	/** Die Fehler der eingelesenen Datei. */

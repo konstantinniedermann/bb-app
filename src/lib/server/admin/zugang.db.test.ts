@@ -170,7 +170,6 @@ describe('Zugang zur Verwaltung', () => {
 		const login = erstelleLoginDienst({
 			db,
 			schluessel: SCHLUESSEL,
-			kontakt: 'kontakt@example.org',
 			mailer: z.mailer,
 			bremsen: z.bremsen,
 			jetzt: () => z.zeit.t

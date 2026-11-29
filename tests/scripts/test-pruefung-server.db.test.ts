@@ -31,8 +31,7 @@ async function pruefkonten() {
 		.select({
 			mitgliedId: mitglied.id,
 			email: mitglied.email,
-			kontoId: konto.id,
-			benutzt: konto.briefCodeBenutztAm
+			kontoId: konto.id
 		})
 		.from(mitglied)
 		.innerJoin(konto, eq(konto.mitgliedId, mitglied.id))
@@ -49,7 +48,6 @@ describe('legePruefkontenAn', () => {
 
 		const konten = await pruefkonten();
 		expect(konten.map((k) => k.email).sort()).toEqual([...adressen].sort());
-		for (const k of konten) expect(k.benutzt).toEqual(JETZT);
 
 		const pia = konten.find((k) => k.email === 'pia.pruefung@example.org')!;
 		const paul = konten.find((k) => k.email === 'paul.pruefung@example.org')!;

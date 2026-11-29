@@ -19,8 +19,7 @@ const TEXT: Record<Art, string> = {
 	wiedereingetreten: 'Wiedereintritt erfasst',
 	'loeschung-vorgemerkt': 'zum Löschen vorgemerkt',
 	'loeschung-zurueckgenommen': 'Löschung rückgängig',
-	'auskunft-erstellt': 'Auskunft erstellt',
-	'brief-code-ausgestellt': 'Brief-Code ausgestellt'
+	'auskunft-erstellt': 'Auskunft erstellt'
 };
 
 /** Häkchen des Filters «Was», eines je Art der Änderung. */

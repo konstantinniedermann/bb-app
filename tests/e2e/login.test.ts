@@ -1,21 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MELDUNG } from '../../src/lib/login/anmelden.ts';
 import { MAILANFRAGE_SCHLUESSEL } from '../../src/lib/login/mailanfrage.ts';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
 	beendeAlleSitzungen,
 	legeKontoAn,
-	legeKontoMitBriefCodeAn,
-	schliesseLoginHilfen
+	schliesseLoginHilfen,
+	meldeMitSitzungAn
 } from './hilfen/login.ts';
 import { holeMailCode } from './hilfen/mail.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
 import { pruefeBildschirm, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/seite.ts';
-import { e2eEinstellungen } from './hilfen/umgebung.ts';
 
 // Alle Browser kommen von 127.0.0.1 an denselben Server; die Grenzen pro IP und Stunde gelten
 // für den ganzen Lauf. Jeder Test braucht darum nur die nötigen Anfragen.
-const KONTAKT = e2eEinstellungen('').MYTCO_KONTAKT;
 
 test.afterAll(async () => {
 	await schliesseLoginHilfen();
@@ -36,31 +33,34 @@ async function oeffneProfil(page: Page) {
 }
 
 /**
- * Brief-Code klein und mit Bindestrich eintippen (UI-07). Wartet am Schluss auf das Vorladen der
+ * Meldet ein erfundenes Mitglied mit einer direkt angelegten Sitzung an (die Grenzen pro IP
+ * reichen nur für die Tests mit echtem Code unten). Wartet am Schluss auf das Vorladen der
  * Reiter: Ein `reload` mitten hinein meldet WebKit als Konsolenfehler.
  */
-async function meldeMitBriefAn(page: Page, vorname: string) {
-	const konto = await legeKontoMitBriefCodeAn(vorname);
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code).toLowerCase());
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+async function meldeAn(page: Page, vorname: string) {
+	const konto = await legeKontoAn(vorname);
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${vorname}` })).toBeVisible();
 	await wartetAufVorladen(page);
 	return konto;
 }
 
-test('A-LOGIN-08: Login mit Brief-Code', async ({ page }, info) => {
+test('A-LOGIN-08: Login-Seite bietet den Code per E-Mail an, mit Sitzung zeigt / die Startseite', async ({
+	page
+}, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const konto = await legeKontoMitBriefCodeAn('Lea');
+	const konto = await legeKontoAn('Lea');
 	// Der echte Weg führt vom Symbol zum Login; im Handy-Browser käme die Einstiegsseite (A-HILFE-02).
 	await startetVomSymbol(page);
 	await page.goto('/');
 	await expect(page).toHaveURL(/\/login$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Anmelden' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Code per E-Mail anfordern' })).toBeVisible();
 	await pruefeBildschirm(page, info, 'login');
 
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code).toLowerCase());
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Lea' })).toBeVisible();
 	await expect(page).toHaveURL(/\/$/);
 	await pruefeBildschirm(page, info, 'startseite-angemeldet');
@@ -72,7 +72,7 @@ test('A-LOGIN-09: nach Neuladen und in neuem Tab weiterhin angemeldet', async ({
 	context
 }) => {
 	const fehler = sammleKonsolenfehler(page);
-	await meldeMitBriefAn(page, 'Nino');
+	await meldeAn(page, 'Nino');
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Nino' })).toBeVisible();
 
@@ -86,7 +86,7 @@ test('A-LOGIN-09: nach Neuladen und in neuem Tab weiterhin angemeldet', async ({
 test('SI-06: Abmelden führt zur Login-Seite', async ({ page }) => {
 	const fehler = sammleKonsolenfehler(page);
 	await startetVomSymbol(page);
-	await meldeMitBriefAn(page, 'Mia');
+	await meldeAn(page, 'Mia');
 	await oeffneProfil(page);
 	await page.getByRole('button', { name: 'Abmelden' }).click();
 	await expect(page).toHaveURL(/\/login$/);
@@ -100,7 +100,7 @@ test('Abmelden ohne Antwort des Servers zeigt die Störung und bleibt angemeldet
 	page
 }) => {
 	const fehler = sammleKonsolenfehler(page);
-	await meldeMitBriefAn(page, 'Jonas');
+	await meldeAn(page, 'Jonas');
 	await oeffneProfil(page);
 	await page.route('**/api/logout', (route) => route.fulfill({ status: 503, body: '' }));
 	const taste = page.getByRole('button', { name: 'Abmelden' });
@@ -113,55 +113,13 @@ test('Abmelden ohne Antwort des Servers zeigt die Störung und bleibt angemeldet
 	expect(fehler.filter((f) => !/status of 503\b/.test(f))).toEqual([]);
 });
 
-test('SI-02: benutzter Brief-Code zeigt «Dieser Code wurde schon benutzt. Wende dich an <Kontakt>.»', async ({
-	page,
-	request
-}, info) => {
-	const fehler = sammleKonsolenfehler(page);
-	const konto = await legeKontoMitBriefCodeAn('Timo');
-	// Jemand anderes war schneller (B-03); dieser Login zählt nicht als Fehlversuch.
-	const zuerst = await request.post('/api/login/brief', { data: { code: konto.code } });
-	expect(zuerst.status()).toBe(200);
-
-	await page.goto('/login');
-	const feld = page.getByLabel('Code aus dem Brief');
-	await feld.fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
-	const meldung = `Dieser Code wurde schon benutzt. Wende dich an ${KONTAKT}.`;
-	await expect(page.getByText(meldung)).toBeVisible();
-	// UI-06: die Meldung steht beim Feld und ist mit ihm verknüpft.
-	await expect(feld).toHaveAccessibleDescription(new RegExp(meldung.replace(/[.()]/g, '\\$&')));
-	await expect(feld).toBeFocused();
-	await expect(page).toHaveURL(/\/login$/);
-	await pruefeBildschirm(page, info, 'login-code-benutzt');
-	expect(fehler).toEqual([]);
-});
-
-test('UI-06: falscher Brief-Code zeigt die Meldung mit Lösungsweg beim Feld', async ({
-	page
-}, info) => {
-	// Ein einziger Fehlversuch pro Projekt: die Grenze von 10 pro Stunde bleibt weit weg.
-	const fehler = sammleKonsolenfehler(page);
-	await page.goto('/login');
-	const feld = page.getByLabel('Code aus dem Brief');
-	await feld.fill('AAAAA-AAAAA');
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
-	const meldung =
-		'Dieser Code stimmt nicht. Prüf ihn oder lass dir einen neuen per E-Mail schicken.';
-	await expect(page.getByText(meldung)).toBeVisible();
-	await expect(feld).toHaveAccessibleDescription(new RegExp(meldung.replace(/[.]/g, '\\.')));
-	await expect(feld).toBeFocused();
-	await pruefeBildschirm(page, info, 'login-code-falsch');
-	expect(fehler).toEqual([]);
-});
-
 test('A-LOGIN-10: Code per E-Mail, mit Neuladen zwischen Anfrage und Eingabe', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const konto = await legeKontoAn('Sara');
 	await page.goto('/login');
-	await page.getByRole('link', { name: 'Kein Brief zur Hand? Code per E-Mail' }).click();
+	await page.getByRole('link', { name: 'Code per E-Mail anfordern' }).click();
 	await expect(page).toHaveURL(/\/login\/mail$/);
 	await pruefeBildschirm(page, info, 'login-mail-adresse');
 
@@ -195,13 +153,13 @@ test('A-LOGIN-10: Code per E-Mail, mit Neuladen zwischen Anfrage und Eingabe', a
 	expect(fehler).toEqual([]);
 });
 
-// Eine Anfrage pro Projekt für beide Fälle: die Grenze von 10 Code-Anfragen pro IP und Stunde
+// Eine Anfrage pro Projekt: die Grenze von 10 Code-Anfragen pro IP und Stunde
 // gilt für den ganzen Lauf über alle drei Projekte.
-test('Kaltstart mit offener Mail-Anfrage zeigt das Feld «Code aus der Mail»; Login mit Brief-Code löscht die Anfrage', async ({
+test('Kaltstart mit offener Mail-Anfrage zeigt das Feld «Code aus der Mail»; «‹ Anmelden» führt zur Login-Seite', async ({
 	page
 }) => {
 	const fehler = sammleKonsolenfehler(page);
-	const konto = await legeKontoMitBriefCodeAn('Rina');
+	const konto = await legeKontoAn('Rina');
 	await page.goto('/login/mail');
 	await page.getByLabel('E-Mail-Adresse').fill(konto.email);
 	await page.getByRole('button', { name: 'Code schicken' }).click();
@@ -213,17 +171,12 @@ test('Kaltstart mit offener Mail-Anfrage zeigt das Feld «Code aus der Mail»; L
 	await expect(page).toHaveURL(/\/login\/mail$/);
 	await expect(page.getByLabel('Code aus der Mail')).toBeVisible();
 
-	// «‹ Anmelden» führt zur Brief-Seite und springt nicht wieder zurück.
+	// «‹ Anmelden» führt zur Login-Seite und springt nicht wieder zurück.
 	await page.getByRole('link', { name: '‹ Anmelden' }).click();
 	await expect(page).toHaveURL(/\/login$/);
-	await expect(page.getByLabel('Code aus dem Brief')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Code per E-Mail anfordern' })).toBeVisible();
 	await expect(page).toHaveURL(/\/login$/);
-
-	// Doch noch den Brief gefunden.
-	await page.getByLabel('Code aus dem Brief').fill(konto.code);
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Rina' })).toBeVisible();
-	expect(await leseMailanfrage(page)).toBeNull();
+	expect(await leseMailanfrage(page)).toContain(konto.email);
 	expect(fehler).toEqual([]);
 });
 
@@ -253,7 +206,7 @@ test('SI-07: nach beendeAlleSitzungen führt der nächste Aufruf zur Login-Seite
 }) => {
 	const fehler = sammleKonsolenfehler(page);
 	await startetVomSymbol(page);
-	const konto = await meldeMitBriefAn(page, 'Ueli');
+	const konto = await meldeAn(page, 'Ueli');
 	await beendeAlleSitzungen(konto.kontoId);
 	await page.reload();
 	await expect(page).toHaveURL(/\/login$/);

@@ -50,8 +50,8 @@
 		setze(neu.length > 0 ? { art: 'werte', werte: neu } : undefined);
 	}
 
-	// Halb getippte Grenzen («20») filtern noch nicht: sonst verschwinden beim Tippen alle Zeilen
-	// (und in den Briefen die Auswahl). Leeres Feld hebt die Grenze auf.
+	// Halb getippte Grenzen («20») filtern noch nicht: sonst verschwinden beim Tippen alle Zeilen.
+	// Leeres Feld hebt die Grenze auf.
 	function setzeBereich(teil: 'von' | 'bis', roh: string) {
 		const art = spalte?.filter;
 		if (art?.art !== 'bereich') return;

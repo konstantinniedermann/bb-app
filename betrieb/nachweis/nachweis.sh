@@ -503,8 +503,8 @@ p1_testdaten() {
 		echo "Zeile «3 erfundene Mitglieder angelegt» fehlt in test/protokoll.log"
 		return 1
 	}
-	grep -qxF "testdaten: Mail mit Brief-Code verschickt" "$log" || {
-		echo "Zeile «Mail mit Brief-Code verschickt» fehlt in test/protokoll.log"
+	grep -qxF "testdaten: Hinweis-Mail verschickt" "$log" || {
+		echo "Zeile «Hinweis-Mail verschickt» fehlt in test/protokoll.log"
 		return 1
 	}
 	anzahl=$(psql_test "select count(*) from mitglied")

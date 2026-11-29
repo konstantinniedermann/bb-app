@@ -1,8 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import pkg from '../../package.json' with { type: 'json' };
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import { bietetInstallationAn, startetVomSymbol } from './hilfen/geraet.ts';
-import { legeKontoMitBriefCodeAn, schliesseLoginHilfen } from './hilfen/login.ts';
+import { legeKontoAn, meldeMitSitzungAn, schliesseLoginHilfen } from './hilfen/login.ts';
 import { pruefeBildschirm, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/seite.ts';
 
 // Ruhiges App-Gefühl (#54): Fusszeile, Reiter, Seitenwechsel, Bedienung, Aufklappen.
@@ -12,16 +11,13 @@ test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
 
-/** Erfundenes Mitglied meldet sich mit Brief-Code an, wie vom Symbol auf dem Startbildschirm. */
+/** Erfundenes Mitglied ist angemeldet, wie vom Symbol auf dem Startbildschirm. */
 async function meldeAn(page: Page, vorname: string): Promise<void> {
-	const konto = await legeKontoMitBriefCodeAn(vorname);
-	// Steht die App schon auf der Login-Seite (nach dem Abmelden), ohne Neuladen weiter.
-	if (!page.url().endsWith('/login')) {
-		await startetVomSymbol(page);
-		await page.goto('/login');
-	}
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	const konto = await legeKontoAn(vorname);
+	// Nach dem Abmelden gilt `startetVomSymbol` noch.
+	if (!page.url().endsWith('/login')) await startetVomSymbol(page);
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${vorname}` })).toBeVisible();
 	await wartetAufVorladen(page);
 }

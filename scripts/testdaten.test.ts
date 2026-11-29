@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ERFUNDENE_MITGLIEDER } from './erfundene-mitglieder.ts';
-import { baueBriefCodeMail, testdatenVerweigert } from './testdaten.ts';
+import { baueTestdatenMail, testdatenVerweigert } from './testdaten.ts';
 
 describe('Sperre der Testdaten', () => {
 	it('verweigert ohne MAIL_NUR_AN (Live)', () => {
@@ -24,21 +24,16 @@ describe('Sperre der Testdaten', () => {
 	});
 });
 
-describe('Mail mit dem Brief-Code', () => {
-	const mail = baueBriefCodeMail(
-		'ABCDEFGHJK',
-		new Date('2027-01-31T12:00:00Z'),
-		'https://test.example.org'
-	);
+describe('Hinweis-Mail der Testdaten', () => {
+	const mail = baueTestdatenMail('https://test.example.org');
 
 	it('hat einen festen Betreff', () => {
-		expect(mail.betreff).toBe('Brief-Code für die Test-Umgebung');
+		expect(mail.betreff).toBe('Test-Umgebung neu aufgesetzt');
 	});
 
-	it('nennt den formatierten Code, die Gültigkeit wie im Brief und die Adresse', () => {
-		expect(mail.text).toContain('ABCDE-FGHJK');
-		expect(mail.text).toContain('gültig bis 31.01.2027');
+	it('nennt die Adresse und enthält keinen Code', () => {
 		expect(mail.text).toContain('https://test.example.org');
+		expect(mail.text).not.toMatch(/\d{6}/);
 	});
 });
 
@@ -48,7 +43,7 @@ describe('Erfundene Mitglieder', () => {
 		for (const m of ERFUNDENE_MITGLIEDER) expect(m.email).toMatch(/^[a-z.]+@example\.org$/);
 	});
 
-	it('beginnen mit Erika Beispiel, an die der Brief-Code geht', () => {
+	it('beginnen mit Erika Beispiel, der erste Admin der Test-Umgebung', () => {
 		expect(ERFUNDENE_MITGLIEDER[0].email).toBe('erika.beispiel@example.org');
 	});
 });

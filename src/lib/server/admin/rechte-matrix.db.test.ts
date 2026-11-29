@@ -88,11 +88,6 @@ function baue() {
 		db: db(),
 		zugang,
 		hinweis: vi.fn<AdminDienste['hinweis']>(async () => {}),
-		brief: {
-			schluessel: 'y'.repeat(40),
-			adresse: 'https://mytco.example.org',
-			kontakt: 'kontakt@example.org'
-		},
 		jetzt: () => start,
 		push: vi.fn<NonNullable<MitteilungAdminDienste['push']>>(async () => 'ok'),
 		mailer: vi.fn<MitteilungAdminDienste['mailer']>(async () => {}),
@@ -178,7 +173,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 		]) {
 			expect(namen).toContain(n);
 		}
-		expect(schreibende.length).toBeGreaterThanOrEqual(19);
+		expect(schreibende.length).toBeGreaterThanOrEqual(17);
 		const vorher = await zeilen();
 		for (const [name, fn] of schreibende) {
 			const r = await fn(s.d, ereignis({ konto: mytco.konto, body: {}, params: { id } }));

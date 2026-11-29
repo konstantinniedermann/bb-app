@@ -17,7 +17,6 @@ import { MITGLIEDER_LISTEN } from '../../../tests/hilfen/mitglieder-listen.ts';
 import { VERWALTUNGS_LISTEN } from '../../../tests/hilfen/verwaltungs-listen.ts';
 import {
 	getAuskunft,
-	getBriefe,
 	getFairgate,
 	getMitglied,
 	getMitglieder,
@@ -27,8 +26,6 @@ import {
 	postAnsicht,
 	postAnsichtBeenden,
 	postAustritt,
-	postBrief as postBriefVerwaltung,
-	postBriefe,
 	postEinlesen,
 	postEinlesenVorschau,
 	postFairgate,
@@ -70,12 +67,7 @@ import {
 	postEntfernen,
 	postHinweis
 } from './login/passkey-schnittstellen.ts';
-import {
-	postBrief as postBriefLogin,
-	postLogout,
-	postMail,
-	postMailCode
-} from './login/schnittstellen.ts';
+import { postLogout, postMail, postMailCode } from './login/schnittstellen.ts';
 import { getSitzung } from './sitzung/schnittstellen.ts';
 import {
 	getBenachrichtigungen,
@@ -129,7 +121,6 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	},
 	'/api/admin/ansicht': { POST: [postAnsicht, 'admin'] },
 	'/api/admin/ansicht/beenden': { POST: [postAnsichtBeenden, 'admin'] },
-	'/api/admin/briefe': { GET: [getBriefe, 'admin'], POST: [postBriefe, 'admin'] },
 	'/api/admin/einlesen': { POST: [postEinlesen, 'admin'] },
 	'/api/admin/einlesen/vorschau': { POST: [postEinlesenVorschau, 'admin'] },
 	'/api/admin/fairgate': { GET: [getFairgate, 'admin'] },
@@ -141,7 +132,6 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	},
 	'/api/admin/mitglieder/[id]/auskunft': { GET: [getAuskunft, 'admin'] },
 	'/api/admin/mitglieder/[id]/austritt': { POST: [postAustritt, 'admin'] },
-	'/api/admin/mitglieder/[id]/brief': { POST: [postBriefVerwaltung, 'admin'] },
 	'/api/admin/mitglieder/[id]/loeschen-rueckgaengig': {
 		POST: [postLoeschenRueckgaengig, 'mitteilungAdmin']
 	},
@@ -168,7 +158,6 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/benachrichtigungen/abo/loeschen': { POST: [postAboLoeschen, 'mitteilung'] },
 	'/api/kalender/[kennung]': { GET: [getKalender, 'anlass'] },
 	'/api/kontakt': EIGEN,
-	'/api/login/brief': { POST: [postBriefLogin, 'login'] },
 	'/api/login/mail-code': { POST: [postMailCode, 'login'] },
 	'/api/login/mail': { POST: [postMail, 'login'] },
 	'/api/logout': { POST: [postLogout, 'login'] },
@@ -189,13 +178,7 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 };
 
 /** Schnittstellen ausserhalb der Listen: Login und Sitzung, ohne Sitzung erreichbar (eigene Tests). */
-const OHNE_LISTE = new Set<unknown>([
-	postBriefLogin,
-	postMailCode,
-	postMail,
-	postLogout,
-	getSitzung
-]);
+const OHNE_LISTE = new Set<unknown>([postMailCode, postMail, postLogout, getSitzung]);
 // Eine neue Liste der Verwaltung gehört in `VERWALTUNGS_LISTEN` (`tests/hilfen/verwaltungs-listen.ts`;
 // von dort nehmen sie auch Grundprüfung und Rechte-Matrix), eine der Mitglieder in
 // `MITGLIEDER_LISTEN` (`tests/hilfen/mitglieder-listen.ts`; von dort nimmt sie die Grundprüfung,

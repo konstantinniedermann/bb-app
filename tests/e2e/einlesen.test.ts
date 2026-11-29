@@ -1,11 +1,11 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
-	legeAdminMitBriefCodeAn,
+	legeAdminAn,
 	legeKontoAn,
-	legeRollenkontoMitBriefCodeAn,
-	schliesseLoginHilfen
+	legeRollenkontoAn,
+	schliesseLoginHilfen,
+	meldeMitSitzungAn
 } from './hilfen/login.ts';
 import { holeMailCode } from './hilfen/mail.ts';
 import {
@@ -20,7 +20,6 @@ import {
 
 const BILDER = process.env.SCREENSHOTS;
 
-// Die Seite Briefe zeigt alle noch nie angemeldeten Mitglieder der Test-Datenbank.
 test.describe.configure({ timeout: 90_000 });
 
 test.afterAll(async () => {
@@ -40,12 +39,9 @@ const eindeutig = (info: TestInfo) =>
 	`${info.project.name.replace(/[^A-Za-z0-9]/g, '')}${Date.now().toString(36)}`;
 
 async function meldeAdminAn(page: Page, nurMytco = false) {
-	const admin = nurMytco
-		? await legeRollenkontoMitBriefCodeAn('Mia', ['mytco'])
-		: await legeAdminMitBriefCodeAn('Ada');
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(admin.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	const admin = nurMytco ? await legeRollenkontoAn('Mia', ['mytco']) : await legeAdminAn('Ada');
+	await meldeMitSitzungAn(page, admin.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${admin.vorname}` })).toBeVisible();
 	await wartetAufVorladen(page);
 	await page.goto('/verwaltung');
@@ -69,7 +65,7 @@ async function waehleDatei(page: Page, inhalt: Buffer) {
 		.setInputFiles({ name: 'mitglieder.csv', mimeType: 'text/csv', buffer: inhalt });
 }
 
-test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Briefe', async ({ page }, info) => {
+test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Liste', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const id = eindeutig(info);
 	const nachname = `Einlese${id}`;
@@ -114,12 +110,12 @@ test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Briefe', asy
 	await expect(zahl('schon vorhanden')).toContainText('3');
 	await expect(page.getByRole('button', { name: /anlegen$/ })).toHaveCount(0);
 
-	// Die Neuen stehen auf der Seite Briefe, noch ohne Brief.
-	await page.getByRole('link', { name: 'Briefe', exact: true }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Briefe' })).toBeVisible();
+	// Die Neuen stehen in der Liste Mitglieder, noch ohne Login.
+	await page.getByRole('link', { name: 'Mitglieder', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Mitglieder' })).toBeVisible();
 	const zeilen = page.getByRole('row').filter({ hasText: nachname });
 	await expect(zeilen).toHaveCount(2);
-	await expect(zeilen.first()).toContainText('noch kein Brief');
+	await expect(zeilen.first()).toContainText('ohne Login');
 
 	expect(ohneScreenshotStil(fehler)).toEqual([]);
 });

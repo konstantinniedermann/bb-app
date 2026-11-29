@@ -4,7 +4,7 @@
 // auch immer der Zusammenbau der Dienste aussieht (Schritt 07), und wird rot, sobald ein Einstieg
 // eigene Bremsen bekommt. Attrappe ist nur der SMTP-Versand.
 //
-// Nicht prüfbar, weil ohne Wirkung: Die Fehlergrenzen für Passkey, Brief und Mail-Code nutzt je nur
+// Nicht prüfbar, weil ohne Wirkung: Die Fehlergrenzen für Passkey und Mail-Code nutzt je nur
 // ein Dienst, und die Dienste der Mitteilungs-Verwaltung erreichen die Bremsen über keine Route.
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { ereignis } from '../../../tests/hilfen/anfrage.ts';

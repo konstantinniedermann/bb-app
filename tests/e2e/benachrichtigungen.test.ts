@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
-import { legeKontoMitBriefCodeAn, schliesseLoginHilfen } from './hilfen/login.ts';
+import { legeKontoAn, schliesseLoginHilfen, meldeMitSitzungAn } from './hilfen/login.ts';
 import { klappeAuf, pruefeBildschirm, sammleKonsolenfehler } from './hilfen/seite.ts';
 
 // Benachrichtigungen (FR-40, FR-41): Themen im Profil und Hinweis auf der Startseite. Echt
@@ -15,10 +14,9 @@ test.afterAll(async () => {
 const PUSH_HINWEIS = 'Mitteilungen aufs Handy?';
 
 async function meldeAn(page: Page, vorname: string) {
-	const konto = await legeKontoMitBriefCodeAn(vorname);
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	const konto = await legeKontoAn(vorname);
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${vorname}` })).toBeVisible();
 }
 

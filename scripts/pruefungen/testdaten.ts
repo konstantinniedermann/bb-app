@@ -14,7 +14,6 @@ function istTestdatei(pfad: string): boolean {
 		istTestquelle(pfad) ||
 		pfad.startsWith('tests/') ||
 		name.startsWith('seed') ||
-		name.startsWith('musterbrief') ||
 		pfad === 'scripts/testdaten.ts' ||
 		name.startsWith('erfundene-') ||
 		name.startsWith('beispiel-') ||
@@ -25,7 +24,7 @@ function istTestdatei(pfad: string): boolean {
 }
 
 /**
- * In Test-, Seed-, Testdaten-, Beispiel- und Musterbrief-Dateien haben Mailadressen nur die Domain
+ * In Test-, Seed-, Testdaten- und Beispiel-Dateien haben Mailadressen nur die Domain
  * `example.org` und Telefonnummern nur die Vorwahl 00 (`+41 00 …`, national `000 …`).
  */
 export function pruefeTestdaten(dateien: Map<string, string>): string[] {

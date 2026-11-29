@@ -59,7 +59,6 @@ export class Bremse {
 }
 
 export type Bremsen = {
-	briefFehlerProIp: Bremse;
 	mailFehlerProIp: Bremse;
 	anfragenProIp: Bremse;
 	mailsProAdresseStunde: Bremse;
@@ -73,7 +72,6 @@ export type Bremsen = {
 /** Alle Fenster sind höchstens 24 h lang; nach spätestens 24 h ist jeder Eintrag vergessen. */
 export function erstelleBremsen(jetzt?: () => number): Bremsen {
 	const bremsen: Bremsen = {
-		briefFehlerProIp: new Bremse({ grenze: 10, fensterMs: STUNDE_MS, jetzt }),
 		mailFehlerProIp: new Bremse({ grenze: 10, fensterMs: STUNDE_MS, jetzt }),
 		anfragenProIp: new Bremse({ grenze: 10, fensterMs: STUNDE_MS, jetzt }),
 		mailsProAdresseStunde: new Bremse({ grenze: 3, fensterMs: STUNDE_MS, jetzt }),

@@ -40,9 +40,6 @@ CREATE TABLE "konto" (
 	"mitglied_id" integer NOT NULL,
 	"sitzungsversion" integer DEFAULT 1 NOT NULL,
 	"gesperrt" boolean DEFAULT false NOT NULL,
-	"brief_code_hash" text,
-	"brief_code_ablauf" timestamp with time zone,
-	"brief_code_benutzt_am" timestamp with time zone,
 	"mail_code_hash" text,
 	"mail_code_ablauf" timestamp with time zone,
 	"mail_code_fehlversuche" integer DEFAULT 0 NOT NULL,
@@ -50,7 +47,6 @@ CREATE TABLE "konto" (
 	"thema_anlaesse" boolean DEFAULT true NOT NULL,
 	"thema_verein" boolean DEFAULT true NOT NULL,
 	CONSTRAINT "konto_mitglied_id_unique" UNIQUE("mitglied_id"),
-	CONSTRAINT "konto_brief_code_hash_unique" UNIQUE("brief_code_hash"),
 	CONSTRAINT "konto_passkey_kennung_unique" UNIQUE("passkey_kennung")
 );
 --> statement-breakpoint

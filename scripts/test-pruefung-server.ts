@@ -3,7 +3,7 @@
 // Legt zwei erfundene Prüfkonten an, falls sie fehlen, und meldet die Punkte der Checkliste, die
 // nur der Server zeigt. Ausgabe nur feste Texte (DS-06): nie Adresse, Code oder Werte.
 // Kein Teil von testdaten.ts: Neue Testdaten dort setzen Test neu auf (betrieb/test-neu-aufsetzen).
-import { and, count, eq, inArray, isNull } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
 import { ladeRollen, setzeRollen } from '../src/lib/server/admin/rollen.ts';
 import { erstelleDb, type Db } from '../src/lib/server/db/index.ts';
 import { konto, kontoRolle, mitglied } from '../src/lib/server/db/schema.ts';
@@ -15,29 +15,9 @@ export { PRUEFKONTEN };
 export type Punkt = 'zeitgeber' | 'admin';
 export type Befund = { punkt: Punkt; ok: boolean; text: string };
 
-/** Mehrfach ausführbar: Paul als Spieler mit Login, Pia zusätzlich mit der Rolle Mitglieder-Admin. */
+/** Mehrfach ausführbar: Paul als Spieler, Pia zusätzlich mit der Rolle Mitglieder-Admin. */
 export async function legePruefkontenAn(db: Db, jetzt: Date): Promise<void> {
 	const [, piaKonto] = await legeErfundeneMitgliederAn(db, PRUEFKONTEN);
-	await db
-		.update(konto)
-		.set({ briefCodeBenutztAm: jetzt })
-		.where(
-			and(
-				isNull(konto.briefCodeBenutztAm),
-				inArray(
-					konto.mitgliedId,
-					db
-						.select({ id: mitglied.id })
-						.from(mitglied)
-						.where(
-							inArray(
-								mitglied.email,
-								PRUEFKONTEN.map((k) => k.email)
-							)
-						)
-				)
-			)
-		);
 	const rollen = await ladeRollen(db, piaKonto);
 	if (rollen.includes('mitglieder')) return;
 	const r = await setzeRollen(

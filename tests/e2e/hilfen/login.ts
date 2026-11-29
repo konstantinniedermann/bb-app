@@ -1,12 +1,18 @@
-// Hilfen der Login-Tests im Testprozess: Konten und Mitglieder anlegen und Brief-Codes ausstellen
-// über dieselbe Fachlogik wie der Server (gleicher Schlüssel, gleiche Datenbank). Codes aus diesen
-// Hilfen schicken nie eine Mail. Anlass und Mailpit stehen in den Dateien daneben.
+// Hilfen der Login-Tests im Testprozess: Konten und Mitglieder anlegen und Sitzungen ausstellen
+// über dieselbe Fachlogik wie der Server (gleiche Datenbank). Diese Hilfen schicken nie eine Mail
+// und zählen nicht gegen die Grenzen pro IP (Code-Anfragen und Versuche, 10 pro Stunde für den
+// ganzen Lauf). Anlass und Mailpit stehen in den Dateien daneben.
 import { createHash, randomUUID } from 'node:crypto';
+import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import { machAdmin } from '../../../src/lib/server/admin/erster-admin.ts';
 import { setzeRollen, type Rolle } from '../../../src/lib/server/admin/rollen.ts';
 import { konto, mitglied, pushAbo, sitzung } from '../../../src/lib/server/db/schema.ts';
-import { erstelleSitzung } from '../../../src/lib/server/login/sitzung.ts';
+import {
+	SITZUNG_COOKIE,
+	SITZUNG_GUELTIG_MS,
+	erstelleSitzung
+} from '../../../src/lib/server/login/sitzung.ts';
 import { legeMitgliedAn } from '../../hilfen/mitglieder.ts';
 import { hole, schliesseVerbindung } from './verbindung.ts';
 
@@ -15,37 +21,45 @@ export async function legeKontoAn(vorname: string, nachname?: string) {
 	return legeMitgliedAn(hole().db, { vorname, nachname });
 }
 
-/** Erfundenes Mitglied mit Konto und frisch ausgestelltem Brief-Code (ohne Bindestrich). */
-export async function legeKontoMitBriefCodeAn(vorname: string, nachname?: string) {
-	const konto = await legeKontoAn(vorname, nachname);
-	const { code } = await hole().dienst.stelleBriefCodeAus(konto.kontoId);
-	return { ...konto, code };
-}
-
-/**
- * Wie `legeKontoMitBriefCodeAn`, das Konto hat zusätzlich die Rollen des ersten Admins, MyTCO-Admin
- * und Mitglieder-Admin (Code-Bestätigung fehlt noch).
- */
-export async function legeAdminMitBriefCodeAn(vorname: string) {
-	const konto = await legeKontoMitBriefCodeAn(vorname);
+/** Erfundenes Mitglied mit Konto und den Rollen des ersten Admins, MyTCO-Admin und Mitglieder-Admin. */
+export async function legeAdminAn(vorname: string) {
+	const konto = await legeKontoAn(vorname);
 	await machAdmin(hole().db, konto.kontoId, new Date());
 	return konto;
 }
 
-/** Wie `legeKontoMitBriefCodeAn`, das Konto hat genau diese Rollen (Code-Bestätigung fehlt noch). */
-export async function legeRollenkontoMitBriefCodeAn(
-	vorname: string,
-	rollen: Rolle[],
-	nachname?: string
-) {
-	const konto = await legeKontoMitBriefCodeAn(vorname, nachname);
+/** Erfundenes Mitglied mit Konto und genau diesen Rollen (Code-Bestätigung fehlt noch). */
+export async function legeRollenkontoAn(vorname: string, rollen: Rolle[], nachname?: string) {
+	const konto = await legeKontoAn(vorname, nachname);
 	await setzeRollen(hole().db, { art: 'automatisch' }, konto.kontoId, rollen, [], new Date());
 	return konto;
 }
 
-/** Leert die Strasse eines erfundenen Mitglieds: Die Adresse ist dann unvollständig (A-LOGIN-01). */
-export async function leereStrasse(mitgliedId: number): Promise<void> {
-	await hole().db.update(mitglied).set({ strasse: '' }).where(eq(mitglied.id, mitgliedId));
+/**
+ * Meldet den Browser an, als hätte das Konto sich mit einem Code per E-Mail eingeloggt (Sitzung mit
+ * Passkey-Hinweis, wie der Login sie anlegt), ohne Mail und ohne die Grenzen pro IP zu zählen. Den
+ * Weg über die Login-Seite prüfen `login.test.ts` und `passkey.test.ts`.
+ */
+export async function meldeMitSitzungAn(page: Page, kontoId: number): Promise<void> {
+	const kennung = await erstelleSitzung(hole().db, kontoId, new Date(), undefined, {
+		passkeyHinweis: true
+	});
+	await page.context().addCookies([
+		{
+			name: SITZUNG_COOKIE,
+			value: kennung,
+			domain: 'localhost',
+			path: '/',
+			httpOnly: true,
+			sameSite: 'Lax',
+			expires: Math.floor((Date.now() + SITZUNG_GUELTIG_MS) / 1000)
+		}
+	]);
+}
+
+/** Eine Sitzung, die seit zwei Tagen nicht genutzt wurde: der Server verlängert ihr Cookie. */
+export async function legeAlteSitzungAn(kontoId: number): Promise<string> {
+	return erstelleSitzung(hole().db, kontoId, new Date(Date.now() - 2 * 24 * 60 * 60 * 1000));
 }
 
 /** Setzt den Rufnamen eines erfundenen Mitglieds (nur das Mitglied selbst tut das im Profil). */
@@ -71,25 +85,6 @@ export async function setzeAusgetreten(mitgliedId: number): Promise<void> {
 		.db.update(mitglied)
 		.set({ status: 'ausgetreten', austrittAm: new Date() })
 		.where(eq(mitglied.id, mitgliedId));
-}
-
-/** Das Konto hat ein Login, als hätte es den Brief-Code eingelöst, ohne Browser. */
-export async function gibLogin(kontoId: number): Promise<void> {
-	await hole()
-		.db.update(konto)
-		.set({ briefCodeBenutztAm: new Date() })
-		.where(eq(konto.id, kontoId));
-}
-
-/** Stellt für ein bestehendes Konto einen weiteren Brief-Code aus (ohne Bindestrich). */
-export async function stelleBriefCodeAus(kontoId: number): Promise<string> {
-	return (await hole().dienst.stelleBriefCodeAus(kontoId)).code;
-}
-
-/** Lässt den Brief-Code eines Kontos ablaufen (gestern), ohne ihn zu benutzen. */
-export async function laesstBriefCodeAblaufen(kontoId: number): Promise<void> {
-	const gestern = new Date(Date.now() - 24 * 60 * 60 * 1000);
-	await hole().db.update(konto).set({ briefCodeAblauf: gestern }).where(eq(konto.id, kontoId));
 }
 
 /**

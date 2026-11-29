@@ -42,7 +42,7 @@ type Aufbau = ReturnType<typeof baue>;
 const challengeAus = (optionen: object) => (optionen as { challenge: string }).challenge;
 const neueKennung = () => randomUUID().replaceAll('-', '');
 
-/** Sitzung per Code (mit Hinweis), wie nach dem Brief- oder Mail-Code. */
+/** Sitzung per Code (mit Hinweis), wie nach dem Mail-Code. */
 const codeSitzung = (kontoId: number) =>
 	erstelleSitzung(db, kontoId, start, undefined, { passkeyHinweis: true });
 
@@ -537,19 +537,21 @@ describe('Passkeys verwalten', () => {
 
 	test('A-LOGIN-08: Login per Code funktioniert unverändert mit eingerichtetem Passkey', async () => {
 		const d = baue();
-		const { kontoId } = await legeMitgliedAn(db);
+		const { kontoId, email } = await legeMitgliedAn(db);
 		await richteEin(d, kontoId);
+		const post: string[] = [];
 		const login = erstelleLoginDienst({
 			db,
 			schluessel: 'x'.repeat(40),
-			kontakt: 'kontakt@example.org',
-			mailer: async () => {},
+			mailer: async (n) => {
+				post.push(n.text);
+			},
 			bremsen: erstelleBremsen(),
 			jetzt: () => start
 		});
-		const { code } = await login.stelleBriefCodeAus(kontoId);
+		await login.fordereMailCodeAn(email, 'ip-code').arbeit;
 
-		const r = await login.loginMitBriefCode(code, 'ip-code');
+		const r = await login.loginMitMailCode(email, post[0].slice(0, 6), 'ip-code');
 
 		expect(r.ergebnis).toBe('ok');
 		if (r.ergebnis === 'ok') {

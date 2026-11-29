@@ -483,7 +483,7 @@
 			</p>
 			<p class="leise">
 				Name, Jahrgang und Nummer ändert die Mitgliederverwaltung. Stimmt etwas nicht?
-				{#if data.kontakt}Schreib an {data.kontakt}.{:else}Den Kontakt findest du in deinem Brief.{/if}
+				{#if data.kontakt}Schreib an {data.kontakt}.{:else}Frag beim Verein nach.{/if}
 			</p>
 		{/if}
 	</div>

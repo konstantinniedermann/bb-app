@@ -7,7 +7,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import type { Db } from '../db/index.ts';
 import { abgemeldet, antwort, formatFehler, istJson, leseKoerper, type Ereignis } from '../http.ts';
-import type { BriefAbh } from './briefe.ts';
 import type { Urheber } from './verlauf.ts';
 import type { ZugangDienst } from './zugang.ts';
 import { darf, type Art, type Bereich } from '../../verwaltung/bereiche.ts';
@@ -19,8 +18,6 @@ export type AdminDienste = {
 	zugang: ZugangDienst;
 	// SI-09: Hinweis an die alte Adresse; wirft nie.
 	hinweis: (an: string) => Promise<void>;
-	// Schlüssel, Adresse und Kontakt für die Briefe (Brief-Code, Text).
-	brief: BriefAbh;
 	jetzt?: () => Date;
 };
 

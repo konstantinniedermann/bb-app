@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
-import { legeKontoMitBriefCodeAn, schliesseLoginHilfen } from './hilfen/login.ts';
+import { legeKontoAn, schliesseLoginHilfen, meldeMitSitzungAn } from './hilfen/login.ts';
 import { klappeAuf, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/seite.ts';
 
 // Neue Auslieferung bei offener App (docs/ci-cd-und-release.md, «Alte Versionen auf dem Handy»):
@@ -10,7 +9,7 @@ import { klappeAuf, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/sei
 // `goto`, die Zurück-Geste und ein Link weg von einem geänderten Formular (zuerst die Rückfrage)
 // bleiben in der App. Der Test schiebt eine fremde Kennung unter und erkennt ein ganzes Laden
 // daran, dass eine Marke am `window` weg ist.
-// Kein Mail-Code: Anmeldung per Brief-Code (Grenze der Code-Anfragen pro IP).
+// Kein Mail-Code: Die Anmeldung legt die Sitzung direkt an (Grenze der Code-Anfragen pro IP).
 
 const MARKE = 'mytcoOhneNeuladen';
 
@@ -93,11 +92,10 @@ test('nach einer neuen Auslieferung: zuerst die Rückfrage, goto und Zurück ble
 }) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const konto = await legeKontoMitBriefCodeAn('Vera');
+	const konto = await legeKontoAn('Vera');
 	await startetVomSymbol(page);
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Vera' })).toBeVisible();
 
 	await neueAuslieferung(page);

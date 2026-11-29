@@ -199,7 +199,7 @@ export async function zeigeVorschau(
 }
 
 /**
- * FR-01: legt alle neuen Zeilen in einer Transaktion an (Mitglied und Konto ohne Brief-Code).
+ * FR-01: legt alle neuen Zeilen in einer Transaktion an (Mitglied und Konto ohne Code).
  * Die Datei wird dafür erneut geprüft; stimmt die Zahl der neuen Zeilen nicht mehr mit der
  * Vorschau überein (`erwartet`) oder kommt ein anderer zuvor, entsteht nichts (`veraltet`).
  */

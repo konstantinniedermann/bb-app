@@ -1,12 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import type { Fehlerkoerper } from '../../src/lib/fehler.ts';
 import {
-	legeAdminMitBriefCodeAn,
+	legeAdminAn,
 	legeKontoAn,
-	legeKontoMitBriefCodeAn,
-	schliesseLoginHilfen
+	schliesseLoginHilfen,
+	meldeMitSitzungAn
 } from './hilfen/login.ts';
 import { meldeZumAnlass } from './hilfen/anlass.ts';
 import { holeMailCode } from './hilfen/mail.ts';
@@ -22,12 +21,11 @@ test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
 
-type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>>;
+type Konto = Awaited<ReturnType<typeof legeKontoAn>>;
 
 async function meldeAn(page: Page, konto: Konto) {
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
 	// Die Reiter laden den Code ihrer Seiten vor; ein folgendes page.goto bräche das ab.
 	await wartetAufVorladen(page);
@@ -53,9 +51,9 @@ test('A-ANLASS-01, FR-27, FR-29, FR-30: Admin erstellt Anlass, Mitglied meldet s
 	// CI länger als die üblichen 30 s.
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeAdminMitBriefCodeAn('Greta');
+	const admin = await legeAdminAn('Greta');
 	const nachname = `Probe${randomUUID().slice(0, 6)}`;
-	const mitglied = await legeKontoMitBriefCodeAn('Hugo', nachname);
+	const mitglied = await legeKontoAn('Hugo', nachname);
 	const titel = `Generalversammlung ${randomUUID().slice(0, 8)}`;
 
 	// Admin erstellt den Anlass.

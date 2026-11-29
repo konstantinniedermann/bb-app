@@ -30,7 +30,7 @@ function bereichText(f: { von: string | null; bis: string | null }, datum: boole
 }
 
 /** Seiten mit Tabellen-Steuerung (UI-Leitbild). */
-export type Tabellenseite = '/verwaltung/mitglieder' | '/verwaltung/briefe' | '/verwaltung/verlauf';
+export type Tabellenseite = '/verwaltung/mitglieder' | '/verwaltung/verlauf';
 
 export class Tabellenstand<Z> {
 	readonly tabelle: string;
@@ -123,7 +123,7 @@ export class Tabellenstand<Z> {
 		el.style.setProperty('--tabellenbreite', `${summe}rem`);
 	};
 
-	/** Je aktiver Filter ein Wort: «Konto: Brief offen, ohne Brief», «Jahrgang: 2008 – 2014». */
+	/** Je aktiver Filter ein Wort: «Konto: aktiv, ohne Login», «Jahrgang: 2008 – 2014». */
 	woerter(): { schluessel: string; text: string }[] {
 		return this.spalten.flatMap((s) => {
 			const f = this.filter[s.schluessel];

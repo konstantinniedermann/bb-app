@@ -61,8 +61,8 @@ async function vollesMitglied() {
 	await db
 		.update(konto)
 		.set({
-			briefCodeHash: `GEHEIM-BRIEFCODE-${randomUUID()}`,
-			briefCodeAblauf: new Date('2030-01-01T00:00:00Z'),
+			mailCodeHash: `GEHEIM-MAILCODE-${randomUUID()}`,
+			mailCodeAblauf: new Date('2030-01-01T00:00:00Z'),
 			themaVerein: false
 		})
 		.where(eq(konto.id, m.kontoId));
@@ -199,7 +199,7 @@ describe('ladeAuskunft (DS-07)', () => {
 	test('kein Geheimnis im Ergebnis: verbotene Schlüssel und Werte fehlen, rekursiv geprüft', async () => {
 		const m = await vollesMitglied();
 		const a = await ladeAuskunft(db, m.mitgliedId, jetzt);
-		const verboten = ['briefCodeHash', 'kennungHash', 'publicKey', 'endpoint', 'p256dh', 'auth'];
+		const verboten = ['mailCodeHash', 'kennungHash', 'publicKey', 'endpoint', 'p256dh', 'auth'];
 		const schluessel = (wert: unknown): string[] =>
 			Array.isArray(wert)
 				? wert.flatMap(schluessel)
@@ -282,11 +282,6 @@ describe('getAuskunft', () => {
 			db,
 			zugang,
 			hinweis: async () => {},
-			brief: {
-				schluessel: 'y'.repeat(40),
-				adresse: 'https://mytco.example.org',
-				kontakt: 'kontakt@example.org'
-			},
 			jetzt: () => jetzt
 		};
 		const leser = await legeMitgliedAn(db, {

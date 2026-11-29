@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
-import { legeKontoMitBriefCodeAn, schliesseLoginHilfen } from './hilfen/login.ts';
+import { legeKontoAn, schliesseLoginHilfen, meldeMitSitzungAn } from './hilfen/login.ts';
 import { holeMailCode } from './hilfen/mail.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
 import { klappeAuf, pruefeBildschirm, sammleKonsolenfehler } from './hilfen/seite.ts';
@@ -21,10 +20,9 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 async function meldeAn(page: Page, vorname: string) {
-	const konto = await legeKontoMitBriefCodeAn(vorname);
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	const konto = await legeKontoAn(vorname);
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${vorname}` })).toBeVisible();
 	return konto;
 }
@@ -127,7 +125,7 @@ test('SI-09, A-KONTO-01: Mitglied wechselt die E-Mail mit zwei Codes', async ({ 
 	}
 	await page.getByRole('button', { name: 'Abmelden' }).click();
 	await expect(page).toHaveURL(/\/login$/);
-	await page.getByRole('link', { name: 'Kein Brief zur Hand? Code per E-Mail' }).click();
+	await page.getByRole('link', { name: 'Code per E-Mail anfordern' }).click();
 	await page.getByLabel('E-Mail-Adresse').fill(neu);
 	await page.getByRole('button', { name: 'Code schicken' }).click();
 	const feld = page.getByLabel('Code aus der Mail');

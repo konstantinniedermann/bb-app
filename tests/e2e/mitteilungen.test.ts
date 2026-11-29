@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
 	bestaetigeVerwaltungDirekt,
 	legeKontoAn,
-	legeRollenkontoMitBriefCodeAn,
-	schliesseLoginHilfen
+	legeRollenkontoAn,
+	schliesseLoginHilfen,
+	meldeMitSitzungAn
 } from './hilfen/login.ts';
 import { legeOffenenAnlassAn, meldeZumAnlass } from './hilfen/anlass.ts';
 import { holeMailCode } from './hilfen/mail.ts';
@@ -25,12 +25,11 @@ test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
 
-type Konto = Awaited<ReturnType<typeof legeRollenkontoMitBriefCodeAn>>;
+type Konto = Awaited<ReturnType<typeof legeRollenkontoAn>>;
 
 async function meldeAn(page: Page, konto: Konto) {
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
 	// Die Reiter laden den Code ihrer Seiten vor; ein folgendes page.goto bräche das ab.
 	await wartetAufVorladen(page);
@@ -108,7 +107,7 @@ test('FR-42: Mitglieder-Admin wählt Erinnerung, sieht Vorschau mit Zahl und Nam
 }, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Mona', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Mona', ['mitglieder']);
 	const { titel, gast, name } = await anlassMitEinemGast(admin);
 
 	await oeffneVerwaltung(page, admin);
@@ -186,7 +185,7 @@ test('FR-42: Mitglieder-Admin wählt Erinnerung, sieht Vorschau mit Zahl und Nam
 test('FR-42: Senden-Taste ist während des Sendens gesperrt', async ({ page }) => {
 	test.setTimeout(60_000);
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Mona', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Mona', ['mitglieder']);
 	const { titel, gast } = await anlassMitEinemGast(admin);
 
 	await oeffneVerwaltung(page, admin);
@@ -231,7 +230,7 @@ test('FR-42: Senden-Taste ist während des Sendens gesperrt', async ({ page }) =
 
 test('FR-42: allgemeine Mitteilung an den Verein', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Mona', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Mona', ['mitglieder']);
 	await oeffneVerwaltung(page, admin);
 	await oeffneMitteilungen(page);
 
@@ -292,7 +291,7 @@ test('FR-43: Eingabe während der Vorschau verwirft die späte Antwort, Senden b
 	page
 }) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Mona', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Mona', ['mitglieder']);
 	await oeffneVerwaltung(page, admin);
 	await oeffneMitteilungen(page);
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
@@ -342,7 +341,7 @@ test('FR-43: Eingabe während der Vorschau verwirft die späte Antwort, Senden b
 
 test('FR-42: MyTCO-Admin sieht nur den Verlauf, ohne «Neue Mitteilung»', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoMitBriefCodeAn('Theo', ['mytco']);
+	const mytco = await legeRollenkontoAn('Theo', ['mytco']);
 	const { titel } = await anlassMitEinemGast(mytco);
 	await oeffneVerwaltung(page, mytco);
 	await oeffneMitteilungen(page);
@@ -358,7 +357,7 @@ test('FR-42: MyTCO-Admin sieht nur den Verlauf, ohne «Neue Mitteilung»', async
 	expect(fehler).toEqual([]);
 });
 
-/** Meldet mit dem Brief-Code an und bestätigt die Verwaltung direkt, ohne Mail-Code (Budget pro IP). */
+/** Meldet an (Sitzung direkt angelegt) und bestätigt die Verwaltung direkt, ohne Mail-Code (Budget pro IP). */
 async function oeffneVerwaltungDirekt(page: Page, konto: Konto, ziel: string, titel: string) {
 	await meldeAn(page, konto);
 	await bestaetigeVerwaltungDirekt(konto.kontoId);
@@ -370,8 +369,8 @@ test('Spec B11: Mitglieder-Admin schickt an eine Rolle (nur Push)', async ({ pag
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
 	// Mindestens ein weiterer Mitglieder-Admin; nur Push, damit keine Mail an Konten paralleler Tests geht.
-	await legeRollenkontoMitBriefCodeAn('Lara', ['mitglieder']);
-	const admin = await legeRollenkontoMitBriefCodeAn('Mona', ['mitglieder']);
+	await legeRollenkontoAn('Lara', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Mona', ['mitglieder']);
 	await oeffneVerwaltungDirekt(page, admin, '/verwaltung/mitteilungen', 'Mitteilungen');
 
 	const titel = `Sitzung ${randomUUID().slice(0, 8)}`;
@@ -404,7 +403,7 @@ test('FR-42: Vorlage am Anlass nennt nach «Angaben speichern» den neuen Anmeld
 }) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Mona', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Mona', ['mitglieder']);
 	const titel = `GV ${randomUUID().slice(0, 8)}`;
 	const anlassId = await legeOffenenAnlassAn(admin.mitgliedId, titel);
 	await oeffneVerwaltungDirekt(page, admin, `/verwaltung/anlaesse/${anlassId}`, titel);

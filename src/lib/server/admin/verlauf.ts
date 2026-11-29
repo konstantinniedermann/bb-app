@@ -18,9 +18,7 @@ export type Aktion =
 	| 'wiedereingetreten'
 	| 'loeschung-vorgemerkt'
 	| 'loeschung-zurueckgenommen'
-	| 'auskunft-erstellt'
-	// RR-04: ohne `detail`; der Code selbst steht nie im Verlauf.
-	| 'brief-code-ausgestellt';
+	| 'auskunft-erstellt';
 
 // Record statt Liste: Kommt eine Aktion dazu, meldet der Compiler die Lücke hier (Filter «Was», #92).
 export const AKTIONEN: Record<Aktion, true> = {
@@ -34,8 +32,7 @@ export const AKTIONEN: Record<Aktion, true> = {
 	wiedereingetreten: true,
 	'loeschung-vorgemerkt': true,
 	'loeschung-zurueckgenommen': true,
-	'auskunft-erstellt': true,
-	'brief-code-ausgestellt': true
+	'auskunft-erstellt': true
 };
 export const istAktion = (s: string): s is Aktion => Object.hasOwn(AKTIONEN, s);
 

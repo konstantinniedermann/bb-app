@@ -83,8 +83,8 @@ const SPALTEN: Spalte<Z>[] = [
 			art: 'werte',
 			werte: [
 				{ wert: 'aktiv', text: 'aktiv' },
-				{ wert: 'brief-offen', text: 'Brief offen' },
-				{ wert: 'ohne-brief', text: 'ohne Brief' }
+				{ wert: 'gesperrt', text: 'gesperrt' },
+				{ wert: 'ohne-login', text: 'ohne Login' }
 			]
 		},
 		filterwert: (r) => r.konto,
@@ -143,9 +143,9 @@ describe('sortiere', () => {
 describe('filtere', () => {
 	const zeilen = [
 		z('Keller, Thomas', '988', 2008, ['mytco']),
-		z('Wyss, Heidi', '1047', 2014, [], 'brief-offen'),
-		z('Frey, Luca', '1455', 2015, ['mitglieder', 'mytco'], 'ohne-brief'),
-		z('Imhof, Mia', null, null, [], 'ohne-brief')
+		z('Wyss, Heidi', '1047', 2014, [], 'gesperrt'),
+		z('Frey, Luca', '1455', 2015, ['mitglieder', 'mytco'], 'ohne-login'),
+		z('Imhof, Mia', null, null, [], 'ohne-login')
 	];
 
 	it('filtert Text enthält ohne Gross/Klein, Bereich inklusiv, Werte mit Schnittmenge', () => {
@@ -163,7 +163,7 @@ describe('filtere', () => {
 		);
 		expect(
 			namen(
-				filtere(zeilen, SPALTEN, { konto: { art: 'werte', werte: ['brief-offen', 'ohne-brief'] } })
+				filtere(zeilen, SPALTEN, { konto: { art: 'werte', werte: ['gesperrt', 'ohne-login'] } })
 			)
 		).toEqual(['Wyss, Heidi', 'Frey, Luca', 'Imhof, Mia']);
 	});
@@ -172,7 +172,7 @@ describe('filtere', () => {
 		expect(
 			namen(
 				filtere(zeilen, SPALTEN, {
-					konto: { art: 'werte', werte: ['ohne-brief'] },
+					konto: { art: 'werte', werte: ['ohne-login'] },
 					rollen: { art: 'werte', werte: ['mytco'] }
 				})
 			)
@@ -211,12 +211,12 @@ describe('Adresse', () => {
 			{ spalte: 'jahrgang', richtung: 'auf' },
 			{
 				name: { art: 'text', text: 'Keller' },
-				konto: { art: 'werte', werte: ['brief-offen', 'ohne-brief'] },
+				konto: { art: 'werte', werte: ['gesperrt', 'ohne-login'] },
 				jahrgang: { art: 'bereich', von: '2008', bis: '2014' }
 			}
 		);
 		expect(q.get('name')).toBeNull();
-		expect(q.get('konto')).toBe('brief-offen,ohne-brief');
+		expect(q.get('konto')).toBe('gesperrt,ohne-login');
 		expect(q.get('jahrgang')).toBe('2008..2014');
 		expect(q.get('sort')).toBe('jahrgang');
 		expect(q.get('richtung')).toBeNull();
@@ -225,7 +225,7 @@ describe('Adresse', () => {
 		expect(ausAdresse(q, SPALTEN)).toEqual({
 			sortierung: { spalte: 'jahrgang', richtung: 'auf' },
 			filter: {
-				konto: { art: 'werte', werte: ['brief-offen', 'ohne-brief'] },
+				konto: { art: 'werte', werte: ['gesperrt', 'ohne-login'] },
 				jahrgang: { art: 'bereich', von: '2008', bis: '2014' }
 			}
 		});
@@ -324,14 +324,14 @@ describe('Breiten', () => {
 
 	it('speichert unter mytco.breiten.<tabelle> und schluckt Fehler', () => {
 		const gesetzt = speicher(() => null);
-		speichereBreiten('briefe', { name: 20 });
-		expect(JSON.parse(gesetzt['mytco.breiten.briefe'])).toEqual({ name: 20 });
+		speichereBreiten('verlauf', { name: 20 });
+		expect(JSON.parse(gesetzt['mytco.breiten.verlauf'])).toEqual({ name: 20 });
 		vi.stubGlobal('localStorage', {
 			setItem: () => {
 				throw new Error('voll');
 			}
 		});
-		expect(() => speichereBreiten('briefe', { name: 20 })).not.toThrow();
+		expect(() => speichereBreiten('verlauf', { name: 20 })).not.toThrow();
 	});
 });
 
@@ -375,9 +375,9 @@ describe('#92 Nachbesserung', () => {
 		expect(
 			startStand(new URLSearchParams('konto=aktiv&sort=name&richtung=ab'), SPALTEN, gemerkt)
 		).toEqual(gemerkt);
-		expect(startStand(new URLSearchParams('konto=ohne-brief'), SPALTEN, gemerkt)).toEqual({
+		expect(startStand(new URLSearchParams('konto=ohne-login'), SPALTEN, gemerkt)).toEqual({
 			sortierung: null,
-			filter: { konto: { art: 'werte', werte: ['ohne-brief'] } },
+			filter: { konto: { art: 'werte', werte: ['ohne-login'] } },
 			suche: ''
 		});
 		expect(startStand(new URLSearchParams('konto=aktiv'), SPALTEN, undefined)).toEqual({

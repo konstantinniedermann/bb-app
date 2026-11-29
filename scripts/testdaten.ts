@@ -1,18 +1,14 @@
-// Nur Test: legt nach dem Zurücksetzen erfundene Mitglieder an und schickt einen Brief-Code per
-// Mail, die über MAIL_NUR_AN beim Projektleiter landet. Läuft im Laufzeit-Image mit
+// Nur Test: legt nach dem Zurücksetzen erfundene Mitglieder an und schickt eine Hinweis-Mail, die
+// über MAIL_NUR_AN beim Projektleiter landet. Läuft im Laufzeit-Image mit
 // `node scripts/testdaten.ts` (betrieb/bin/ausliefern, Schritt «testdaten laden»).
-// Die Ausgabe landet in protokoll.log: nie Code, Adresse oder Werte aus der Datenbank (DS-06).
+// Die Ausgabe landet in protokoll.log: nie Adresse oder Werte aus der Datenbank (DS-06).
 // Läuft nur, wenn Test neu aufgesetzt wird: Wer hier oder in erfundene-mitglieder.ts ändert, wie
 // Testdaten oder Konten entstehen, erhöht den Zähler in betrieb/test-neu-aufsetzen.
 import { count } from 'drizzle-orm';
 import { machAdmin } from '../src/lib/server/admin/erster-admin.ts';
-import { formatiereDatum } from '../src/lib/server/datum.ts';
 import { erstelleDb } from '../src/lib/server/db/index.ts';
 import { mitglied } from '../src/lib/server/db/schema.ts';
 import { leseEinstellungen, type Einstellungen } from '../src/lib/server/einstellungen.ts';
-import { erstelleBremsen } from '../src/lib/server/login/bremse.ts';
-import { formatiereBriefCode } from '../src/lib/server/login/codes.ts';
-import { erstelleLoginDienst } from '../src/lib/server/login/dienst.ts';
 import { erstelleSmtpMailer, leiteUm } from '../src/lib/server/login/mail.ts';
 import { ERFUNDENE_MITGLIEDER, legeErfundeneMitgliederAn } from './erfundene-mitglieder.ts';
 
@@ -31,21 +27,16 @@ export function testdatenVerweigert(
 	return null;
 }
 
-export function baueBriefCodeMail(
-	code: string,
-	gueltigBis: Date,
-	adresse: string
-): { betreff: string; text: string } {
+export function baueTestdatenMail(adresse: string): { betreff: string; text: string } {
 	return {
-		betreff: 'Brief-Code für die Test-Umgebung',
+		betreff: 'Test-Umgebung neu aufgesetzt',
 		text: [
 			'Die Test-Umgebung von MyTCO ist neu aufgesetzt, mit erfundenen Mitgliedern.',
 			'',
-			`Brief-Code: ${formatiereBriefCode(code)}`,
-			`gültig bis ${formatiereDatum(gueltigBis)}, nur einmal`,
 			`Adresse: ${adresse}`,
 			'',
-			'Codes per Mail für die erfundenen Mitglieder kommen ebenfalls an diese Adresse.'
+			'Der erste Admin meldet sich mit einem Code per Mail an; die Codes der erfundenen',
+			'Mitglieder kommen ebenfalls an diese Adresse.'
 		].join('\n')
 	};
 }
@@ -87,18 +78,10 @@ async function ladeTestdaten(env: Record<string, string | undefined>): Promise<v
 		}
 		const kontoIds = await legeErfundeneMitgliederAn(db);
 		console.log(`testdaten: ${kontoIds.length} erfundene Mitglieder angelegt`);
-		// Das erste erfundene Mitglied ist auf Test der erste Admin; es meldet sich mit dem Brief-Code an.
+		// Das erste erfundene Mitglied ist auf Test der erste Admin; es meldet sich mit einem Code per Mail an.
 		// Der erste Admin ist MyTCO-Admin und Mitglieder-Admin (machAdmin, K-18.4).
 		await machAdmin(db, kontoIds[0], new Date());
 
-		const dienst = erstelleLoginDienst({
-			db,
-			schluessel: einstellungen.codeSchluessel,
-			kontakt: einstellungen.kontakt,
-			mailer: async () => {},
-			bremsen: erstelleBremsen()
-		});
-		const { code, gueltigBis } = await dienst.stelleBriefCodeAus(kontoIds[0]);
 		const mailer = leiteUm(
 			erstelleSmtpMailer(einstellungen.smtpUrl, einstellungen.mailAbsender),
 			einstellungen.mailNurAn
@@ -107,12 +90,12 @@ async function ladeTestdaten(env: Record<string, string | undefined>): Promise<v
 		try {
 			await mailer({
 				an: ERFUNDENE_MITGLIEDER[0].email,
-				...baueBriefCodeMail(code, gueltigBis, adresse)
+				...baueTestdatenMail(adresse)
 			});
-			console.log('testdaten: Mail mit Brief-Code verschickt');
+			console.log('testdaten: Hinweis-Mail verschickt');
 		} catch {
 			// Die Testdaten bleiben; ein gestörter Mail-Zugang soll Test nicht leer zurücklassen.
-			console.log('testdaten: Mail mit Brief-Code nicht versandt');
+			console.log('testdaten: Hinweis-Mail nicht versandt');
 		}
 	} catch (fehler) {
 		console.error(`testdaten: abgebrochen (${fehlercode(fehler)})`);

@@ -89,35 +89,26 @@ describe('Texte der Verwaltung', () => {
 		});
 	});
 
-	it('FR-26: ausgestellter Brief-Code steht ohne Wert im Verlauf', () => {
-		expect(aktionText({ aktion: 'brief-code-ausgestellt', detail: null })).toBe(
-			'Brief-Code ausgestellt'
-		);
-	});
-
 	it('UI-06: Fehlertext des Servers wird ein Satz', () => {
 		expect(feldMeldung('fehlt')).toBe('Fehlt.');
 		expect(feldMeldung('4 Ziffern')).toBe('4 Ziffern.');
 	});
 
 	it('UI-05: Plakette immer mit Text', () => {
-		expect(plakette({ login: 'brief-offen', status: 'aktiv' }).text).toBe('Brief offen');
 		expect(plakette({ login: 'eingeloggt', status: 'aktiv' }).text).toBe('aktiv');
 		expect(plakette({ login: 'eingeloggt', status: 'ausgetreten' }).text).toBe('ausgetreten');
-		expect(plakette({ login: 'ohne-brief', status: 'aktiv' }).text).toBe('ohne Brief');
+		expect(plakette({ login: 'ohne-login', status: 'aktiv' }).text).toBe('ohne Login');
 	});
 
 	it('#92: Kontozustand als Schlüssel für den Filter, in der Reihenfolge der Plaketten', () => {
 		expect(kontoZustand({ login: 'eingeloggt', status: 'aktiv' })).toBe('aktiv');
-		expect(kontoZustand({ login: 'brief-offen', status: 'aktiv' })).toBe('brief-offen');
-		expect(kontoZustand({ login: 'ohne-brief', status: 'aktiv' })).toBe('ohne-brief');
+		expect(kontoZustand({ login: 'ohne-login', status: 'aktiv' })).toBe('ohne-login');
 		expect(kontoZustand({ login: 'gesperrt', status: 'aktiv' })).toBe('gesperrt');
 		expect(kontoZustand({ login: 'eingeloggt', status: 'ausgetreten' })).toBe('ausgetreten');
-		expect(kontoZustand({ login: 'brief-offen', status: 'vorgemerkt' })).toBe('vorgemerkt');
+		expect(kontoZustand({ login: 'ohne-login', status: 'vorgemerkt' })).toBe('vorgemerkt');
 		expect(KONTO_ZUSTAENDE.map((z) => z.text)).toEqual([
 			'aktiv',
-			'Brief offen',
-			'ohne Brief',
+			'ohne Login',
 			'gesperrt',
 			'ausgetreten',
 			'wird gelöscht'
@@ -161,7 +152,7 @@ describe('Datumstexte der Mitgliedschaft (Schweizer Zeit)', () => {
 		expect(datumText('2026-07-31T22:30:00Z')).toBe('1.8.2026');
 	});
 
-	it('«gültig bis» als «01.02.2027», nach Zürcher Kalender wie im Brief', () => {
+	it('«gültig bis» als «01.02.2027», nach Zürcher Kalender', () => {
 		expect(tagText('2027-01-31T10:00:00Z')).toBe('31.01.2027');
 		expect(tagText('2027-01-31T23:30:00Z')).toBe('01.02.2027');
 	});

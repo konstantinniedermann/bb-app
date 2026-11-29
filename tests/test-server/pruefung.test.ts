@@ -11,10 +11,10 @@ const [PAUL, PIA] = PRUEFKONTEN;
 const VERSION = process.env.MYTCO_TEST_ERWARTET_VERSION!;
 const DEV = process.env.MYTCO_TEST_ERWARTET_DEV!;
 
-/** Login mit Code per E-Mail, wie ein Mitglied ohne Brief. */
+/** Login mit Code per E-Mail. */
 async function meldeMitMailAn(page: Page, konto: { vorname: string; email: string }) {
 	await page.goto('/login');
-	await page.getByRole('link', { name: 'Kein Brief zur Hand? Code per E-Mail' }).click();
+	await page.getByRole('link', { name: 'Code per E-Mail anfordern' }).click();
 	await page.getByLabel('E-Mail-Adresse').fill(konto.email);
 	const vorher = await codeMails(page.request, konto.email);
 	await page.getByRole('button', { name: 'Code schicken' }).click();

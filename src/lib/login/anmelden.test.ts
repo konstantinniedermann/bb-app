@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
 	MELDUNG,
 	fordereMailCodeAn,
-	meldeMitBriefAn,
 	meldeMitMailAn,
 	meldeSichAb,
 	meldung,
@@ -15,10 +14,10 @@ const unlesbar = (status: number) => new Response('kein JSON', { status });
 describe('Anfrage an die Login-Schnittstellen', () => {
 	it('schickt JSON mit POST', async () => {
 		const { aufrufe, holen } = holer(json(200, {}));
-		expect(await sende('/api/login/brief', { code: 'abc' }, holen)).toEqual({ art: 'ok' });
+		expect(await sende('/api/login/mail', { code: 'abc' }, holen)).toEqual({ art: 'ok' });
 		expect(aufrufe).toEqual([
 			{
-				pfad: '/api/login/brief',
+				pfad: '/api/login/mail',
 				init: {
 					method: 'POST',
 					headers: { 'content-type': 'application/json' },
@@ -37,11 +36,6 @@ describe('Anfrage an die Login-Schnittstellen', () => {
 		expect(r).toEqual({ art: 'falsch' });
 	});
 
-	it('400 benutzt mit Kontakt', async () => {
-		const r = await sende('/x', {}, holer(json(400, { fehler: 'benutzt', kontakt: 'K' })).holen);
-		expect(r).toEqual({ art: 'benutzt', kontakt: 'K' });
-	});
-
 	it('429 zu viele', async () => {
 		const r = await sende('/x', {}, holer(json(429, { fehler: 'zu-viele' })).holen);
 		expect(r).toEqual({ art: 'zu-viele' });
@@ -57,16 +51,7 @@ describe('Anfrage an die Login-Schnittstellen', () => {
 });
 
 describe('Meldungen beim Feld (UI-06)', () => {
-	it('benutzt nennt die Ansprechperson', () => {
-		expect(meldung({ art: 'benutzt', kontakt: 'das Sekretariat' }, 'F')).toBe(
-			'Dieser Code wurde schon benutzt. Wende dich an das Sekretariat.'
-		);
-	});
-
 	it('falsch nimmt den Text der Seite', () => {
-		expect(meldung({ art: 'falsch' }, MELDUNG.briefFalsch)).toBe(
-			'Dieser Code stimmt nicht. Prüf ihn oder lass dir einen neuen per E-Mail schicken.'
-		);
 		expect(meldung({ art: 'falsch' }, MELDUNG.mailFalsch)).toBe(
 			'Dieser Code stimmt nicht. Prüf ihn oder lass dir einen neuen schicken.'
 		);
@@ -86,7 +71,7 @@ describe('Meldungen beim Feld (UI-06)', () => {
 
 // Ränder, die der gemeinsame Abruf-Baustein genau so erhalten muss (Charakterisierung vor Schritt 13).
 describe('Login-Schnittstellen: Ränder der Deutung', () => {
-	const ab = async (r: Response) => sende('/api/login/brief', { code: 'abc' }, holer(r).holen);
+	const ab = async (r: Response) => sende('/api/login/mail', { code: 'abc' }, holer(r).holen);
 	const STOERUNG = { art: 'stoerung' };
 
 	it('429 ist zu-viele, auch ohne lesbaren Körper', async () => {
@@ -103,8 +88,8 @@ describe('Login-Schnittstellen: Ränder der Deutung', () => {
 		expect(await ab(json(404, { fehler: 'nicht-gefunden' }))).toEqual(STOERUNG);
 	});
 
-	it('benutzt nur mit kontakt', async () => {
-		expect(await ab(ungeprueft(400, { fehler: 'benutzt' }))).toEqual(STOERUNG);
+	it('das frühere Wort benutzt ist unbekannt und gilt als Störung', async () => {
+		expect(await ab(ungeprueft(400, { fehler: 'benutzt', kontakt: 'K' }))).toEqual(STOERUNG);
 	});
 
 	it('Wort mit falschem Status, fremdes Wort und JSON null bei 400 sind Störung', async () => {
@@ -134,7 +119,6 @@ describe('Benannte Anfragen der Login-Seiten', () => {
 				}
 			]);
 		};
-		await fall((h) => meldeMitBriefAn('ABCD-1234', h), '/api/login/brief', { code: 'ABCD-1234' });
 		await fall((h) => fordereMailCodeAn('lea@example.org', h), '/api/login/mail-code', {
 			email: 'lea@example.org'
 		});

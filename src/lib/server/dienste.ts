@@ -86,7 +86,6 @@ export function holeLoginDienst(): LoginDienst {
 		loginDienst = erstelleLoginDienst({
 			db: holeDb(),
 			schluessel: e.codeSchluessel,
-			kontakt: e.kontakt,
 			mailer: holeMailer(e),
 			bremsen: holeBremsen()
 		});
@@ -122,8 +121,7 @@ export function holeAdminDienste(): AdminDienste {
 				mailer: m,
 				bremsen: b
 			}),
-			hinweis: erstelleHinweis({ mailer: m, kontakt: e.kontakt, bremsen: b }),
-			brief: { schluessel: e.codeSchluessel, adresse: e.adresse, kontakt: e.kontakt }
+			hinweis: erstelleHinweis({ mailer: m, kontakt: e.kontakt, bremsen: b })
 		};
 	}
 	return adminDienste;

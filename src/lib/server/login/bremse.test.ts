@@ -17,16 +17,16 @@ function zeit() {
 describe('Bremse', () => {
 	it('SI-02: nach 10 gezählten Fehlversuchen ist die IP gesperrt, nach einer Stunde wieder frei', () => {
 		const uhr = zeit();
-		const { briefFehlerProIp } = erstelleBremsen(uhr.jetzt);
+		const { mailFehlerProIp } = erstelleBremsen(uhr.jetzt);
 		for (let i = 0; i < 10; i++) {
-			expect(briefFehlerProIp.erlaubt('ip')).toBe(true);
-			briefFehlerProIp.zaehle('ip');
+			expect(mailFehlerProIp.erlaubt('ip')).toBe(true);
+			mailFehlerProIp.zaehle('ip');
 		}
-		expect(briefFehlerProIp.erlaubt('ip')).toBe(false);
+		expect(mailFehlerProIp.erlaubt('ip')).toBe(false);
 		uhr.setze(STUNDE);
-		expect(briefFehlerProIp.erlaubt('ip')).toBe(false);
+		expect(mailFehlerProIp.erlaubt('ip')).toBe(false);
 		uhr.setze(STUNDE + 1);
-		expect(briefFehlerProIp.erlaubt('ip')).toBe(true);
+		expect(mailFehlerProIp.erlaubt('ip')).toBe(true);
 	});
 
 	it('SI-18: passkeyFehlerProIp hat Grenze 10 und Fenster 1 h', () => {

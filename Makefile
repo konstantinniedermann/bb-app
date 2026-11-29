@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-schnell docs release-check test-pruefung annahmen voraussetzungen voraussetzungen-docker voraussetzungen-env db dev dev-handy seed admin test e2e build image rauchtest betrieb-nachweis secrets hooks musterbrief css-vergleich
+.PHONY: help check check-schnell docs release-check test-pruefung annahmen voraussetzungen voraussetzungen-docker voraussetzungen-env db dev dev-handy seed admin test e2e build image rauchtest betrieb-nachweis secrets hooks css-vergleich
 
 help: ## Diese Übersicht
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2}'
@@ -61,7 +61,7 @@ dev: voraussetzungen-env db ## Entwicklungsserver starten (mit Datenbank, Einste
 dev-handy: voraussetzungen-env db ## Entwicklungsserver fürs iPhone im selben WLAN mit einem festen Namen je Rolle (Kurt, Theo, Mona) (macOS, nur im eigenen WLAN; Login per Code, ohne Passkey)
 	./scripts/dev-handy.sh
 
-seed: voraussetzungen voraussetzungen-env db ## Lokale Datenbank migrieren und Testbestand anlegen (mehrfach ausführbar): 5 Personas mit Login und Brief-Code, rund 200 erfundene Mitglieder, eine Beispiel-GV und ein Clubabend, Brief-Codes ausgeben für Erika (MyTCO-Admin und Mitglieder-Admin), Kurt (Mitglied), Hanna Muster (Mitglied), Mona Vorlage (nur Mitglieder-Admin) und Theo Platzhalter (nur MyTCO-Admin) (Einstellungen aus .env)
+seed: voraussetzungen voraussetzungen-env db ## Lokale Datenbank migrieren und Testbestand anlegen (mehrfach ausführbar): 5 Personas (Login mit Code per E-Mail über Mailpit), rund 200 erfundene Mitglieder, eine Beispiel-GV und ein Clubabend, Personen: Erika (MyTCO-Admin und Mitglieder-Admin), Kurt (Mitglied), Hanna Muster (Mitglied), Mona Vorlage (nur Mitglieder-Admin) und Theo Platzhalter (nur MyTCO-Admin) (Einstellungen aus .env)
 	node --env-file=.env scripts/migrate.ts
 	node --env-file=.env scripts/seed-lokal.ts
 
@@ -79,9 +79,6 @@ e2e: voraussetzungen db ## Ende-zu-Ende-Tests (Playwright auf eigener, danach ge
 
 build: ## Produktions-Build
 	npm run build
-
-musterbrief: voraussetzungen ## Musterbrief als PDF mit erfundenen Daten (musterbrief/musterbrief.pdf)
-	node scripts/musterbrief.ts
 
 css-vergleich: voraussetzungen ## Gebautes CSS zweier Builds vergleichen, Beweis für Schritt 18: make css-vergleich VORHER=<Ordner> NACHHER=<Ordner> (Ablauf im Kopf von scripts/css-vergleich.ts; nicht Teil von check)
 	node scripts/css-vergleich.ts '$(VORHER)' '$(NACHHER)'

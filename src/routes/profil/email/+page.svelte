@@ -177,7 +177,7 @@
 	<p class="leise">
 		Kommst du nicht mehr an die bisherige Adresse? Dann ändert die Mitgliederverwaltung sie für
 		dich.
-		{#if data.kontakt}Schreib an {data.kontakt}.{:else}Den Kontakt findest du in deinem Brief.{/if}
+		{#if data.kontakt}Schreib an {data.kontakt}.{:else}Frag beim Verein nach.{/if}
 	</p>
 {:else}
 	<h1>Zwei Codes eintippen</h1>

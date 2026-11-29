@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
 	bestaetigeVerwaltungDirekt,
+	legeGeraetAn,
 	legeKontoAn,
-	legeKontoMitBriefCodeAn,
-	legeRollenkontoMitBriefCodeAn,
+	legeRollenkontoAn,
 	schliesseLoginHilfen,
-	setzeJahrgang
+	setzeJahrgang,
+	meldeMitSitzungAn
 } from './hilfen/login.ts';
 import {
 	pruefeBildschirm,
@@ -24,12 +24,11 @@ test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
 
-type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>>;
+type Konto = Awaited<ReturnType<typeof legeKontoAn>>;
 
 async function oeffneVerwaltung(page: Page, konto: Konto, pfad = '/verwaltung/mitglieder') {
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
 	await wartetAufVorladen(page);
 	await bestaetigeVerwaltungDirekt(konto.kontoId);
@@ -50,8 +49,10 @@ async function filtereText(page: Page, spalte: string, text: string) {
 async function legeDreiAn(nachname: string) {
 	const alt = await legeKontoAn('Alma', nachname);
 	await setzeJahrgang(alt.mitgliedId, 1970);
-	const jung = await legeKontoMitBriefCodeAn('Jonas', nachname);
+	const jung = await legeKontoAn('Jonas', nachname);
 	await setzeJahrgang(jung.mitgliedId, 2010);
+	// Nur Jonas ist eingeloggt (ein Gerät): Konto «aktiv»; die anderen sind «ohne Login».
+	await legeGeraetAn(jung.kontoId, false);
 	const mitte = await legeKontoAn('Mia', nachname);
 	await setzeJahrgang(mitte.mitgliedId, 1990);
 	return { alt, jung, mitte };
@@ -66,7 +67,7 @@ test('#92: Mitglieder sortieren und filtern im Spaltentitel, Text nie in der Adr
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Sortieren und Filtern im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoMitBriefCodeAn('Tabea', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tabea', ['mitglieder']);
 	await legeDreiAn(nachname);
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
@@ -91,15 +92,15 @@ test('#92: Mitglieder sortieren und filtern im Spaltentitel, Text nie in der Adr
 
 	await page.getByRole('button', { name: 'Konto filtern' }).click();
 	await expect(page.getByText('Konto zeigen')).toBeVisible();
-	await page.getByRole('checkbox', { name: /^Brief offen/ }).check();
+	await page.getByRole('checkbox', { name: /^aktiv/ }).check();
 	// UI-01: axe und Bild mit offenem Aufklapper (Bildvergleich mit dem Entwurf)
 	await pruefeBildschirm(page, info, 'mitglieder-filter-offen');
 	await page.keyboard.press('Escape');
 	await expect(zeilen(page, nachname)).toHaveCount(1);
 	await expect(zeilen(page, nachname)).toContainText('Jonas');
 	await expect(status(page)).toHaveText(/^1 von \d+ Mitgliedern$/);
-	await expect(page.getByText('Konto: Brief offen')).toBeVisible();
-	await expect(page).toHaveURL(/konto=brief-offen/);
+	await expect(page.getByText('Konto: aktiv')).toBeVisible();
+	await expect(page).toHaveURL(/konto=aktiv/);
 	await expect(page).toHaveURL(/sort=jahrgang&richtung=ab/);
 	expect(page.url()).not.toContain(nachname);
 	expect(fehler).toEqual([]);
@@ -111,13 +112,13 @@ test('#92: Mitgliederliste behält die Ansicht über Zurück, Pfad und Neuladen'
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Filter im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoMitBriefCodeAn('Tino', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tino', ['mitglieder']);
 	await legeDreiAn(nachname);
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
 	await filtereText(page, 'Name', nachname);
 	await page.getByRole('button', { name: 'Konto filtern' }).click();
-	await page.getByRole('checkbox', { name: /^ohne Brief/ }).check();
+	await page.getByRole('checkbox', { name: /^ohne Login/ }).check();
 	await page.keyboard.press('Escape');
 	await expect(zeilen(page, nachname)).toHaveCount(2);
 
@@ -126,7 +127,7 @@ test('#92: Mitgliederliste behält die Ansicht über Zurück, Pfad und Neuladen'
 	await page.goBack();
 	await expect(zeilen(page, nachname)).toHaveCount(2);
 	await expect(page.getByText(`Name: ${nachname}`)).toBeVisible();
-	await expect(page.getByText('Konto: ohne Brief')).toBeVisible();
+	await expect(page.getByText('Konto: ohne Login')).toBeVisible();
 
 	await page.getByRole('link', { name: `Bearbeiten: ${nachname}, Mia` }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Mia');
@@ -136,10 +137,10 @@ test('#92: Mitgliederliste behält die Ansicht über Zurück, Pfad und Neuladen'
 		.click();
 	await expect(zeilen(page, nachname)).toHaveCount(2);
 	await expect(page.getByText(`Name: ${nachname}`)).toBeVisible();
-	await expect(page).toHaveURL(/konto=ohne-brief/);
+	await expect(page).toHaveURL(/konto=ohne-login/);
 
 	await page.reload();
-	await expect(page.getByText('Konto: ohne Brief')).toBeVisible();
+	await expect(page.getByText('Konto: ohne Login')).toBeVisible();
 	await expect(page.getByText(`Name: ${nachname}`)).toBeHidden();
 	expect(fehler).toEqual([]);
 });
@@ -149,7 +150,7 @@ test('#92: Filter ohne Treffer und Zurücksetzen; kaputte Adresse wird ignoriert
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Filter im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Tilda', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tilda', ['mitglieder']);
 	await oeffneVerwaltung(page, admin, '/verwaltung/mitglieder?sort=xyz&konto=foo&jahrgang=abc..');
 	await wartetAufMitgliederliste(page);
 	await expect(page.getByRole('button', { name: 'Filter zurücksetzen' })).toBeHidden();
@@ -169,7 +170,7 @@ test('#92: Breite ziehen mit Tastatur und Maus, die Liste scrollt in ihrer Box z
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Breiten gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Theo', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Theo', ['mitglieder']);
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
@@ -220,7 +221,7 @@ test('#92: bei 200 % Schrift bleibt der Spaltentitel bedienbar, die Seite scroll
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: das PC-Layout braucht 60rem Breite
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Tess', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tess', ['mitglieder']);
 	await page.setViewportSize({ width: 2400, height: 1200 });
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
@@ -242,7 +243,7 @@ test('#92: bei 200 % Schrift bleibt der Spaltentitel bedienbar, die Seite scroll
 test('#92: auf dem Handy bleibt die Mitgliederliste wie bisher', async ({ page }, info) => {
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: am PC gelten die Tests oben
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Tamara', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tamara', ['mitglieder']);
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
 	await expect(page.getByLabel('Status')).toBeVisible();
@@ -254,29 +255,28 @@ test('#92: auf dem Handy bleibt die Mitgliederliste wie bisher', async ({ page }
 	expect(fehler).toEqual([]);
 });
 
-test('#92: Briefe zeigen den Jahrgang, filtern und wählen nur Gezeigte', async ({ page }, info) => {
+test('#92: Jahrgang filtert erst bei ganzer Zahl, der Aufklapper liegt unter seinem Trichter', async ({
+	page
+}, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Filter im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoMitBriefCodeAn('Tobias', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tobias', ['mitglieder']);
 	const alt = await legeKontoAn('Alma', nachname);
 	await setzeJahrgang(alt.mitgliedId, 1960);
 	const mitte = await legeKontoAn('Mia', nachname);
 	await setzeJahrgang(mitte.mitgliedId, 2010);
 	const jung = await legeKontoAn('Jonas', nachname);
 	await setzeJahrgang(jung.mitgliedId, 2012);
-	await oeffneVerwaltung(page, admin, '/verwaltung/briefe');
-	await expect(page.getByRole('heading', { level: 1, name: 'Briefe' })).toBeVisible();
+	await oeffneVerwaltung(page, admin);
+	await wartetAufMitgliederliste(page);
 
 	await filtereText(page, 'Name', nachname);
 	await expect(zeilen(page, nachname)).toHaveCount(3);
 	await expect(zeilen(page, nachname).filter({ hasText: 'Jonas' })).toContainText('2012');
-	await page.getByRole('checkbox', { name: `Auswählen: ${nachname}, Alma` }).check();
-	await page.getByRole('checkbox', { name: `Auswählen: ${nachname}, Jonas` }).check();
-	await expect(page.getByRole('button', { name: 'Briefe erzeugen (2)' })).toBeVisible();
 
 	await page.getByRole('button', { name: 'Jahrgang filtern' }).click();
-	// Tippen wie von Hand: «2», «20», «201» filtern noch nicht und werfen keine Auswahl weg.
+	// Tippen wie von Hand: «2», «20», «201» filtern noch nicht und lassen keine Zeile verschwinden.
 	await page.getByLabel('Bis').pressSequentially('2010', { delay: 300 });
 	// Das neue Filterwort macht die Kopfzeile zweizeilig; der Aufklapper rückt mit und liegt unter
 	// seinem Trichter, nicht darüber.
@@ -288,20 +288,13 @@ test('#92: Briefe zeigen den Jahrgang, filtern und wählen nur Gezeigte', async 
 			return (await karte.boundingBox())!.y - (k.y + k.height);
 		})
 		.toBeGreaterThanOrEqual(0);
-	await pruefeBildschirm(page, info, 'briefe-filter-offen');
+	await pruefeBildschirm(page, info, 'mitglieder-filter-jahrgang');
 	await page.keyboard.press('Escape');
 	await expect(zeilen(page, nachname)).toHaveCount(2);
-	await expect(page.getByRole('button', { name: 'Briefe erzeugen (1)' })).toBeVisible();
-	await expect(status(page)).toHaveText(/^2 von \d+ Mitgliedern · 1 gewählt$/);
+	await expect(status(page)).toHaveText(/^2 von \d+ Mitgliedern$/);
 
 	await page.getByRole('button', { name: 'Filter Jahrgang entfernen' }).click();
 	await expect(zeilen(page, nachname)).toHaveCount(3);
-	await expect(
-		page.getByRole('checkbox', { name: `Auswählen: ${nachname}, Jonas` })
-	).not.toBeChecked();
-	await page.getByRole('button', { name: 'Briefe erzeugen (1)' }).click();
-	await expect(page.getByRole('heading', { name: '1 Brief erzeugen?' })).toBeVisible();
-	await page.getByRole('button', { name: 'Abbrechen' }).click();
 	expect(fehler).toEqual([]);
 });
 
@@ -309,9 +302,9 @@ test('#92: Verlauf filtert auf dem Server und behält die Ansicht', async ({ pag
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Filter im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoMitBriefCodeAn('Tanja', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tanja', ['mitglieder']);
 	// Die Rolle setzt MyTCO automatisch: ein Eintrag «Rolle Mitglieder-Admin vergeben» von MyTCO.
-	await legeRollenkontoMitBriefCodeAn('Vera', ['mitglieder'], nachname);
+	await legeRollenkontoAn('Vera', ['mitglieder'], nachname);
 	await oeffneVerwaltung(page, admin, '/verwaltung/verlauf');
 	await expect(page.getByRole('heading', { level: 1, name: 'Änderungsverlauf' })).toBeVisible();
 
@@ -364,7 +357,7 @@ test('#92: nach Zurück steht die Liste an derselben Stelle', async ({ page }, i
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: die Box scrollt erst ab 60rem für sich
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoMitBriefCodeAn('Timo', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Timo', ['mitglieder']);
 	for (let i = 10; i < 40; i++) await legeKontoAn(`Person${i}`, nachname);
 	await page.setViewportSize({ width: 1280, height: 600 });
 	await oeffneVerwaltung(page, admin);

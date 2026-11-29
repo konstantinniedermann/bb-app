@@ -20,9 +20,6 @@ describe('pruefeTestdaten', () => {
 		expect(pruefeTestdaten(new Map([['db/seeds/a.sql', 'bob@gmail.com']]))).toHaveLength(1);
 		expect(pruefeTestdaten(new Map([['db/seeder-notizen/a.ts', 'bob@gmail.com']]))).toEqual([]);
 	});
-	it('prüft die Daten des Musterbriefs', () => {
-		expect(pruefeTestdaten(new Map([['scripts/musterbrief.ts', 'bob@gmail.com']]))).toHaveLength(1);
-	});
 	it('prüft die Testdaten für die Test-Umgebung', () => {
 		expect(pruefeTestdaten(new Map([['scripts/testdaten.ts', 'bob@gmail.com']]))).toHaveLength(1);
 		expect(

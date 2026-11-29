@@ -19,7 +19,6 @@ const BEREICHE_IN_REIHE: readonly Bereich[] = ['mitglieder', 'rollen'];
 const SEITEN: Record<string, Bereich> = {
 	mitglieder: 'mitglieder',
 	einlesen: 'mitglieder',
-	briefe: 'mitglieder',
 	anlaesse: 'mitglieder',
 	fairgate: 'mitglieder',
 	verlauf: 'mitglieder',

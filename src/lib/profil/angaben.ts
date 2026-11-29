@@ -48,9 +48,7 @@ export function codeEingabeFehler(codeAlt: string, codeNeu: string): string | nu
 /** Meldung, wenn Altdaten in einem Feld des Mitglieder-Admins das Speichern verhindern. */
 export function fremdMeldung(kontakt: string | null): string {
 	const satz = 'Deine Angaben lassen sich gerade nicht speichern.';
-	return kontakt
-		? `${satz} Bitte melde dich bei ${kontakt}.`
-		: `${satz} Den Kontakt findest du in deinem Brief.`;
+	return kontakt ? `${satz} Bitte melde dich bei ${kontakt}.` : `${satz} Frag beim Verein nach.`;
 }
 
 /**

@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
-import { legeKontoMitBriefCodeAn, schliesseLoginHilfen } from './hilfen/login.ts';
+import { legeKontoAn, schliesseLoginHilfen, meldeMitSitzungAn } from './hilfen/login.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
 import {
 	klappeAuf,
@@ -15,19 +14,18 @@ import {
 
 // Alle Browser kommen von 127.0.0.1 an denselben Server; die Grenze von 10 Code-Anfragen pro IP
 // und Stunde gilt für den ganzen Lauf und ist durch Login, Profil und Mitgliedschaft ausgeschöpft.
-// Diese Datei fordert darum keinen Code an: Anmeldung per Brief-Code, Mail-Antworten nachgebildet.
+// Diese Datei fordert darum keinen Code an: Die Anmeldung legt die Sitzung direkt an, Mail-Antworten sind nachgebildet.
 
 test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
 
-/** Erfundenes Mitglied meldet sich mit Brief-Code an, wie vom Symbol auf dem Startbildschirm. */
+/** Erfundenes Mitglied ist angemeldet, wie vom Symbol auf dem Startbildschirm. */
 async function meldeAn(page: Page, vorname: string) {
-	const konto = await legeKontoMitBriefCodeAn(vorname);
+	const konto = await legeKontoAn(vorname);
 	await startetVomSymbol(page);
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${vorname}` })).toBeVisible();
 	await wartetAufVorladen(page);
 	return konto;

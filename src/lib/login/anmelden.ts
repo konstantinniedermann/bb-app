@@ -5,14 +5,9 @@ import { rufeAb, woerterAus, type Holen, type Vertrag } from '../abruf.ts';
 import { jsonPost } from '../json-post';
 
 export type Ergebnis =
-	| { art: 'ok' }
-	| { art: 'falsch' }
-	| { art: 'benutzt'; kontakt: string }
-	| { art: 'zu-viele' }
-	| { art: 'stoerung' };
+	{ art: 'ok' } | { art: 'falsch' } | { art: 'zu-viele' } | { art: 'stoerung' };
 
 export const MELDUNG = {
-	briefFalsch: 'Dieser Code stimmt nicht. Prüf ihn oder lass dir einen neuen per E-Mail schicken.',
 	mailFalsch: 'Dieser Code stimmt nicht. Prüf ihn oder lass dir einen neuen schicken.',
 	zuViele: 'Zu viele Versuche. Versuch es in einer Stunde nochmals.',
 	// Nicht in der Spec: Netz weg oder Server gestört.
@@ -24,7 +19,7 @@ export const MELDUNG = {
 /** Die Fehlerwörter des Logins; der Körper ist nachsichtig (Erfolg und 429 brauchen keinen). */
 type Wort = Exclude<Ergebnis['art'], 'ok' | 'stoerung'>;
 const VERTRAG: Vertrag<Wort> = {
-	woerter: woerterAus<Wort>({ falsch: true, benutzt: true, 'zu-viele': true }),
+	woerter: woerterAus<Wort>({ falsch: true, 'zu-viele': true }),
 	koerper: 'nachsichtig'
 };
 
@@ -36,18 +31,10 @@ export async function sende(pfad: string, inhalt: object, holen: Holen = fetch):
 		case 'falsch':
 		case 'zu-viele':
 			return { art: r.art };
-		case 'benutzt':
-			return typeof r.koerper.kontakt === 'string'
-				? { art: 'benutzt', kontakt: r.koerper.kontakt }
-				: { art: 'stoerung' };
 		default:
 			return { art: 'stoerung' };
 	}
 }
-
-/** A-LOGIN-01: mit dem Code aus dem Brief anmelden. */
-export const meldeMitBriefAn = (code: string, holen: Holen = fetch) =>
-	sende('/api/login/brief', { code }, holen);
 
 /** Einen Code per E-Mail anfordern. */
 export const fordereMailCodeAn = (email: string, holen: Holen = fetch) =>
@@ -67,8 +54,6 @@ export function meldung(r: Ergebnis, falsch: string): string | null {
 			return null;
 		case 'falsch':
 			return falsch;
-		case 'benutzt':
-			return `Dieser Code wurde schon benutzt. Wende dich an ${r.kontakt}.`;
 		case 'zu-viele':
 			return MELDUNG.zuViele;
 		default:

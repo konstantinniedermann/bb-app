@@ -2,18 +2,17 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { MELDUNG } from '../../src/lib/login/anmelden.ts';
 import type { Fehlerkoerper } from '../../src/lib/fehler.ts';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import {
 	bestaetigeVerwaltungDirekt,
-	legeAdminMitBriefCodeAn,
+	legeAdminAn,
 	legeGeraetAn,
 	legeKontoAn,
 	setzeAusgetreten,
-	legeKontoMitBriefCodeAn,
-	legeRollenkontoMitBriefCodeAn,
+	legeRollenkontoAn,
 	schalteThemaVereinAb,
 	schliesseLoginHilfen,
-	setzeRufname
+	setzeRufname,
+	meldeMitSitzungAn
 } from './hilfen/login.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
 import { holeMailCode, mailTexte, warteAufMail } from './hilfen/mail.ts';
@@ -28,18 +27,17 @@ import {
 } from './hilfen/seite.ts';
 
 // Alle Browser kommen von 127.0.0.1 an denselben Server (Grenzen pro IP). Jeder Test braucht
-// darum nur die nötigen Anfragen: ein Brief-Login, ein Admin-Code.
+// darum nur die nötigen Anfragen: ein Login (Sitzung direkt angelegt), ein Admin-Code.
 
 test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
 
-type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>>;
+type Konto = Awaited<ReturnType<typeof legeKontoAn>>;
 
 async function meldeAn(page: Page, konto: Konto) {
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
 	// Die Reiter laden den Code ihrer Seiten vor; ein folgendes page.goto bräche das ab.
 	await wartetAufVorladen(page);
@@ -69,7 +67,7 @@ test('SI-08, A-MITGLIED-01, A-MITGLIED-02, A-ROLLE-01, A-MITGLIED-06: Admin best
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeAdminMitBriefCodeAn('Ada');
+	const admin = await legeAdminAn('Ada');
 	await meldeAn(page, admin);
 
 	// RR-07: der Admin sieht die Kachel; ohne Bestätigung führt sie zum Code.
@@ -149,7 +147,7 @@ test('SI-08, A-MITGLIED-01, A-MITGLIED-02, A-ROLLE-01, A-MITGLIED-06: Admin best
 	await page.getByLabel('Suchen').fill(nachname);
 	const zeile = page.getByRole('row', { name: new RegExp(nachname) });
 	await expect(zeile).toHaveCount(1);
-	await expect(zeile).toContainText('ohne Brief');
+	await expect(zeile).toContainText('ohne Login');
 	await pruefeBildschirm(page, info, 'verwaltung-mitglieder');
 	expect(fehler).toEqual([]);
 });
@@ -160,8 +158,8 @@ test('SI-07: Alle Sitzungen beenden meldet das Mitglied auf seinem Gerät ab', a
 	baseURL
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeAdminMitBriefCodeAn('Berta');
-	const mitglied = await legeKontoMitBriefCodeAn('Carl');
+	const admin = await legeAdminAn('Berta');
+	const mitglied = await legeKontoAn('Carl');
 
 	// Zweites Gerät des Mitglieds: eigener Kontext mit eigener Sitzung.
 	const geraet = await browser.newContext({
@@ -195,7 +193,7 @@ test('RR-07: Mitglied ohne Rolle sieht keine Kachel und landet bei /verwaltung a
 	page
 }) => {
 	const fehler = sammleKonsolenfehler(page);
-	const mitglied = await legeKontoMitBriefCodeAn('Dora');
+	const mitglied = await legeKontoAn('Dora');
 	await meldeAn(page, mitglied);
 	await expect(page.getByRole('link', { name: 'Verwaltung' })).toHaveCount(0);
 	await page.goto('/verwaltung');
@@ -211,7 +209,7 @@ test('RR-03: der letzte MyTCO-Admin sieht die Meldung beim Entzug seiner Rolle',
 	// gestellt. Die Regel selbst prüfen die Datenbanktests (schnittstellen-letzter-admin).
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
-	const admin = await legeRollenkontoMitBriefCodeAn('Emil', ['mytco', 'mitglieder'], nachname);
+	const admin = await legeRollenkontoAn('Emil', ['mytco', 'mitglieder'], nachname);
 	await oeffneVerwaltung(page, admin);
 	await page.route('**/api/admin/rollen/entziehen', (route) =>
 		route.fulfill({ status: 409, json: { fehler: 'letzter-mytco' } satisfies Fehlerkoerper })
@@ -249,8 +247,8 @@ test('#96: MyTCO-Admin entzieht sich die Rolle und landet auf seiner übrigen Ve
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
 	// Ein zweiter MyTCO-Admin, damit der Entzug nicht am letzten scheitert (RR-03).
-	await legeRollenkontoMitBriefCodeAn('Zora', ['mytco']);
-	const admin = await legeRollenkontoMitBriefCodeAn('Ivo', ['mytco', 'mitglieder'], nachname);
+	await legeRollenkontoAn('Zora', ['mytco']);
+	const admin = await legeRollenkontoAn('Ivo', ['mytco', 'mitglieder'], nachname);
 	await oeffneVerwaltung(page, admin);
 	await seitenleiste(page).getByRole('link', { name: 'Rollen' }).click();
 	await page.locator('summary', { hasText: 'MyTCO-Admin' }).click();
@@ -275,7 +273,7 @@ test('SI-08: falscher Code zeigt die Meldung, «Neuen Code schicken» führt wei
 	page
 }) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeAdminMitBriefCodeAn('Fritz');
+	const admin = await legeAdminAn('Fritz');
 	await meldeAn(page, admin);
 	await page.goto('/verwaltung');
 	await page.getByRole('button', { name: 'Code schicken' }).click();
@@ -299,7 +297,7 @@ test('A-MITGLIED-02: zwei Admins am selben Mitglied – die zweite Änderung üb
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeAdminMitBriefCodeAn('Greta');
+	const admin = await legeAdminAn('Greta');
 	const mitglied = await legeKontoAn('Hugo');
 	await oeffneVerwaltung(page, admin);
 	await page.goto(`/verwaltung/mitglieder/${mitglied.mitgliedId}`);
@@ -352,9 +350,9 @@ test('A-KONTO-02: Admin sieht die Selbständerung unter Für Fairgate und hakt a
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur Desktop'); // skip: Die Verwaltung ist für den Computer gebaut; das Profil am Handy prüft profil.test.ts
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeAdminMitBriefCodeAn('Jana');
+	const admin = await legeAdminAn('Jana');
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
-	const mitglied = await legeKontoMitBriefCodeAn('Kurt', nachname);
+	const mitglied = await legeKontoAn('Kurt', nachname);
 
 	// Das Mitglied ändert auf seinem Gerät die Adresse selbst (Annahme K-19.2).
 	const geraet = await browser.newContext({ baseURL });
@@ -411,7 +409,7 @@ test('UI-06: Verwaltung nicht erreichbar – Fehlerseite mit Rahmen, Meldung in 
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeAdminMitBriefCodeAn('Ines');
+	const admin = await legeAdminAn('Ines');
 	await meldeAn(page, admin);
 	// Vorgetäuschte Störung: die Zugangsprüfung antwortet 503.
 	await page.route('**/api/admin/zugang', (r) => r.fulfill({ status: 503, json: {} }));
@@ -465,7 +463,7 @@ test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als Mitglieder-A
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
 	const eigenerName = `Probe${randomUUID().slice(0, 8)}`;
-	const mytco = await legeRollenkontoMitBriefCodeAn('Theo', ['mytco'], eigenerName);
+	const mytco = await legeRollenkontoAn('Theo', ['mytco'], eigenerName);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
 	await legeKontoAn('Selma', nachname);
 	await oeffneVerwaltung(page, mytco);
@@ -529,7 +527,7 @@ test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als Mitglieder-A
 
 	// #96: Ein Ausgetretener mit Rolle steht mit Plakette da; seine Rolle lässt sich entziehen,
 	// damit sie bei einem Wiedereintritt nicht zurückkommt.
-	const otto = await legeRollenkontoMitBriefCodeAn('Otto', ['mitglieder'], nachname);
+	const otto = await legeRollenkontoAn('Otto', ['mitglieder'], nachname);
 	await setzeAusgetreten(otto.mitgliedId);
 	await page.reload();
 	await mitgliederAdmins.locator('summary').click();
@@ -571,7 +569,7 @@ test('RR-07: Ansicht als Mitglied – auch in der App fehlt jede Taste zum Speic
 }, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoMitBriefCodeAn('Tamara', ['mytco']);
+	const mytco = await legeRollenkontoAn('Tamara', ['mytco']);
 	const titel = `Probeanlass ${randomUUID().slice(0, 8)}`;
 	const anlassId = await legeOffenenAnlassAn(mytco.mitgliedId, titel);
 	await oeffneVerwaltung(page, mytco);
@@ -615,7 +613,7 @@ test('RR-07, Regel 3: MyTCO-Admin sieht Mitglied nur lesend (fieldset disabled, 
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoMitBriefCodeAn('Tobias', ['mytco']);
+	const mytco = await legeRollenkontoAn('Tobias', ['mytco']);
 	const mitglied = await legeKontoAn('Rahel');
 	await oeffneVerwaltung(page, mytco);
 
@@ -654,7 +652,7 @@ test('RR-07, Regel 3: MyTCO-Admin sieht Mitglied nur lesend (fieldset disabled, 
 
 test('RR-07, Regel 2: Mitglieder-Admin sieht keine Rollenvergabe', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Mona', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Mona', ['mitglieder']);
 	const mitglied = await legeKontoAn('Ruth');
 	await oeffneVerwaltung(page, admin);
 	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toBeVisible();
@@ -681,7 +679,7 @@ test('Einstellungen: Mitglieder-Admin sieht Themen, Geräte mit Push und Passkey
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Edda', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Edda', ['mitglieder']);
 	const mitglied = await legeKontoAn('Linus');
 	await schalteThemaVereinAb(mitglied.kontoId);
 	await legeGeraetAn(mitglied.kontoId, true);
@@ -709,7 +707,7 @@ test('FR-56: Mitglieder-Admin ändert Angaben; nur mit Häkchen bekommt das Mitg
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Greta', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Greta', ['mitglieder']);
 	const mitglied = await legeKontoAn('Hugo');
 	// Ohne Mail-Code: das Budget je IP reicht sonst nicht für alle Tests.
 	await meldeAn(page, admin);
@@ -747,7 +745,7 @@ test('Rufname: die Mitgliederverwaltung zeigt den amtlichen Namen und den Rufnam
 	page
 }) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeAdminMitBriefCodeAn('Rita');
+	const admin = await legeAdminAn('Rita');
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
 	const mitglied = await legeKontoAn('Johannes', nachname);
 	await setzeRufname(mitglied.mitgliedId, 'Hannes');
@@ -771,7 +769,7 @@ test('Handy: Kopfleiste bleibt stehen, Titel ersetzt «Verwaltung»', async ({ p
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Am PC klebt statt des Titels in der Kopfleiste der Seitenkopf
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
-	const admin = await legeRollenkontoMitBriefCodeAn('Wilma', ['mitglieder'], nachname);
+	const admin = await legeRollenkontoAn('Wilma', ['mitglieder'], nachname);
 	await oeffneVerwaltung(page, admin);
 	await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
 	await page.goto(`/verwaltung/mitglieder/${admin.mitgliedId}`);
@@ -805,7 +803,7 @@ test('Handy: Kopfleiste bleibt stehen, Titel ersetzt «Verwaltung»', async ({ p
 test('PC: Seitenleiste bleibt beim Scrollen stehen', async ({ page }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Unter 60rem scrollt die Seitenleiste mit der Seite weg (Test oben)
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoMitBriefCodeAn('Walter', ['mytco']);
+	const mytco = await legeRollenkontoAn('Walter', ['mytco']);
 	await oeffneVerwaltung(page, mytco);
 	await page.setViewportSize({ width: 1280, height: 500 });
 	await page.goto(`/verwaltung/mitglieder/${mytco.mitgliedId}`);
@@ -849,7 +847,7 @@ test('Handy: Langer Titel in der Kopfleiste der Verwaltung bleibt einzeilig', as
 }, info) => {
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Am PC kommt der Titel nicht in die Kopfleiste
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Wiebke', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Wiebke', ['mitglieder']);
 	const lang = 'Grillabend mit dem ganzen Verein und allen Freunden auf der Anlage am See'.padEnd(
 		80,
 		'!'
@@ -887,7 +885,7 @@ test('Handy: Langer Titel in der Kopfleiste der Verwaltung bleibt einzeilig', as
 test('Band «Ansicht als …» und feste Kopfleiste überlappen nicht', async ({ page }, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoMitBriefCodeAn('Wendelin', ['mytco']);
+	const mytco = await legeRollenkontoAn('Wendelin', ['mytco']);
 	await oeffneVerwaltung(page, mytco);
 	await schaueAls(page, 'Mitglieder-Admin');
 	await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 });
@@ -927,7 +925,7 @@ test('Tabelle: am PC bleiben die Spaltentitel der Mitgliederliste beim Scrollen 
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Seitenkopf und Spaltentitel kleben nur ab 60rem
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoMitBriefCodeAn('Lotte', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Lotte', ['mitglieder']);
 	for (let i = 0; i < 15; i++) await legeKontoAn('Liste', `Scrolltest ${i}`);
 	await oeffneVerwaltung(page, admin);
 	// Schmalstes PC-Fenster: Die Seitenleiste nimmt Platz, die Tabelle muss trotzdem passen
@@ -959,11 +957,9 @@ test('Tabelle: am PC bleiben die Spaltentitel der Mitgliederliste beim Scrollen 
 	expect(fehler).toEqual([]);
 });
 
-test('#93: jede Menüseite der Verwaltung erklärt sich in ihrer Seiteninfo', async ({
-	page
-}, info) => {
+test('#93: jede Menüseite der Verwaltung erklärt sich in ihrer Seiteninfo', async ({ page }) => {
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoMitBriefCodeAn('Selina', ['mytco']);
+	const mytco = await legeRollenkontoAn('Selina', ['mytco']);
 	await oeffneVerwaltung(page, mytco);
 	const seiteninfo = page.getByRole('note', { name: 'Über diese Seite' });
 
@@ -974,7 +970,6 @@ test('#93: jede Menüseite der Verwaltung erklärt sich in ihrer Seiteninfo', as
 			['über «Bearbeiten» ihre Seite öffnen', 'auf der Seite «Rollen»']
 		],
 		['/verwaltung/einlesen', 'Einlesen', ['Für das erste Einlesen']],
-		['/verwaltung/briefe', 'Briefe', ['Nicht für verlorene Zugänge', '«Code per E-Mail»']],
 		['/verwaltung/anlaesse', 'Anlässe', ['Erinnerungen an alle, die noch nicht geantwortet haben']],
 		['/verwaltung/mitteilungen', 'Mitteilungen', ['über die Seite eines Anlasses']],
 		['/verwaltung/fairgate', 'Für Fairgate', ['Mitgliedersystem Fairgate']],
@@ -985,13 +980,12 @@ test('#93: jede Menüseite der Verwaltung erklärt sich in ihrer Seiteninfo', as
 		await page.goto(adresse);
 		await expect(page.getByRole('heading', { level: 1, name: titel })).toBeVisible();
 		for (const satz of saetze) await expect(seiteninfo).toContainText(satz);
-		if (titel === 'Briefe') await pruefeBildschirm(page, info, 'seiteninfo-briefe');
 	}
 
 	// UI-02: Bei 200 % Schrift bleibt die Seiteninfo im Fenster, auch mit langen Wörtern, auf dem
 	// schmalsten iPhone und ohne Silbentrennung (dem WebKit der CI fehlt das Wörterbuch dafür).
 	await page.setViewportSize({ width: 320, height: 700 });
-	for (const adresse of ['/verwaltung/fairgate', '/verwaltung/briefe']) {
+	for (const adresse of ['/verwaltung/fairgate', '/verwaltung/einlesen']) {
 		await page.goto(adresse);
 		await expect(seiteninfo).toBeVisible();
 		await page.evaluate(() => {

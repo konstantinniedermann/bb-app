@@ -16,7 +16,7 @@ import {
 } from './verlauf.ts';
 
 export type MitgliedStatus = 'aktiv' | 'ausgetreten' | 'vorgemerkt' | 'geloescht';
-export type LoginStand = 'ohne-brief' | 'brief-offen' | 'eingeloggt' | 'gesperrt';
+export type LoginStand = 'ohne-login' | 'eingeloggt' | 'gesperrt';
 
 export type Listenzeile = {
 	id: number;
@@ -39,7 +39,6 @@ export type Detail = {
 	rollen: Rolle[];
 	login: {
 		stand: LoginStand;
-		briefGueltigBis: Date | null;
 		geraete: number;
 		zuletztGenutzt: Date | null;
 	};
@@ -82,26 +81,11 @@ export function maskiere(text: string): string {
 	return text.replace(/[\\%_]/g, (z) => `\\${z}`);
 }
 
-type LoginZeile = {
-	gesperrt: boolean;
-	briefCodeHash: string | null;
-	briefCodeAblauf: Date | null;
-	briefCodeBenutztAm: Date | null;
-};
+type LoginZeile = { gesperrt: boolean };
 
-export function briefOffen(k: LoginZeile, jetzt: Date): boolean {
-	return (
-		k.briefCodeHash !== null &&
-		k.briefCodeAblauf !== null &&
-		k.briefCodeAblauf > jetzt &&
-		k.briefCodeBenutztAm === null
-	);
-}
-
-function loginStand(k: LoginZeile, gueltigeSitzungen: number, jetzt: Date): LoginStand {
+function loginStand(k: LoginZeile, gueltigeSitzungen: number): LoginStand {
 	if (k.gesperrt) return 'gesperrt';
-	if (gueltigeSitzungen > 0) return 'eingeloggt';
-	return briefOffen(k, jetzt) ? 'brief-offen' : 'ohne-brief';
+	return gueltigeSitzungen > 0 ? 'eingeloggt' : 'ohne-login';
 }
 
 // Gültige Sitzungen je Konto: nicht abgelaufen und mit der Sitzungsversion des Kontos.
@@ -170,10 +154,7 @@ export async function listeMitglieder(
 			jahrgang: mitglied.jahrgang,
 			status: mitglied.status,
 			kontoId: konto.id,
-			gesperrt: konto.gesperrt,
-			briefCodeHash: konto.briefCodeHash,
-			briefCodeAblauf: konto.briefCodeAblauf,
-			briefCodeBenutztAm: konto.briefCodeBenutztAm
+			gesperrt: konto.gesperrt
 		})
 		.from(mitglied)
 		.innerJoin(konto, eq(konto.mitgliedId, mitglied.id))
@@ -192,7 +173,7 @@ export async function listeMitglieder(
 		jahrgang: z.jahrgang,
 		rollen: rollen.get(z.kontoId) ?? [],
 		status: z.status as MitgliedStatus,
-		login: loginStand(z, sitzungen.get(z.kontoId)?.length ?? 0, jetzt)
+		login: loginStand(z, sitzungen.get(z.kontoId)?.length ?? 0)
 	}));
 }
 
@@ -238,8 +219,7 @@ export async function ladeMitglied(db: Db, id: number, jetzt: Date): Promise<Det
 		angaben: angabenAusZeile(zeile.m),
 		rollen,
 		login: {
-			stand: loginStand(zeile.k, zeiten.length, jetzt),
-			briefGueltigBis: briefOffen(zeile.k, jetzt) ? zeile.k.briefCodeAblauf : null,
+			stand: loginStand(zeile.k, zeiten.length),
 			geraete: zeiten.length,
 			zuletztGenutzt: zuletzt
 		},
@@ -254,7 +234,7 @@ export async function ladeMitglied(db: Db, id: number, jetzt: Date): Promise<Det
 	};
 }
 
-// FR-01: Mitglied und Konto entstehen gemeinsam; einen Brief-Code gibt es erst auf Anforderung.
+// FR-01: Mitglied und Konto entstehen gemeinsam; ein Login entsteht erst mit dem ersten Code per E-Mail.
 export async function legeMitgliedAn(
 	db: Db,
 	urheber: Urheber,

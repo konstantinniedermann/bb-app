@@ -1,18 +1,14 @@
-// Nur lokal: legt einen Testbestand an (rund 200 erfundene Mitglieder, zwei Anlässe) und gibt
-// Brief-Codes für die Personas aus: Erika (MyTCO-Admin und
-// Mitglieder-Admin), Kurt (Mitglied), Hanna Muster (Mitglied), Mona Vorlage (nur
-// Mitglieder-Admin) und Theo Platzhalter (nur MyTCO-Admin). Mehrfach ausführbar: Vorhandenes
-// bleibt, Logins bleiben gültig, nur die Brief-Codes der Personas sind neu.
+// Nur lokal: legt einen Testbestand an (rund 200 erfundene Mitglieder, zwei Anlässe) und nennt
+// die Personas: Erika (MyTCO-Admin und Mitglieder-Admin), Kurt (Mitglied), Hanna Muster
+// (Mitglied), Mona Vorlage (nur Mitglieder-Admin) und Theo Platzhalter (nur MyTCO-Admin). Sie
+// melden sich mit einem Code an, den Mailpit empfängt. Mehrfach ausführbar: Vorhandenes bleibt,
+// Logins bleiben gültig.
 // Aufruf über `make seed` (lädt .env). Bricht ab, wenn die Datenbank nicht lokal ist.
 import { eq } from 'drizzle-orm';
 import { machAdmin } from '../src/lib/server/admin/erster-admin.ts';
 import { erstelleDb } from '../src/lib/server/db/index.ts';
 import type { Rolle } from '../src/lib/server/admin/rollen.ts';
 import { konto, kontoRolle } from '../src/lib/server/db/schema.ts';
-import { leseEinstellungen } from '../src/lib/server/einstellungen.ts';
-import { erstelleBremsen } from '../src/lib/server/login/bremse.ts';
-import { formatiereBriefCode } from '../src/lib/server/login/codes.ts';
-import { erstelleLoginDienst } from '../src/lib/server/login/dienst.ts';
 import {
 	legeBeispielAnlassAn,
 	legeBeispielClubabendAn,
@@ -44,7 +40,6 @@ async function seed(): Promise<void> {
 		process.exitCode = 1;
 		return;
 	}
-	const einstellungen = leseEinstellungen();
 	const db = erstelleDb(url as string);
 	try {
 		// Die Adressen gehen nur an Mailpit.
@@ -70,15 +65,8 @@ async function seed(): Promise<void> {
 		for (const [index, rolle] of einzelrollen) {
 			await db.insert(kontoRolle).values({ kontoId: kontoIds[index], rolle }).onConflictDoNothing();
 		}
-		const dienst = erstelleLoginDienst({
-			db,
-			schluessel: einstellungen.codeSchluessel,
-			kontakt: einstellungen.kontakt,
-			mailer: async () => {},
-			bremsen: erstelleBremsen()
-		});
 		console.log(`Erfundene Mitglieder: ${PERSONAS.map((m) => m.email).join(', ')}`);
-		console.log('Brief-Codes (nur lokal, 90 Tage gültig, je einmal verwendbar):');
+		console.log('Anmeldung mit Code per E-Mail (Mailpit empfängt ihn):');
 		// Fünf Personas: Erika hat MyTCO-Admin und Mitglieder-Admin, Kurt sieht nur, was jedes Mitglied
 		// sieht, Hanna ebenso; Mona und Theo haben je eine Admin-Rolle.
 		const personas = [
@@ -89,9 +77,8 @@ async function seed(): Promise<void> {
 			'MyTCO-Admin'
 		];
 		for (const [index, rolle] of personas.entries()) {
-			const { code } = await dienst.stelleBriefCodeAus(kontoIds[index]);
-			const { vorname, nachname } = PERSONAS[index];
-			console.log(`  ${vorname} ${nachname} (${rolle}): ${formatiereBriefCode(code)}`);
+			const { vorname, nachname, email } = PERSONAS[index];
+			console.log(`  ${vorname} ${nachname} (${rolle}): ${email}`);
 		}
 	} finally {
 		await db.$client.end();

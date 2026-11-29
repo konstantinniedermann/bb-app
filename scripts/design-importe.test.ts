@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 // Prüft, wo die Design-Dateien unter src/lib/design/ importiert werden (Schritt 20a in
 // docs/refactoring-analyse.md, H-07; CLAUDE.md, Oberfläche): nur im Wurzel-Layout,
-// vollständig und in der Reihenfolge von REIHENFOLGE; `brief.css` nur im Briefdruck. Eine Datei im
+// vollständig und in der Reihenfolge von REIHENFOLGE. Eine Datei im
 // Ordner, die in der Liste fehlt, und ein Eintrag ohne Datei sind ein Befund. Gelesen werden alle
 // Dateien unter src/ (auch Tests): Importe in Skripten und Svelte-Bausteinen (statisch, `export …
 // from`, `import()`, mit `?raw` und ähnlichem; in Bausteinen auch `import()` im Markup), dazu
@@ -17,8 +17,6 @@ import { describe, expect, it } from 'vitest';
 
 const DESIGN = 'src/lib/design/';
 const LAYOUT = 'src/routes/+layout.svelte';
-const BRIEFDRUCK = 'src/lib/verwaltung/Briefdruck.svelte';
-const BRIEF = 'brief.css';
 
 /**
  * Die Design-Dateien in der Reihenfolge ihrer Importe im Wurzel-Layout; spätere Regeln übersteuern
@@ -101,26 +99,23 @@ function pruefeDesignImporte(dateien: Map<string, string>): string[] {
 	const imOrdner = [...dateien.keys()]
 		.filter((p) => p.startsWith(DESIGN) && p.endsWith('.css'))
 		.map((p) => p.slice(DESIGN.length));
-	const bekannt = [...REIHENFOLGE, BRIEF];
+	const bekannt = REIHENFOLGE;
 	for (const d of imOrdner.filter((d) => !bekannt.includes(d)))
 		befunde.push(
 			`${DESIGN}${d}: neue Design-Datei fehlt in REIHENFOLGE (scripts/design-importe.test.ts) und im Wurzel-Layout`
 		);
 	for (const d of bekannt.filter((d) => !imOrdner.includes(d)))
 		befunde.push(`${DESIGN}${d}: steht in der Liste, die Datei fehlt`);
-	for (const p of [LAYOUT, BRIEFDRUCK].filter((p) => !dateien.has(p))) befunde.push(`${p}: fehlt`);
+	if (!dateien.has(LAYOUT)) befunde.push(`${LAYOUT}: fehlt`);
 
 	for (const [pfad, inhalt] of dateien) {
 		const importiert = importeVon(pfad, inhalt)
 			.map((q) => designZiel(pfad, q))
 			.filter((d): d is string => d !== null);
 		if (pfad === LAYOUT) befunde.push(...pruefeFolge(pfad, importiert, REIHENFOLGE));
-		else if (pfad === BRIEFDRUCK) befunde.push(...pruefeFolge(pfad, importiert, [BRIEF]));
 		else
 			for (const d of importiert)
-				befunde.push(
-					`${pfad}: importiert ${DESIGN}${d}; Design-Dateien importiert nur ${LAYOUT}, ${BRIEF} nur ${BRIEFDRUCK}`
-				);
+				befunde.push(`${pfad}: importiert ${DESIGN}${d}; Design-Dateien importiert nur ${LAYOUT}`);
 	}
 	return befunde;
 }
@@ -138,19 +133,17 @@ function pruefeFolge(pfad: string, ist: string[], soll: string[]): string[] {
 	return befunde;
 }
 
-// Gestellte Dateien für die Proben: der Ordner, das Layout und der Briefdruck wie heute, dazu ein
-// Baustein ohne Design-Import.
+// Gestellte Dateien für die Proben: der Ordner und das Layout wie heute, dazu ein Baustein
+// ohne Design-Import.
 const layout = (zeilen: string[]) =>
 	`<script lang="ts">\n${zeilen.join('\n')}\n\timport { onMount } from 'svelte';\n</script>\n\n<main></main>\n`;
 const importZeile = (d: string) => `\timport '../lib/design/${d}';`;
 const LAYOUT_HEUTE = layout(REIHENFOLGE.map(importZeile));
-const BRIEFDRUCK_HEUTE = `<script lang="ts">\n\timport '../design/brief.css';\n</script>\n\n<article class="brief"></article>\n`;
 
 function gestellt(aenderung: Record<string, string | null> = {}): Map<string, string> {
 	const dateien = new Map<string, string>([
-		...[...REIHENFOLGE, BRIEF].map((d) => [`${DESIGN}${d}`, `/* ${d} */\n.x {\n}\n`] as const),
+		...REIHENFOLGE.map((d) => [`${DESIGN}${d}`, `/* ${d} */\n.x {\n}\n`] as const),
 		[LAYOUT, LAYOUT_HEUTE],
-		[BRIEFDRUCK, BRIEFDRUCK_HEUTE],
 		['src/lib/ui/Karte.svelte', `<script lang="ts">\n\tlet { titel } = $props();\n</script>\n`]
 	]);
 	for (const [pfad, inhalt] of Object.entries(aenderung))
@@ -194,7 +187,6 @@ describe('Importe der Design-Dateien', () => {
 
 		it.each([
 			['eine doppelte Zeile', [...REIHENFOLGE, 'karten.css'], 'karten.css'],
-			['brief.css', [...REIHENFOLGE, BRIEF], BRIEF],
 			['eine Datei ausserhalb der Liste', [...REIHENFOLGE, 'neu.css'], 'neu.css']
 		])('meldet eine zusätzliche Zeile: %s', (_fall, folge, zuViel) => {
 			expect(pruefeDesignImporte(gestellt({ [LAYOUT]: layout(folge.map(importZeile)) }))).toEqual([
@@ -284,24 +276,6 @@ describe('Importe der Design-Dateien', () => {
 			);
 		});
 
-		it('meldet brief.css an einer zweiten Stelle', () => {
-			const zweit = 'src/lib/verwaltung/Zweitdruck.svelte';
-			expect(pruefeDesignImporte(gestellt({ [zweit]: BRIEFDRUCK_HEUTE }))).toEqual([
-				`${zweit}: importiert ${DESIGN}brief.css; Design-Dateien importiert nur ${LAYOUT}, ${BRIEF} nur ${BRIEFDRUCK}`
-			]);
-		});
-
-		it('meldet einen Briefdruck ohne brief.css oder mit einer weiteren Design-Datei', () => {
-			const ohneBrief = `<script lang="ts">\n\tlet x = 1;\n</script>\n`;
-			expect(pruefeDesignImporte(gestellt({ [BRIEFDRUCK]: ohneBrief }))).toEqual([
-				`${BRIEFDRUCK}: Import von ${DESIGN}brief.css fehlt`
-			]);
-			const mitTokens = `<script lang="ts">\n\timport '../design/tokens.css';\n\timport '../design/brief.css';\n</script>\n`;
-			expect(pruefeDesignImporte(gestellt({ [BRIEFDRUCK]: mitTokens }))).toEqual([
-				`${BRIEFDRUCK}: Import von ${DESIGN}tokens.css ist zu viel`
-			]);
-		});
-
 		it.each([
 			[
 				'eine fremde CSS-Datei',
@@ -319,7 +293,7 @@ describe('Importe der Design-Dateien', () => {
 			],
 			[
 				'Lesen per readFileSync',
-				"<script>\n\tconst stil = readFileSync('src/lib/design/brief.css', 'utf-8');\n</script>\n"
+				"<script>\n\tconst stil = readFileSync('src/lib/design/druck.css', 'utf-8');\n</script>\n"
 			]
 		])('lässt zu: %s', (_fall, inhalt) => {
 			expect(pruefeDesignImporte(gestellt({ 'src/lib/ui/Karte.svelte': inhalt }))).toEqual([]);
@@ -339,9 +313,8 @@ describe('Importe der Design-Dateien', () => {
 			]);
 		});
 
-		it('die Liste nennt jede Datei einmal und brief.css nicht', () => {
+		it('die Liste nennt jede Datei einmal', () => {
 			expect(new Set(REIHENFOLGE).size).toBe(REIHENFOLGE.length);
-			expect(REIHENFOLGE).not.toContain(BRIEF);
 		});
 	});
 

@@ -119,11 +119,6 @@ function verwaltungsDienste() {
 		db,
 		zugang,
 		hinweis: vi.fn<AdminDienste['hinweis']>(async () => {}),
-		brief: {
-			schluessel: 'y'.repeat(40),
-			adresse: 'https://mytco.example.org',
-			kontakt: 'kontakt@example.org'
-		},
 		jetzt: () => start,
 		push: vi.fn<NonNullable<MitteilungAdminDienste['push']>>(async () => 'ok'),
 		mailer: vi.fn<MitteilungAdminDienste['mailer']>(async () => {}),
@@ -210,9 +205,9 @@ describe('Grundprüfung der Schnittstellen', () => {
 		}
 	});
 
-	test('die Listen der Verwaltung haben 37 Einträge, und jede Ausnahme gehört zu einem', () => {
+	test('die Listen der Verwaltung haben 34 Einträge, und jede Ausnahme gehört zu einem', () => {
 		const namen = verwaltungsDienste().liste.map(([name]) => name);
-		expect(namen).toHaveLength(37);
+		expect(namen).toHaveLength(34);
 		expect(new Set(namen).size).toBe(namen.length);
 		for (const name of [...Object.keys(OHNE_ROLLE_ANDERS), ...Object.keys(UNBESTAETIGT_ANDERS)]) {
 			expect(namen).toContain(name);
@@ -272,7 +267,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 		).arbeit;
 		expect(await v.zugang.bestaetige(konto, v.post.at(-1)!.text.slice(0, 6))).toBe('ok');
 		const geprueft = v.liste.filter(([name]) => schreibend(name));
-		expect(geprueft).toHaveLength(25);
+		expect(geprueft).toHaveLength(23);
 		for (const [name, fn] of geprueft) {
 			const r = await fn(
 				anfrage(name, { body: 'kein JSON', contentType: 'text/plain', konto, cookie: kennung })
@@ -290,7 +285,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 		const geprueft = [...mitgliederDienste(), ...verwaltungsDienste().liste].filter(([name]) =>
 			schreibend(name)
 		);
-		expect(geprueft).toHaveLength(15 + 25);
+		expect(geprueft).toHaveLength(15 + 23);
 		for (const name of Object.keys(OHNE_BEIDES_ANDERS)) {
 			expect(geprueft.map(([n]) => n)).toContain(name);
 		}

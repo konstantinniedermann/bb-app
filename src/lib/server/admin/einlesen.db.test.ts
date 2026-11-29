@@ -89,7 +89,7 @@ describe('zeigeVorschau', () => {
 });
 
 describe('liesEin', () => {
-	test('A-MITGLIED-07, FR-01, FR-26: legt Mitglied und Konto ohne Brief-Code an, Verlauf «angelegt (Einlesen)»', async () => {
+	test('A-MITGLIED-07, FR-01, FR-26: legt Mitglied und Konto ohne Code an, Verlauf «angelegt (Einlesen)»', async () => {
 		const a = zeile('Anna');
 		const b = zeile('Beat');
 		const r = await liesEin(db, urheber, datei(a.text, b.text), 2, jetzt);
@@ -111,7 +111,7 @@ describe('liesEin', () => {
 				)
 			);
 		expect(konten).toHaveLength(2);
-		expect(konten.every((k) => k.briefCodeHash === null && !k.gesperrt)).toBe(true);
+		expect(konten.every((k) => k.mailCodeHash === null && !k.gesperrt)).toBe(true);
 		const verlauf = await db
 			.select()
 			.from(aenderung)

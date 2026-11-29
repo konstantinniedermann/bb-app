@@ -14,7 +14,6 @@ export function hole() {
 		const dienst = erstelleLoginDienst({
 			db,
 			schluessel: einstellungen.MYTCO_CODE_SCHLUESSEL,
-			kontakt: einstellungen.MYTCO_KONTAKT,
 			mailer: async () => {
 				throw new Error('Die E2E-Hilfen verschicken keine Mails');
 			},

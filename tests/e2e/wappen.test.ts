@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
 import {
-	legeAdminMitBriefCodeAn,
-	legeKontoMitBriefCodeAn,
-	schliesseLoginHilfen
+	legeAdminAn,
+	legeKontoAn,
+	schliesseLoginHilfen,
+	meldeMitSitzungAn
 } from './hilfen/login.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
 import { holeMailCode } from './hilfen/mail.ts';
@@ -24,14 +24,13 @@ test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
 
-type Konto = Awaited<ReturnType<typeof legeKontoMitBriefCodeAn>>;
+type Konto = Awaited<ReturnType<typeof legeKontoAn>>;
 
-/** Erfundenes Mitglied meldet sich mit Brief-Code an, wie vom Symbol auf dem Startbildschirm. */
+/** Erfundenes Mitglied ist angemeldet, wie vom Symbol auf dem Startbildschirm. */
 async function meldeAn(page: Page, konto: Konto): Promise<void> {
 	await startetVomSymbol(page);
-	await page.goto('/login');
-	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeMitSitzungAn(page, konto.kontoId);
+	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${konto.vorname}` })).toBeVisible();
 	// Die Reiter laden den Code ihrer Seiten vor; ein folgendes page.goto bräche das ab.
 	await wartetAufVorladen(page);
@@ -79,7 +78,7 @@ async function oeffneTelefon(page: Page) {
 
 test('Wappen führt in der App zur Startseite', async ({ page }) => {
 	const fehler = sammleKonsolenfehler(page);
-	const konto = await legeKontoMitBriefCodeAn('Wanda');
+	const konto = await legeKontoAn('Wanda');
 	await meldeAn(page, konto);
 	await reiter(page, 'Profil').click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Profil' })).toBeVisible();
@@ -92,7 +91,7 @@ test('Wappen führt in der App zur Startseite', async ({ page }) => {
 
 test('Wappen bei offener Tastatur schliesst nur die Tastatur', async ({ page }, info) => {
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Die Tastatur des Handys gibt es nur per Finger, am PC bleibt das Feld ohne data-tastatur
-	const konto = await legeKontoMitBriefCodeAn('Tilda');
+	const konto = await legeKontoAn('Tilda');
 	await meldeAn(page, konto);
 	const feld = await oeffneTelefon(page);
 	// Geändert: Ginge der Tipp als Link durch, stünde die Rückfrage sofort da (beforeNavigate
@@ -120,7 +119,7 @@ test('Rückfrage bei Ungespeichertem: Abbrechen bleibt, Verlassen geht weiter', 
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const finger = info.project.name !== 'desktop';
-	const konto = await legeKontoMitBriefCodeAn('Ursina');
+	const konto = await legeKontoAn('Ursina');
 	await meldeAn(page, konto);
 	const feld = await oeffneTelefon(page);
 	await feld.fill('000 555 01 23');
@@ -146,7 +145,7 @@ test('Rückfrage bei Ungespeichertem: Abbrechen bleibt, Verlassen geht weiter', 
 
 test('Keine Rückfrage nach dem Zurücksetzen und nach dem Speichern', async ({ page }, info) => {
 	const finger = info.project.name !== 'desktop';
-	const konto = await legeKontoMitBriefCodeAn('Vreni');
+	const konto = await legeKontoAn('Vreni');
 	await meldeAn(page, konto);
 
 	// Getippt und wieder zurückgesetzt: weicht nicht vom geladenen Stand ab.
@@ -173,7 +172,7 @@ test('Antwort auf einen Anlass: Rückfrage nur, solange die Antwort nicht gesend
 	page
 }, info) => {
 	const finger = info.project.name !== 'desktop';
-	const konto = await legeKontoMitBriefCodeAn('Yvonne');
+	const konto = await legeKontoAn('Yvonne');
 	const titel = `Probeanlass ${randomUUID().slice(0, 8)}`;
 	const id = await legeOffenenAnlassAn(konto.mitgliedId, titel);
 	await meldeAn(page, konto);
@@ -207,7 +206,7 @@ test('Verwaltung: Wappen zur ersten Seite, Rückfrage auch bei Links der Seitenl
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const finger = info.project.name !== 'desktop';
-	const admin = await legeAdminMitBriefCodeAn('Xenia');
+	const admin = await legeAdminAn('Xenia');
 	await meldeAn(page, admin);
 	await page.getByRole('link', { name: 'Verwaltung' }).click();
 	await page.getByRole('button', { name: 'Code schicken' }).click();

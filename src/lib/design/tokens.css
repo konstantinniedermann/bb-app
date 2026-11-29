@@ -64,14 +64,4 @@
 	--dauer-schieben: 350ms;
 	--kurve-standard: cubic-bezier(0.2, 0, 0, 1);
 	--kurve-schieben: cubic-bezier(0.32, 0.72, 0, 1);
-
-	/* Brief (Druck) — Werte auf dem Papier in mm und pt */
-	/* Annahme K-16.1: Fensterkuvert C5/6 mit Fenster rechts, Lage des Adressfelds fest */
-	--brief-rand: 20mm;
-	--brief-fenster-oben: 45mm;
-	--brief-fenster-links: 118mm;
-	--brief-fenster-breite: 80mm;
-	--brief-qr: 35mm;
-	--brief-schrift: 12pt;
-	--brief-breite: 210mm;
 }

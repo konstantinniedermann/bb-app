@@ -24,7 +24,7 @@ const STANDARD = {
 
 export type E2eEinstellungen = typeof STANDARD & { MYTCO_ADRESSE: string };
 
-/** `adresse` ist die baseURL der Tests; dorthin zeigen Links in Mails und Briefen. */
+/** `adresse` ist die baseURL der Tests; dorthin zeigen Links in Mails. */
 export function e2eEinstellungen(adresse: string): E2eEinstellungen {
 	const env = process.env;
 	return {

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FERTIG_MS, SCHRITT_MS } from '../../src/lib/hilfe/ablauf.ts';
 import { bietetInstallationAn, startetVomSymbol } from './hilfen/geraet.ts';
-import { legeKontoMitBriefCodeAn, schliesseLoginHilfen } from './hilfen/login.ts';
+import { legeKontoAn, meldeMitSitzungAn, schliesseLoginHilfen } from './hilfen/login.ts';
 import { pruefeBildschirm, sammleKonsolenfehler } from './hilfen/seite.ts';
 import { e2eEinstellungen } from './hilfen/umgebung.ts';
 
@@ -47,11 +47,11 @@ test('A-HILFE-01: Thema fürs eigene Handy steht zuoberst', async ({ page }, inf
 	await expect(themen(page)).toHaveText(erwartet);
 });
 
-test('A-HILFE-01: ohne Antwort zum Kontakt verweist die Karte auf den Brief', async ({ page }) => {
+test('A-HILFE-01: ohne Antwort zum Kontakt verweist die Karte auf den Verein', async ({ page }) => {
 	await page.route('**/api/kontakt', (route) => route.abort());
 	await oeffneHilfe(page);
 	await expect(page.locator('.karte', { hasText: 'Fragen?' })).toContainText(
-		'Den Kontakt findest du in deinem Brief.'
+		'Frag beim Verein nach.'
 	);
 });
 
@@ -151,10 +151,9 @@ test.describe('Einstiegsseite', () => {
 	test('A-HILFE-02: mit Sitzung zeigt die Startseite auch im Handy-Browser Hoi', async ({
 		page
 	}) => {
-		const konto = await legeKontoMitBriefCodeAn('Elin');
-		await page.goto('/login');
-		await page.getByLabel('Code aus dem Brief').fill(konto.code);
-		await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+		const konto = await legeKontoAn('Elin');
+		await meldeMitSitzungAn(page, konto.kontoId);
+		await page.goto('/');
 		await expect(page.getByRole('heading', { level: 1, name: 'Hoi Elin' })).toBeVisible();
 		await page.goto('/');
 		await expect(page.getByRole('heading', { level: 1, name: 'Hoi Elin' })).toBeVisible();

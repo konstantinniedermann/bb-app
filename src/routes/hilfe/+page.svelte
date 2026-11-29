@@ -55,9 +55,9 @@
 
 <details class="karte klappe" id="neuer-code" open={anker === 'neuer-code'}>
 	<summary class="klappe-titel">Neuer Code per E-Mail</summary>
-	<p>Für dich, wenn du ausgeloggt bist, ein neues Handy hast oder den Brief nicht mehr findest.</p>
+	<p>Für dich, wenn du ausgeloggt bist oder ein neues Handy hast.</p>
 	<ol>
-		<li>Öffne MyTCO und tippe auf «Kein Brief zur Hand? Code per E-Mail».</li>
+		<li>Öffne MyTCO und tippe auf «Code per E-Mail anfordern».</li>
 		<li>Gib die E-Mail-Adresse ein, die der Verein von dir hat.</li>
 		<li>Tippe den Code aus der Mail ein. Er gilt 15 Minuten.</li>
 	</ol>
@@ -101,6 +101,6 @@
 	{#if data.kontakt}
 		<p>Klappt etwas nicht? Wende dich an {data.kontakt}.</p>
 	{:else}
-		<p>Den Kontakt findest du in deinem Brief.</p>
+		<p>Frag beim Verein nach.</p>
 	{/if}
 </div>
