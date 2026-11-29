@@ -373,23 +373,6 @@ arbeitet, ist unbekannt.
 
 **Einschätzung:** Mit der Antwort auf K-21 den Glossar-Eintrag ergänzen; vorher wäre es geraten.
 
-### 2026-11-29 — Mit Screenshots schlägt ein Test der Mitgliedschaft auf dem iPhone fehl
-
-**Thema:** Tests
-
-**Fundort:** `tests/e2e/mitgliedschaft.test.ts` (RR-08, Wiedereintritt mit Admin-Rolle),
-Hilfe `bild` dort und in `tests/e2e/einlesen.test.ts`
-
-**Beobachtung:** Mit `SCREENSHOTS=…` meldet WebKit bei der ganzseitigen Aufnahme «Refused to apply
-a stylesheet … Content Security Policy». Der Test prüft danach «keine Konsolenfehler» und wird rot.
-`einlesen.test.ts` und neu `einladungen.test.ts` filtern diese Meldung im Screenshot-Modus
-(`ohneScreenshotStil`); `mitgliedschaft.test.ts` nicht. Ohne `SCREENSHOTS` ist alles grün.
-
-**Ursprung:** Issue #8, voller E2E-Lauf mit Screenshots für den PR.
-
-**Einschätzung:** Den Filter als gemeinsame Hilfe nach `tests/e2e/hilfen/seite.ts` ziehen und in
-allen Tests mit Screenshots nutzen; klein, aber eigener Schritt.
-
 ### 2026-11-29 — Einladungen vor dem echten Versand nachschärfen
 
 **Thema:** Verwaltung

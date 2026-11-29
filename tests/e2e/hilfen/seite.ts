@@ -1,3 +1,4 @@
+import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 
@@ -120,6 +121,32 @@ export function sammleKonsolenfehler(page: Page): string[] {
 	});
 	page.on('pageerror', (e) => fehler.push(e.message));
 	return fehler;
+}
+
+/**
+ * Bild für den Vergleich im PR: nur mit `SCREENSHOTS=<Ordner>`, nie im normalen Lauf. Die Meldung
+ * zum Screenshot-Stylesheet von WebKit zählt dabei nicht als Konsolenfehler (wie bei
+ * `pruefeBildschirm`); `ganz` nimmt bei einer Seite die ganze Länge auf.
+ */
+export async function nimmBildAuf(
+	seite: Page | Locator,
+	projekt: string,
+	name: string,
+	ganz = false
+): Promise<void> {
+	const ordner = process.env.SCREENSHOTS;
+	if (!ordner) return;
+	mkdirSync(ordner, { recursive: true });
+	const pfad = `${ordner}/${name}-${projekt}.png`;
+	const page = 'goto' in seite ? seite : seite.page();
+	screenshotLaeuft.add(page);
+	try {
+		if ('goto' in seite) await seite.screenshot({ path: pfad, fullPage: ganz });
+		else await seite.screenshot({ path: pfad });
+		await page.evaluate(() => 0);
+	} finally {
+		screenshotLaeuft.delete(page);
+	}
 }
 
 /**

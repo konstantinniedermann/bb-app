@@ -1,5 +1,4 @@
-import { mkdirSync } from 'node:fs';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
 	legeAdminAn,
 	legeEhemaligesAn,
@@ -10,6 +9,7 @@ import {
 import { holeMailCode, mailTexte, warteAufMail } from './hilfen/mail.ts';
 import { MAILPIT_URL } from './hilfen/umgebung.ts';
 import {
+	nimmBildAuf,
 	pruefeBildschirm,
 	pruefePfad,
 	sammleKonsolenfehler,
@@ -20,20 +20,9 @@ import {
 // Alle Browser kommen von 127.0.0.1 an denselben Server (Grenzen pro IP): pro Test ein
 // Login (Sitzung direkt angelegt) und ein Admin-Code, im ersten dazu eine Code-Anfrage des ausgetretenen Mitglieds.
 
-// Bilder für den Vergleich mit dem Entwurf (#43): nur mit SCREENSHOTS=<Ordner>, nie im normalen Lauf.
-const BILDER = process.env.SCREENSHOTS;
-
 test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
-
-async function bild(seite: Page | Locator, projekt: string, name: string, ganz = false) {
-	if (!BILDER) return;
-	mkdirSync(BILDER, { recursive: true });
-	const pfad = `${BILDER}/${name}-${projekt}.png`;
-	if ('goto' in seite) await seite.screenshot({ path: pfad, fullPage: ganz });
-	else await seite.screenshot({ path: pfad });
-}
 
 async function mailAnzahl(adresse: string): Promise<number> {
 	const suche = new URL('/api/v1/search', MAILPIT_URL);
@@ -75,7 +64,7 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	await pruefePfad(page, ['Mitglieder'], `Beispiel${projekt}, Gerda`);
 	await expect(karte).toContainText('Aktiv. Kommt der Austritt aus Fairgate');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-aktiv');
-	await bild(karte, projekt, 'karte-aktiv');
+	await nimmBildAuf(karte, projekt, 'karte-aktiv');
 
 	// Austritt: Rückfrage, dann Plakette und Text mit Löschdatum.
 	await karte.getByRole('button', { name: 'Austritt erfassen' }).click();
@@ -85,12 +74,12 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	await expect(frageAustritt).toBeVisible();
 	await expect(frageAustritt).toContainText('Ein Wiedereintritt geht bis');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-rueckfrage-austritt');
-	await bild(page, projekt, 'rueckfrage-austritt');
+	await nimmBildAuf(page, projekt, 'rueckfrage-austritt');
 	await frageAustritt.getByRole('button', { name: 'Austritt erfassen' }).click();
 	await expect(karte.getByText('ausgetreten', { exact: true })).toBeVisible();
 	await expect(karte).toContainText('Ohne Wiedereintritt löscht Badibeach die Daten am');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-ausgetreten');
-	await bild(karte, projekt, 'karte-ausgetreten');
+	await nimmBildAuf(karte, projekt, 'karte-ausgetreten');
 
 	// Das Mitglied fordert einen Code an: dieselbe Rückmeldung wie bei einer unbekannten Adresse.
 	// Die Grenze für Code-Anfragen gilt pro IP für den ganzen Lauf über alle drei Projekte (die
@@ -127,12 +116,12 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	await expect(frageLoeschen).toBeVisible();
 	await expect(frageLoeschen).toContainText('Kommende Anmeldungen werden zurückgezogen.');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-rueckfrage-loeschen');
-	await bild(page, projekt, 'rueckfrage-loeschen');
+	await nimmBildAuf(page, projekt, 'rueckfrage-loeschen');
 	await frageLoeschen.getByRole('button', { name: 'Mitglied löschen' }).click();
 	await expect(karte.getByText('wird gelöscht', { exact: true })).toBeVisible();
 	await expect(karte).toContainText('Zum Löschen vorgemerkt am');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-vorgemerkt');
-	await bild(karte, projekt, 'karte-vorgemerkt');
+	await nimmBildAuf(karte, projekt, 'karte-vorgemerkt');
 
 	// Rückgängig: wieder aktiv.
 	await karte.getByRole('button', { name: 'Löschung rückgängig machen' }).click();
@@ -162,7 +151,7 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	await expect(verlauf).toContainText('Mitgliederverwaltung');
 	await expect(verlauf).not.toContainText('Ada');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-auskunft');
-	await bild(page, projekt, 'auskunft', true);
+	await nimmBildAuf(page, projekt, 'auskunft', true);
 
 	await page.emulateMedia({ media: 'print' });
 	await expect(
@@ -174,11 +163,8 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	const breite = page.viewportSize()!.width;
 	const druck = await page.locator('.druckseite').boundingBox();
 	expect(druck!.width).toBeGreaterThanOrEqual(breite * 0.8);
-	await bild(page, projekt, 'auskunft-druck', true);
-	// WebKit meldet beim Screenshot sein eigenes Stylesheet als CSP-Verstoss (siehe hilfen/seite.ts).
-	expect(
-		BILDER ? fehler.filter((f) => !f.startsWith('Refused to apply a stylesheet')) : fehler
-	).toEqual([]);
+	await nimmBildAuf(page, projekt, 'auskunft-druck', true);
+	expect(fehler).toEqual([]);
 });
 
 test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rolle nicht', async ({
@@ -221,7 +207,7 @@ test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rol
 	await expect(frage).toBeVisible();
 	await expect(frage).toContainText('Vera bekommt die Rolle Vorstand zurück.');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-rueckfrage-wiedereintritt');
-	await bild(page, projekt, 'rueckfrage-wiedereintritt');
+	await nimmBildAuf(page, projekt, 'rueckfrage-wiedereintritt');
 	await frage.getByRole('button', { name: 'Abbrechen' }).click();
 	await expect(frage).toBeHidden();
 	await expect(karte.getByText('ausgetreten', { exact: true })).toBeVisible();
