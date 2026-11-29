@@ -69,11 +69,11 @@ Spielersuche, Push), bleibt der Kern der App.
 | A: **Kopie.** Das Gerüst von MyTCO kopieren (Login, Rollen, Mitglieder, Mitteilungen, Bauregeln, CI), danach getrennt weiterentwickeln | Schnellster Start; volle Freiheit für Badibeach; kein Verein hängt vom anderen ab | Sicherheits- und Datenschutz-Korrekturen zweimal; die Apps laufen mit der Zeit auseinander |
 | B: **Gemeinsamer Kern.** Die gemeinsamen Teile (Login, Sitzung, Rollen, Mitglieder, Push, Mitteilungen) als eigener Baustein, den beide Apps nutzen; jeder Verein hat seine App und seinen Server | Pflege der Grundlagen einmal; jede App bleibt eigenständig | Der Schnitt kostet Aufwand in der laufenden tco-app; Änderungen am Kern müssen beiden passen; mehr Abstimmung |
 | C: **Eine App für zwei Vereine.** Ein Code und ein Server, Daten pro Verein getrennt; jeder Verein sieht nur seine Bereiche | Ein Betrieb, eine Sicherung, Kosten teilbar | Die Trennung der Vereinsdaten ist sicherheitskritisch; beide Vorstände müssen zustimmen (K-11 hier, Gegenstück bei TCO); Verträge zur Auftragsbearbeitung und Übergabe an eine Nachfolge werden schwieriger |
-| D: **Neu bauen.** Nur Erfahrungen und Bauregeln übernehmen | Passt genau zu Badibeach | Teuerste Option; baut Login und Datenschutz noch einmal |
+| D: **Neu bauen.** Nur Erfahrungen und Bauregeln übernehmen. **Verworfen am 29.11.2026** (siehe Konsequenzen) | Passt genau zu Badibeach | Teuerste Option; baut Login und Datenschutz noch einmal |
 
 ## Entscheidung
 
-**Offen.** Entschieden wird, wenn die Fragen der Priorität 1 beantwortet sind; die Tabelle
+**Offen zwischen A, B und C; D ist verworfen.** Entschieden wird, wenn die Fragen der Priorität 1 beantwortet sind; die Tabelle
 zeigt, welche davon die Wahl am stärksten verschieben. Bleibt Option C im Rennen, braucht es
 zusätzlich die Zustimmung des TCO-Vorstands; die Frage dazu fehlt in der tco-app noch
 ([Beobachtungen](../beobachtungen.md)). Vorher entsteht kein Code
@@ -92,8 +92,17 @@ Was die Wahl entscheidet:
 
 ## Konsequenzen
 
-Folgen erst mit der Entscheidung. Schon jetzt gilt: Die Anforderungen der Badibeach-App stehen
-unabhängig von MyTCO, damit jede Option offen bleibt.
+Folgen erst mit der Entscheidung. Schon jetzt gilt:
+
+- Die Anforderungen der Badibeach-App stehen unabhängig von MyTCO, damit jede Option offen
+  bleibt.
+- **Zuerst MyTCO prüfen** (Entscheid des Projektleiters, 29.11.2026): Bei jeder Kernfunktion und
+  jedem grösseren Feature wird zuerst geprüft, ob MyTCO es schon hat. Dann wird es übernommen
+  oder kopiert und nur angepasst. Denselben Login, dieselben Rollen und denselben Datenschutz
+  zweimal zu bauen, kostet einen ehrenamtlichen Projektleiter am meisten Zeit, und zwei
+  Fassungen derselben Funktion laufen auseinander. Damit fällt Option D (neu bauen) weg; offen
+  ist noch, ob übernommen wird als Kopie (A), als gemeinsamer Baustein (B) oder als eine App (C).
+  Die Dauerregel steht in der `CLAUDE.md`.
 
 ## Reevaluations-Trigger
 

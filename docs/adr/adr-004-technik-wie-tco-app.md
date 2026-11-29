@@ -43,4 +43,5 @@ vermerkt.** Entschieden wird zusammen mit ADR-003.
 ## Reevaluations-Trigger
 
 - Der Verein verlangt doch eine Store-App von Anfang an (heute: nicht nötig, K-08).
-- ADR-003 wird mit Option D entschieden.
+- Ein Bereich lässt sich mit der Technik von MyTCO nicht sinnvoll bauen (Begründung nach der
+  Dauerregel «Übernahme aus MyTCO» in der `CLAUDE.md`).

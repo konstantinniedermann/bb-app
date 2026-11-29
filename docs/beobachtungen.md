@@ -24,6 +24,54 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Die Werkzeuge für das Teaser-Video sind dokumentiert, ihre Freigabe nicht
+
+**Thema:** Werkzeuge
+
+**Fundort:** [`praesentation/README.md`](praesentation/README.md), [`teaser-quelle/Makefile`](praesentation/teaser-quelle/Makefile)
+
+**Beobachtung:** Das Video wird mit `uv run --with playwright`, `numpy` und `scipy` erzeugt. Die
+gemeinsame `CLAUDE.md` erlaubt solche Werkzeuge ausserhalb des Produkts, wenn das Projekt sie
+festhält, verlangt für ein neues aber die Freigabe des Projektleiters. Eine Freigabe ist nirgends
+vermerkt, und ADR-002 sagt «keine Dependencies».
+
+**Ursprung:** Review von PR #2.
+
+**Einschätzung:** Bestätigt der Projektleiter die Freigabe, genügt ein Satz im README der
+Präsentation.
+
+### 2026-11-29 — In der Einsammel-Tabelle sind K-01.1 und K-01.2 vertauscht
+
+**Thema:** Einsammel-Tabelle
+
+**Fundort:** Google-Tabelle *Badibeach-App – Fragen an den Vorstand*, Blatt *Beantwortet*;
+[Abklärungen](abklaerungen.md#beantwortet)
+
+**Beobachtung:** Im Repo ist K-01.1 «Welcher Bereich macht am meisten Mühe?» und K-01.2 «Muss
+etwas zur Saisoneröffnung bereit sein?». In der Tabelle ist es umgekehrt. Beide Fragen sind
+beantwortet, die Antworten passen zu beiden Fassungen.
+
+**Ursprung:** Einarbeiten der Antworten aus Runde 1.
+
+**Einschätzung:** Ohne Folgen für den Inhalt. Für Runde 2 die Unterfragen direkt aus den
+Abklärungen in die Tabelle übernehmen.
+
+### 2026-11-29 — Die tco-app hat keine Lizenz; Badibeach dürfte geteilten Code ohne den Projektleiter nicht sicher nutzen
+
+**Thema:** Übernahme aus MyTCO
+
+**Fundort:** tco-app (GitHub zeigt keine Lizenz); hier
+[Mit MyTCO teilen?](k-11-mytco-teilen.md), Abschnitt «Das grössere Risiko ist die Person»
+
+**Beobachtung:** Beide Repos sind öffentlich, aber ohne Lizenz. Ohne Lizenz bleiben alle Rechte
+beim Autor; eine Nachfolge oder der Verein hätten kein belegtes Recht, den Code weiter zu nutzen.
+Das gilt auch für bb-app selbst.
+
+**Ursprung:** Liste mit Pro und Kontra zu K-11.
+
+**Einschätzung:** Vor dem ersten Code eine Lizenz für beide Repos wählen (Entscheid des
+Projektleiters, gehört dann in eine ADR). Hängt mit ADR-003 zusammen.
+
 ### 2026-11-29 — Ob ClubDesk eine Schnittstelle für Mitgliederdaten hat, kann nur der Anbieter sagen
 
 **Thema:** ClubDesk

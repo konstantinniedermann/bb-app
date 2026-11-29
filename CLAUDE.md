@@ -8,6 +8,14 @@
   `docs/adr/adr-002-erst-klaeren-dann-bauen.md` gilt. Erlaubt sind Doku, Fragen, ADRs und
   Klickentwürfe.
 
+## Übernahme aus MyTCO — Dauerregel
+
+- Vor jeder Kernfunktion und jedem grösseren Feature, schon beim Planen, zuerst in der tco-app
+  (MyTCO, lokal `tco-app` neben dem Hauptordner, sonst
+  github.com/konstantinniedermann/tco-app) prüfen, ob es dort gebaut oder entschieden ist. Gibt es das, wird
+  es übernommen oder kopiert und nur angepasst, was bei Badibeach anders ist. Ein Neubau braucht
+  eine Begründung im Plan oder in der ADR. Begründung → ADR-003, Konsequenzen.
+
 ## Mitgliederdaten — Dauerverbote
 
 - Nie echte Mitgliederdaten (Namen, Adressen, Geburtsdaten, Kontaktdaten) in Repo, Tests,
