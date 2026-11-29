@@ -14,9 +14,9 @@
 Jede Anforderung steht mit fester ID in [`anforderungen.md`](anforderungen.md); darauf
 verweisen ADRs, Fragen und später Issues und Tests.
 
-## Heutiger Ablauf laut Website (Stand 16.11.2026)
+## Heutiger Ablauf
 
-Belegt von badibeach.ch, soweit nicht anders markiert (**V** = Vermutung; `K-NN` = Antwort des
+Belegt von badibeach.ch (Stand 16.11.2026), soweit nicht anders markiert (**V** = Vermutung; `K-NN` = Antwort des
 Vereins).
 
 - **Verein:** Badi.Beach Volleyball Verein Olten, seit 1997, laut Website über 150 Mitglieder.
@@ -48,4 +48,4 @@ Vereins).
 | Datum | Änderung | Quelle |
 |-------|----------|--------|
 | 16.11.2026 | Anforderungen mit IDs aus dem Anforderungsdokument erfasst; dazu aus der Website die Helfereinsätze (A-FELD-09) und die Belegung der Felder durch Anlässe (A-FELD-10), vom Projektleiter Kosten (N-KOSTEN-01), Betrieb (N-BETRIEB-01) und der persönliche Zugang (A-MITGLIED-01). Die offenen Fragen des Dokuments sind Fragen in den [Abklärungen](../abklaerungen.md) oder dort zurückgestellt | Projektleiter |
-| 29.11.2026 | Antworten aus Runde 1 eingearbeitet: neu A-FELD-11 (Reservation an festem Wochentag, K-03.1) und A-MITGLIED-04 (Mitglieder nur in ClubDesk gepflegt, K-05.1, K-14.2). Erfasst sind nun A-TURNIER-01, A-FELD-11, A-SUCHE-03, A-PROFIL-06, A-ROLLE-01 bis -03, A-MITGLIED-02 bis -04 und N-APP-01. Präzisiert sind A-OPENCOURT-01, A-FELD-07, A-FELD-10, A-MITGLIED-01 und N-KOSTEN-01. A-AUSTAUSCH-01 bis -03 bleiben offen: K-12.2 (nur der Vorstand schreibt) widerspricht dem Anforderungsdokument | Verein (Runde 1), Projektleiter |
+| 29.11.2026 | Antworten aus Runde 1 eingearbeitet: neu A-FELD-11 (Reservation an festem Wochentag, K-03.1) und A-MITGLIED-04 (Mitglieder nur in ClubDesk gepflegt, K-05.1, K-14.2). Erfasst sind nun A-TURNIER-01, A-FELD-11, A-SUCHE-03, A-PROFIL-06, A-ROLLE-02 und -03, A-MITGLIED-02 bis -04 und N-APP-01. Präzisiert sind A-OPENCOURT-01, A-FELD-07, A-FELD-10, A-ROLLE-01 (Passivmitglieder lesen nur; offen wegen K-12.1), A-MITGLIED-01, A-MITGLIED-02 (Übernahme aus ClubDesk) und N-KOSTEN-01. A-AUSTAUSCH-01 bis -03 bleiben offen: K-12.2 (nur der Vorstand schreibt) widerspricht dem Anforderungsdokument | Verein (Runde 1), Projektleiter |

@@ -61,7 +61,7 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 | A-FELD-08 | Anzeige der aktuell verfügbaren Felder | DOK 3 | offen | K-03.2 |
 | A-FELD-09 | Pro reservierendem Spieler ist ein Helfereinsatz zu leisten; heute im Helfer:inneneinsatzplan | Web | offen | K-04 |
 | A-FELD-10 | Turniere und Vereinsaktivitäten, auch Anlässe Dritter (z. B. das Kantiturnier), belegen Felder ganz oder teilweise; die Sperrtage werden von Hand eingetragen | Web, K-03.3 | offen | K-03.3 |
-| A-FELD-11 | Eine Reservation gilt für ein Feld an einem festen Wochentag und in einem festen Zeitfenster, die ganze Saison | K-03.1 | erfasst | |
+| A-FELD-11 | Eine Reservation gilt für ein Feld an einem festen Wochentag, die ganze Saison; ob auch die Zeit fest ist, klärt K-03.2 | K-03.1 | erfasst | |
 
 ### SUCHE — Spielerinnen- und Spielersuche
 
@@ -115,7 +115,7 @@ Anforderungsdokument; sie bleiben offen, bis K-12.1 mit der Befragung der Mitgli
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-ROLLE-01 | Rolle *Mitglied*: liest Informationen und Beiträge, tauscht sich aus, meldet sich zu Turnieren an, nutzt Feldreservation und Spielersuche. Passivmitglieder lesen nur | DOK 5.2, 6, K-05.3 | erfasst | |
+| A-ROLLE-01 | Rolle *Mitglied*: liest Informationen und Beiträge, tauscht sich aus, meldet sich zu Turnieren an, nutzt Feldreservation und Spielersuche. Passivmitglieder lesen nur | DOK 5.2, 6, K-05.3 | offen | K-12.1 (tauscht sich aus) |
 | A-ROLLE-02 | Rolle *Vorstand*: veröffentlicht offizielle Mitteilungen, verwaltet Vereinsaktivitäten; die Ressorts teilen sich die Aufgaben, ohne eigene Rechte | DOK 5.2, 6, K-14.1, K-14.4 | erfasst | |
 | A-ROLLE-03 | Rolle *Administration*: Benutzerkonten, Profile, Berechtigungen, grundlegende Einstellungen; wahrgenommen vom Co-Präsidium bzw. Aktuariat | DOK 6, K-14.2 | erfasst | |
 | A-ROLLE-04 | Inhalte und Berechtigungen werden über definierte Rollen verwaltet | DOK 5.2 | erfasst | |
@@ -125,7 +125,7 @@ Anforderungsdokument; sie bleiben offen, bis K-12.1 mit der Befragung der Mitgli
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
 | A-MITGLIED-01 | Jedes Mitglied hat einen eigenen, persönlichen Zugang zur App; Login mit Code an die E-Mail-Adresse, die der Verein kennt | DOK 7, PL, K-06 | offen | K-07 |
-| A-MITGLIED-02 | Der Vorstand verwaltet die Mitglieder der App einfach (Konten anlegen und pflegen) | DOK 7, K-05 | erfasst | |
+| A-MITGLIED-02 | Der Vorstand verwaltet die Mitglieder der App einfach: übernimmt sie aus ClubDesk (A-MITGLIED-04) und verwaltet Zugänge und Rollen | DOK 7, K-05, K-14.2 | erfasst | |
 | A-MITGLIED-03 | Mitglieder werden beim Vereinsaustritt aus der App entfernt | DOK 7, K-05 | erfasst | |
 | A-MITGLIED-04 | Mitglieder werden nur an einem Ort gepflegt, künftig in ClubDesk; die App übernimmt sie von dort | K-05.1, K-14.2 | erfasst | |
 

@@ -30,7 +30,7 @@ und der Server folgen. Betriebserfahrung gibt es noch keine.
 | Open Court, Anmeldung mit Plätzen (A-OPENCOURT-01 bis -05) | Anlässe mit An- und Abmeldung, Kalenderdatei (B; dort selbst noch ein Vorschlag an den TCO-Vorstand) | Teilweise. Begrenzung und Mindestzahl neu (V) |
 | Clubturniere (A-TURNIER-01 bis -06) | Clubmeisterschaft mit Kategorien, Einzel und Doppel mit Partner-Anfrage, Wildcard (B) | Teilweise. Die CM ist auf Tennis und Swiss Tennis zugeschnitten; ein einfaches Clubturnier ist kleiner (V) |
 | Spielpartner für Turniere (A-SUCHE-08) | Auswahl eines bekannten Doppelpartners per Namenssuche in der CM (B) | Nein. Jemand Unbekannten mit passendem Niveau finden ist neu |
-| Feldreservation und -freigabe (A-FELD-01 bis -10) | — | Neu |
+| Feldreservation und -freigabe (A-FELD-01 bis -11) | — | Neu |
 | Aushilfe, spontanes Spielen, Gruppen (A-SUCHE-01 bis -07, -09) | — | Neu |
 | Kontakt unter Mitgliedern (A-SUCHE-03, A-PROFIL-06) | Gespräch mit der Turnierleitung: Nachrichten in der App mit Antwort (B) | Nicht gebraucht: K-13 verlangt keine Nachrichten in der App, nur freigegebene Kontaktdaten im Profil |
 | Austausch unter Mitgliedern (A-AUSTAUSCH-01 bis -04) | — | Neu, falls K-12.1 ihn verlangt; laut K-12.2 schreibt nur der Vorstand |
@@ -44,17 +44,17 @@ Felder, Spielersuche und Austausch.
 Der Verein führt in den nächsten Wochen die Vereinssoftware ClubDesk ein (K-05.1), und die
 Mitglieder sollen nur an einem Ort gepflegt werden (K-14.2). Aus dem Verein kann niemand sagen,
 welche Schnittstellen ClubDesk hat; der Stand unten stammt von der Website des Anbieters
-(clubdesk.ch, gelesen am 29.11.2026). **B** heisst dort belegt, **V** heisst: auf den gelesenen
+(clubdesk.ch, gelesen am 29.11.2026). **B** heisst belegt, **N** heisst: auf den gelesenen
 Seiten nicht gefunden. Die Hilfe-Seiten von ClubDesk liessen sich nicht auswerten.
 
 | Thema | ClubDesk | Für die App |
 |-------|----------|-------------|
 | Mitglieder | Mitgliederverwaltung; Import per Assistent aus CSV oder Excel, Export jederzeit vollständig, auch gefilterte Listen nach Excel (B, [Funktionen](https://www.clubdesk.ch/de/funktionen), [Import](https://www.clubdesk.ch/de/mitgliederverwaltung/mitgliederdaten-importieren)) | ClubDesk ist die Hauptliste, die App liest sie ein |
-| Schnittstelle | Keine öffentlich dokumentierte API, keine Webhooks (V). Ein Vergleichsportal nennt eine API ohne Details; eine Meldung auf der Startseite nennt einen Datenaustausch mit nuLiga und dem DTB, es gibt also Anbindungen für Partner (B, [Startseite](https://www.clubdesk.ch/de/startseite)) | Bis eine Schnittstelle belegt ist, gilt `Annahme K-14.2`: Abgleich per CSV-Export, von Hand angestossen. Klären kann das nur der Anbieter |
-| Login für fremde Apps | Kein Single Sign-on oder OAuth gefunden (V) | Die App braucht ihr eigenes Login (Code per E-Mail, K-06) |
-| Kalender, Anlässe | Vereinskalender mit Serienterminen, An- und Abmeldung mit Frist, Abo per iCal (B, [Vereinskalender](https://www.clubdesk.ch/de/vereinskalender)); Teilnehmerlimit und Warteliste nicht gefunden (V) | Überschneidung mit Open Court und Clubturnieren; prüfen, sobald K-01 die erste Etappe festlegt |
-| Reservation von Plätzen | Nicht gefunden (V); Doppelbelegungen sollen nur über den Kalender sichtbar werden | Die Feldreservation bleibt Sache der App oder des Formulars (K-02.1) |
-| Mitglieder-App, Push | Mobile Webseiten für Mitglieder, keine eigene App und keine Push-Mitteilungen gefunden (V) | Push (N-APP-02) bleibt Sache der App |
+| Schnittstelle | Keine öffentlich dokumentierte API, keine Webhooks (N). [GetApp](https://www.getapp.de/software/2037647/clubdesk) nennt eine API ohne Details; eine Meldung auf der Startseite nennt einen Datenaustausch mit nuLiga und dem DTB, es gibt also Anbindungen für Partner (B, [Startseite](https://www.clubdesk.ch/de/startseite)) | Bis eine Schnittstelle belegt ist, gilt `Annahme K-14.2`: Abgleich per CSV-Export, von Hand angestossen. Klären kann das nur der Anbieter |
+| Login für fremde Apps | Kein Single Sign-on oder OAuth gefunden (N) | Die App braucht ihr eigenes Login (Code per E-Mail, K-06) |
+| Kalender, Anlässe | Vereinskalender mit Serienterminen, An- und Abmeldung mit Frist, Abo per iCal (B, [Vereinskalender](https://www.clubdesk.ch/de/vereinskalender)); Teilnehmerlimit und Warteliste nicht gefunden (N) | Überschneidung mit Open Court und Clubturnieren; prüfen, sobald K-01 die erste Etappe festlegt |
+| Reservation von Plätzen | Nicht gefunden (N); Doppelbelegungen sollen nur über den Kalender sichtbar werden | Die Feldreservation bleibt Sache der App oder des Formulars (K-02.1) |
+| Mitglieder-App, Push | Mobile Webseiten für Mitglieder, keine eigene App und keine Push-Mitteilungen gefunden (N) | Push (N-APP-02) bleibt Sache der App |
 | Hosting, Datenschutz | Rechenzentrum in der Schweiz, DSG und DSGVO, Vertrag zur Auftragsbearbeitung bei der Kontoeröffnung (B, [Datenschutz](https://www.clubdesk.ch/de/vorteile/datensicherheit-und-datenschutz-verein)) | Die App hält eine Kopie der Mitgliederdaten; Löschfristen und Abgleich beim Austritt (A-MITGLIED-03) müssen dazu passen |
 | Kosten | Für 101 bis 250 Mitglieder CHF 240 pro Jahr, für 251 bis 500 CHF 432 (B, [Preise](https://www.clubdesk.ch/de/preise)) | Kosten des Vereins, nicht der App (N-KOSTEN-01) |
 
