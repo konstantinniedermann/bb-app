@@ -54,6 +54,7 @@ flowchart LR
 | Installierbare Web-App mit SvelteKit, TypeScript, PostgreSQL, Login per Einmal-Code | [ADR-004](adr/adr-004-technik-wie-tco-app.md) |
 | Code etappenweise, sobald die Fragen der Etappe beantwortet sind | [ADR-006](adr/adr-006-etappen-statt-codesperre.md) |
 | MIT-Lizenz | [ADR-007](adr/adr-007-lizenz-mit.md) |
+| Vorgeschlagen: eigener Server bei Infomaniak, Mailversand über Google Workspace | [ADR-008](adr/adr-008-hosting-infomaniak-mail-google.md) |
 | Branches, Pull Requests und Release | [ADR-005](adr/adr-005-branch-und-release-modell.md) |
 
 ## 5 Bausteinsicht
