@@ -24,6 +24,22 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Der Hauptknopf weicht vom Teaser ab: Limette mit Petrol-Rand
+
+**Thema:** Design
+
+**Fundort:** `src/lib/design/tokens.css`, `src/lib/design/bedienelemente.css`,
+[UI-Leitbild](ui-leitbild.md) (Token-Tabelle)
+
+**Beobachtung:** Im Teaser ist der Hauptknopf randlos limettengrün. In der App hätte er so nur
+1.03:1 Kontrast zum hellen Hintergrund und wäre nicht barrierefrei; er hat darum einen Rand in
+Petrol. Der Projektleiter hat die Variante noch nicht bestätigt.
+
+**Ursprung:** Issue #7, Design-Schritt.
+
+**Einschätzung:** Beim nächsten Blick auf die App bestätigen oder eine andere barrierefreie
+Variante wählen (z. B. Petrol-Knopf mit Limette-Schrift).
+
 ### 2026-11-29 — Der Pre-Push-Hook sperrt nur `main`, nicht `dev`
 
 **Thema:** Hooks
@@ -92,10 +108,15 @@ in der tco-app nachsehen, ob es dort bekannt ist.
 **Fundort:** `src/lib/design/karten.css`, `src/lib/design/verlauf.css` (Stile für Interclub und
 CM); `tagText` in `anzeige.ts` und `formatiereDatum` in `datum.ts` (ohne Aufrufer ausser
 Tests); Option `bis` bzw. `migriereBis` in `tests/hilfen/eigene-datenbank.ts` (ohne Aufrufer);
-Parameter `trotzdem` im `Aktionsdialog` (immer `false`)
+Parameter `trotzdem` im `Aktionsdialog` (immer `false`); Zweige für `HISTORIE` in
+`scripts/pruefungen/annahmen.ts` (seit `docs/` nicht mehr geprüft wird); Sonderfall
+`docs/ui-mockups/` in `scripts/pruefungen/gruener-stand.ts`; Kommentarverweise auf das nicht
+kopierte `docs/ci-cd-und-release.md` (`playwright.config.ts`, `vite.config.ts`,
+`tests/e2e/neue-version.test.ts`, `betrieb/README.md`, `scripts/ci/osv_malware_gate.py`)
 
 **Beobachtung:** Nach dem Wegschneiden von Interclub, CM, Turnier, Gespräch und Brief hat
-dieser Code keinen Nutzer mehr.
+dieser Code keinen Nutzer mehr; die Kommentarverweise zeigen auf ein Dokument der tco-app, das
+hier fehlt.
 
 **Ursprung:** Issue #7, Kopie der tco-app.
 
