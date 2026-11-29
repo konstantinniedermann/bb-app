@@ -7,6 +7,13 @@ Welche Rollen die Badibeach-App kennt und wer was sehen und ändern darf, für d
 [Fachmodell](fachmodell.md). Vorbild: [Rollen und Rechte der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/rollen-und-rechte.md);
 der Verein will eine klare Aufgabenverteilung statt vieler Rollen (K-14.4).
 
+**Nummern im Code:** Der Code ist aus der tco-app kopiert ([Übernahme aus MyTCO](uebernahme-mytco.md)).
+Eine Nummer im Code oder in Tests ohne `BB-` (z. B. `RR-02`) meint den Grundsatz in
+[Rollen und Rechte der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/rollen-und-rechte.md), nicht den gleichnamigen
+hier. Belege für Grundsätze dieser Seite tragen das Präfix `BB-` (`BB-RR-02`). Bis #9 die Rollen
+umbenennt, kennt der Code die Rollen der tco-app (`mytco`, in der Oberfläche «App-Admin», und
+`mitglieder`).
+
 ## Rollen
 
 | Rolle | Aufgabe | Wahrgenommen von | Anforderung |

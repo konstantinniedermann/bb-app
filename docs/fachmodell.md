@@ -13,6 +13,11 @@ woher ein Objekt stammt, steht in der [Übernahme aus MyTCO](uebernahme-mytco.md
 **P** = personenbezogene Attribute. **Annahme K-NN** = vom Verein noch zu bestätigen.
 **Wie MyTCO** = Regel der tco-app übernommen, dort mit Test belegt; ihre Nummer steht dabei.
 
+**Nummern im Code:** Der Code ist aus der tco-app kopiert ([Übernahme aus MyTCO](uebernahme-mytco.md)).
+Eine Nummer im Code oder in Tests ohne `BB-` (z. B. `FR-02`) meint die Regel im
+[Fachmodell der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/fachmodell.md), nicht die gleichnamige hier. Belege für
+Regeln dieser Seite tragen das Präfix `BB-` (`BB-FR-02`).
+
 ## Überblick
 
 ```mermaid

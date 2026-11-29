@@ -1,7 +1,8 @@
 # Dokumentation Badibeach-App
 
-Was hier verlinkt ist, existiert. Code gibt es noch keinen; er entsteht etappenweise nach der
-[Roadmap](roadmap.md) ([ADR-006](adr/adr-006-etappen-statt-codesperre.md)).
+Was hier verlinkt ist, existiert. Der Code ist eine angepasste Kopie der tco-app
+([Übernahme aus MyTCO](uebernahme-mytco.md)) und wird etappenweise nach der
+[Roadmap](roadmap.md) in Betrieb genommen ([ADR-006](adr/adr-006-etappen-statt-codesperre.md)).
 
 ## Projekt
 
@@ -25,6 +26,10 @@ Was hier verlinkt ist, existiert. Code gibt es noch keinen; er entsteht etappenw
 | [Übernahme aus MyTCO](uebernahme-mytco.md) | Je Baustein: übernehmen, anpassen, neu oder weglassen; Herkunftsvermerk |
 | [Fachmodell](fachmodell.md) | Objekte, Fachregeln und Lebenszyklen des Fundaments |
 | [Rollen und Rechte](rollen-und-rechte.md) | Mitglied, Vorstand, Administration; Passivmitglieder; wer was darf |
+| [UI-Leitbild](ui-leitbild.md) | Farben, Schrift, Bausteine und Regeln `UI-NN` der Oberfläche; verbindlich für jede Seite |
+| [Testkonzept](testkonzept.md) | Wie getestet wird: Einheit, Datenbank, E2E, Prüfskripte, Nachweise |
+| [Datenschutzkonzept (Entwurf)](datenschutz.md) | Kopie aus der tco-app, noch nicht auf Badibeach angepasst; Anpassung vor *Test beim Vorstand* (K-19) |
+| [Datenschutzerklärung (Entwurf)](datenschutzerklaerung.md) | Text für die Mitglieder, Kopie aus der tco-app; Anpassung vor *Test beim Vorstand* (K-19) |
 
 ## Arbeitsweise
 

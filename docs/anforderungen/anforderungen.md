@@ -25,6 +25,12 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 **Etappe:** Nummer der Etappe in der [Roadmap](../roadmap.md), in der die Anforderung gebaut wird;
 *alle* gilt durchgehend, *—* bei verworfenen. Die Reihenfolge legt der Projektleiter fest (K-01.1).
 
+**Nummern im Code:** Der Code ist aus der tco-app kopiert ([Übernahme aus MyTCO](../uebernahme-mytco.md)).
+Eine ID im Code oder in Tests ohne `BB-` (z. B. `A-MITGLIED-01`) meint die Anforderung der
+[tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/anforderungen/anforderungen.md), auch wenn es hier eine mit gleicher ID gibt.
+Belege für Anforderungen dieser Seite tragen das Präfix `BB-` (`BB-A-MITGLIED-01`); dasselbe gilt
+für Fragen an den Verein (`Annahme BB-K-NN:`).
+
 ## Funktionale Anforderungen
 
 ### TURNIER — Clubturniere

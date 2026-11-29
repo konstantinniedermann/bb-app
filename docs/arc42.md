@@ -3,8 +3,9 @@
 # Architektur nach arc42
 
 Gesamtbild der Badibeach-App für eine Nachfolge und neue Claude-Sessions. Die Seite verweist auf
-die Einzeldokumente und wiederholt sie nicht. Kapitel ohne eigene Aussage fehlen. Code gibt es
-noch keinen; beschrieben ist der Stand der Planung vom 29.11.2026.
+die Einzeldokumente und wiederholt sie nicht. Kapitel ohne eigene Aussage fehlen. Der Code ist
+eine angepasste Kopie der tco-app ([Übernahme aus MyTCO](uebernahme-mytco.md)); beschrieben ist
+der Stand der Planung vom 29.11.2026.
 
 ## 1 Ziele und Randbedingungen
 

@@ -1,4 +1,4 @@
-> **Entwurf:** Wörtliche Kopie aus der [tco-app](https://github.com/konstantinniedermann/tco-app) (Stand `45086c3`), noch nicht auf Badibeach angepasst. Code und Prüfskripte lesen diese Datei; die Anpassung folgt mit Issue #7.
+> **Entwurf:** Wörtliche Kopie aus der [tco-app](https://github.com/konstantinniedermann/tco-app) (Stand `45086c3`), noch nicht auf Badibeach angepasst. Code und Prüfskripte lesen diese Datei; die Anpassung folgt vor der Etappe *Test beim Vorstand* (K-19).
 
 [← Übersicht](index.md)
 
