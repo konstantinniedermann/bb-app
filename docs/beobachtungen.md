@@ -69,4 +69,37 @@ oder ein Schritt im Wrap-up fehlt.
 **Ursprung:** Review der Initialisierung.
 
 **Einschätzung:** Ein kleiner Pre-Push-Hook mit einer Namensliste aus `intern/` wäre der robuste
-Weg; bis dahin hängt es an der Disziplin beim Push.
+Weg; bis dahin hängt es an der Disziplin beim Push. Nachtrag 2026-11-29: Seit
+[ADR-005](adr/adr-005-branch-und-release-modell.md) pusht Claude ohne Rückfrage auf seinen
+Branch, auch Korrekturen nach einem Review. Die Prüfung steht im Skill `bb-branching` (Schritt 3)
+vor jedem Push; ein Hook würde sie von der Disziplin unabhängig machen.
+
+### 2026-11-25 — Ob Vereinslogo und Teaser-Video ins öffentliche Repo dürfen, ist nicht entschieden
+
+**Thema:** Öffentliches Repo
+
+**Fundort:** [`praesentation/README.md`](praesentation/README.md), Abschnitt Ablage; `intern/teaser/`
+
+**Beobachtung:** Das Teaser-Video und das Logo von badibeach.ch liegen nur im gitignorierten
+`intern/teaser/`. Damit gibt es vom Video keine Sicherung im Repo, und wer die Quelle neu rendern
+will, braucht das Logo von anderswo. K-20 fragt nur nach dem Anforderungsdokument, nicht nach
+Logo und Präsentationsmaterial.
+
+**Ursprung:** Session Teaser-Video für den Vorstand.
+
+**Einschätzung:** Nach der Vorführung im Vorstand mündlich klären und K-20 um Logo und Video
+ergänzen; bis dahin das Video ausserhalb des Repos sichern.
+
+### 2026-11-25 — Der Glossar-Eintrag «Badge» sagt nichts über Türe und Materialcontainer
+
+**Thema:** Zutritt
+
+**Fundort:** [`glossar.md`](glossar.md), Zeile «Badge»; A-ZUTRITT-01, K-21
+
+**Beobachtung:** Das Glossar beschreibt den Badge als Mitgliederausweis gegen Depot. Dass er
+Türe und Materialcontainer öffnet, steht erst in A-ZUTRITT-01, und wie das Schliesssystem
+arbeitet, ist unbekannt.
+
+**Ursprung:** Session Teaser-Video für den Vorstand.
+
+**Einschätzung:** Mit der Antwort auf K-21 den Glossar-Eintrag ergänzen; vorher wäre es geraten.

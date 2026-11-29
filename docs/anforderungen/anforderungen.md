@@ -131,6 +131,12 @@ der Projektleiter fest (K-01.1).
 `Annahme K-14.2:` Die App übernimmt die Mitglieder per CSV-Export aus ClubDesk, solange keine
 Schnittstelle belegt ist ([ADR-003](../adr/adr-003-verhaeltnis-zur-tco-app.md#clubdesk)).
 
+### ZUTRITT — Türe und Materialcontainer
+
+| ID | Anforderung | Quelle | Status | Hängt an |
+|----|-------------|--------|--------|----------|
+| A-ZUTRITT-01 | Mitglieder öffnen die Türe und den Materialcontainer mit dem Handy statt mit dem Badge | PL | offen | K-21 |
+
 ## Nicht-funktionale Anforderungen
 
 | ID | Anforderung | Quelle | Status | Hängt an |

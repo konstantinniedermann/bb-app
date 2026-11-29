@@ -18,6 +18,20 @@
 - Personen aus dem Verein werden in Doku, Commits und Issues mit ihrer Rolle benannt
   (Co-Präsidium, Kommunikation, Events, Turniere, Projektleiter), nie mit Namen.
 
+## Branches — Dauerregeln
+
+- Nie direkt auf `main` oder `dev` committen oder pushen. Jede Änderung entsteht in einem
+  eigenen Worktree unter `.claude/worktrees/` auf einem Branch ab `origin/dev`; der Hauptordner
+  bleibt auf `dev`.
+- Claude schliesst eine fertige Arbeit selbst ab: nach `merge-reviewer` und der Suche nach
+  Personennamen committen, den Branch pushen und den Pull Request gegen `dev` eröffnen, ohne
+  Rückfrage. Nur die Pfade der Änderung stagen, nie `git add -A` oder `git add .`;
+  Commit-Präfixe nach Konvention.
+- Gemergt wird nur auf ein Ok des Projektleiters im Chat; dann mergt Claude, immer mit
+  Merge-Commit, nie Squash. Nach `main` kommt nur der Release-PR aus `dev`, ebenfalls nur auf
+  sein Ok.
+- Ablauf (Start, Abschluss, Merge, Release, Aufräumen) → Skill `bb-branching`.
+
 ## Fragen an den Verein
 
 - Fragen an den Verein stehen nur in `docs/abklaerungen.md` (Aufbau und Prioritäten dort).

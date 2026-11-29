@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<style>
+:root {
+  --petrol: #062628; --petrol-2: #1f3c3e; --limette: #e2fd42; --hell: #f2f4ef; --weiss: #fff;
+  --text: #062628; --leise: #5b6f70; --linie: #dde3dc; --blau: #6fb3e8; --gelb: #f2c230; --rot: #e8705f;
+  --logo: none;
+}
+*, *::before, *::after { transition: none !important; animation: none !important; box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #021314; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: 'PT Sans', sans-serif; color: #fff;
+  background: radial-gradient(1400px 900px at 50% 45%, #0f4d51 0%, #062628 48%, #021314 100%); }
+.abs { position: absolute; }
+.glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+.disp { font-weight: 700; letter-spacing: -0.025em; }
+.lime { color: var(--limette); }
+.signet { display: inline-block; flex: none; aspect-ratio: 1; background: var(--logo) left center / auto 100% no-repeat; }
+
+/* Intro, Logo */
+.word { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font-size: 200px; font-weight: 700; line-height: 1; translate: 0 -50%; letter-spacing: -0.03em; }
+#lockup { position: absolute; left: 50%; top: 50%; width: 1100px; height: 241px; margin-left: -550px; background: var(--logo) center / contain no-repeat; }
+.tag { position: absolute; left: 0; right: 0; text-align: center; font-size: 50px; font-weight: 400; color: var(--limette); }
+#entwurf { position: absolute; left: 56px; bottom: 40px; padding: 8px 18px; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / 0.28); color: rgb(255 255 255 / 0.6); font-size: 22px; letter-spacing: 0.04em; }
+
+/* Textblöcke */
+.block { position: absolute; width: 900px; }
+.eyebrow { font-size: 32px; font-weight: 700; color: var(--limette); letter-spacing: 0.02em; margin-bottom: 20px; }
+.head { font-size: 104px; font-weight: 700; line-height: 1.02; margin: 0; letter-spacing: -0.03em; }
+.head .l { display: block; }
+.sub { font-size: 36px; line-height: 1.36; color: rgb(255 255 255 / 0.74); margin-top: 32px; max-width: 700px; }
+.zeile { display: flex; gap: 18px; margin-top: 44px; }
+.schloss { display: flex; align-items: center; gap: 14px; padding: 16px 26px; border-radius: 999px; border: 2px solid rgb(255 255 255 / 0.3); font-size: 30px; font-weight: 700; color: rgb(255 255 255 / 0.75); }
+.schloss svg { width: 34px; height: 34px; }
+.schloss.offen { background: var(--limette); border-color: var(--limette); color: var(--petrol); }
+
+/* Telefon */
+#phoneWrap { position: absolute; left: 0; top: 0; width: 418px; height: 872px; margin-left: -209px; margin-top: -436px; }
+#phoneShadow { position: absolute; left: 30px; right: 30px; bottom: -40px; height: 80px; background: rgb(0 0 0 / 0.55); border-radius: 50%; filter: blur(34px); }
+#phone { position: absolute; inset: 0; border-radius: 66px; background: linear-gradient(145deg, #3a4442, #0e1413 40%, #222a29); padding: 14px;
+  box-shadow: 0 0 0 2px #56605e inset, 0 40px 80px rgb(0 0 0 / 0.45), 0 0 120px rgb(226 253 66 / 0.10); }
+#screen { position: relative; width: 390px; height: 844px; border-radius: 52px; overflow: hidden; background: var(--hell); color: var(--text); font-size: 17px; line-height: 1.4; display: flex; flex-direction: column; }
+#island { position: absolute; left: 50%; top: 11px; width: 120px; height: 35px; margin-left: -60px; background: #000; border-radius: 20px; z-index: 50; }
+#gloss { position: absolute; inset: 0; z-index: 60; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.16) 45%, rgb(255 255 255 / 0) 60%); background-size: 300% 100%; }
+#homebar { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #1f2a2a; z-index: 55; }
+.statusbar { flex: none; height: 50px; background: var(--petrol); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 36px; font-size: 16px; font-weight: 700; }
+.statusbar .ic { display: flex; gap: 6px; align-items: center; }
+.kopf { flex: none; height: 54px; background: var(--petrol); color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 18px; font-size: 21px; font-weight: 700; }
+.kopf .signet { height: 30px; }
+#layers { position: relative; flex: 1; overflow: hidden; }
+.layer { position: absolute; inset: 0; background: var(--hell); overflow: hidden; padding: 18px 16px; }
+.layer h1 { font-size: 29px; line-height: 1.15; margin: 0 0 4px; letter-spacing: -0.02em; }
+.layer h2 { font-size: 17px; margin: 18px 0 8px; color: var(--leise); font-weight: 700; }
+.leise { color: var(--leise); font-size: 15px; }
+.zur { color: var(--leise); font-size: 15px; display: block; margin-bottom: 6px; }
+.karte { background: #fff; border-radius: 18px; padding: 14px 16px; margin-top: 12px; box-shadow: 0 1px 0 rgb(6 38 40 / 0.06); position: relative; }
+.karte.dunkel { background: var(--petrol); color: #fff; }
+.karte.dunkel .leise { color: rgb(255 255 255 / 0.72); }
+.kachel { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pfeil { color: var(--leise); font-size: 24px; }
+.pille { display: inline-block; padding: 2px 11px; border-radius: 999px; font-size: 14px; font-weight: 700; background: #e7ebe4; color: var(--petrol-2); }
+.pille.frei, .pille.ok { background: var(--limette); color: var(--petrol); }
+.pille.wichtig { background: var(--limette); color: var(--petrol); }
+.taste { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; background: var(--limette); color: var(--petrol); font-weight: 700; font-size: 17px; margin-top: 12px; }
+.taste.neben { background: transparent; border: 2px solid var(--petrol); }
+.punkt { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+.wahl { display: flex; gap: 6px; margin-top: 6px; }
+.wahl span { padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--linie); font-size: 15px; }
+.wahl .an { background: var(--petrol); border-color: var(--petrol); color: #fff; font-weight: 700; }
+.balken { height: 10px; border-radius: 5px; background: #e7ebe4; overflow: hidden; margin-top: 8px; }
+.balken i { display: block; height: 100%; background: var(--petrol); border-radius: 5px; }
+.reiter { flex: none; height: 78px; background: #fff; border-top: 1px solid var(--linie); display: flex; padding-bottom: 18px; }
+.reiter a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; color: var(--leise); }
+.reiter svg, .symbol { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tap { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgb(6 38 40 / 0.28); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7); z-index: 70; opacity: 0; }
+
+/* Zutritt */
+#ringBox { position: relative; width: 230px; height: 230px; margin: 22px auto 10px; }
+.welle { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--petrol); opacity: 0; }
+#ring { position: absolute; inset: 30px; border-radius: 50%; background: #fff; border: 5px solid var(--petrol); display: flex; align-items: center; justify-content: center; color: var(--petrol); }
+#ring svg { width: 78px; height: 78px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#zStatus { text-align: center; font-size: 22px; font-weight: 700; height: 30px; }
+
+/* Push */
+.push { position: absolute; width: 580px; display: flex; gap: 18px; align-items: flex-start; padding: 20px 24px; border-radius: 30px; background: rgb(250 252 250 / 0.95); box-shadow: 0 30px 80px rgb(0 0 0 / 0.45); color: var(--text); }
+.push .pi { flex: none; width: 60px; height: 60px; border-radius: 15px; background: var(--petrol); display: flex; align-items: center; justify-content: center; }
+.push .pi .signet { height: 40px; }
+.push .ph { display: flex; justify-content: space-between; font-size: 21px; color: var(--leise); }
+.push .pt { font-size: 26px; line-height: 1.3; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow" id="g1" style="width:900px;height:900px;background:rgb(226 253 66 / 0.07)"></div>
+  <div class="glow" id="g2" style="width:700px;height:700px;background:rgb(111 179 232 / 0.10)"></div>
+
+  <!-- Intro -->
+  <div class="word" id="w0">Turniere.</div>
+  <div class="word" id="w1">Felder.</div>
+  <div class="word" id="w2">Mitspieler.</div>
+  <div class="word" id="w3">Infos.</div>
+  <div class="word lime" id="w4" style="font-size:160px">Alles an einem Ort.</div>
+
+  <!-- Logo -->
+  <div id="lockup"></div>
+  <div class="tag" id="tag1" style="top:700px">Die Badi.Beach-App</div>
+  <div class="tag" id="tag2" style="top:690px;color:#fff;font-size:64px;font-weight:700">Wir bauen sie gemeinsam.</div>
+  <div class="tag" id="tag3" style="top:790px;font-size:36px;color:rgb(255 255 255 / 0.72)">Ein erster Entwurf. Was zuerst kommt, entscheiden wir im Vorstand.</div>
+
+  <!-- Textblöcke -->
+  <div class="block" id="b3" style="left:130px;top:300px">
+    <div class="eyebrow">Für alle Mitglieder</div>
+    <h1 class="head"><span class="l">Der Verein in der</span><span class="l lime">Badetasche.</span></h1>
+    <div class="sub">Felder, Turniere, Mitspieler und Infos. In einer App, auf deinem Handy.</div>
+  </div>
+  <div class="block" id="b4" style="left:130px;top:270px">
+    <div class="eyebrow">Zutritt</div>
+    <h1 class="head"><span class="l">Dein Handy</span><span class="l lime">ist dein Badge.</span></h1>
+    <div class="sub">Ans Schloss halten, offen. Für die Türe und den Materialcontainer.</div>
+    <div class="zeile" style="display:flex">
+      <span class="schloss" id="s1"><svg class="symbol" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="s1b" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Türe</span>
+      <span class="schloss" id="s2"><svg class="symbol" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="s2b" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Materialcontainer</span>
+    </div>
+  </div>
+  <div class="block" id="b5" style="left:950px;top:300px">
+    <div class="eyebrow">Felder</div>
+    <h1 class="head"><span class="l">Feld frei?</span><span class="l lime">Feld weg.</span></h1>
+    <div class="sub">Wer nicht spielt, gibt sein Feld mit einem Tipp frei. Alle erfahren es sofort.</div>
+  </div>
+  <div class="block" id="b6" style="left:130px;top:300px">
+    <div class="eyebrow">Mitspieler</div>
+    <h1 class="head"><span class="l">Eine fehlt?</span><span class="l lime">Nicht lange.</span></h1>
+    <div class="sub">Suche senden. Wer zum Niveau passt, bekommt eine Mitteilung.</div>
+  </div>
+  <div class="block" id="b7" style="left:950px;top:300px">
+    <div class="eyebrow">Clubturnier und Open Court</div>
+    <h1 class="head"><span class="l">Anmelden.</span><span class="l lime">Mit einem Tipp.</span></h1>
+    <div class="sub">Ausschreibung, freie Plätze und wer dabei ist. Ohne Formular, ohne Liste.</div>
+  </div>
+  <div class="block" id="b8" style="left:130px;top:300px">
+    <div class="eyebrow">Vom Vorstand</div>
+    <h1 class="head"><span class="l">Wichtiges</span><span class="l lime">zuerst.</span></h1>
+    <div class="sub">Mitteilungen an einem Ort. Was alle wissen müssen, steht zuoberst.</div>
+  </div>
+
+  <!-- Telefon -->
+  <div id="phoneWrap">
+    <div id="phoneShadow"></div>
+    <div id="phone">
+      <div id="screen">
+        <div id="island"></div>
+        <div class="statusbar"><span>9:41</span><span class="ic">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="26" height="13" viewBox="0 0 26 13"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" opacity=".6"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="#fff"/><rect x="23.5" y="4" width="2" height="5" rx="1" fill="#fff" opacity=".6"/></svg></span></div>
+        <header class="kopf"><span class="signet"></span>Badi.Beach</header>
+        <div id="layers">
+          <!-- Start -->
+          <div class="layer" id="Lhome">
+            <h1>Hoi Lea</h1><span class="leise">Dienstag, 15. Juni</span>
+            <div class="karte dunkel kachel"><span><strong>Heute, 18:00 · Feld Gelb</strong><br><span class="leise">Deine Reservation</span></span><span class="pfeil" style="color:#fff">›</span></div>
+            <div class="karte kachel" id="kBadge"><span style="display:flex;align-items:center;gap:12px"><svg class="symbol" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><strong>Zutritt</strong><br><span class="leise">Türe und Container öffnen</span></span></span><span class="pfeil">›</span></div>
+            <h2>Vom Vorstand</h2>
+            <div class="karte kachel" style="margin-top:0"><span><span class="pille wichtig">Wichtig</span><br><strong>Felder am Samstag belegt</strong></span><span class="pfeil">›</span></div>
+            <h2>Demnächst</h2>
+            <div class="karte kachel" style="margin-top:0"><span><strong>Sommer-Clubturnier</strong><br><span class="leise">Sa, 19. Juni · Anmeldung offen</span></span><span class="pfeil">›</span></div>
+            <div class="karte kachel"><span><strong>Open Court</strong><br><span class="leise">Mi, 16. Juni, 19:00</span></span><span class="pfeil">›</span></div>
+          </div>
+          <!-- Zutritt -->
+          <div class="layer" id="Lbadge">
+            <span class="zur">‹ Start</span>
+            <h1>Zutritt</h1><span class="leise">Halte dein Handy ans Schloss.</span>
+            <div id="ringBox"><div class="welle" id="we0"></div><div class="welle" id="we1"></div><div class="welle" id="we2"></div>
+              <div id="ring"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="ringB" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>
+            <div id="zStatus">Bereit</div>
+            <div class="karte kachel" style="margin-top:20px"><span><strong>Eingang Beachfelder</strong></span><span class="pille" id="z1">zu</span></div>
+            <div class="karte kachel"><span><strong>Materialcontainer</strong></span><span class="pille" id="z2">zu</span></div>
+          </div>
+          <!-- Felder -->
+          <div class="layer" id="Lfeld">
+            <h1>Felder heute</h1><span class="leise">Dienstag, 15. Juni</span>
+            <div class="karte" id="fRow">
+              <div class="kachel"><span><span class="punkt" style="background:var(--gelb)"></span><strong>18:00 · Feld Gelb</strong></span><span class="pille" id="fPille">reserviert</span></div>
+              <div class="leise" id="fWer" style="margin-top:4px">Lea Beispiel und Team (du)</div>
+              <div id="fTasteBox" style="overflow:hidden"><span class="taste" id="btnFrei">Feld freigeben</span></div>
+            </div>
+            <div class="karte">
+              <div class="kachel"><span><span class="punkt" style="background:var(--rot)"></span><strong>18:00 · Feld Rot</strong></span><span class="pille">reserviert</span></div>
+              <div class="leise" style="margin-top:4px">Jan Muster und Team</div>
+            </div>
+            <div class="karte">
+              <div class="kachel"><span><span class="punkt" style="background:var(--blau)"></span><strong>20:30 · Feld Blau</strong></span><span class="pille frei">frei</span></div>
+              <div class="leise" style="margin-top:4px">Noch nicht reserviert</div>
+            </div>
+          </div>
+          <!-- Suche -->
+          <div class="layer" id="Lsuche">
+            <h1>Mitspieler gesucht</h1><span class="leise">Neue Suche</span>
+            <div class="karte">
+              <div class="leise">Wann</div><strong>Donnerstag, 18:30 · Feld Rot</strong>
+              <div class="leise" style="margin-top:12px">Niveau</div>
+              <div class="wahl"><span>Einsteiger</span><span class="an">Mittel</span><span>Fortgeschritten</span></div>
+              <div class="leise" style="margin-top:12px">Es fehlt</div><strong>1 Person</strong>
+              <span class="taste" id="btnSuche">Suche senden</span>
+            </div>
+            <div class="karte kachel" id="sAntwort"><span><strong>Nora Muster</strong><br><span class="leise">Niveau Mittel</span></span><span class="pille ok">ist dabei</span></div>
+          </div>
+          <!-- Turnier -->
+          <div class="layer" id="Lturn">
+            <span class="zur">‹ Anlässe</span>
+            <h1>Sommer-Clubturnier</h1><span class="leise">Sa, 19. Juni · ab 10:00 · 2er-Teams</span>
+            <div class="karte">
+              <div class="kachel"><strong>Plätze</strong><span id="tZahl">11 von 16 Teams</span></div>
+              <div class="balken"><i id="tBalken" style="width:68.75%"></i></div>
+              <div style="position:relative;height:60px"><span class="taste" id="btnAn" style="position:absolute;left:0;right:0;top:0">Anmelden</span>
+                <div id="tOk" style="position:absolute;left:0;right:0;top:22px;text-align:center;opacity:0"><span class="pille ok" style="font-size:17px;padding:5px 18px">Du bist dabei</span></div></div>
+            </div>
+            <h2>Auch diese Woche</h2>
+            <div class="karte" style="margin-top:0">
+              <div class="kachel"><strong>Open Court</strong><span id="oZahl">6 dabei</span></div>
+              <div class="leise">Mi, 16. Juni, 19:00 · findet ab 8 statt</div>
+              <span class="taste neben" id="btnOc">Ich komme</span>
+            </div>
+          </div>
+          <!-- Infos -->
+          <div class="layer" id="Linfo">
+            <h1>Vom Vorstand</h1><span class="leise">Mitteilungen</span>
+            <div class="karte dunkel" id="iWichtig"><span class="pille wichtig">Wichtig</span><div style="font-size:20px;font-weight:700;margin-top:6px">Felder am Samstag belegt</div><div class="leise" style="margin-top:4px">Am 19. Juni ist Clubturnier. Alle Felder sind den ganzen Tag belegt.</div></div>
+            <div id="iRest">
+              <div class="karte"><strong>Neuer Sand ist da</strong><div class="leise">10. Juni</div></div>
+              <div class="karte"><strong>Danke für eure Helfereinsätze</strong><div class="leise">2. Juni</div></div>
+              <div class="karte"><strong>Open Court startet</strong><div class="leise">28. Mai</div></div>
+            </div>
+          </div>
+          <div class="tap" id="tap"></div>
+        </div>
+        <nav class="reiter">
+          <a id="t0"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</a>
+          <a id="t1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 12h18"/></svg>Felder</a>
+          <a id="t2"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg>Suche</a>
+          <a id="t3"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Anlässe</a>
+        </nav>
+        <div id="homebar"></div>
+        <div id="gloss"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Push -->
+  <div class="push" id="push1"><span class="pi"><span class="signet"></span></span>
+    <div style="flex:1"><div class="ph"><strong style="color:var(--text)">Badi.Beach</strong><span>jetzt</span></div>
+    <div class="pt">Feld Gelb ist heute um 18:00 frei geworden.</div></div></div>
+  <div class="push" id="push2"><span class="pi"><span class="signet"></span></span>
+    <div style="flex:1"><div class="ph"><strong style="color:var(--text)">Badi.Beach</strong><span>jetzt</span></div>
+    <div class="pt">Lea sucht eine Person für Donnerstag, 18:30. Bist du dabei?</div></div></div>
+
+  <div id="entwurf">ENTWURF · keine Aufnahme der App</div>
+</div>
+
+<script>
+const logo = new URLSearchParams(location.search).get('logo');
+if (logo) document.documentElement.style.setProperty('--logo', `url("${logo}")`);
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const E = {
+  lin: x => x, out: x => 1 - Math.pow(1 - x, 3), out5: x => 1 - Math.pow(1 - x, 5),
+  inO: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, in: x => x * x * x,
+  back: x => { const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
+};
+const p = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+const lerp = (a, b, k) => a + (b - a) * k;
+function st(el, o) { if (typeof el === 'string') el = $(el); Object.assign(el.style, o); }
+function io(t, a, z, d = 0.8, dz = 0.5) { return Math.min(p(t, a, a + d, E.out5), 1 - p(t, z - dz, z, E.in)); }
+function textIn(el, t, a, z, opt = {}) {
+  const k = io(t, a, z, opt.d || 0.9, 0.5);
+  const iy = (1 - p(t, a, a + (opt.d || 0.9), E.out5)) * (opt.dy ?? 40), oy = p(t, z - 0.5, z, E.in) * -20;
+  st(el, { opacity: k, transform: `translateY(${iy + oy}px)`, filter: `blur(${(1 - k) * 14}px)`, visibility: k > 0.001 ? 'visible' : 'hidden' });
+}
+function block(id, t, a, z) {
+  const b = $(id); const kids = [b.querySelector('.eyebrow'), ...b.querySelectorAll('.head .l'), ...b.querySelectorAll('.sub'), ...b.querySelectorAll('.zeile')];
+  const vis = t > a - 0.1 && t < z + 0.1; b.style.display = vis ? 'block' : 'none'; if (!vis) return;
+  kids.forEach((k, i) => textIn(k, t, a + i * 0.16, z - (kids.length - 1 - i) * 0.04, { dy: 50 }));
+}
+
+// Zeiten der Szenen (Sekunden im Video)
+const T = { logo: 6.0, phone: 9.6, badge: 17.8, feld: 26.4, suche: 37.6, turn: 46.6, info: 54.2, aus: 60.2, schluss: 61.0, ende: 67.0 };
+const U1 = 20.4, U2 = 23.6;            // Schloss 1, Schloss 2
+const FREI = 29.2, UEBER = 33.4;       // Feld freigeben, übernommen
+const SUCHE = 39.8, DABEI = 43.2;      // Suche senden, Antwort
+const AN = 48.6, OC = 51.2;            // Turnier anmelden, Open Court
+const WICHTIG = 55.6;
+
+// Telefon-Posen: [t, x, y, s, ry, rx]
+const pose = [
+  [9.6, 1340, 1640, 1.0, -32, 24], [11.8, 1340, 540, 1.04, -18, 4], [17.2, 1340, 540, 1.04, -8, 1],
+  [18.6, 1340, 540, 1.04, -5, 0], [25.8, 1340, 540, 1.04, -8, 0],
+  [27.2, 600, 540, 1.04, 12, 0], [37.0, 600, 540, 1.04, 5, 0],
+  [38.4, 1340, 540, 1.04, -10, 0], [46.0, 1340, 540, 1.04, -4, 0],
+  [47.4, 600, 540, 1.04, 12, 0], [53.6, 600, 540, 1.04, 5, 0],
+  [55.0, 1340, 540, 1.04, -10, 0], [59.8, 1340, 540, 1.04, -5, 0], [61.0, 1340, 1760, 1.0, 4, 26]];
+function phonePose(t) {
+  if (t <= pose[0][0]) return pose[0];
+  for (let i = 0; i < pose.length - 1; i++) { const a = pose[i], b = pose[i + 1];
+    if (t <= b[0]) { const k = E.inO((t - a[0]) / (b[0] - a[0])); return a.map((v, j) => lerp(v, b[j], k)); } }
+  return pose[pose.length - 1];
+}
+const taps = [[T.badge - 0.2, 'kBadge'], [FREI - 0.2, 'btnFrei'], [SUCHE - 0.2, 'btnSuche'], [AN - 0.2, 'btnAn'], [OC - 0.2, 'btnOc']];
+function rel(el) { let x = el.offsetWidth * 0.6, y = Math.min(el.offsetHeight / 2, 24); const L = $('layers');
+  while (el && el !== L) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; }
+function tapAt(t) { const el = $('tap'); let o = 0;
+  for (const [tt, id] of taps) if (t >= tt - 0.25 && t < tt + 0.55) { const [x, y] = rel($(id));
+    const appear = p(t, tt - 0.25, tt - 0.05), press = p(t, tt, tt + 0.5, E.out);
+    o = appear * (1 - press); st(el, { left: x + 'px', top: y + 'px', transform: `scale(${lerp(0.7, 1.0, appear) * lerp(1, 1.8, press)})` }); }
+  el.style.opacity = o; }
+const OFFEN = 'M8 11V8a4 4 0 0 1 7.5-2', ZU = 'M8 11V8a4 4 0 0 1 8 0v3';
+function push(id, t, a, z, x) {
+  const k = p(t, a, a + 0.6, E.back) * (1 - p(t, z - 0.4, z, E.in)); const o = clamp(p(t, a, a + 0.3, E.lin) * (1 - p(t, z - 0.4, z, E.in)));
+  st(id, { left: x + 'px', top: lerp(-200, 56, k) + 'px', opacity: o, visibility: o > 0 ? 'visible' : 'hidden', transform: `scale(${lerp(0.9, 1, k)})` });
+}
+
+function seek(t) {
+  st('g1', { left: (500 + Math.sin(t * 0.21) * 380) + 'px', top: (100 + Math.cos(t * 0.17) * 160) + 'px' });
+  st('g2', { left: (1100 + Math.cos(t * 0.15) * 360) + 'px', top: (420 + Math.sin(t * 0.19) * 180) + 'px' });
+
+  // Intro
+  [[0.25, 1.35], [1.35, 2.45], [2.45, 3.55], [3.55, 4.6]].forEach(([a, z], i) => { const k = io(t, a, z, 0.35, 0.3);
+    const sc = lerp(1.12, 1.0, p(t, a, a + 0.9, E.out5)) * lerp(1, 0.94, p(t, z - 0.3, z, E.in));
+    st('w' + i, { opacity: k, transform: `scale(${sc})`, filter: `blur(${(1 - k) * 22}px)`, visibility: k > 0 ? 'visible' : 'hidden' }); });
+  { const k = io(t, 4.65, 5.9, 0.6, 0.45); st('w4', { opacity: k, transform: `scale(${lerp(0.9, 1.0, p(t, 4.65, 5.6, E.out5)) * lerp(1, 1.12, p(t, 5.45, 5.9, E.in))})`, filter: `blur(${(1 - k) * 18}px)`, visibility: k > 0 ? 'visible' : 'hidden' }); }
+
+  // Logo am Anfang und am Schluss
+  { let k, s;
+    if (t < 20) { k = io(t, T.logo, 9.6, 0.9, 0.5); s = lerp(0.82, 1.0, p(t, T.logo, 7.4, E.out5)) * lerp(1, 1.05, p(t, 7.4, 9.6, E.lin)); }
+    else { k = p(t, T.schluss, T.schluss + 1.0, E.out5) * (1 - p(t, T.ende - 0.8, T.ende, E.in)); s = lerp(0.9, 1.0, p(t, T.schluss, T.schluss + 1.5, E.out5)); }
+    st('lockup', { opacity: k, transform: `translateY(-78%) scale(${s})`, filter: `blur(${(1 - k) * 16}px) drop-shadow(0 0 ${lerp(60, 26, k)}px rgb(226 253 66 / 0.28))`, visibility: k > 0 ? 'visible' : 'hidden' }); }
+  textIn($('tag1'), t, 7.3, 9.5, { dy: 24 });
+  textIn($('tag2'), t, T.schluss + 1.0, T.ende - 0.5, { dy: 24 });
+  textIn($('tag3'), t, T.schluss + 1.7, T.ende - 0.5, { dy: 20 });
+
+  // Textblöcke
+  block('b3', t, 11.0, 17.4); block('b4', t, 18.4, 26.0); block('b5', t, 27.2, 37.2);
+  block('b6', t, 38.4, 46.2); block('b7', t, 47.4, 53.8); block('b8', t, 55.0, 60.0);
+
+  // Telefon
+  { const [, x, y, s, ry, rx] = phonePose(t); const vis = t > 9.5 && t < 61.1;
+    const stoss = (Math.sin(Math.PI * p(t, U1 - 0.5, U1 + 0.2, E.lin)) + Math.sin(Math.PI * p(t, U2 - 0.5, U2 + 0.2, E.lin))) * 0.035;
+    st('phoneWrap', { display: vis ? 'block' : 'none', transform: `translate(${x}px, ${y}px) perspective(2200px) rotateY(${ry}deg) rotateX(${rx}deg) scale(${s + stoss})` });
+    $('gloss').style.backgroundPosition = `${50 + ry * 4}% 0`; }
+
+  // Bildschirme: jeder blendet zu seiner Zeit über den vorherigen
+  const seq = [['Lhome', 0, 0], ['Lbadge', T.badge, 0], ['Lfeld', T.feld, 1], ['Lsuche', T.suche, 2], ['Lturn', T.turn, 3], ['Linfo', T.info, 0]];
+  let tab = 0;
+  seq.forEach(([id, a, tb], i) => { const z = i + 1 < seq.length ? seq[i + 1][1] + 0.3 : 999; const on = t >= a && t < z;
+    const k = i === 1 ? p(t, a, a + 0.35, E.out5) : 1;
+    st(id, { display: on ? 'block' : 'none', opacity: i === 1 ? 1 : p(t, a, a + 0.2, E.lin) || (a === 0 ? 1 : 0), zIndex: i + 1, transform: i === 1 ? `translateX(${100 - 100 * k}%)` : 'none' });
+    if (t >= a) tab = tb; });
+  [0, 1, 2, 3].forEach(i => st('t' + i, { color: i === tab ? 'var(--petrol)' : 'var(--leise)', fontWeight: i === tab ? 700 : 400 }));
+  st('kBadge', { background: (t > T.badge - 0.2 && t < T.badge + 0.1) ? '#e7ebe4' : '#fff' });
+
+  // Zutritt
+  { const o1 = t >= U1, o2 = t >= U2; const offen = (o1 && t < U1 + 2.0) || o2;
+    const such = t > T.badge + 0.6 && !offen;
+    [0, 1, 2].forEach(i => { const ph = ((t * 0.9 + i / 3) % 1); st('we' + i, { opacity: such ? (1 - ph) * 0.5 : 0, transform: `scale(${0.75 + ph * 0.45})` }); });
+    const u = o2 ? U2 : U1; const pk = offen ? p(t, u, u + 0.5, E.back) : 0;
+    st('ring', { background: offen ? 'var(--limette)' : '#fff', transform: `scale(${1 + 0.1 * Math.sin(Math.PI * clamp((t - u) / 0.5)) * (offen ? 1 : 0)})`, boxShadow: offen ? `0 0 0 ${14 * pk}px rgb(226 253 66 / 0.35)` : 'none' });
+    $('ringB').setAttribute('d', offen ? OFFEN : ZU);
+    $('zStatus').textContent = o2 ? 'Materialcontainer offen' : offen ? 'Türe offen' : (o1 ? 'Nächstes Schloss …' : (such ? 'Ans Schloss halten …' : 'Bereit'));
+    [['z1', o1, 's1', 's1b', U1], ['z2', o2, 's2', 's2b', U2]].forEach(([z, o, s, b, tt]) => {
+      $(z).textContent = o ? 'offen' : 'zu'; $(z).className = 'pille' + (o ? ' ok' : '');
+      $(s).className = 'schloss' + (o ? ' offen' : ''); $(b).setAttribute('d', o ? OFFEN : ZU);
+      $(s).style.scale = o ? lerp(1.12, 1, p(t, tt, tt + 0.5, E.out)) : 1; }); }
+
+  // Felder
+  { const frei = t >= FREI, ueber = t >= UEBER;
+    $('fPille').textContent = ueber ? 'übernommen' : frei ? 'frei' : 'reserviert'; $('fPille').className = 'pille' + (frei && !ueber ? ' frei' : '');
+    $('fWer').textContent = ueber ? 'Nora Muster und Team' : frei ? 'Von dir freigegeben' : 'Lea Beispiel und Team (du)';
+    st('btnFrei', { background: (t > FREI - 0.2 && t < FREI) ? '#c9e62f' : '' });
+    st('fTasteBox', { height: lerp(60, 0, p(t, FREI, FREI + 0.4, E.out)) + 'px', opacity: 1 - p(t, FREI, FREI + 0.25) });
+    const fl = Math.max(p(t, FREI, FREI + 0.2) * (1 - p(t, FREI + 0.8, FREI + 1.8)), p(t, UEBER, UEBER + 0.2) * (1 - p(t, UEBER + 0.8, UEBER + 1.8)));
+    st('fRow', { boxShadow: `0 0 0 ${3 * fl}px var(--limette), 0 ${10 * fl}px ${24 * fl}px rgb(6 38 40 / ${0.25 * fl})`, transform: `scale(${1 + 0.025 * fl})` });
+    push('push1', t, FREI + 1.0, FREI + 3.6, 310); }
+
+  // Suche
+  { const s = t >= SUCHE; $('btnSuche').textContent = s ? 'Suche läuft …' : 'Suche senden';
+    st('btnSuche', { background: (t > SUCHE - 0.2 && t < SUCHE) ? '#c9e62f' : s ? '#e7ebe4' : '' });
+    const k = p(t, DABEI, DABEI + 0.5, E.back); st('sAntwort', { opacity: p(t, DABEI, DABEI + 0.25), transform: `translateY(${(1 - k) * 30}px) scale(${lerp(0.94, 1, k)})`,
+      boxShadow: `0 0 0 ${3 * (1 - p(t, DABEI + 0.8, DABEI + 1.8))}px var(--limette)` });
+    push('push2', t, SUCHE + 0.8, SUCHE + 3.2, 1050); }
+
+  // Turnier und Open Court
+  { const k = p(t, AN, AN + 0.35, E.out); st('btnAn', { opacity: 1 - k, transform: `scale(${1 - 0.05 * k})`, background: (t > AN - 0.2 && t < AN) ? '#c9e62f' : '' });
+    st('tOk', { opacity: k, transform: `scale(${lerp(0.9, 1, E.back(clamp((t - AN) / 0.5)))})` });
+    $('tZahl').textContent = (t >= AN ? 12 : 11) + ' von 16 Teams'; st('tBalken', { width: lerp(68.75, 75, p(t, AN, AN + 0.6, E.out)) + '%' });
+    const oc = t >= OC; $('oZahl').textContent = (oc ? 7 : 6) + ' dabei'; $('btnOc').textContent = oc ? 'Du kommst' : 'Ich komme';
+    st('btnOc', { background: oc ? 'var(--limette)' : (t > OC - 0.2 ? '#e7ebe4' : ''), borderColor: oc ? 'var(--limette)' : '' });
+    st('oZahl', { fontWeight: oc ? 700 : 400, scale: oc ? lerp(1.3, 1, p(t, OC, OC + 0.5)) : 1 }); }
+
+  // Infos
+  { const k = p(t, WICHTIG, WICHTIG + 0.6, E.back); const h = 150;
+    st('iWichtig', { opacity: p(t, WICHTIG, WICHTIG + 0.25), transform: `translateY(${(1 - k) * -40}px) scale(${lerp(0.92, 1, k)})`, position: 'absolute', left: '16px', right: '16px', top: '88px', margin: 0,
+      boxShadow: `0 0 0 ${3 * p(t, WICHTIG, WICHTIG + 0.3) * (1 - p(t, WICHTIG + 1.0, WICHTIG + 2.2))}px var(--limette)` });
+    st('iRest', { transform: `translateY(${p(t, WICHTIG - 0.1, WICHTIG + 0.45, E.inO) * h}px)` }); }
+
+  tapAt(t);
+}
+window.seek = seek; seek(0);
+</script>
+</body>
+</html>
