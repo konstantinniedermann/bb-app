@@ -22,7 +22,7 @@ async function meldeAn(page: Page, vorname: string) {
 
 async function oeffneBenachrichtigungen(page: Page) {
 	await klappeAuf(page, 'Benachrichtigungen');
-	await expect(page.getByRole('checkbox', { name: 'Anlässe' })).toBeVisible();
+	await expect(page.getByRole('checkbox', { name: 'Mitteilungen des Vorstands' })).toBeVisible();
 }
 
 /** Der Browser hat noch nicht um Erlaubnis für Mitteilungen gefragt. */
@@ -49,7 +49,7 @@ async function schalte(page: Page, thema: string, an: boolean) {
 	await expect(schalter).toBeEnabled();
 }
 
-test('FR-41: Themen im Profil ab- und wieder einschalten bleibt nach Neuladen', async ({
+test('BB-A-PROFIL-01, FR-41: nur das Thema Mitteilungen des Vorstands, ab- und wieder einschalten bleibt nach Neuladen', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
@@ -61,9 +61,10 @@ test('FR-41: Themen im Profil ab- und wieder einschalten bleibt nach Neuladen', 
 	await expect(page).toHaveURL(/\/profil$/);
 	await oeffneBenachrichtigungen(page);
 
-	// Neue Konten bekommen alle Themen.
+	// Neue Konten bekommen das Thema; Anlässe und Verein der tco-app zeigt Badibeach nicht.
+	await expect(page.getByRole('checkbox', { name: 'Mitteilungen des Vorstands' })).toBeChecked();
 	for (const thema of ['Anlässe', 'Verein']) {
-		await expect(page.getByRole('checkbox', { name: thema })).toBeChecked();
+		await expect(page.getByRole('checkbox', { name: thema, exact: true })).toHaveCount(0);
 	}
 	// Push je Gerät: das iPhone im Browser bekommt den Weg zum Startbildschirm, die anderen den
 	// Schalter (aus, nichts abonniert).
@@ -79,17 +80,21 @@ test('FR-41: Themen im Profil ab- und wieder einschalten bleibt nach Neuladen', 
 		await expect(page.getByRole('checkbox', { name: 'Push auf diesem Gerät' })).not.toBeChecked();
 	}
 
-	await schalte(page, 'Verein', false);
+	await schalte(page, 'Mitteilungen des Vorstands', false);
 	await pruefeBildschirm(page, info, 'profil-benachrichtigungen');
 	await page.reload();
 	await oeffneBenachrichtigungen(page);
-	await expect(page.getByRole('checkbox', { name: 'Verein' })).not.toBeChecked();
-	await expect(page.getByRole('checkbox', { name: 'Anlässe' })).toBeChecked();
+	await expect(
+		page.getByRole('checkbox', { name: 'Mitteilungen des Vorstands' })
+	).not.toBeChecked();
+	// Das verborgene Thema der Anlässe (spätere Etappe) bleibt, wie es war.
+	const stand = await (await page.request.get('/api/benachrichtigungen')).json();
+	expect(stand.themen).toEqual({ anlaesse: true, verein: false });
 
-	await schalte(page, 'Verein', true);
+	await schalte(page, 'Mitteilungen des Vorstands', true);
 	await page.reload();
 	await oeffneBenachrichtigungen(page);
-	await expect(page.getByRole('checkbox', { name: 'Verein' })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Mitteilungen des Vorstands' })).toBeChecked();
 	expect(fehler).toEqual([]);
 });
 

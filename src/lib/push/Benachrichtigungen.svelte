@@ -1,7 +1,8 @@
 <script lang="ts">
-	// Aufklappbereich «Benachrichtigungen» im Profil (FR-40, FR-41): Push auf diesem Gerät, die
-	// drei Themen. Die Schalter gelten sofort, ohne
-	// Speichern-Taste (UI-Leitbild, Auswahlfläche als Schalter).
+	// Aufklappbereich «Benachrichtigungen» im Profil (FR-40, FR-41, BB-FR-13): Push auf diesem Gerät
+	// und das Thema «Mitteilungen des Vorstands» (Thema `verein`). Das Thema `anlaesse` zeigt
+	// Badibeach nicht; es bleibt gespeichert, wie es ist, bis die Anlässe kommen. Die Schalter gelten
+	// sofort, ohne Speichern-Taste (UI-Leitbild, Auswahlfläche als Schalter).
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { MELDUNG } from '../login/anmelden.ts';
@@ -18,8 +19,7 @@
 	let { nurAnsehen }: { nurAnsehen: boolean } = $props();
 
 	const THEMEN: { thema: Thema; name: string }[] = [
-		{ thema: 'anlaesse', name: 'Anlässe' },
-		{ thema: 'verein', name: 'Verein' }
+		{ thema: 'verein', name: 'Mitteilungen des Vorstands' }
 	];
 	const ABGELEHNT =
 		'Ohne deine Erlaubnis schickt Badibeach keine Push-Mitteilungen. Erlauben kannst du sie in den Einstellungen des Browsers.';
@@ -120,7 +120,7 @@
 				{/if}
 			{/if}
 			<fieldset class="auswahl-gruppe" disabled={nurAnsehen || themenLaeuft}>
-				<legend>Mitteilungen zu</legend>
+				<legend>Mitteilungen erhalten</legend>
 				{#each THEMEN as t (t.thema)}
 					<label class="auswahl">
 						<input

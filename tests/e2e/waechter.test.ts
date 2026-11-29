@@ -284,7 +284,7 @@ test.describe('mit Konto (Teil 2)', () => {
 			.click();
 		await expect(page).toHaveURL(/\/profil$/);
 		await klappeAuf(page, 'Benachrichtigungen');
-		const schalter = page.getByRole('checkbox', { name: 'Anlässe' });
+		const schalter = page.getByRole('checkbox', { name: 'Mitteilungen des Vorstands' });
 		await expect(schalter).toBeEnabled();
 		await setzeMarke(page);
 		await meldungLaeuftAb(page);
