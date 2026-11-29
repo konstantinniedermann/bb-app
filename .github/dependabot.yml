@@ -8,10 +8,6 @@ updates:
       interval: 'weekly'
     commit-message:
       prefix: 'chore'
-    labels:
-      - 'chore'
-      - 'infra'
-      - 'P2'
   # Abhängigkeiten der App, des Docker-Images und der Compose-Datei.
   - package-ecosystem: 'npm'
     directory: '/'
@@ -20,10 +16,11 @@ updates:
       interval: 'weekly'
     commit-message:
       prefix: 'chore'
-    labels:
-      - 'chore'
-      - 'infra'
-      - 'P2'
+    ignore:
+      # svelte-check lässt TypeScript 7 als Peer noch nicht zu (npm ci bricht mit ERESOLVE ab).
+      # Entfernen, sobald eine Version von svelte-check TypeScript 7 erlaubt.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     groups:
       minor-und-patch:
         update-types:
@@ -36,10 +33,6 @@ updates:
       interval: 'weekly'
     commit-message:
       prefix: 'chore'
-    labels:
-      - 'chore'
-      - 'infra'
-      - 'P2'
     ignore:
       # Node-Hauptversion steuert `engines`/.nvmrc bewusst von Hand.
       - dependency-name: 'node'
@@ -65,10 +58,6 @@ updates:
       interval: 'weekly'
     commit-message:
       prefix: 'chore'
-    labels:
-      - 'chore'
-      - 'infra'
-      - 'P2'
     # Wie beim Ökosystem docker: Hauptversionen von PostgreSQL und Caddy nur mit eigenem Plan.
     ignore:
       - dependency-name: 'postgres'
