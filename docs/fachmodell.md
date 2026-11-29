@@ -39,7 +39,7 @@ classDiagram
 | Objekt | Attribute | P |
 |--------|-----------|---|
 | **Mitglied** | Mitgliedernummer (aus ClubDesk, Schlüssel des Abgleichs, eindeutig ohne Rücksicht auf Gross-/Kleinschreibung; `Annahme K-14.2`), Vorname, Nachname, Rufname (freiwillig, pflegt das Mitglied selbst, wie MyTCO), E-Mail (eindeutig ohne Rücksicht auf Gross-/Kleinschreibung, Login-Adresse), Mitgliedsart *aktiv* / *passiv* (aus ClubDesk, `Annahme K-14.2`), Status *aktiv* / *ausgetreten*, Austrittsdatum, *für ClubDesk offen seit* (gesetzt, wenn das Mitglied die E-Mail selbst geändert hat) | alle ausser Status |
-| **Konto** | Mail-Code als Hash mit Ablauf und Zahl der Fehlversuche, Sitzungsversion, gesperrt ja/nein (Reserve, wie MyTCO), Thema *Mitteilungen des Vorstands* ja/nein (für neue Konten an). Ohne Brief-Code | alle |
+| **Konto** | Mail-Code als Hash mit Ablauf und Zahl der Fehlversuche, Sitzungsversion, gesperrt ja/nein (Reserve, wie MyTCO), Thema *Mitteilungen des Vorstands* ja/nein (für neue Konten an), eingeladen am (FR-15, zuletzt). Ohne Brief-Code | alle |
 | **Sitzung** | Kennung als Hash, angemeldet am, zuletzt genutzt, Bestätigung der Verwaltung mit Zeitpunkt und Admin-Code als Hash mit Ablauf und Fehlversuchen, Rolle einer laufenden *Ansicht als …*; eine je Gerät (wie MyTCO) | alle |
 | **Rolle** | *Vorstand* oder *Administration* (im Code `vorstand`, `admin`). Jedes Konto ist ausserdem *Mitglied*, ohne Eintrag | — |
 | **Aenderung** | Eintrag im Änderungsverlauf: Mitglied, von (Mitglied, das sie ausgelöst hat; leer = automatisch), Aktion oder Feld, Zeitpunkt; ohne alte und neue Werte (wie MyTCO FR-26) | Mitglied, von |
@@ -56,12 +56,12 @@ Löschfristen fest. Telefon und Spielniveau kommen mit der Spielersuche dazu (Et
 
 ## Fachregeln
 
-**Status:** `geplant` · `umgesetzt` (mit Test). Alle Regeln des Fundaments sind `geplant`.
+**Status:** `geplant` · `umgesetzt` (mit Test).
 
 | ID | Regel | Anforderung | Status |
 |----|-------|-------------|--------|
 | FR-01 | Ein Mitglied hat genau ein Konto. Beides entsteht im Abgleich; in der Verwaltung gibt es kein Anlegen von Hand. Einzige Ausnahme ist die erste Administration: Ein Befehl auf dem Server legt sie mit Mitgliedernummer, Name und E-Mail an (Vorbild MyTCO); der nächste Abgleich findet sie über die Mitgliedernummer | A-MITGLIED-01, -02 | geplant |
-| FR-02 | Login: Das Mitglied gibt seine E-Mail-Adresse ein und bekommt einen Code. Ein Code gilt nur einmal und nur kurz; nach zu vielen Fehlversuchen ist er ungültig; ein neuer Code ersetzt den alten. Danach bleibt das Gerät eingeloggt, bis die Sitzung ein Jahr nicht genutzt wurde (wie MyTCO FR-24). Nur Mitglieder mit Status *aktiv* bekommen einen Code; die Antwort der App verrät nicht, ob eine Adresse bekannt ist | A-MITGLIED-01 | geplant |
+| FR-02 | Login: Das Mitglied gibt seine E-Mail-Adresse ein und bekommt einen Code. Ein Code gilt nur einmal und nur kurz; nach zu vielen Fehlversuchen ist er ungültig; ein neuer Code ersetzt den alten. Danach bleibt das Gerät eingeloggt, bis die Sitzung ein Jahr nicht genutzt wurde (wie MyTCO FR-24). Nur Mitglieder mit Status *aktiv* bekommen einen Code; die Antwort der App verrät nicht, ob eine Adresse bekannt ist | A-MITGLIED-01 | umgesetzt |
 | FR-03 | Abgleich: Die Administration lädt einen CSV-Export aus ClubDesk hoch. Die App prüft Kopfzeile und Zeilen und zeigt eine Vorschau: *neu*, *geändert* (mit den geänderten Feldern), *fehlt* (zum Austritt vorgeschlagen), *wieder da*, *fehlerhaft* (mit Grund, ohne den Wert). Gespeichert wird erst nach Bestätigung, und dann der ganze Lauf oder nichts. Die Datei lebt nur im Arbeitsspeicher und wird weder gespeichert noch geloggt (wie MyTCO). Welche Spalten der Export hat, gilt bis zum ersten echten Export als `Annahme K-14.2` | A-MITGLIED-02, -04 | geplant |
 | FR-04 | Der Abgleich übernimmt aus ClubDesk Vorname, Nachname, E-Mail und Mitgliedsart. Rufname, Rollen und Benachrichtigungen überschreibt er nie. Ist die E-Mail *für ClubDesk offen*, behält der Abgleich die Adresse aus der App und zeigt in der Vorschau «in ClubDesk noch nachzuführen» | A-MITGLIED-04, -05 | geplant |
 | FR-05 | Eine Mitgliedernummer oder E-Mail, die in der Datei mehrfach vorkommt oder einem anderen Mitglied gehört, macht die Zeile *fehlerhaft*; die übrigen Zeilen gelten | A-MITGLIED-02 | geplant |
@@ -74,7 +74,7 @@ Löschfristen fest. Telefon und Spielniveau kommen mit der Spielersuche dazu (Et
 | FR-12 | Beim Veröffentlichen wählt der Vorstand den Weg: *kein Versand* (neu, weil die Mitteilung bei Badibeach auch ohne Versand in der Übersicht steht), *nur Push*, *Push, sonst E-Mail*, *Push und E-Mail* (die drei letzten wie MyTCO FR-44). Empfänger sind alle aktiven Mitglieder mit eingeschaltetem Thema. Eine spätere Änderung verschickt nichts neu. Der Versand zählt, nennt aber keine Empfänger (wie MyTCO FR-45) | N-APP-02, A-INFO-01 | geplant |
 | FR-13 | Push gilt je Gerät und nur nach Einschalten durch das Mitglied; das Abo gehört zur Sitzung und endet mit ihr (wie MyTCO FR-40) | N-APP-02 | geplant |
 | FR-14 | Ein Eintrag im Änderungsverlauf entsteht bei jeder Änderung am Mitglied und an Rollen, auch durch den Abgleich (*per Abgleich angelegt*, *geändert*, *ausgetreten*, *wieder eingetreten*), bei E-Mail-Wechsel, Änderungsmeldung und Abhaken. Login-Vorgänge erzeugen keinen Eintrag (wie MyTCO FR-26). Die Löschfrist kommt mit dem Zeitgeber in Etappe 2 | A-MITGLIED-02 | geplant |
-| FR-15 | Einladung: Die Administration lädt aktive Mitglieder per Mail ein; die Mail enthält den Link zur App und weder Code noch Login-Link (Text `Annahme K-22`). Erneut einladen geht nach Rückfrage. Gespeichert wird nur *eingeladen am*, ohne Eintrag im Änderungsverlauf. Neue Mitglieder lädt die Administration bis zum Start für alle selbst ein | A-MITGLIED-01 | geplant |
+| FR-15 | Einladung: Die Administration lädt aktive Mitglieder per Mail ein; die Mail enthält den Link zur App und weder Code noch Login-Link (Text `Annahme K-22`). Erneut einladen geht nach Rückfrage. Gespeichert wird nur *eingeladen am*, ohne Eintrag im Änderungsverlauf. Neue Mitglieder lädt die Administration bis zum Start für alle selbst ein | A-MITGLIED-01 | umgesetzt |
 
 ## Lebenszyklus
 
