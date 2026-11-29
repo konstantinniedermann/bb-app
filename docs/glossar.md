@@ -10,7 +10,7 @@ belegt ist, verweist auf die offene Frage.
 |---------|-----------|
 | **20-Minuten-Regel** | Auf nicht reservierten Feldern wird ein Feld nach etwa 20 Minuten anderen Teams überlassen |
 | **Abgleich** | Die Administration lädt einen Export der Mitglieder aus ClubDesk in die App; die App zeigt, wer neu ist, wer sich geändert hat und wer fehlt, und übernimmt es nach Bestätigung ([Fachmodell](fachmodell.md), FR-03) |
-| **Aktivmitglied / Passivmitglied** | Mitgliedsart aus ClubDesk. Passivmitglieder lesen in der App nur und pflegen ihr eigenes Profil (K-05.3); es ist keine Rolle ([Rollen und Rechte](rollen-und-rechte.md)) |
+| **Aktivmitglied / Passivmitglied** | Mitgliedsart aus ClubDesk. Passivmitglieder lesen in der App nur und pflegen ihr eigenes Profil (K-05.3); ob sie überhaupt Zugang bekommen und was sie nicht sehen, ist offen (K-05.4); es ist keine Rolle ([Rollen und Rechte](rollen-und-rechte.md)) |
 | **Aushilfe** | Mitglied, das kurzfristig in einer Spielgemeinschaft einspringt (A-SUCHE-01 bis -04) |
 | **Badge** | Persönlicher Mitgliederausweis, zu Saisonbeginn nach Zahlung des Beitrags gegen Depot abgegeben oder freigeschaltet |
 | **Badi** | Das Stadtbad Olten, in dem die Beachfelder liegen |
