@@ -136,7 +136,8 @@ export function holeMitteilungAdminDienste(): MitteilungAdminDienste {
 			...holeAdminDienste(),
 			push: holePush(e),
 			mailer: holePoolMailer(e),
-			adresse: e.adresse
+			adresse: e.adresse,
+			kontakt: e.kontakt
 		};
 	}
 	return mitteilungAdminDienste;

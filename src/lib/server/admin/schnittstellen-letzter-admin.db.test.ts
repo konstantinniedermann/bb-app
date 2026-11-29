@@ -51,7 +51,8 @@ async function bestaetigterMytcoAdmin(rollen: string[] = ['mytco', 'mitglieder']
 		jetzt: () => start,
 		push: null,
 		mailer: async () => {},
-		adresse: 'https://badibeach.example.org'
+		adresse: 'https://badibeach.example.org',
+		kontakt: 'kontakt@example.org'
 	};
 	const admin = await legeMitgliedAn(db, { rollen });
 	const kennung = await erstelleSitzung(db, admin.kontoId, start);

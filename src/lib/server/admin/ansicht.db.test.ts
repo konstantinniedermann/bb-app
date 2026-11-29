@@ -65,7 +65,8 @@ function baue() {
 		jetzt: () => start,
 		push: null,
 		mailer: async () => {},
-		adresse: 'https://badibeach.example.org'
+		adresse: 'https://badibeach.example.org',
+		kontakt: 'kontakt@example.org'
 	};
 	return { d, post };
 }

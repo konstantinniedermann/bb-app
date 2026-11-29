@@ -83,7 +83,8 @@ function baue() {
 		mailer: async (n) => {
 			mails.push(n);
 		},
-		adresse: ADRESSE
+		adresse: ADRESSE,
+		kontakt: 'kontakt@example.org'
 	};
 	return { d, post, hinweis, mails };
 }
@@ -138,7 +139,7 @@ describe('Admin-Schnittstellen', () => {
 			([name]) =>
 				!['getZugang', 'postZugang', 'postZugangCode', 'postAnsichtBeenden'].includes(name)
 		);
-		expect(geschuetzt).toHaveLength(19);
+		expect(geschuetzt).toHaveLength(21);
 		for (const [name, fn] of geschuetzt) {
 			const mach = (konto?: AngemeldetesKonto) =>
 				ereignis({
@@ -172,7 +173,7 @@ describe('Admin-Schnittstellen', () => {
 			([name]) =>
 				!['getZugang', 'postZugang', 'postZugangCode', 'postAnsichtBeenden'].includes(name)
 		);
-		expect(geschuetzt).toHaveLength(19);
+		expect(geschuetzt).toHaveLength(21);
 		for (const [name, fn] of geschuetzt) {
 			for (const konto of [ehemals.konto]) {
 				const r = await fn(

@@ -14,6 +14,7 @@ import type { WortOhneZusatz } from '../../fehler.ts';
 import { beginnDesTagesInZuerich, jahrInZuerich, plusTage } from '../datum.ts';
 import { INTEGER_MAX, parseId } from '../parse-id.ts';
 import { listeFuerFairgate, markiereUebertragen } from './fairgate.ts';
+import { ladeEin, listeEinladungen } from './einladung.ts';
 import { leseStand, pruefeAngaben } from './angaben.ts';
 import {
 	aendereAngaben,
@@ -391,6 +392,29 @@ export function postFairgate(d: AdminDienste, e: AdminEreignis): Promise<Respons
 	});
 }
 
+const EINLADUNG_MAX = 1000;
+const istEinladungsListe = (ids: unknown): ids is number[] =>
+	Array.isArray(ids) &&
+	ids.length > 0 &&
+	ids.length <= EINLADUNG_MAX &&
+	ids.every((id) => Number.isSafeInteger(id) && id > 0 && id <= INTEGER_MAX);
+
+// BB-FR-15: Liste für die Seite «Einladungen»; nur aktive Mitglieder.
+export function getEinladungen(d: AdminDienste, e: AdminEreignis): Promise<Response> {
+	return liest(d, e, 'mitglieder', async () =>
+		antwort(200, await listeEinladungen(d.db, jetzt(d)))
+	);
+}
+
+// BB-FR-15: Mail mit Link zur App an die gewählten Mitglieder; die Antwort zählt nur, nennt niemanden.
+export function postEinladungen(d: MitteilungAdminDienste, e: AdminEreignis): Promise<Response> {
+	return schreibt(d, e, 'mitglieder', async (_urheber, koerper) => {
+		if (!istEinladungsListe(koerper.ids)) return eingabeFehler();
+		const abh = { db: d.db, mailer: d.mailer, adresse: d.adresse, kontakt: d.kontakt };
+		return antwort(200, await ladeEin(abh, koerper.ids, jetzt(d)));
+	});
+}
+
 // Mit den Diensten der Mitteilungen: Die Profiländerung und der Zugang melden dem Mitglied (FR-56).
 export const ADMIN_SCHNITTSTELLEN = {
 	getZugang,
@@ -415,5 +439,7 @@ export const ADMIN_SCHNITTSTELLEN = {
 	getAuskunft,
 	getVerlauf,
 	getFairgate,
-	postFairgate
+	postFairgate,
+	getEinladungen,
+	postEinladungen
 } satisfies Record<string, (d: MitteilungAdminDienste, e: AdminEreignis) => Promise<Response>>;
