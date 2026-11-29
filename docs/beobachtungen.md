@@ -342,3 +342,41 @@ zum Schliesssystem, die nun in Priorität 1 steht.
 
 **Einschätzung:** In der Betriebsdatei «K-21 der tco-app» schreiben oder den Wert auf eine
 Badibeach-Frage umstellen, sobald die Etappe *Test beim Vorstand* den Betrieb anpasst.
+
+### 2026-11-29 — Die gesammelten Updates aus #18 brauchen eine Neuformatierung, und auf dem iPhone erscheint manchmal ein Konsolenfehler
+
+**Thema:** Abhängigkeiten
+
+**Fundort:** PR #18 (11 kleinere Updates, u. a. `@sveltejs/kit` 3.2.0 → 3.4.1, `svelte` 5.57.3 →
+5.59.2, `prettier-plugin-svelte` 4.1.1 → 4.2.0); `tests/e2e/hilfen/seite.ts`
+(`sammleKonsolenfehler`); lokaler Worktree `.claude/worktrees/updates-nov`, Branch
+`fix/updates-nov` (ungepusht).
+
+**Beobachtung:** Die CI von #18 ist rot. (1) `prettier-plugin-svelte` 4.2.0 formatiert 35
+Svelte-Dateien anders (u. a. Text in Tasten auf eigener Zeile); `prettier --write` behebt das, der
+Stand liegt im Worktree. (2) Mit den Updates meldete WebKit (Projekt *iphone*) in einem vollen
+`make check` bei drei Tests den Konsolenfehler «The provided value is non-finite»
+(A-MITGLIED-02 «Neuen Stand laden», A-ROLLE-01, Schriftzug mit Rückfrage), in einer Wiederholung
+3 von 3 Mal bei A-MITGLIED-02; in vier späteren Wiederholungen nicht mehr. Mit `@sveltejs/kit`
+3.2.0 lief A-MITGLIED-02 3 von 3 Mal grün; ob der Build dabei frisch war, ist nicht belegt. In der
+CI von #18 scheiterte zudem «neue Version» auf dem iPhone mit «Importing a module script failed».
+
+**Ursprung:** Session zum Hosting (ADR-008), Prüfung der Update-PRs vor dem Merge.
+
+**Einschätzung:** Ursache offen; Verdacht auf die Änderung beim Neuladen der Seitendaten in
+SvelteKit 3.3/3.4 (`invalidate`) oder auf Svelte 5.59. Aufschluss gäbe wohl der Fehler mit Stack
+(Konsole und `pageerror`) und ein Vergleich der Versionen einzeln bei voller Testreihe.
+
+### 2026-11-29 — TypeScript 7 lässt sich nicht installieren, solange svelte-check es nicht zulässt
+
+**Thema:** Abhängigkeiten
+
+**Fundort:** PR #19 (geschlossen), `package.json` (`typescript`, `svelte-check`).
+
+**Beobachtung:** `npm ci` bricht mit ERESOLVE ab: `svelte-check` 4.7.8 lässt TypeScript 7 als Peer
+nicht zu. Dependabot schlägt das Update trotzdem vor.
+
+**Ursprung:** Session zum Hosting (ADR-008), Prüfung der Update-PRs.
+
+**Einschätzung:** Warten, bis `svelte-check` TypeScript 7 unterstützt; bis dahin das Major-Update
+von TypeScript in der Dependabot-Konfiguration eventuell ignorieren.
