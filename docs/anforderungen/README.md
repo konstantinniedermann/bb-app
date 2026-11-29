@@ -9,6 +9,7 @@
 | 16.11.2026 | Anforderungsdokument «Badibeach-App» vom Co-Präsidium | Abschrift: [`2026-11-16-anforderungsdokument.md`](2026-11-16-anforderungsdokument.md); Original nur lokal in `intern/` (Metadaten mit Personennamen) |
 | 16.11.2026 | Website badibeach.ch: Feldreservation, Helfer:inneneinsatzplan, Vereinsregeln, Mitgliedschaft, Saisonplan | Auszug unten |
 | 16.11. und 28.11.2026 | Antworten des Vereins auf Runde 1 der Fragen (Google-Tabelle) | [Abklärungen, Beantwortet](../abklaerungen.md#beantwortet) |
+| 29.11.2026 | Website badibeach.ch, Seite «Über uns» und Reservationsformular der Saison 2026: Felder und Zeitfenster | Auszug unten |
 | 29.11.2026 | Website clubdesk.ch: Funktionen, Preise, Datenschutz | [ADR-003, ClubDesk](../adr/adr-003-verhaeltnis-zur-tco-app.md#clubdesk) |
 
 Jede Anforderung steht mit fester ID in [`anforderungen.md`](anforderungen.md); darauf
@@ -29,8 +30,9 @@ Vereins).
   ist für Badigäste offen und erst ab 20:30 reservierbar. Der Plan erscheint als PDF, wenn das
   Reservationsfenster geschlossen ist. Die Reservation gilt die ganze Saison an einem festen
   Wochentag (K-03.1). Die Antworten des Formulars werden als Excel exportiert und die Felder von
-  Hand eingeteilt (K-02.2). Wie viele Felder es gibt und wie lang ein Zeitfenster ist, nennt die
-  Website nicht (K-03.2).
+  Hand eingeteilt (K-02.2). Es gibt drei Felder (Seite «Über uns»), eines davon ist das blaue
+  Feld (Feld 1). Das Formular der Saison 2026 bietet feste Zeitfenster an: 17:00–18:00,
+  18:00–19:00, 19:00–20:00 und 20:00–21:30, für das blaue Feld 20:30–21:30 (K-03.2).
 - **Helfereinsätze:** Für jedes reservierte Feld leistet jeder gemeldete Spieler einen
   Helfereinsatz, pro Feld mindestens vier. Der Einsatzplan erscheint ebenfalls als PDF.
 - **Regeln vor Ort:** Jede Spielgemeinschaft bestimmt einen *Chief Field Officer* (CFO). Auf
@@ -49,3 +51,4 @@ Vereins).
 |-------|----------|--------|
 | 16.11.2026 | Anforderungen mit IDs aus dem Anforderungsdokument erfasst; dazu aus der Website die Helfereinsätze (A-FELD-09) und die Belegung der Felder durch Anlässe (A-FELD-10), vom Projektleiter Kosten (N-KOSTEN-01), Betrieb (N-BETRIEB-01) und der persönliche Zugang (A-MITGLIED-01). Die offenen Fragen des Dokuments sind Fragen in den [Abklärungen](../abklaerungen.md) oder dort zurückgestellt | Projektleiter |
 | 29.11.2026 | Antworten aus Runde 1 eingearbeitet: neu A-FELD-11 (Reservation an festem Wochentag, K-03.1) und A-MITGLIED-04 (Mitglieder nur in ClubDesk gepflegt, K-05.1, K-14.2). Erfasst sind nun A-TURNIER-01, A-FELD-11, A-SUCHE-03, A-PROFIL-06, A-ROLLE-02 und -03, A-MITGLIED-02 bis -04 und N-APP-01. Präzisiert sind A-OPENCOURT-01, A-FELD-07, A-FELD-10, A-ROLLE-01 (Passivmitglieder lesen nur; offen wegen K-12.1), A-MITGLIED-01, A-MITGLIED-02 (Übernahme aus ClubDesk) und N-KOSTEN-01. A-AUSTAUSCH-01 bis -03 bleiben offen: K-12.2 (nur der Vorstand schreibt) widerspricht dem Anforderungsdokument | Verein (Runde 1), Projektleiter |
+| 29.11.2026 | Nachträge des Projektleiters zu Runde 1: K-03.2 aus der Website (drei Felder, feste Zeitfenster), damit A-FELD-01, -04, -08 erfasst und A-FELD-11 um das feste Zeitfenster ergänzt. K-12 entschieden: Nur der Vorstand schreibt, Mitglieder lösen über Formulare Einträge aus; A-AUSTAUSCH-01 bis -03 verworfen, neu A-AUSTAUSCH-05, A-ROLLE-01 erfasst. K-01: keine vorgegebene Reihenfolge, kein Termin | Projektleiter |

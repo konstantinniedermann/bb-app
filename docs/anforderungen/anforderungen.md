@@ -22,7 +22,8 @@ Antwort in Spalte *Hängt an*) · `zurückgestellt` (Detail, das die erste Entwi
 verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt)) · `geplant` ·
 `umgesetzt` · `verworfen` (mit Begründung).
 
-**Etappe:** Eine Spalte *Etappe* kommt dazu, sobald K-01 beantwortet ist und es eine Roadmap gibt.
+**Etappe:** Eine Spalte *Etappe* kommt dazu, sobald es eine Roadmap gibt. Die Reihenfolge legt
+der Projektleiter fest (K-01.1).
 
 ## Funktionale Anforderungen
 
@@ -51,17 +52,17 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-FELD-01 | Übersicht über die verfügbaren Spielfelder und Reservationen | DOK 3 | offen | K-03.2 |
+| A-FELD-01 | Übersicht über die verfügbaren Spielfelder und Reservationen; drei Felder, eines davon das blaue Feld | DOK 3, K-03.2 | erfasst | |
 | A-FELD-02 | Reservationen erfassen und verwalten | DOK 3 | offen | K-02.1, K-14.3 |
 | A-FELD-03 | Anzeige, welche Mitglieder ein Feld reserviert haben | DOK 3 | erfasst | |
-| A-FELD-04 | Übersicht über die Belegung der Felder an den jeweiligen Abenden | DOK 3 | offen | K-03.2 |
+| A-FELD-04 | Übersicht über die Belegung der Felder an den jeweiligen Abenden, Montag bis Freitag in festen Zeitfenstern (17–18, 18–19, 19–20, 20–21:30 Uhr; blaues Feld 20:30–21:30) | DOK 3, K-03.2 | erfasst | |
 | A-FELD-05 | Ein reserviertes Feld lässt sich freigeben, wenn es nicht genutzt wird | DOK 3 | offen | K-17 |
 | A-FELD-06 | Freigegebene Felder sind für andere Mitglieder sichtbar | DOK 3 | erfasst | |
 | A-FELD-07 | Andere Mitglieder übernehmen ein freigegebenes Feld; dafür schulden sie keinen Helfereinsatz | DOK 3, K-04.3 | offen | K-17 |
-| A-FELD-08 | Anzeige der aktuell verfügbaren Felder | DOK 3 | offen | K-03.2 |
+| A-FELD-08 | Anzeige der aktuell verfügbaren Felder | DOK 3, K-03.2 | erfasst | |
 | A-FELD-09 | Pro reservierendem Spieler ist ein Helfereinsatz zu leisten; heute im Helfer:inneneinsatzplan | Web | offen | K-04 |
 | A-FELD-10 | Turniere und Vereinsaktivitäten, auch Anlässe Dritter (z. B. das Kantiturnier), belegen Felder ganz oder teilweise; die Sperrtage werden von Hand eingetragen | Web, K-03.3 | offen | K-03.3 |
-| A-FELD-11 | Eine Reservation gilt für ein Feld an einem festen Wochentag, die ganze Saison; ob auch die Zeit fest ist, klärt K-03.2 | K-03.1 | erfasst | |
+| A-FELD-11 | Eine Reservation gilt für ein Feld an einem festen Wochentag in einem festen Zeitfenster, die ganze Saison | K-03.1, K-03.2 | erfasst | |
 
 ### SUCHE — Spielerinnen- und Spielersuche
 
@@ -92,13 +93,11 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-AUSTAUSCH-01 | Mitglieder teilen Informationen und Neuigkeiten und veröffentlichen Beiträge | DOK 5.1 | offen | K-12.1 |
-| A-AUSTAUSCH-02 | Austausch und Diskussionen unter den Mitgliedern | DOK 5.1, 5.2 | offen | K-12.1 |
-| A-AUSTAUSCH-03 | Fragen stellen und Informationen weitergeben | DOK 5.1 | offen | K-12.1 |
+| A-AUSTAUSCH-01 | Mitglieder teilen Informationen und Neuigkeiten und veröffentlichen Beiträge | DOK 5.1 | verworfen: nur der Vorstand schreibt (K-12.2) | |
+| A-AUSTAUSCH-02 | Austausch und Diskussionen unter den Mitgliedern | DOK 5.1, 5.2 | verworfen: keine Beiträge und Kommentare von Mitgliedern (K-12.2) | |
+| A-AUSTAUSCH-03 | Fragen stellen und Informationen weitergeben | DOK 5.1 | verworfen: Fragen an den Vorstand gehen per Mail (K-12.2); unter Mitgliedern ersetzt durch A-AUSTAUSCH-05 | |
 | A-AUSTAUSCH-04 | Zentraler Ort für vereinsinterne Mitteilungen | DOK 1, 5.1 | erfasst | |
-
-Laut K-12.2 schreibt nur der Vorstand. Das widerspricht A-AUSTAUSCH-01 bis -03 aus dem
-Anforderungsdokument; sie bleiben offen, bis K-12.1 mit der Befragung der Mitglieder geklärt ist.
+| A-AUSTAUSCH-05 | Mitglieder schreiben keine freien Beiträge; sie lösen über Formulare Einträge aus, z. B. «Suche Mitspieler» (A-SUCHE) | K-12.1, K-12.2 | erfasst | |
 
 ### INFO — Informationen des Vorstands
 
@@ -115,7 +114,7 @@ Anforderungsdokument; sie bleiben offen, bis K-12.1 mit der Befragung der Mitgli
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-ROLLE-01 | Rolle *Mitglied*: liest Informationen und Beiträge, tauscht sich aus, meldet sich zu Turnieren an, nutzt Feldreservation und Spielersuche. Passivmitglieder lesen nur | DOK 5.2, 6, K-05.3 | offen | K-12.1 (tauscht sich aus) |
+| A-ROLLE-01 | Rolle *Mitglied*: liest Informationen und Beiträge, tauscht sich über Formulare aus (A-AUSTAUSCH-05), meldet sich zu Turnieren an, nutzt Feldreservation und Spielersuche. Passivmitglieder lesen nur | DOK 5.2, 6, K-05.3, K-12.2 | erfasst | |
 | A-ROLLE-02 | Rolle *Vorstand*: veröffentlicht offizielle Mitteilungen, verwaltet Vereinsaktivitäten; die Ressorts teilen sich die Aufgaben, ohne eigene Rechte | DOK 5.2, 6, K-14.1, K-14.4 | erfasst | |
 | A-ROLLE-03 | Rolle *Administration*: Benutzerkonten, Profile, Berechtigungen, grundlegende Einstellungen; wahrgenommen vom Co-Präsidium bzw. Aktuariat | DOK 6, K-14.2 | erfasst | |
 | A-ROLLE-04 | Inhalte und Berechtigungen werden über definierte Rollen verwaltet | DOK 5.2 | erfasst | |

@@ -33,27 +33,26 @@ Hauptliste. Welche Person im Verein welche Aufgabe hat, kommt nur in die Tabelle
 
 ## Priorität 1 — vor dem Entscheid über Übernahme und erste Etappe
 
-Stand nach Runde 1 (Rückmeldungen vom 16.11. und 28.11.2026): Hier stehen nur noch die offenen
+Stand nach Runde 1 (Rückmeldungen vom 16.11. und 28.11.2026, Nachträge des Projektleiters vom
+29.11.2026): Hier stehen nur noch die offenen
 Fragen und Unterfragen. Was zurückkam, ohne die Frage zu beantworten, steht in der Zeile als
 *Rückmeldung*.
 
 | ID | Frage | An wen | Wozu |
 |----|-------|--------|------|
-| K-01 | Was soll die App als Erstes können, und ab wann? (K-01.1) Welcher der vier Bereiche macht heute am meisten Mühe: Turniere und Open Court, Feldreservation, Spielersuche oder Kommunikation? (K-01.2) Muss etwas zur Saisoneröffnung 2027 bereit sein? | Co-Präsidium | Erste Etappe und Roadmap; [ADR-002](adr/adr-002-erst-klaeren-dann-bauen.md) |
 | K-02 | (K-02.1) Soll die App die Feldreservation **ersetzen**, also Antrag und Zuteilung in der App? Oder bleibt die Zuteilung beim Formular, und die App zeigt nur den Plan und erlaubt Freigabe und Übernahme? *Rückmeldung (Kommunikation, 28.11.2026):* Das hängt davon ab, was ClubDesk bietet. Auf der Website von ClubDesk ist keine Reservation von Plätzen zu finden ([ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md#clubdesk)). K-02.2 ist beantwortet. | Co-Präsidium, zuständige Person Feldreservation | A-FELD-02; Umfang des grössten neuen Bereichs |
-| K-03 | (K-03.2) Wie viele Felder gibt es, und wie lang ist ein Zeitfenster (fest, z. B. 90 Minuten, oder frei zwischen 17:00 und 21:30)? Die Antwort verweist auf die Website, dort steht beides nicht. (K-03.3, Rest) Wird an Sperrtagen die ganze Anlage gesperrt oder nur einzelne Felder? K-03.1 ist beantwortet, K-03.3 zum Teil. | Zuständige Person Feldreservation | A-FELD-01, -04, -08, -10; Datenmodell der Reservation |
+| K-03 | (K-03.3, Rest) Wird an Sperrtagen die ganze Anlage gesperrt oder nur einzelne Felder? K-03.1 und K-03.2 sind beantwortet, K-03.3 zum Teil. | Zuständige Person Feldreservation | A-FELD-10; Datenmodell der Sperrtage |
 | K-04 | Helfereinsätze: Heute leistet jeder reservierende Spieler einen Einsatz, der Plan kommt als PDF. Im Anforderungsdokument fehlen sie. (K-04.1) Soll die App auch die Helfereinsätze führen (Einsätze ausschreiben, sich eintragen, Pflicht erfüllt ja/nein)? (K-04.2) Was ist ein Einsatz (Art, Dauer, bei welchen Anlässen)? K-04.3 ist beantwortet. | Co-Präsidium, Events | A-FELD-09; Umfang und Datenmodell |
 | K-07 | Gibt es Mitglieder unter 18 Jahren (die Jugend-Mitgliedschaft gilt bis 20), und ab welchem Alter? Bekommen sie ein eigenes Konto? | Co-Präsidium | A-MITGLIED-01, N-DATENSCHUTZ-01; Einwilligung, Sichtbarkeit von Profilen |
 | K-09 | (K-09.1) Wie viel darf die App pro Jahr höchstens kosten (Server, Mailversand; bei MyTCO geschätzt ca. CHF 95–175 pro Jahr)? K-09.2 ist beantwortet. | Vorstand | N-KOSTEN-01; Hosting, [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md) |
-| K-11 | Wäre der Vorstand einverstanden, wenn die App Code oder sogar Server mit MyTCO teilt, der App des Tennis-Club Olten? Die Daten der beiden Vereine blieben getrennt, die Kosten würden eventuell geteilt. Gibt es Bedenken, etwa zu Datenschutz oder Abhängigkeit von einem anderen Verein? *Rückmeldung (Kommunikation, 28.11.2026):* Gewünscht ist eine Liste mit Pro und Kontra: Was folgt langfristig, und was geschieht, wenn MyTCO eingestellt wird, Badibeach die App aber weiter betreiben will? Die Liste erstellt der Projektleiter. | Vorstand | [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md) |
-| K-12 | (K-12.1) Worüber tauschen sich die Mitglieder heute aus (z. B. WhatsApp-Gruppe), und soll die App das ersetzen? *Rückmeldung (Kommunikation, 28.11.2026):* Es geht vor allem um die kurzfristige Spielersuche; die Meinung aller Mitglieder soll abgeholt werden. (K-12.3) Genügen Beiträge mit Kommentaren, oder braucht es getrennte Bereiche? *Rückmeldung:* Frage nicht verstanden. Gilt K-12.2 (nur der Vorstand schreibt), entfällt sie. K-12.2 ist beantwortet. | Kommunikation, Befragung der Mitglieder | A-AUSTAUSCH-01 bis -03; Umfang: ein Forum ist ein eigener grosser Bereich |
+| K-11 | Wäre der Vorstand einverstanden, wenn die App Code oder sogar Server mit MyTCO teilt, der App des Tennis-Club Olten? Die Daten der beiden Vereine blieben getrennt, die Kosten würden eventuell geteilt. Gibt es Bedenken, etwa zu Datenschutz oder Abhängigkeit von einem anderen Verein? *Rückmeldung (Kommunikation, 28.11.2026):* Gewünscht ist eine Liste mit Pro und Kontra: Was folgt langfristig, und was geschieht, wenn MyTCO eingestellt wird, Badibeach die App aber weiter betreiben will? Die Liste liegt vor: [Mit MyTCO teilen? Pro und Kontra](k-11-mytco-teilen.md). | Vorstand | [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md) |
 | K-14 | (K-14.3) Wer teilt in der App Felder zu oder korrigiert Reservationen? *Rückmeldung (Kommunikation, 28.11.2026):* Hängt an K-02.1. Eine automatische Zuteilung wäre gut, wenn die App die Vorgaben prüft (Angaben vollständig, Helfereinsätze eingetragen). K-14.1, K-14.2 und K-14.4 sind beantwortet. | Vorstand | A-FELD-02; Rollenmodell |
 | K-20 | Das Repo der App ist öffentlich auf GitHub, wie bei MyTCO: Anforderungen, diese Fragen und später der Code sind für alle sichtbar, aber nie Namen oder Daten von Mitgliedern. Ist der Vorstand einverstanden, dass dort auch das Anforderungsdokument im Wortlaut steht (als Abschrift, ohne Personennamen)? | Co-Präsidium | [ADR-001](adr/adr-001-repo-oeffentlich.md) |
 
 ## Priorität 2 — vor dem Bau des betroffenen Bereichs
 
-Diese Fragen gehen nicht in der ersten Runde hinaus. Sie werden gestellt, sobald K-01 die erste
-Etappe festlegt, und nur die zu den Bereichen dieser Etappe.
+Diese Fragen gingen nicht in der ersten Runde hinaus. Sie werden gestellt, sobald der
+Projektleiter die erste Etappe festlegt (K-01.1), und nur die zu den Bereichen dieser Etappe.
 
 | ID | Frage | An wen | Wozu |
 |----|-------|--------|------|
@@ -85,10 +84,10 @@ ihr Bereich gebaut wird, und bis dahin gilt der Vorschlag.
 | Suchanfragen für alle Mitglieder sichtbar? | DOK 4.4 | Vorschlag: ja, für alle eingeloggten Mitglieder, nie öffentlich |
 | Kontaktaufnahme per Chat, Direktnachricht oder Kontaktdaten? | DOK 4.4 | Beantwortet mit K-13: Telefon und E-Mail aus dem Profil, wenn freigegeben; kein Chat |
 | Suchanfragen verschwinden nach dem Spieltermin? | DOK 4.4 | Vorschlag: ja, automatisch am Tag danach |
-| Sollen alle Mitglieder Beiträge veröffentlichen können? | DOK 5.2 | Beantwortet mit K-12.2: nur der Vorstand; offen bleibt K-12.1 |
-| Separate Bereiche für Vorstand und Mitglieder? | DOK 5.2 | K-12.3 |
-| Kommentarfunktion? | DOK 5.2 | Mit K-12.2: keine Beiträge und Kommentare von Mitgliedern; offen bleibt K-12.1 |
-| Push-Benachrichtigungen für neue Beiträge? | DOK 5.2 | Vorschlag: Push für Mitteilungen des Vorstands, für Beiträge der Mitglieder einzeln abschaltbar |
+| Sollen alle Mitglieder Beiträge veröffentlichen können? | DOK 5.2 | Beantwortet mit K-12.2: nur der Vorstand; Mitglieder nutzen Formulare (A-AUSTAUSCH-05) |
+| Separate Bereiche für Vorstand und Mitglieder? | DOK 5.2 | Beantwortet mit K-12.3: nein, ein Bereich für die Mitteilungen des Vorstands |
+| Kommentarfunktion? | DOK 5.2 | Beantwortet mit K-12.2: keine Kommentare von Mitgliedern |
+| Push-Benachrichtigungen für neue Beiträge? | DOK 5.2 | Vorschlag: Push für Mitteilungen des Vorstands; Einträge aus Formularen (z. B. Suche Mitspieler) einzeln abschaltbar |
 | Wichtige Informationen dauerhaft anpinnen? | DOK 5.2 | Vorschlag: ja, der Vorstand pinnt an (deckt A-INFO-05) |
 
 ## Beantwortet
@@ -99,8 +98,11 @@ widerspricht.
 
 | ID | Frage | Antwort | Von, am | Folgen |
 |----|-------|---------|---------|--------|
+| K-01.1 | Welcher Bereich macht heute am meisten Mühe, was kommt zuerst? | Die Reihenfolge spielt keine grosse Rolle; das Projekt kann einfach starten und legt sie selbst fest | Projektleiter, 29.11.2026 | Die erste Etappe wählt der Projektleiter; kein Bereich hat Vorrang |
+| K-01.2 | Muss etwas zur Saisoneröffnung 2027 bereit sein? | Kein Termin vorgegeben (mit K-01.1: einfach starten) | Projektleiter, 29.11.2026 | Keine Rückwärtsplanung von einem Termin; der Trigger «Termin» in [ADR-002](adr/adr-002-erst-klaeren-dann-bauen.md) entfällt |
 | K-02.2 | Wer teilt die Felder heute zu, und mit welchem Werkzeug? | Die Antworten aus dem Google-Formular werden als Excel exportiert, die Felder danach von Hand eingeteilt | Kommunikation, 28.11.2026 | Die App löst den Export und die Handarbeit ab, keine bestehende Planungstabelle |
 | K-03.1 | Gilt eine Reservation für einen festen Wochentag und eine feste Zeit die ganze Saison, oder für einzelne Abende? | Fester Wochentag, ganze Saison | Kommunikation, 28.11.2026 | A-FELD-11; ob auch die Zeit fest ist, klärt K-03.2 |
+| K-03.2 | Wie viele Felder gibt es, und in welchen Zeitfenstern wird reserviert? | Wie auf der Website: drei Felder, eines davon das blaue Feld (Feld 1). Montag bis Freitag in festen Zeitfenstern 17:00–18:00, 18:00–19:00, 19:00–20:00 und 20:00–21:30; das blaue Feld nur 20:30–21:30 | Antwort ohne Angabe; Angaben vom Projektleiter aus [Über uns](https://badibeach.ch/ueber-uns/) und dem Reservationsformular der Saison 2026 ([Feldreservationsplan](https://badibeach.ch/feldreservationsplan/)), 29.11.2026 | A-FELD-01, -04, -08, -11; die Zeitfenster sind fest, nicht frei wählbar |
 | K-03.3 | Wie werden Felder an Turnier- und Anlasstagen gesperrt? | Sperrtage werden von Hand eingetragen, auch für Anlässe Dritter wie das Kantiturnier. Ganze Anlage oder einzelne Felder: offen (K-03.3 bleibt dafür in Priorität 1) | Kommunikation (Einschätzung; gefragt war die zuständige Person Feldreservation), 28.11.2026 | A-FELD-10 präzisiert |
 | K-04.3 | Schuldet, wer ein freigegebenes Feld übernimmt, dafür einen Helfereinsatz? | Nein | ohne Angabe | A-FELD-07: Übernahme ohne Bezug zu den Helfereinsätzen |
 | K-05.1 | Wo führt der Verein die Mitgliederliste, und wer pflegt sie? | Google-Tabelle in der gemeinsamen Drive-Ablage, gepflegt vom Co-Präsidium. In den nächsten Wochen führt der Verein die Vereinssoftware ClubDesk ein | Projektleiter, 16.11.2026; ClubDesk bestätigt vom Projektleiter, 29.11.2026 | ClubDesk wird die Hauptliste der Mitglieder; A-MITGLIED-04, [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md#clubdesk) |
@@ -112,7 +114,9 @@ widerspricht.
 | K-10.1 | Darf die App unter einer Adresse von badibeach.ch laufen? | Ja | Projektleiter, 16.11.2026; Kommunikation stimmt zu, 28.11.2026 | `app.badibeach.ch`, keine eigene Domain nötig |
 | K-10.2 | Darf die App über das Google Workspace des Vereins Mails senden? | Ja | Projektleiter, 16.11.2026; Kommunikation stimmt zu, 28.11.2026 | Mailversand über Google Workspace ([ADR-004](adr/adr-004-technik-wie-tco-app.md)) |
 | K-10.3 | Wer verwaltet Hostpoint und Google Workspace? | Der Projektleiter | Projektleiter, 16.11.2026 | Adresse und Mailversand richtet der Projektleiter selbst ein |
-| K-12.2 | Sollen alle Mitglieder Beiträge veröffentlichen und kommentieren können, oder nur der Vorstand? | Nur der Vorstand schreibt. Die Mail bleibt der offizielle Kanal zum Vorstand; eine Moderation von Beiträgen der Mitglieder ist nicht zu leisten | Kommunikation, 28.11.2026 | Widerspricht dem Anforderungsdokument (DOK 5.1); A-AUSTAUSCH-01 bis -03 bleiben offen bis K-12.1 |
+| K-12.1 | Worüber tauschen sich die Mitglieder heute aus, und soll die App das ersetzen? | Es geht vor allem um die kurzfristige Spielersuche. Die App ersetzt sie mit Formularen, freien Austausch gibt es in der App nicht | Kommunikation, 28.11.2026; entschieden vom Projektleiter, 29.11.2026 | A-AUSTAUSCH-05, Spielersuche (A-SUCHE); eine Befragung der Mitglieder ist dafür nicht nötig |
+| K-12.2 | Sollen alle Mitglieder Beiträge veröffentlichen und kommentieren können, oder nur der Vorstand? | Nur der Vorstand schreibt. Mitglieder schreiben keine Beiträge, sie lösen nur über Formulare etwas aus, z. B. «Suche Mitspieler». Die Mail bleibt der offizielle Kanal zum Vorstand; eine Moderation von Beiträgen der Mitglieder ist nicht zu leisten | Kommunikation, 28.11.2026; präzisiert vom Projektleiter, 29.11.2026 | A-AUSTAUSCH-01 bis -03 verworfen, neu A-AUSTAUSCH-05 |
+| K-12.3 | Genügt ein Bereich mit Beiträgen und Kommentaren, oder braucht es getrennte Bereiche? | Entfällt: Nur der Vorstand schreibt (K-12.2), es gibt einen Bereich für seine Mitteilungen | Projektleiter, 29.11.2026 | Keine getrennten Bereiche |
 | K-13 | Wie kontaktieren sich Mitglieder: Nachrichten in der App, oder Telefon und E-Mail anzeigen? | Telefon und E-Mail anzeigen, wenn das Mitglied es im Profil freigibt; möglichst niederschwellig | Kommunikation, 28.11.2026 | Kein Chat; A-SUCHE-03, A-PROFIL-06 |
 | K-14.1 | Wer legt Clubturniere und Open-Court-Termine an? | Das Ressort Events oder das Ressort Turniere | Kommunikation (Einschätzung; gefragt war der Vorstand), 28.11.2026 | A-TURNIER-01, A-ROLLE-02 |
 | K-14.2 | Wer pflegt in der App die Mitglieder und ihre Zugänge? | Co-Präsidium bzw. Aktuariat. Gepflegt werden soll nur an einem Ort, eventuell mit einer Schnittstelle zu ClubDesk, die abgleicht | Projektleiter, 16.11.2026 | A-ROLLE-03, A-MITGLIED-04; `Annahme K-14.2: Die App übernimmt die Mitglieder per CSV-Export aus ClubDesk, solange keine Schnittstelle belegt ist` |
