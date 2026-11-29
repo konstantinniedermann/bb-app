@@ -3,32 +3,21 @@
 # Zusätzlich zur Regel «main schützen» auf GitHub auch lokal:
 # Der Weg auf main ist immer ein PR aus dev, nie ein direkter Push.
 # Enthält ein gepushter Bereich Code, läuft vor dem Push make check (wie die CI) — ausser sein
-# Stand ist schon grün geprüft und seither kamen nur Doku und Versionsnummer dazu (gruener-stand.ts;
-# die Nummer setzt der Doku-Abgleich vor dem Release, ADR-012).
+# Stand ist schon grün geprüft und seither kamen nur Doku und Versionsnummer dazu (gruener-stand.ts).
 set -euo pipefail
 
 nullsha=0000000000000000000000000000000000000000
 refs=()
-dev_bereiche=()
 while read -r _lokal_ref lokal_sha remote_ref remote_sha; do
   if [ "$remote_ref" = "refs/heads/main" ]; then
     echo "Abbruch: Direkter Push auf main ist verboten — Release per PR dev → main." >&2
     exit 1
   fi
   refs+=("$lokal_sha $remote_sha")
-  # Auf dev bringt jeder Merge mit Code einen neuen Eintrag unter «Unveröffentlicht»; eine neue
-  # Nummer nur der Doku-Abgleich vor dem Release (version-merge.ts, ADR-012).
-  if [ "$remote_ref" = "refs/heads/dev" ] && [ "$lokal_sha" != "$nullsha" ] && [ "$remote_sha" != "$nullsha" ]; then
-    dev_bereiche+=("$remote_sha..$lokal_sha")
-  fi
 done
 
 # Falsche Node-Version: Abbruch, sonst endet nur-doku.ts still mit Exit 0.
 bash scripts/pruefe-node.sh
-
-for bereich in "${dev_bereiche[@]+"${dev_bereiche[@]}"}"; do
-  node scripts/pruefungen/version-merge.ts "$bereich"
-done
 
 code=0
 for eintrag in "${refs[@]+"${refs[@]}"}"; do

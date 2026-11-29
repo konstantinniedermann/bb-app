@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-schnell docs release-check test-pruefung annahmen voraussetzungen voraussetzungen-docker voraussetzungen-env db dev dev-handy seed admin test e2e build image rauchtest betrieb-nachweis secrets hooks css-vergleich
+.PHONY: help check check-schnell docs test-pruefung annahmen voraussetzungen voraussetzungen-docker voraussetzungen-env db dev dev-handy seed admin test e2e build image rauchtest betrieb-nachweis secrets hooks css-vergleich
 
 help: ## Diese Übersicht
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2}'
@@ -30,10 +30,6 @@ docs: ## Doku-Prüfung (Links, Struktur, Test-IDs, Annahmen, Design-Tokens; brau
 	@node scripts/pruefungen/test-ids.ts
 	@node scripts/pruefungen/annahmen.ts
 	@node scripts/pruefungen/design-tokens.ts
-
-release-check: ## Vor dem Release dev → main: Version, docs/versionen.md und Tags abgleichen (holt Tags und origin/main)
-	@bash scripts/pruefe-node.sh
-	@node scripts/pruefungen/release.ts
 
 test-pruefung: voraussetzungen voraussetzungen-env ## Vor dem Release: Prüflauf gegen den echten Test-Server (SSH und Test-Adresse aus .env; legt dort zwei Prüfkonten an, falls sie fehlen)
 	@node --env-file=.env scripts/test-pruefung.ts
@@ -95,6 +91,6 @@ betrieb-nachweis: voraussetzungen-docker image ## Lokaler Gesamtnachweis auf Doc
 secrets: ## Secret-Scan über die ganze Git-Historie (gitleaks)
 	@gitleaks git --no-banner --redact --exit-code 1 .
 
-hooks: ## Versionierte Git-Hooks aktivieren (Secret-Scan, Code-Prüfung bei Commit und Push, Eintrag in den Versionen beim Push auf dev, kein Push auf main)
+hooks: ## Versionierte Git-Hooks aktivieren (Secret-Scan, Code-Prüfung bei Commit und Push, kein Push auf main)
 	@git config core.hooksPath .githooks
 	@echo "Git-Hooks aus .githooks/ aktiv."

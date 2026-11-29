@@ -8,8 +8,7 @@ const JOB_RECHTE: Record<string, string[]> = {
 	bauen: ['contents: read', 'packages: write'],
 	finden: ['contents: read', 'packages: read'],
 	freigeben: ['packages: write'],
-	ausliefern: ['packages: read'],
-	release: ['contents: write']
+	ausliefern: ['packages: read']
 };
 const STANDARD_RECHTE = ['contents: read'];
 const AUSLIEFERN = 'ausliefern';

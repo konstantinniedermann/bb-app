@@ -24,12 +24,11 @@ const TOR = ['doku', 'pruefen', 'e2e', 'malware', 'image'];
 const TOR_NEEDS = `    needs: [bauen, finden, ${TOR.join(', ')}]`;
 const TOR_IF = `    if: >-\n      \${{ !cancelled() && needs.bauen.result == 'success'\n${TOR.map((j) => `      && needs.${j}.result == 'success'`).join('\n')} }}`;
 const AUSLIEFERN = `  ausliefern:\n${TOR_NEEDS}\n${TOR_IF}\n${perm('packages: read')}\n    steps:\n      - run: ssh host\n        env:\n          K: \${{ secrets.SSH_SCHLUESSEL_TEST }}`;
-const RELEASE = `  release:\n${perm('contents: write')}\n    steps:\n      - run: echo release`;
 const PRUEFEN = `  pruefen:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci`;
 
 describe('pruefeWorkflow', () => {
 	it('akzeptiert einen korrekten Workflow mit allen Sonderjobs', () => {
-		const yaml = workflow([BAUEN, FINDEN, FREIGEBEN, AUSLIEFERN, RELEASE, PRUEFEN]);
+		const yaml = workflow([BAUEN, FINDEN, FREIGEBEN, AUSLIEFERN, PRUEFEN]);
 		expect(pruefeWorkflow(W, yaml)).toEqual([]);
 	});
 	it('meldet pruefen mit packages: write', () => {
@@ -98,8 +97,8 @@ describe('pruefeWorkflow', () => {
 		expect(befunde).toHaveLength(1);
 		expect(befunde[0]).toContain('Job freigeben');
 	});
-	it('meldet release mit contents: read statt write', () => {
-		const release = `  release:\n${perm('contents: read')}\n    steps: []`;
+	it('meldet einen Job release mit contents: write (kein Sonderjob mehr)', () => {
+		const release = `  release:\n${perm('contents: write')}\n    steps: []`;
 		const befunde = pruefeWorkflow(W, workflow([release]));
 		expect(befunde).toHaveLength(1);
 		expect(befunde[0]).toContain('Job release');

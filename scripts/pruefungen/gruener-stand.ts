@@ -25,7 +25,7 @@ function git(...argumente: string[]): string {
 	return execFileSync('git', argumente, { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
 }
 
-// Doku, die ein Test liest (tests/e2e/mockups.test.ts, UI-03): zählt hier als Code.
+// Doku, die ein Test liest (in der tco-app die UI-Mockups): zählt hier als Code.
 const VON_TESTS_GELESEN = 'docs/ui-mockups/';
 
 function zaehltAlsDoku(pfad: string): boolean {

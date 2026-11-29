@@ -1,6 +1,6 @@
 ---
 name: Aufgabe / Issue
-about: Standard-Vorlage nach den Issue-Konventionen (docs/issue-konventionen.md)
+about: Standard-Vorlage für Aufgaben (Etappen: docs/roadmap.md)
 title: "feat: "
 labels: []
 assignees: ''
@@ -9,20 +9,14 @@ assignees: ''
 <!--
 Titel-Präfix: fix: | feat: | refactor: | perf: | docs: | chore: | ops: | test:
 
-Nach dem Anlegen Labels + Milestone setzen (docs/issue-konventionen.md):
-  • Typ (genau 1):       bug | enhancement | refactor | documentation | chore   (folgt dem Präfix)
-  • Bereich (>= 1):      app | admin | backend | architektur | infra | security | verein
-  • Priorität (genau 1): P0 | P1 | P2
-  • Status (optional):   blocked | needs-input | win | verein-feedback
-                         (in-arbeit setzt die Session, die das Issue übernimmt — nicht beim Anlegen)
-  • Milestone (genau 1): Fundament | Pilot | Mitglieder-Login | CM-Anmeldung | CM-Betrieb | Lizenzanträge | Backlog / Optional
+Nach dem Anlegen Labels und Milestone (Etappe aus docs/roadmap.md) setzen.
 
 Keine echten Mitgliederdaten in Issues — Personen mit ihrer Rolle benennen.
 -->
 
 ## Kontext / Problem
 
-<!-- Worum geht es, warum ist das ein Thema? Bezug zur Anforderung (ID), falls vorhanden. -->
+<!-- Worum geht es, warum ist das ein Thema? Bezug zur Anforderung (docs/anforderungen/anforderungen.md), falls vorhanden. -->
 
 ## Lösungsrichtung
 
@@ -53,6 +47,6 @@ Verwandt:
 
 ## Abklärung beim Verein
 
-<!-- Braucht die Entscheidung eine Antwort von Vorstand, Website-Betreuer, Hoster oder den
-     Verantwortlichen von Clubmeisterschaft und Lizenzen?
+<!-- Braucht die Entscheidung eine Antwort von Co-Präsidium, Kommunikation oder den
+     Verantwortlichen im Verein?
      Dann Frage in docs/abklaerungen.md eintragen und hier die ID nennen (z. B. K-09). Sonst weglassen. -->
