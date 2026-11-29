@@ -93,7 +93,9 @@ export const konto = pgTable('konto', {
 	passkeyKennung: text('passkey_kennung').unique('konto_passkey_kennung_unique'),
 	// Themen, zu denen das Mitglied Mitteilungen erhält (FR-41); neue Konten haben alle an.
 	themaAnlaesse: boolean('thema_anlaesse').notNull().default(true),
-	themaVerein: boolean('thema_verein').notNull().default(true)
+	themaVerein: boolean('thema_verein').notNull().default(true),
+	// BB-FR-15: zuletzt zur App eingeladen; leer = noch nie.
+	eingeladenAm: timestamp('eingeladen_am', { withTimezone: true })
 });
 
 export type Thema = 'anlaesse' | 'verein';

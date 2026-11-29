@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import {
 	baueAdresseVergebenMail,
 	baueCodeMail,
+	baueEinladungsMail,
 	baueWechselCodeMail,
 	erstelleSmtpMailer,
 	leiteUm
@@ -130,5 +131,37 @@ describe('leiteUm', () => {
 				text: 'x'
 			}
 		]);
+	});
+});
+
+describe('Einladungs-Mail', () => {
+	const mail = baueEinladungsMail({
+		gruss: 'Anna',
+		adresse: 'https://badibeach.example.org',
+		kontakt: 'kontakt@example.org'
+	});
+
+	test('BB-FR-15: Einladungs-Mail mit Link zur App, ohne Code', () => {
+		expect(mail).toEqual({
+			betreff: 'Die Badibeach-App ist da',
+			text: [
+				'Hallo Anna',
+				'',
+				'Ab sofort gibt es die App von Badibeach: https://badibeach.example.org',
+				'',
+				'So meldest du dich an: Gib diese E-Mail-Adresse ein, du bekommst einen Code per Mail.',
+				'',
+				'Tipp: Speichere die App auf dem Startbildschirm, dann öffnet sie sich wie eine normale App.',
+				'',
+				'Fragen? kontakt@example.org',
+				'',
+				'Vorstand Badibeach'
+			].join('\n')
+		});
+	});
+
+	test('BB-FR-15: keine sechsstellige Zahl und kein Login-Link', () => {
+		expect(mail.text).not.toMatch(/\b\d{6}\b/);
+		expect(mail.text).not.toContain('/login');
 	});
 });
