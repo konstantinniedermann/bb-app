@@ -137,7 +137,7 @@ describe('ladeAuskunft (DS-07)', () => {
 		expect((await ladeAuskunft(db, o.mitgliedId, jetzt))!.rufname).toBeNull();
 	});
 
-	test('enthält Angaben, Rollen, Login, Anlass, bestätigte CM-Anmeldung ohne Wildcard und den ganzen Verlauf', async () => {
+	test('enthält Angaben, Rollen, Login, Anlass und den ganzen Verlauf', async () => {
 		const m = await vollesMitglied();
 		const a = await ladeAuskunft(db, m.mitgliedId, jetzt);
 		expect(a).not.toBeNull();

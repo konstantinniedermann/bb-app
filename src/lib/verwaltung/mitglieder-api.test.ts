@@ -73,7 +73,7 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 });
 
 describe('Mitgliedschaft: Austritt, Löschung, Auskunft', () => {
-	// Austritt und Löschen melden nur an Partner und Anfragende, ohne Häkchen (FR-04).
+	// Austritt und Löschen melden nichts und haben kein Häkchen (FR-04).
 	const ohneHaekchen = [
 		[erfasseAustritt, 'austritt'],
 		[loescheMitglied, 'loeschen']

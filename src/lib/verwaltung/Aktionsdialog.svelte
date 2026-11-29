@@ -25,6 +25,7 @@
 		ohneHaupttaste?: boolean;
 		/** Häkchen «Mitglied benachrichtigen»: Standard beim Öffnen und wahlweise eigener Text. */
 		benachrichtigen?: { standard: boolean; text?: string };
+		/** `trotzdem` ist immer `false`: Kein Aufrufer nutzt es mehr (nur die Signatur bleibt). */
 		aktion: (trotzdem: boolean, benachrichtigen: boolean) => Promise<Antwort<unknown>>;
 		erfolg: string;
 		/**

@@ -9,6 +9,7 @@ import {
 	ladeAngaben,
 	ladeKontakt,
 	ladeProfil,
+	speichereKlassierung,
 	speichereRufname,
 	speichereAngaben,
 	starteWechsel,
@@ -279,5 +280,24 @@ describe('Profil: Ränder der Deutung', () => {
 		expect(await ladeProfil(holer(json(200, { angaben: 'Lea' })).holen)).toBeNull();
 		expect(await ladeKontakt(holer(json(200, { kontakt: 5 })).holen)).toBeNull();
 		expect(await ladeKontakt(holer(new Error('weg')).holen)).toBeNull();
+	});
+});
+
+describe('Klassierung speichern (FR-37)', () => {
+	it('schickt die Klassierung an /api/profil/klassierung und meldet Feldfehler', async () => {
+		const k = holer(json(200, {}));
+		expect(await speichereKlassierung('keine', k.holen)).toEqual({ art: 'ok' });
+		expect(k.aufrufe[0].pfad).toBe('/api/profil/klassierung');
+		expect(JSON.parse(String(k.aufrufe[0].init.body))).toEqual({ klassierung: 'keine' });
+		const schlecht = { klassierung: 'Bitte deine Klassierung wählen.' };
+		expect(
+			await speichereKlassierung(
+				'R4',
+				holer(json(400, { fehler: 'eingabe', felder: schlecht })).holen
+			)
+		).toEqual({ art: 'eingabe', felder: schlecht });
+		expect(await speichereKlassierung('R4', holer(new Error('offline')).holen)).toEqual({
+			art: 'stoerung'
+		});
 	});
 });

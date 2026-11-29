@@ -53,11 +53,7 @@ export function rechte(rollen: readonly VerwaltungsRolle[], ansicht: boolean): R
  * lesbaren Bereich hat, geht zur Startseite der App (sonst liefe die Umleitung im Kreis).
  */
 export const startziel = (rollen: readonly VerwaltungsRolle[]) =>
-	darf(rollen, 'mitglieder', 'lesen')
-		? ('/verwaltung/mitglieder' as const)
-		: darf(rollen, 'rollen', 'lesen')
-			? ('/verwaltung/rollen' as const)
-			: ('/' as const);
+	darf(rollen, 'mitglieder', 'lesen') ? ('/verwaltung/mitglieder' as const) : ('/' as const);
 
 /**
  * Wohin eine Seite umleitet, oder `null`, wenn sie bleibt: Ausserhalb der lesbaren Bereiche zur
