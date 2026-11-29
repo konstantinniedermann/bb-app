@@ -24,6 +24,24 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Ob ClubDesk eine Schnittstelle für Mitgliederdaten hat, kann nur der Anbieter sagen
+
+**Thema:** ClubDesk
+
+**Fundort:** [ADR-003, ClubDesk](adr/adr-003-verhaeltnis-zur-tco-app.md#clubdesk); `Annahme K-14.2` in
+[Abklärungen](abklaerungen.md#beantwortet) und [Anforderungen](anforderungen/anforderungen.md)
+
+**Beobachtung:** Die Website von ClubDesk dokumentiert keine API und keine Webhooks, nur Import
+und Export per CSV und Excel. Ein Vergleichsportal nennt eine API, und es gibt Anbindungen für
+Partner (nuLiga). Im Verein kann das niemand beantworten. Bis dahin gilt `Annahme K-14.2`
+(Übernahme per CSV-Export, von Hand angestossen).
+
+**Ursprung:** Einarbeiten der Antworten aus Runde 1.
+
+**Einschätzung:** Eine Anfrage beim Support von ClubDesk klärt es. Sie ist nach aussen gerichtet,
+also Sache des Projektleiters. Dringend wird sie erst, wenn ADR-003 entschieden wird oder der
+Bereich Mitglieder gebaut wird.
+
 ### 2026-11-16 — Bei der tco-app fehlt eine Frage wie K-11 an den TCO-Vorstand
 
 **Thema:** Übernahme aus MyTCO

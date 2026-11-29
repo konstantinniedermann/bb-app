@@ -13,6 +13,7 @@ Was hier verlinkt ist, existiert. Code gibt es noch keinen
 | [Abklärungen beim Verein](abklaerungen.md) | Fragen an den Vorstand nach Priorität; zurückgestellte Detailfragen mit Vorschlag |
 | [Glossar](glossar.md) | Begriffe des Vereins und der App |
 | [Präsentationen](praesentation/README.md) | Teaser-Video für den Vorstand: Ablauf, Annahmen, Quelle zum Neu-Erzeugen |
+| [Mit MyTCO teilen? Pro und Kontra](k-11-mytco-teilen.md) | Antwort auf K-11 für den Vorstand: drei Wege, Folgen, Vorschlag |
 
 ## Architektur
 
