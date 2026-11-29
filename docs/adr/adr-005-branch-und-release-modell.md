@@ -23,7 +23,7 @@ Er gibt nur das Ok zum Merge.
 |--------|-------|---------|
 | A: weiter direkt auf `dev` | Kein Aufwand | Parallele Sessions stören sich; kein Review vor dem Merge; später kein Ort für Test vor Live |
 | B: Feature-Branches direkt nach `main` | Einfach, ein dauerhafter Branch | Sobald es Test und Live gibt, fehlt die Stufe dazwischen; Umstellung später |
-| C: Feature-Branch im Worktree → PR nach `dev`, Release = PR `dev` → `main` | Dieselbe Branch-Struktur wie MyTCO und Munica (dort wird nach `dev` lokal gemergt, hier per PR); parallele Sessions im eigenen Worktree; `dev` und `main` passen schon jetzt zu Test und Live | Zwei dauerhafte Branches; ein Release ist ein eigener Schritt |
+| C: Feature-Branch im Worktree → PR nach `dev`, Release = PR `dev` → `main` | Dieselbe Branch-Struktur wie MyTCO und Munica; parallele Sessions im eigenen Worktree; `dev` und `main` passen schon jetzt zu Test und Live | Zwei dauerhafte Branches; ein Release ist ein eigener Schritt |
 
 **Abschluss einer Arbeit**
 
@@ -63,8 +63,8 @@ Der Ablauf (Start, Abschluss, Merge, Release, Aufräumen) steht im Skill `bb-bra
   nächsten Release.
 - Der Skill `session-wrap-up` pusht hier nie nach `main`; es gilt seine Ausnahme für Projekte mit
   Dev/Prod-Trennung.
-- Ein offener Pull Request wartet auf das Ok. Kommt es nicht in derselben Session, findet die
-  nächste Session ihn beim Start und fragt danach.
+- Ein offener Pull Request wartet auf das Ok. Kommt es nicht in derselben Session, nennt ihn die
+  nächste Session beim Start und fragt danach (Skill `bb-branching`, «Reste anderer Sessions»).
 - Keine laufenden Kosten: Schutzregeln für Branches sind für öffentliche Repos gratis.
 
 ## Reevaluations-Trigger

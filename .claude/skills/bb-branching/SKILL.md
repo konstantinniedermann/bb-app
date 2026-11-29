@@ -1,6 +1,6 @@
 ---
 name: bb-branching
-description: 'Use when working in bb-app (Badibeach-App) on an issue or any change, or ending a session there — Worktree anlegen, Branch ab origin/dev, Abschluss mit Push und Pull Request durch Claude, Merge nach dev auf Ok, Release dev → main, Worktree und Branch aufräumen. Triggers on "wir starten", "neues Issue", "Issue #", "Worktree", "Branch", "Pull Request", "PR", "ok", "mergen", "nach dev mergen", "Release", "dev nach main", "aufräumen", "wrap up", "Session beenden", "pushen". Nur für bb-app.'
+description: 'Use when working in bb-app (Badibeach-App) on an issue or any change, or ending a session there — Worktree anlegen, Branch ab origin/dev, Abschluss mit Push und Pull Request durch Claude, Merge nach dev auf Ok, Release dev → main, Worktree und Branch aufräumen. Triggers on "wir starten", "neues Issue", "Issue #", "Worktree", "Branch", "Pull Request", "PR", "mergen", "nach dev mergen", "Release", "dev nach main", "aufräumen", "wrap up", "Session beenden", "pushen". Nur für bb-app.'
 ---
 
 # bb-branching — Ablauf pro Änderung und Release dev → main
@@ -12,10 +12,10 @@ ADR-002 gilt. Begründung → `docs/adr/adr-005-branch-und-release-modell.md`. D
 
 ## Arbeitsmodell
 
-- **Hauptordner** `/Users/KN/CAS/projekte/bb-app` steht immer auf `dev`. Dort wird nur
+- **Hauptordner** (der erste Eintrag in `git worktree list`) steht immer auf `dev`. Dort wird nur
   aufgeräumt und released, nie gearbeitet.
 - **Jede Session** arbeitet in einem eigenen Worktree unter
-  `/Users/KN/CAS/projekte/bb-app/.claude/worktrees/<name>` (gitignoriert): `issue-NNN`, ohne
+  `<Hauptordner>/.claude/worktrees/<name>` (gitignoriert): `issue-NNN`, ohne
   Issue ein Kurzname.
 - **Abschluss durch Claude:** Ist die Arbeit fertig und belegt, committet Claude, pusht den
   Branch und eröffnet den PR gegen `dev` (Standard-Branch), ohne Rückfrage. Der Projektleiter
@@ -29,7 +29,7 @@ ADR-002 gilt. Begründung → `docs/adr/adr-005-branch-und-release-modell.md`. D
 **1 — Start (Session läuft im Hauptordner):**
 
 ```bash
-M=/Users/KN/CAS/projekte/bb-app
+M=$(git worktree list | head -1 | cut -d' ' -f1)
 git -C $M fetch origin
 git -C $M worktree add .claude/worktrees/issue-NNN -b <typ>/issue-NNN origin/dev
 gh issue edit NNN -R konstantinniedermann/bb-app --add-label in-arbeit
@@ -48,14 +48,14 @@ zeigen.
 **3 — Abschluss:** Agent `merge-reviewer` über die Änderung, Befunde beheben. Vor **jedem** Push,
 auch bei Korrekturen danach, gilt ADR-001: Im Diff gegen `origin/dev` nach Personennamen suchen
 (die Namen kennt die Session aus `intern/` und der Einsammel-Tabelle; Testpersonen sind
-erfunden). Zieht `dev` inzwischen weiter: `git fetch origin && git merge origin/dev`, Konflikte
-lösen. Dann:
+erfunden). Dann committen, `dev` einmergen (Konflikte lösen) und pushen:
 
 ```bash
 git add <Pfade der Änderung>
 git commit -F - <<'EOF'
 <typ>: …
 EOF
+git fetch origin && git merge origin/dev
 git push -u origin <typ>/issue-NNN
 gh pr create -R konstantinniedermann/bb-app --base dev --title "<typ>: …" --body-file - <<'EOF'
 …
@@ -75,7 +75,7 @@ gh pr merge <N> -R konstantinniedermann/bb-app --merge
 Hauptordner:
 
 ```bash
-M=/Users/KN/CAS/projekte/bb-app
+M=$(git worktree list | head -1 | cut -d' ' -f1)
 git -C $M status --short                      # muss leer sein
 git -C $M pull --ff-only origin dev
 git -C $M worktree remove .claude/worktrees/issue-NNN
@@ -113,8 +113,8 @@ Prüfung auf Test und die Freigabe vor dem Release ergänzen, Vorbild `tco-branc
 
 Skill `session-wrap-up` gilt, aber **ohne** dessen `git push origin main`; Beobachtungs-Einträge
 kommen wie jede Änderung über einen PR. Offene PRs nennt Claude im Bericht und fragt nach dem Ok. Am Ende steht kein gemergter Worktree und kein gemergter
-Branch mehr. Nicht fertige Arbeit bleibt uncommittet im Worktree (abweichend von «nichts
-uncommitted» im Wrap-up) und kommt in den Bericht. Wird sie abgegeben (niemand führt sie
+Branch mehr. Nicht fertige Arbeit bleibt ungepusht im Worktree, committet oder nicht (abweichend
+von «nichts uncommitted» im Wrap-up), und kommt in den Bericht. Wird sie abgegeben (niemand führt sie
 weiter), `in-arbeit` am Issue entfernen.
 
 ## Konflikte in `docs/beobachtungen.md`
@@ -125,13 +125,15 @@ Kein `merge=union`: Es holt gelöschte Einträge still zurück.
 
 ## Reste anderer Sessions
 
-Bei Session-Start und Wrap-up, aus dem Hauptordner (vorher `ExitWorktree` mit `keep`):
+Bei Session-Start und Wrap-up, aus dem Hauptordner (vorher `ExitWorktree` mit `keep`): Offene
+Pull Requests nennt Claude dem Projektleiter und fragt nach dem Ok
+(`gh pr list -R konstantinniedermann/bb-app --state open`).
 Worktrees und Branches, deren Branch in einem Merge-Commit auf `origin/dev` steht und deren
 Worktree sauber ist, gehören niemandem mehr und werden wie in Schritt 5 entfernt. Vorher im
 Worktree `git status --short` prüfen. Alles andere stehen lassen und im Bericht nennen.
 
 ```bash
-M=/Users/KN/CAS/projekte/bb-app
+M=$(git worktree list | head -1 | cut -d' ' -f1)
 git -C $M fetch --prune origin
 git -C $M log origin/dev --merges --format=%s | grep -E "^Merge (branch|pull request)"
 git -C $M worktree list

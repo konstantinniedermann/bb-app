@@ -37,8 +37,10 @@ nicht; es wird beim Rendern als Pfad übergeben.
 | 0:54 | Vom Vorstand: wichtige Mitteilung zuoberst | A-INFO-05, -06 |
 | 1:01 | Logo, «Wir bauen sie gemeinsam.» | |
 
-**Annahmen im Video** (offene Fragen, die das Video für die Geschichte vorwegnimmt; keine davon
-gilt als beantwortet):
+**Annahmen im Video** (offene Fragen, die das Video für die Geschichte vorwegnimmt; Stand
+25.11.2026, keine davon gilt durch das Video als beantwortet). Inzwischen beantwortet sind
+K-03.1 und K-03.2 (drei Felder, feste Zeitfenster) und K-13 (Kontakt über Telefon und E-Mail
+aus dem Profil) → [Abklärungen](../abklaerungen.md#beantwortet):
 
 - Annahme K-21: Das Schliesssystem lässt sich mit dem Handy öffnen, durch Hinhalten ans Schloss.
 - Annahme K-02: Reservationen stehen in der App und werden dort verwaltet.
