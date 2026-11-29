@@ -83,8 +83,8 @@ das Nachziehen einfach), oder gesammelt in einem Schritt aufräumen.
 **Fundort:** `src/lib/verwaltung/Spielersuche.svelte`
 
 **Beobachtung:** Die Suche holt bei jeder Eingabe alle aktiven Mitglieder und kürzt im Browser
-auf 20 Treffer. In der tco-app begrenzte der Server (über eine Schnittstelle der CM, die
-weggefallen ist).
+auf 20 Treffer. In der tco-app begrenzte der Server (über eine Schnittstelle von CM und
+Turnierverwaltung, die weggefallen ist).
 
 **Ursprung:** Issue #7, Kopie der tco-app.
 

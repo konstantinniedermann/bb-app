@@ -18,8 +18,8 @@
   [ADR-002 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-002-sveltekit-postgresql.md)).
 - Oberfläche nur aus den Tokens und Bausteinen von `docs/ui-leitbild.md`; was dort fehlt,
   kommt erst ins Leitbild, dann in den Code.
-- Nummern im Code und in Tests ohne Präfix (`FR-`, `RR-`, `A-`, `N-`, `DS-`, `K-`) meinen die
-  tco-app und bleiben unverändert. Badibeach-eigene Markierungen tragen das Präfix `BB-`
+- Nummern im Code und in Tests (`FR-`, `RR-`, `A-`, `N-`, `DS-`, `K-`) ohne `BB-` davor meinen
+  die tco-app und bleiben unverändert. Badibeach-eigene Markierungen tragen das Präfix `BB-`
   (`BB-FR-NN`, `BB-RR-NN`, `BB-A-…`, `Annahme BB-K-NN:`); nur sie zählen die Prüfskripte.
 
 ## Übernahme aus MyTCO — Dauerregel

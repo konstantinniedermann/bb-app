@@ -15,7 +15,8 @@ vom Commit `45086c3` der tco-app auf `dev` (am Code gleich wie `bdde46f`, der St
 diese Seite geplant wurde). Weggeschnitten ist, was es bei Badibeach nicht gibt
 ([Weggelassen](#weggelassen)). Die Issues #8 bis #13 passen das Kopierte an, wo Badibeach
 anders ist. Dateien und Ordner heissen in beiden Repos gleich; die Pfade in den Tabellen gelten
-für beide, Ausnahmen stehen unter [Abweichungen in der Kopie](#abweichungen-in-der-kopie).
+für beide. Die wenigen umbenannten und verschobenen Dateien stehen unter
+[Abweichungen in der Kopie](#abweichungen-in-der-kopie).
 
 **Legende:** **B** = belegt (Code der tco-app am Stand `45086c3` und Code der Kopie).
 
@@ -39,7 +40,7 @@ bleibt die Spalte nur bei Bausteinen, die MyTCO nicht hat.
 |----------|---------------------|-----------|------------------------------|------------|-------------|
 | Gerüst: SvelteKit, TypeScript, Drizzle, PostgreSQL, Docker für die lokale Datenbank, Mailpit | `package.json`, `vite.config.ts`, `drizzle.config.ts`, `docker-compose.yml`, `src/app.*` (B) | übernommen | In #7: Paket `badibeach`, Umgebungsvariablen `BB_…`, eigene Ports, alle Pakete der tco-app ausser `qrcode-generator`, eine neue erste Migration statt der 24 der tco-app ([Abweichungen](#abweichungen-in-der-kopie)) | Technik wie MyTCO ([ADR-004](adr/adr-004-technik-wie-tco-app.md)) | `45086c3` |
 | Befehle und Hooks | `Makefile`, `scripts/pruefe-node.sh`, `scripts/docker-bereit.sh`, `.githooks/` (B) | übernommen | In #7: ohne `musterbrief`, `ic-import`, `release-check` und Beispieldaten zu Interclub, CM und Turnier; Image `badibeach:lokal`. `make dev-handy` nutzt die Rollen der tco-app, bis #9 sie umbenennt | `make help` als Einstieg wie in allen CAS-Projekten | `45086c3` |
-| CI und Prüfungen | `.github/workflows/check.yml`, `secret-scan.yml`, `scripts/pruefungen/` (B) | übernommen | In #7: ohne Versions- und Release-Apparat, Auslieferungs-Jobs ausgeschaltet; die Prüfungen von Test-IDs und Annahmen zählen in Code und Tests nur Markierungen mit `BB-`; die Annahmen-Prüfung liest `docs/` vorerst nicht ([Beobachtungen](beobachtungen.md)). Bauregel und Importrichtung unverändert | Fertig heisst nachgewiesen; die Regeln halten die Struktur fest ([ADR-013 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-013-gemeinsame-bausteine.md)) | `45086c3` |
+| CI und Prüfungen | `.github/workflows/check.yml`, `secret-scan.yml`, `scripts/pruefungen/` (B) | übernommen | In #7: ohne Versions- und Release-Apparat, Auslieferungs-Jobs ausgeschaltet; die Prüfungen von Test-IDs und Annahmen zählen in Code und Tests nur Markierungen mit `BB-`; die Annahmen-Prüfung liest `docs/` vorerst nicht ([Beobachtungen](beobachtungen.md)). Bauregel und Importrichtung bleiben, nur ohne die weggeschnittenen Themen und Listen | Fertig heisst nachgewiesen; die Regeln halten die Struktur fest ([ADR-013 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-013-gemeinsame-bausteine.md)) | `45086c3` |
 | Gemeinsame Server-Bausteine: Antworten, Fehlerform, Zusammenbau der Dienste, Zeit, Einstellungen, Status | `src/lib/server/http.ts`, `src/lib/fehler.ts`, `src/lib/server/dienste.ts`, `src/lib/server/datum.ts`, `einstellungen.ts`, `status.ts` (B) | übernommen | In #7: Dienste ohne Interclub, CM und Brief | Ein Ort je Baustein ([ADR-013 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-013-gemeinsame-bausteine.md)) | `45086c3` |
 | Abruf und Wächter der Oberfläche | `src/lib/abruf.ts`, `src/lib/login/waechter.ts` (B) | übernommen | In #7: ohne die Fälle des Gesprächs mit der Turnierleitung | wie oben | `45086c3` |
 | Design und Bausteine der Oberfläche | `src/lib/design/`, `src/lib/ui/`, `static/manifest.webmanifest`, Icons (B) | übernommen | In #7: Farben aus dem Teaser-Video ([UI-Leitbild](ui-leitbild.md)), Name als Schriftzug statt Wappen, Platzhalter-Icon «BB». Logo erst nach K-20 bzw. Klärung im Vorstand ([Beobachtungen](beobachtungen.md)) | Mobile-first, installierbare Web-App (N-APP-01) | `45086c3` |
@@ -91,9 +92,14 @@ Beim Nachziehen einer Korrektur aus MyTCO sind diese Stellen von Hand zu prüfen
   `badibeach:lokal` bzw. `badibeach:ci`, Compose-Projekt `badibeach`; Datenbank auf Port 56432,
   Mailpit 52025 (SMTP) und 59025 (Web), Entwicklungsserver 5174, Playwright 4174. So laufen
   beide Apps lokal gleichzeitig. Der Rollenwert `mytco` bleibt bis #9.
-- **Klassierung:** aus dem CM-Modul verschoben nach `src/lib/profil/klassierung.ts` und
-  `src/lib/server/profil/klassierung.ts`, weil Profil und Mitgliederliste sie noch brauchen
-  (fällt mit #10 und #11 weg).
+- **Umbenannte und verschobene Dateien** (alt in der tco-app → neu bei Badibeach):
+  - `src/lib/turnier/klassierung.ts` (mit Test) → `src/lib/profil/klassierung.ts`, und
+    `setzeKlassierung` aus `src/lib/server/cm/angaben.ts` → `src/lib/server/profil/klassierung.ts`:
+    Profil und Mitgliederliste brauchen die Klassierung noch (fällt mit #10 und #11 weg).
+  - `static/mytco-einlesen-vorlage.csv` → `static/badibeach-einlesen-vorlage.csv`.
+  - `betrieb/server/dateien/`: `journald-mytco.conf`, `logrotate-mytco`, `sshd-mytco.conf`,
+    `mytco-anmeldungen.service` und `.timer` → dieselben Namen mit `badibeach` statt `mytco`.
+  - `betrieb/systemd/mytco-sicherung.service` und `.timer` → `badibeach-sicherung.*`.
 - **Rollen vergeben:** `Spielersuche.svelte` sucht in der Mitgliederliste statt über
   `/api/admin/spieler` (gehörte zu CM und Turnierverwaltung).
 - **Navigation:** `reiterFuer()` hat keinen Parameter mehr (er unterschied die Reiter von

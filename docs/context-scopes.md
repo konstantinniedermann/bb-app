@@ -5,7 +5,7 @@
 Welche Pfade bei welcher Aufgabe geladen werden. Für Arbeit am Code gelten immer die Bauregeln
 in der `CLAUDE.md`, für die Oberfläche zusätzlich das [UI-Leitbild](ui-leitbild.md), für Tests
 das [Testkonzept](testkonzept.md). Woher ein Baustein in der tco-app stammt und was an ihm
-anders ist: [Übernahme aus MyTCO](uebernahme-mytco.md); dieselben Pfade gelten in beiden Repos.
+anders ist: [Übernahme aus MyTCO](uebernahme-mytco.md); dieselben Pfade gelten in beiden Repos, bis auf die wenigen umbenannten Dateien, die dort stehen.
 
 ## Doku und Planung
 

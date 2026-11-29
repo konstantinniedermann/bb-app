@@ -23,7 +23,7 @@ Was hier verlinkt ist, existiert. Der Code ist eine angepasste Kopie der tco-app
 |----------|--------|
 | [Architektur (arc42)](arc42.md) | Ziele, Kontext mit ClubDesk und Mailversand, Lösungsstrategie, Bausteine |
 | [ADR-Index](adr/adr-index.md) | Architektur-Entscheidungen mit Begründung, darunter das Verhältnis zur tco-app |
-| [Übernahme aus MyTCO](uebernahme-mytco.md) | Je Baustein: übernehmen, anpassen, neu oder weglassen; Herkunftsvermerk |
+| [Übernahme aus MyTCO](uebernahme-mytco.md) | Je Baustein: übernommen, neu oder weggelassen, was die Issues noch anpassen; Herkunftsvermerk mit Stand der Kopie |
 | [Fachmodell](fachmodell.md) | Objekte, Fachregeln und Lebenszyklen des Fundaments |
 | [Rollen und Rechte](rollen-und-rechte.md) | Mitglied, Vorstand, Administration; Passivmitglieder; wer was darf |
 | [UI-Leitbild](ui-leitbild.md) | Farben, Schrift, Bausteine und Regeln `UI-NN` der Oberfläche; verbindlich für jede Seite |
