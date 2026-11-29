@@ -59,7 +59,8 @@ aus dem Profil) → [Abklärungen](../abklaerungen.md#beantwortet):
 stehen dort. `render.py` nimmt die Bilder mit Chromium auf, `musik.py` erzeugt die Musik zu
 denselben Zeiten. Gebraucht werden `uv`, `ffmpeg` und die Schrift PT Sans (auf macOS vorhanden).
 Die Python-Pakete `playwright`, `numpy` und `scipy` lädt `uv` nur für den Lauf; sie gehören
-nicht zum Produkt und stehen in keinem Manifest.
+nicht zum Produkt und stehen in keinem Manifest. Der Projektleiter hat sie für dieses Video freigegeben, nicht
+für die App (29.11.2026).
 
 ```bash
 cd docs/praesentation/teaser-quelle
