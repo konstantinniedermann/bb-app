@@ -66,6 +66,10 @@
 				<a href={resolve('/verwaltung/einlesen')} aria-current={aktuell('/verwaltung/einlesen')}
 					>Einlesen</a
 				>
+				<a
+					href={resolve('/verwaltung/einladungen')}
+					aria-current={aktuell('/verwaltung/einladungen')}>Einladungen</a
+				>
 				<a href={resolve('/verwaltung/anlaesse')} aria-current={aktuell('/verwaltung/anlaesse')}
 					>Anlässe</a
 				>

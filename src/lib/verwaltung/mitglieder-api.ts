@@ -5,6 +5,7 @@ import type { Holen, Json } from '../abruf.ts';
 import type { Angaben } from '../server/admin/angaben.ts';
 import type { FairgateZeile as ServerFairgateZeile } from '../server/admin/fairgate.ts';
 import type { Auskunft } from '../server/admin/auskunft.ts';
+import type { Einladungszeile } from '../server/admin/einladung.ts';
 import type { Vorschau } from '../server/admin/einlesen.ts';
 import type { Detail, Listenzeile, MitgliedStatus } from '../server/admin/mitglieder.ts';
 import type { Rolle } from '../server/admin/rollen.ts';
@@ -16,6 +17,7 @@ export type AuskunftAnsicht = Json<Auskunft>;
 export type MitgliedZeile = Json<Listenzeile>;
 export type VerlaufEintrag = Json<VerlaufZeile>;
 export type FairgateZeile = Json<ServerFairgateZeile>;
+export type EinladungZeile = Json<Einladungszeile>;
 export type { Vorschau };
 export type { Angaben, MitgliedStatus, Rolle };
 
@@ -120,3 +122,10 @@ export const ladeFairgate = (holen: Holen = fetch) =>
 /** `seit`: der Stand der Zeile, wie die Liste ihn zeigte; hat das Mitglied inzwischen mehr geändert, antwortet der Server «veraltet». */
 export const uebertrageFairgate = (id: number, seit: string, holen: Holen = fetch) =>
 	schicke<Record<string, never>>(`${ADMIN}/fairgate/${id}`, { seit }, holen);
+
+// BB-FR-15: Seite «Einladungen».
+export const ladeEinladungen = (holen: Holen = fetch) =>
+	lese<EinladungZeile[]>(`${ADMIN}/einladungen`, holen);
+
+export const ladeEin = (ids: number[], holen: Holen = fetch) =>
+	schicke<{ gesendet: number; nichtGesendet: number }>(`${ADMIN}/einladungen`, { ids }, holen);
