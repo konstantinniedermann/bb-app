@@ -3,7 +3,7 @@ import {
 	aktiverReiter,
 	bereichVon,
 	elternVon,
-	REITER,
+	reiterFuer,
 	stelltStandWiederHer,
 	uebergang,
 	vergisstStand,
@@ -54,7 +54,7 @@ describe('Übergänge beim Seitenwechsel (UI-09)', () => {
 
 describe('Reiter', () => {
 	it('hat die Reiter Start · CM · Profil', () => {
-		expect(REITER).toEqual(['/', '/clubmeisterschaft', '/profil']);
+		expect(reiterFuer()).toEqual(['/', '/clubmeisterschaft', '/profil']);
 	});
 
 	it.each([

@@ -8,7 +8,9 @@ export type Uebergang = 'blende' | 'tiefer' | 'zurueck';
 export type Bereich = '/' | '/clubmeisterschaft' | '/profil';
 
 /** Die Reiter in ihrer Reihenfolge: Start · CM · Profil. */
-export const REITER: readonly Bereich[] = ['/', '/clubmeisterschaft', '/profil'];
+export function reiterFuer(): readonly Bereich[] {
+	return ['/', '/clubmeisterschaft', '/profil'];
+}
 
 const BEREICH: Record<string, Bereich> = {
 	'/': '/',

@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
-	import { aktiverReiter, REITER, type Bereich } from './navigation.ts';
+	import { aktiverReiter, reiterFuer, type Bereich } from './navigation.ts';
 
 	// Reiter (UI-Leitbild, Bewegung und Bedienung): Der angetippte Reiter ist sofort aktiv, auch
 	// wenn seine Seite noch lädt; der Balken gleitet hinüber. Nochmals antippen: auf einer
 	// Unterseite zur obersten Seite des Bereichs (normaler Link), auf der obersten nach oben.
 	const aktiv = $derived(aktiverReiter(page.route.id, navigating.to?.route.id ?? null));
-	const index = $derived(REITER.findIndex((pfad) => pfad === aktiv));
+	const reiter = $derived(reiterFuer());
+	const index = $derived(reiter.findIndex((pfad) => pfad === aktiv));
 	// Die Seite einer CM ist die oberste des Reiters CM, wenn sie die einzige laufende ist.
 	const aufOberster = $derived(page.route.id === aktiv || page.data.bereichsWurzel === true);
 
@@ -25,7 +26,7 @@
 <nav
 	class="reiter"
 	aria-label="Hauptnavigation"
-	data-anzahl={REITER.length}
+	data-anzahl={reiter.length}
 	data-aktiv={index}
 	data-sveltekit-preload-code="eager"
 >

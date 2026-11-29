@@ -90,7 +90,7 @@ const reiter = (page: Page, name: 'Start' | 'CM' | 'Profil') =>
 test.describe('Mitglieder-App', () => {
 	test.skip(({ isMobile }) => !isMobile, 'nur Handy'); // skip: Die Reiter unten sind fürs Handy; am PC stehen sie in der Kopfleiste, das prüft bewegung.test.ts
 
-	test('#69: vier Reiter Start · CM · Profil', async ({ page }) => {
+	test('#69: drei Reiter Start · CM · Profil', async ({ page }) => {
 		await meldeAn(page, 'Nora');
 		await expect(reiterleiste(page).getByRole('link')).toHaveText(['Start', 'CM', 'Profil']);
 	});
@@ -339,7 +339,7 @@ test.describe('am PC', () => {
 		test.skip(info.project.name !== 'desktop', 'nur Desktop'); // skip: Fensterbreite und Mitte sind nur dort fest
 		await meldeAn(page, 'Mia');
 		await page.goto('/profil');
-		await expect(page.locator('nav.reiter a .symbol')).toHaveCount(4);
+		await expect(page.locator('nav.reiter a .symbol')).toHaveCount(3);
 		for (const symbol of await page.locator('nav.reiter a .symbol').all()) {
 			await expect(symbol).toBeVisible();
 		}
