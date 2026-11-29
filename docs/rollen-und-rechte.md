@@ -24,7 +24,9 @@ umbenennt, kennt der Code die Rollen der tco-app (`mytco`, in der Oberfläche «
 
 **Passivmitglied** ist keine Rolle, sondern die Mitgliedsart aus ClubDesk (`Annahme K-14.2`).
 Passivmitglieder lesen alles, was Mitglieder lesen, und pflegen ihr eigenes Profil; sie
-reservieren nicht und nehmen nicht an Spielersuche und Anmeldungen teil (K-05.3). Ein
+reservieren nicht und nehmen nicht an Spielersuche und Anmeldungen teil (K-05.3). Ob sie
+überhaupt Zugang bekommen und was sie nicht sehen (etwa Einladungen zur GV), klärt der Vorstand
+(K-05.4); bis dahin `Annahme K-05.4: Passivmitglieder lesen wie bisher angenommen (K-05.3)`. Ein
 Passivmitglied ist nie im Vorstand (Projektleiter, 29.11.2026); die App prüft dafür nichts.
 
 ## Grundsätze
