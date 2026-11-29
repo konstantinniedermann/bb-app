@@ -40,22 +40,6 @@ Hinweis nirgends.
 `CLAUDE.md` oder im Branching-Skill der tco-app, die beim Ändern dieser Pfade auf die
 Übernahme-Seite verweist.
 
-### 2026-11-29 — Die Werkzeuge für das Teaser-Video sind dokumentiert, ihre Freigabe nicht
-
-**Thema:** Werkzeuge
-
-**Fundort:** [`praesentation/README.md`](praesentation/README.md), [`teaser-quelle/Makefile`](praesentation/teaser-quelle/Makefile)
-
-**Beobachtung:** Das Video wird mit `uv run --with playwright`, `numpy` und `scipy` erzeugt. Die
-gemeinsame `CLAUDE.md` erlaubt solche Werkzeuge ausserhalb des Produkts, wenn das Projekt sie
-festhält, verlangt für ein neues aber die Freigabe des Projektleiters. Eine Freigabe ist nirgends
-vermerkt, und ADR-002 sagt «keine Dependencies».
-
-**Ursprung:** Review von PR #2.
-
-**Einschätzung:** Bestätigt der Projektleiter die Freigabe, genügt ein Satz im README der
-Präsentation.
-
 ### 2026-11-29 — In der Einsammel-Tabelle sind K-01.1 und K-01.2 vertauscht
 
 **Thema:** Einsammel-Tabelle
@@ -72,23 +56,6 @@ beantwortet, die Antworten passen zu beiden Fassungen.
 **Einschätzung:** Ohne Folgen für den Inhalt. Für Runde 2 die Unterfragen direkt aus den
 Abklärungen in die Tabelle übernehmen.
 
-### 2026-11-29 — Ob ClubDesk eine Schnittstelle für Mitgliederdaten hat, kann nur der Anbieter sagen
-
-**Thema:** ClubDesk
-
-**Fundort:** [ADR-003, ClubDesk](adr/adr-003-verhaeltnis-zur-tco-app.md#clubdesk); `Annahme K-14.2` in
-[Abklärungen](abklaerungen.md#beantwortet) und [Anforderungen](anforderungen/anforderungen.md)
-
-**Beobachtung:** Die Website von ClubDesk dokumentiert keine API und keine Webhooks, nur Import
-und Export per CSV und Excel. Ein Vergleichsportal nennt eine API, und es gibt Anbindungen für
-Partner (nuLiga). Im Verein kann das niemand beantworten. Bis dahin gilt `Annahme K-14.2`
-(Übernahme per CSV-Export, von Hand angestossen).
-
-**Ursprung:** Einarbeiten der Antworten aus Runde 1.
-
-**Einschätzung:** Eine Anfrage beim Support von ClubDesk klärt es. Sie ist nach aussen gerichtet,
-also Sache des Projektleiters. Dringend wird sie erst, wenn ADR-003 entschieden wird oder der
-Bereich Mitglieder gebaut wird.
 
 ### 2026-11-16 — Die Namensprüfung vor dem Push steht in ADR-001, aber nirgends als Regel oder Hook
 
