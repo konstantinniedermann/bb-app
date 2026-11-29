@@ -14,6 +14,30 @@ export function baueCodeMail(code: string): { betreff: string; text: string } {
 	};
 }
 
+// BB-FR-15: Lädt zur App ein; enthält weder Code noch Login-Link, angemeldet wird wie immer per
+// Code an die E-Mail. Annahme BB-K-22: Text wie im Entwurf (docs/abklaerungen.md).
+export function baueEinladungsMail(a: { gruss: string; adresse: string; kontakt: string }): {
+	betreff: string;
+	text: string;
+} {
+	return {
+		betreff: 'Die Badibeach-App ist da',
+		text: [
+			`Hallo ${a.gruss}`,
+			'',
+			`Ab sofort gibt es die App von Badibeach: ${a.adresse}`,
+			'',
+			'So meldest du dich an: Gib diese E-Mail-Adresse ein, du bekommst einen Code per Mail.',
+			'',
+			'Tipp: Speichere die App auf dem Startbildschirm, dann öffnet sie sich wie eine normale App.',
+			'',
+			`Fragen? ${a.kontakt}`,
+			'',
+			'Vorstand Badibeach'
+		].join('\n')
+	};
+}
+
 // SI-09: Je ein Code an die bisherige und an die neue Adresse; erst beide zusammen ändern die Adresse.
 export function baueWechselCodeMail(
 	code: string,

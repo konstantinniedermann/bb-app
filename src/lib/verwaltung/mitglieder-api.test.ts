@@ -10,7 +10,9 @@ import {
 	erfasseWiedereintritt,
 	loescheMitglied,
 	nimmLoeschungZurueck,
-	ladeAuskunft
+	ladeAuskunft,
+	ladeEinladungen,
+	ladeEin
 } from './mitglieder-api.ts';
 
 describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
@@ -133,5 +135,22 @@ describe('Mitgliedschaft: Austritt, Löschung, Auskunft', () => {
 		});
 		expect(h.aufrufe[0].pfad).toBe('/api/admin/mitglieder/5/auskunft');
 		expect(h.aufrufe[0].init.method).toBe('GET');
+	});
+});
+
+describe('Einladungen', () => {
+	it('BB-FR-15: Liste über GET, Einladen als POST mit den IDs', async () => {
+		const liste = holer(json(200, []));
+		expect(await ladeEinladungen(liste.holen)).toEqual({ art: 'ok', daten: [] });
+		expect(liste.aufrufe[0].pfad).toBe('/api/admin/einladungen');
+
+		const senden = holer(json(200, { gesendet: 2, nichtGesendet: 1 }));
+		expect(await ladeEin([4, 7, 9], senden.holen)).toEqual({
+			art: 'ok',
+			daten: { gesendet: 2, nichtGesendet: 1 }
+		});
+		expect(senden.aufrufe[0].pfad).toBe('/api/admin/einladungen');
+		expect(senden.aufrufe[0].init.method).toBe('POST');
+		expect(JSON.parse(String(senden.aufrufe[0].init.body))).toEqual({ ids: [4, 7, 9] });
 	});
 });

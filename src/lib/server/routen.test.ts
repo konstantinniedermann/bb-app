@@ -17,6 +17,7 @@ import { MITGLIEDER_LISTEN } from '../../../tests/hilfen/mitglieder-listen.ts';
 import { VERWALTUNGS_LISTEN } from '../../../tests/hilfen/verwaltungs-listen.ts';
 import {
 	getAuskunft,
+	getEinladungen,
 	getFairgate,
 	getMitglied,
 	getMitglieder,
@@ -26,6 +27,7 @@ import {
 	postAnsicht,
 	postAnsichtBeenden,
 	postAustritt,
+	postEinladungen,
 	postEinlesen,
 	postEinlesenVorschau,
 	postFairgate,
@@ -123,6 +125,10 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/admin/ansicht/beenden': { POST: [postAnsichtBeenden, 'admin'] },
 	'/api/admin/einlesen': { POST: [postEinlesen, 'admin'] },
 	'/api/admin/einlesen/vorschau': { POST: [postEinlesenVorschau, 'admin'] },
+	'/api/admin/einladungen': {
+		GET: [getEinladungen, 'admin'],
+		POST: [postEinladungen, 'mitteilungAdmin']
+	},
 	'/api/admin/fairgate': { GET: [getFairgate, 'admin'] },
 	'/api/admin/fairgate/[id]': { POST: [postFairgate, 'admin'] },
 	'/api/admin/mitglieder': { GET: [getMitglieder, 'admin'], POST: [postMitglieder, 'admin'] },

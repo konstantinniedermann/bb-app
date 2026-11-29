@@ -218,3 +218,44 @@ arbeitet, ist unbekannt.
 **Ursprung:** Session Teaser-Video für den Vorstand.
 
 **Einschätzung:** Mit der Antwort auf K-21 den Glossar-Eintrag ergänzen; vorher wäre es geraten.
+
+### 2026-11-29 — Mit Screenshots schlägt ein Test der Mitgliedschaft auf dem iPhone fehl
+
+**Thema:** Tests
+
+**Fundort:** `tests/e2e/mitgliedschaft.test.ts` (RR-08, Wiedereintritt mit Admin-Rolle),
+Hilfe `bild` dort und in `tests/e2e/einlesen.test.ts`
+
+**Beobachtung:** Mit `SCREENSHOTS=…` meldet WebKit bei der ganzseitigen Aufnahme «Refused to apply
+a stylesheet … Content Security Policy». Der Test prüft danach «keine Konsolenfehler» und wird rot.
+`einlesen.test.ts` und neu `einladungen.test.ts` filtern diese Meldung im Screenshot-Modus
+(`ohneScreenshotStil`); `mitgliedschaft.test.ts` nicht. Ohne `SCREENSHOTS` ist alles grün.
+
+**Ursprung:** Issue #8, voller E2E-Lauf mit Screenshots für den PR.
+
+**Einschätzung:** Den Filter als gemeinsame Hilfe nach `tests/e2e/hilfen/seite.ts` ziehen und in
+allen Tests mit Screenshots nutzen; klein, aber eigener Schritt.
+
+### 2026-11-29 — Einladungen vor dem echten Versand nachschärfen
+
+**Thema:** Verwaltung
+
+**Fundort:** `src/lib/server/admin/einladung.ts` (`ladeEin`),
+`src/routes/verwaltung/einladungen/+page.svelte`, `src/lib/server/admin/auskunft.ts`
+
+**Beobachtung:** Aus dem Review von #8, bewusst nicht im Fundament gebaut:
+(1) Der Versand läuft nacheinander in einer Anfrage; bei 150+ Mitgliedern dauert sie Minuten und
+kann hinter einem Proxy abbrechen, obwohl die Mails rausgehen. Die Mitteilungen senden parallel
+über den Pool (`nebeneinander`, `sendeMail`). Bei einem ausgefallenen Mailserver wartet jede Mail
+ihr Zeitlimit ab; nach mehreren Fehlern hintereinander abbrechen wäre besser.
+(2) Während des Laufs zeigt der Dialog kein «Wird gesendet …»; «Abbrechen» schliesst nur den Dialog.
+(3) Der Status wird einmal vor der Schleife gelesen; wer während eines langen Laufs austritt,
+bekommt die Mail noch.
+(4) Die Datenauskunft zeigt *eingeladen am* nicht (Code der Auskunft ruht bis Etappe 2).
+(5) Wer bei einer erneuten Einladung nicht gesendet wurde, bleibt auf dem alten Datum und ist in
+der Liste nicht zu erkennen.
+
+**Ursprung:** Issue #8, abschliessender Code-Review und `merge-reviewer`.
+
+**Einschätzung:** Mit dem echten Mailversand in *Test beim Vorstand* angehen, spätestens vor dem
+Start für alle; (4) gehört zur Anpassung der Auskunft in Etappe 2.

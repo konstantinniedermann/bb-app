@@ -91,7 +91,8 @@ function baue() {
 		jetzt: () => start,
 		push: vi.fn<NonNullable<MitteilungAdminDienste['push']>>(async () => 'ok'),
 		mailer: vi.fn<MitteilungAdminDienste['mailer']>(async () => {}),
-		adresse: 'https://badibeach.example.org'
+		adresse: 'https://badibeach.example.org',
+		kontakt: 'kontakt@example.org'
 	};
 	return { d, post };
 }

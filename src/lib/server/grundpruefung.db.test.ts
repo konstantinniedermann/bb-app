@@ -122,7 +122,8 @@ function verwaltungsDienste() {
 		jetzt: () => start,
 		push: vi.fn<NonNullable<MitteilungAdminDienste['push']>>(async () => 'ok'),
 		mailer: vi.fn<MitteilungAdminDienste['mailer']>(async () => {}),
-		adresse: 'https://badibeach.example.org'
+		adresse: 'https://badibeach.example.org',
+		kontakt: 'kontakt@example.org'
 	};
 	// Eine neue Liste der Verwaltung gehört in `VERWALTUNGS_LISTEN` (gilt auch für Routen-Test und
 	// Rechte-Matrix).
@@ -205,9 +206,9 @@ describe('Grundprüfung der Schnittstellen', () => {
 		}
 	});
 
-	test('die Listen der Verwaltung haben 34 Einträge, und jede Ausnahme gehört zu einem', () => {
+	test('die Listen der Verwaltung haben 36 Einträge, und jede Ausnahme gehört zu einem', () => {
 		const namen = verwaltungsDienste().liste.map(([name]) => name);
-		expect(namen).toHaveLength(34);
+		expect(namen).toHaveLength(36);
 		expect(new Set(namen).size).toBe(namen.length);
 		for (const name of [...Object.keys(OHNE_ROLLE_ANDERS), ...Object.keys(UNBESTAETIGT_ANDERS)]) {
 			expect(namen).toContain(name);
@@ -267,7 +268,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 		).arbeit;
 		expect(await v.zugang.bestaetige(konto, v.post.at(-1)!.text.slice(0, 6))).toBe('ok');
 		const geprueft = v.liste.filter(([name]) => schreibend(name));
-		expect(geprueft).toHaveLength(23);
+		expect(geprueft).toHaveLength(24);
 		for (const [name, fn] of geprueft) {
 			const r = await fn(
 				anfrage(name, { body: 'kein JSON', contentType: 'text/plain', konto, cookie: kennung })
@@ -285,7 +286,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 		const geprueft = [...mitgliederDienste(), ...verwaltungsDienste().liste].filter(([name]) =>
 			schreibend(name)
 		);
-		expect(geprueft).toHaveLength(15 + 23);
+		expect(geprueft).toHaveLength(15 + 24);
 		for (const name of Object.keys(OHNE_BEIDES_ANDERS)) {
 			expect(geprueft.map(([n]) => n)).toContain(name);
 		}

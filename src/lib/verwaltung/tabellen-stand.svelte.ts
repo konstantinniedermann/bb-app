@@ -30,7 +30,8 @@ function bereichText(f: { von: string | null; bis: string | null }, datum: boole
 }
 
 /** Seiten mit Tabellen-Steuerung (UI-Leitbild). */
-export type Tabellenseite = '/verwaltung/mitglieder' | '/verwaltung/verlauf';
+export type Tabellenseite =
+	'/verwaltung/mitglieder' | '/verwaltung/einladungen' | '/verwaltung/verlauf';
 
 export class Tabellenstand<Z> {
 	readonly tabelle: string;

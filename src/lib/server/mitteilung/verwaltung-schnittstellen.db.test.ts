@@ -105,7 +105,8 @@ function baue(teil: { push?: PushSender | null; mailer?: Mailer } = {}) {
 			(async (n) => {
 				mails.push(n);
 			}),
-		adresse: ADRESSE
+		adresse: ADRESSE,
+		kontakt: 'kontakt@example.org'
 	};
 	return { d, post, pushes, mails };
 }

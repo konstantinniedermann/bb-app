@@ -67,7 +67,7 @@ describe('Mail-Code', () => {
 		expect(zeilen[0].passkeyHinweis).toBe(true);
 	});
 
-	test('A-LOGIN-10: bekannte Adresse erhält einen 6-stelligen Code, der einmal gilt', async () => {
+	test('BB-FR-02, A-LOGIN-10: bekannte Adresse erhält einen 6-stelligen Code, der einmal gilt', async () => {
 		const d = baue();
 		const { email, kontoId } = await legeMitgliedAn(db);
 		expect((await fordereAn(d, email)).annahme).toBe('ok');
@@ -97,7 +97,7 @@ describe('Mail-Code', () => {
 		expect(r.ergebnis).toBe('ok');
 	});
 
-	test('SI-04: unbekannte Adresse → gleiche Annahme, keine Mail', async () => {
+	test('BB-FR-02, SI-04: unbekannte Adresse → gleiche Annahme, keine Mail', async () => {
 		const d = baue();
 		const { email } = await legeMitgliedAn(db);
 		const bekannt = d.dienst.fordereMailCodeAn(email, 'ip-4');
@@ -157,7 +157,7 @@ describe('Mail-Code', () => {
 		await Promise.all([...rs.map((r) => r.arbeit), anderer.arbeit]);
 	});
 
-	test('gesperrtes Konto oder nicht aktives Mitglied → keine Mail', async () => {
+	test('BB-FR-02, gesperrtes Konto oder nicht aktives Mitglied → keine Mail', async () => {
 		const d = baue();
 		const gesperrt = await legeMitgliedAn(db, { gesperrt: true });
 		const ausgetreten = await legeMitgliedAn(db, { status: 'ausgetreten' });
@@ -169,7 +169,7 @@ describe('Mail-Code', () => {
 	});
 
 	// FR-24 (Badibeach): ein neuer Code ersetzt den alten; hier gibt es nur Mail-Codes.
-	test('neuer Mail-Code ersetzt den alten Mail-Code', async () => {
+	test('BB-FR-02, neuer Mail-Code ersetzt den alten Mail-Code', async () => {
 		const d = baue();
 		const { email } = await legeMitgliedAn(db);
 		await fordereAn(d, email);
@@ -184,7 +184,7 @@ describe('Mail-Code', () => {
 		);
 	});
 
-	test('SI-03: nach 5 Fehlversuchen ist der Mail-Code ungültig', async () => {
+	test('BB-FR-02, SI-03: nach 5 Fehlversuchen ist der Mail-Code ungültig', async () => {
 		const d = baue();
 		const { email, kontoId } = await legeMitgliedAn(db);
 		await fordereAn(d, email);
@@ -201,7 +201,7 @@ describe('Mail-Code', () => {
 		});
 	});
 
-	test('Mail-Code nach 15 Minuten abgelaufen → falsch', async () => {
+	test('BB-FR-02, Mail-Code nach 15 Minuten abgelaufen → falsch', async () => {
 		const d = baue();
 		const { email } = await legeMitgliedAn(db);
 		await fordereAn(d, email);
@@ -351,7 +351,7 @@ describe('Mail-Code', () => {
 		});
 	});
 
-	test('Review-Fokus 5: ausgetreten und vorgemerkt wie unbekannte Adresse, keine Mail', async () => {
+	test('BB-FR-02, Review-Fokus 5: ausgetreten und vorgemerkt wie unbekannte Adresse, keine Mail', async () => {
 		const d = baue();
 		const admin = await legeMitgliedAn(db);
 		const urheber = { art: 'admin', mitgliedId: admin.mitgliedId } as const;
