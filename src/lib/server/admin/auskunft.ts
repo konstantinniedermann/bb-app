@@ -1,0 +1,203 @@
+import { and, asc, desc, eq } from 'drizzle-orm';
+import type { Db } from '../db/index.ts';
+import {
+	aenderung,
+	anlass,
+	anlassAnmeldung,
+	konto,
+	mitglied,
+	mitteilung,
+	passkey,
+	pushAbo,
+	sitzung,
+	type Thema,
+	type Antwort
+} from '../db/schema.ts';
+import type { Angaben } from './angaben.ts';
+import { ladeMitglied, type Detail, type MitgliedStatus } from './mitglieder.ts';
+import type { AnsichtRolle, Rolle } from './rollen.ts';
+import { sitzungAbgelaufen } from '../login/sitzung.ts';
+import type { Aktion } from './verlauf.ts';
+
+/**
+ * DS-07: alles, was Badibeach zu einer Person speichert, nach «Welche Daten» in `docs/datenschutz.md`.
+ * Geheimnisse fehlen mit Absicht: Passkeys nur mit Datum, Push-Geräte nur als Anzahl, keine
+ * Kennungen, Schlüssel, Adressen beim Push-Dienst oder Code-Hashes.
+ */
+export type Auskunft = {
+	erstelltAm: Date;
+	name: string;
+	angaben: Angaben;
+	rufname: string | null;
+	klassierung: string | null;
+	/** Markierung «für Fairgate offen seit» (Annahme K-19.2); `null`, wenn nichts offen ist. */
+	fairgateOffenSeit: Date | null;
+	status: MitgliedStatus;
+	mitgliedschaft: Detail['mitgliedschaft'];
+	rollen: Rolle[];
+	/** Themen, zu denen das Mitglied Mitteilungen erhält (FR-41). */
+	themen: Thema[];
+	login: {
+		/**
+		 * Gültige Sitzungen, je angemeldetes Gerät; bei Admins, wann die Verwaltung bestätigt wurde,
+		 * beim App-Admin eine laufende «Ansicht als …».
+		 */
+		geraete: {
+			erstelltAm: Date;
+			zuletztGenutzt: Date;
+			verwaltungBestaetigtAm: Date | null;
+			ansicht: AnsichtRolle | null;
+		}[];
+		passkeys: { geraet: string; eingerichtetAm: Date; zuletztBenutzt: Date | null }[];
+		push: { eingerichtetAm: Date }[];
+	};
+	anlaesse: {
+		titel: string;
+		beginn: Date;
+		antwort: Antwort;
+		bemerkung: string | null;
+		geaendertAm: Date;
+	}[];
+	/** Anlässe, die das Mitglied angelegt hat. */
+	anlaesseErstellt: { titel: string; beginn: Date }[];
+	/** Mitteilungen, die das Mitglied gesendet hat; ohne Empfänger (FR-45). */
+	mitteilungen: { titel: string; gesendetAm: Date }[];
+	verlauf: AuskunftVerlauf[];
+};
+
+/**
+ * Eine Zeile des Änderungsverlaufs in der Auskunft. «Wer» nennt keine Dritten: Admins erscheinen
+ * als «Mitgliederverwaltung», Automatisches als «Badibeach», eigene Schritte mit dem eigenen Namen.
+ */
+export type AuskunftVerlauf = {
+	zeitpunkt: Date;
+	urheber: string;
+	aktion: Aktion;
+	detail: string | null;
+};
+
+function wer(
+	z: { urheberArt: string; urheberMitgliedId: number | null },
+	id: number,
+	name: string
+): string {
+	if (z.urheberArt === 'automatisch') return 'Badibeach';
+	if (z.urheberMitgliedId === null) return 'gelöschtes Konto';
+	if (z.urheberArt === 'mitglied' && z.urheberMitgliedId === id) return name;
+	return 'Mitgliederverwaltung';
+}
+
+/** `null` für Unbekannte und Gelöschte: Von ihnen speichert Badibeach nur noch den Namen. */
+export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Auskunft | null> {
+	const m = await ladeMitglied(db, id, jetzt);
+	if (!m || m.status === 'geloescht') return null;
+	const [[zusatz], sitzungen, passkeys, push, anlaesse, anlaesseErstellt, mitteilungen, verlauf] =
+		await Promise.all([
+			db
+				.select({
+					rufname: mitglied.rufname,
+					klassierung: mitglied.klassierung,
+					fairgateOffenSeit: mitglied.fairgateOffenSeit,
+					themaAnlaesse: konto.themaAnlaesse,
+					themaVerein: konto.themaVerein
+				})
+				.from(mitglied)
+				.innerJoin(konto, eq(konto.mitgliedId, mitglied.id))
+				.where(eq(mitglied.id, id)),
+			db
+				.select({
+					erstelltAm: sitzung.erstelltAm,
+					zuletztGenutzt: sitzung.zuletztGenutzt,
+					verwaltungBestaetigtAm: sitzung.adminBestaetigtAm,
+					ansicht: sitzung.ansichtRolle
+				})
+				.from(sitzung)
+				.innerJoin(
+					konto,
+					and(eq(konto.id, sitzung.kontoId), eq(konto.sitzungsversion, sitzung.sitzungsversion))
+				)
+				.where(eq(sitzung.kontoId, m.kontoId))
+				.orderBy(asc(sitzung.erstelltAm)),
+			db
+				.select({
+					geraet: passkey.geraet,
+					eingerichtetAm: passkey.eingerichtetAm,
+					zuletztBenutzt: passkey.zuletztBenutzt
+				})
+				.from(passkey)
+				.where(eq(passkey.kontoId, m.kontoId))
+				.orderBy(asc(passkey.eingerichtetAm)),
+			db
+				.select({ eingerichtetAm: pushAbo.eingerichtetAm })
+				.from(pushAbo)
+				.where(eq(pushAbo.kontoId, m.kontoId))
+				.orderBy(asc(pushAbo.eingerichtetAm)),
+			db
+				.select({
+					titel: anlass.titel,
+					beginn: anlass.beginn,
+					antwort: anlassAnmeldung.antwort,
+					bemerkung: anlassAnmeldung.bemerkung,
+					geaendertAm: anlassAnmeldung.geaendertAm
+				})
+				.from(anlassAnmeldung)
+				.innerJoin(anlass, eq(anlass.id, anlassAnmeldung.anlassId))
+				.where(eq(anlassAnmeldung.mitgliedId, id))
+				.orderBy(desc(anlass.beginn), asc(anlass.id)),
+			db
+				.select({ titel: anlass.titel, beginn: anlass.beginn })
+				.from(anlass)
+				.where(eq(anlass.erstelltVon, id))
+				.orderBy(desc(anlass.beginn), asc(anlass.id)),
+			// Nur Titel und Zeit; Text, Auswahl und Zahlen sind keine Daten dieser Person.
+			db
+				.select({ titel: mitteilung.titel, gesendetAm: mitteilung.gesendetAm })
+				.from(mitteilung)
+				.where(eq(mitteilung.absenderId, id))
+				.orderBy(desc(mitteilung.gesendetAm), asc(mitteilung.id)),
+			// Alles, was gespeichert ist (der Zeitgeber löscht nach 12 Monaten), ohne Grenze.
+			db
+				.select({
+					zeitpunkt: aenderung.zeitpunkt,
+					urheberArt: aenderung.urheberArt,
+					urheberMitgliedId: aenderung.urheberMitgliedId,
+					aktion: aenderung.aktion,
+					detail: aenderung.detail
+				})
+				.from(aenderung)
+				.where(eq(aenderung.mitgliedId, id))
+				.orderBy(desc(aenderung.zeitpunkt), desc(aenderung.id))
+		]);
+	const name = `${m.angaben.nachname}, ${m.angaben.vorname}`;
+	const themen: Thema[] = [];
+	if (zusatz.themaAnlaesse) themen.push('anlaesse');
+	if (zusatz.themaVerein) themen.push('verein');
+	return {
+		erstelltAm: jetzt,
+		name,
+		angaben: m.angaben,
+		rufname: zusatz.rufname,
+		klassierung: zusatz.klassierung,
+		fairgateOffenSeit: zusatz.fairgateOffenSeit,
+		status: m.status,
+		mitgliedschaft: m.mitgliedschaft,
+		rollen: m.rollen,
+		themen,
+		login: {
+			geraete: sitzungen
+				.filter((z) => !sitzungAbgelaufen(z.zuletztGenutzt, jetzt))
+				.map((z) => ({ ...z, ansicht: z.ansicht as AnsichtRolle | null })),
+			passkeys,
+			push
+		},
+		anlaesse,
+		anlaesseErstellt,
+		mitteilungen,
+		verlauf: verlauf.map((z) => ({
+			zeitpunkt: z.zeitpunkt,
+			urheber: wer(z, id, name),
+			aktion: z.aktion as Aktion,
+			detail: z.detail
+		}))
+	};
+}

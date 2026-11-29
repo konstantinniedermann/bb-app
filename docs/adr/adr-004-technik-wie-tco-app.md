@@ -35,8 +35,7 @@ vermerkt.** Entschieden zusammen mit [ADR-003](adr-003-verhaeltnis-zur-tco-app.m
 
 ## Konsequenzen
 
-- Die Bauregeln der tco-app gelten auch hier. Sie kommen mit dem ersten Code (Issue zum Gerüst)
-  in die `CLAUDE.md` dieses Repos.
+- Die Bauregeln der tco-app gelten auch hier; sie stehen in der `CLAUDE.md`.
 - Kosten für den eigenen Server wie bei MyTCO, ca. CHF 95–175 pro Jahr (Schätzung der tco-app),
   ab der Etappe *Test beim Vorstand*.
 

@@ -127,6 +127,17 @@ Vorstand hat Weg 2 gewählt. **D** (neu bauen) war schon verworfen.
 - Schon vorher galt (Entscheid des Projektleiters, 29.11.2026): Bei jeder Kernfunktion und jedem
   grösseren Feature wird zuerst geprüft, ob MyTCO es schon hat. Dann wird es übernommen oder
   kopiert und nur angepasst. Die Dauerregel steht in der `CLAUDE.md`.
+- **Kopie in einem Schritt** (Entscheid des Projektleiters, 29.11.2026): Statt die Grundteile
+  Baustein für Baustein zu kopieren, kam in Issue #7 alles Gemeinsame auf einmal, auch die
+  Verwaltung und Code späterer Etappen (Stand `45086c3` der tco-app). Weggeschnitten ist, was es
+  bei Badibeach nicht gibt: Interclub, Clubmeisterschaft, Turnierverwaltung, Gespräch mit der
+  Turnierleitung, Brief mit Startcode. Die Issues #8 bis #13 passen das Kopierte an, wo
+  Badibeach anders ist. Weil alles vom selben Stand stammt, lässt sich eine Korrektur in MyTCO
+  mit einem einzigen `git diff 45086c3..origin/dev -- <Pfad>` in der tco-app prüfen; jede
+  Abweichung der Kopie steht in der [Übernahme aus MyTCO](../uebernahme-mytco.md).
+- Nummern im kopierten Code (Fachregeln, Rechte, Anforderungen, Fragen) meinen die tco-app und
+  bleiben unverändert, damit das Nachziehen einfach bleibt. Badibeach-eigene Markierungen in
+  Code und Tests tragen das Präfix `BB-` (Entscheid des Projektleiters, 29.11.2026).
 
 ## Reevaluations-Trigger
 

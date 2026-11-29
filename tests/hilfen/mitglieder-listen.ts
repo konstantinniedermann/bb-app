@@ -1,0 +1,40 @@
+import type { RequestEvent } from '@sveltejs/kit';
+import { ANLASS_SCHNITTSTELLEN } from '../../src/lib/server/anlass/schnittstellen.ts';
+import type { AnlassDienste } from '../../src/lib/server/anlass/typen.ts';
+import type { Ereignis } from '../../src/lib/server/http.ts';
+import { PASSKEY_SCHNITTSTELLEN } from '../../src/lib/server/login/passkey-schnittstellen.ts';
+import type { PasskeyDienst } from '../../src/lib/server/login/passkey.ts';
+import { MITTEILUNG_SCHNITTSTELLEN } from '../../src/lib/server/mitteilung/schnittstellen.ts';
+import type { MitteilungDienste } from '../../src/lib/server/mitteilung/typen.ts';
+import { PROFIL_SCHNITTSTELLEN } from '../../src/lib/server/profil/schnittstellen.ts';
+import type { ProfilDienste } from '../../src/lib/server/profil/typen.ts';
+
+/** Die Dienste, die jede Liste der Mitglieder bekommt; Schlüssel wie in `MITGLIEDER_LISTEN`. */
+export type MitgliederDienste = {
+	anlass: AnlassDienste;
+	profil: ProfilDienste;
+	passkey: PasskeyDienst;
+	mitteilung: MitteilungDienste;
+};
+
+/** Eine Schnittstelle der Mitglieder mit den Diensten ihrer Liste. */
+export type MitgliederSchnittstelle<K extends keyof MitgliederDienste> = (
+	d: MitgliederDienste[K],
+	e: Ereignis & Pick<RequestEvent, 'params'>
+) => Promise<Response>;
+
+/**
+ * Die Listen der Mitglieder, an einer Stelle für die Tests (wie `verwaltungs-listen.ts`):
+ * Grundprüfung (401, 415) und Routen-Test nehmen sie von hier. Eine neue Liste kommt hier hinein,
+ * ihre Dienste in `MitgliederDienste`. Fehlt sie hier, wird der Routen-Test rot, sobald eine
+ * Route der Mitglieder eine ihrer Funktionen ruft; fehlen ihre Dienste in der Grundprüfung, ist
+ * das ein Typfehler. Schlüssel: Name des Moduls in den Meldungen.
+ */
+export const MITGLIEDER_LISTEN: {
+	[K in keyof MitgliederDienste]: Record<string, MitgliederSchnittstelle<K>>;
+} = {
+	anlass: ANLASS_SCHNITTSTELLEN,
+	profil: PROFIL_SCHNITTSTELLEN,
+	passkey: PASSKEY_SCHNITTSTELLEN,
+	mitteilung: MITTEILUNG_SCHNITTSTELLEN
+};

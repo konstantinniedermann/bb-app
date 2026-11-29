@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+	<!-- Platzhalter: Monogramm «BB», kein Vereinslogo (docs/ui-leitbild.md, Herkunft). Hintergrund = Token farbe-marke, Schrift = Token farbe-marke-hell -->
+	<rect width="512" height="512" fill="#062628"/>
+	<text x="256" y="256" dy="0.35em" text-anchor="middle" fill="#e2fd42" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="240" font-weight="700" letter-spacing="-8">BB</text>
+</svg>

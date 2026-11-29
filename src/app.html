@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de-CH">
+	<head>
+		<meta charset="utf-8" />
+		<!-- viewport-fit=cover: Die Kopfleiste reicht unter die Statusleiste (UI-Leitbild, Kopfleiste) -->
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<!-- Kein apple-mobile-web-app-status-bar-style «black-translucent»: Es schaltet ab, dass iOS die
+		     Statusleiste in der Farbe der Kopfleiste füllt, und der Schleier bleibt. iOS liest es nur
+		     beim Hinzufügen zum Home-Bildschirm (UI-Leitbild, Statusleisten-Band). -->
+		<!-- Android/Chrome: Schrift folgt der Systemeinstellung (UI-02, docs/ui-leitbild.md) -->
+		<meta name="text-scale" content="scale" />
+		<!-- Farbe = --farbe-marke (HTML kennt keine Tokens) -->
+		<meta name="theme-color" content="#062628" />
+		<!-- App-Symbol: Platzhalter «BB», kein Vereinslogo (UI-Leitbild, Herkunft) -->
+		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
+		<!-- Manifest: ohne es öffnet der Startbildschirm-Eintrag nur ein Lesezeichen statt der eigenständigen App -->
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		%sveltekit.head%
+	</head>
+	<!-- Vorladen erst beim Antippen: Beim Überfahren geladene Daten wären nach einem Speichern veraltet -->
+	<body data-sveltekit-preload-data="tap">
+		<div>%sveltekit.body%</div>
+	</body>
+</html>

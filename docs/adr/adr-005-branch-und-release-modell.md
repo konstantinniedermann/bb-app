@@ -49,10 +49,10 @@ Projektleiters.**
 - `main` und `dev` sind auf GitHub geschützt: Änderungen nur per Pull Request, auch für Admins;
   das Repo erlaubt nur Merge-Commits (kein Squash, kein Rebase) und löscht den Branch nach dem
   Merge selbst.
-- **Vorgesehen, noch nicht eingerichtet:** Ein Merge nach `dev` löst CI und die Auslieferung auf
-  die Test-Umgebung aus, ein Merge nach `main` CI und Auslieferung live. Das kommt mit dem
-  ersten Code (Gerüst der Etappe *Fundament*, [ADR-006](adr-006-etappen-statt-codesperre.md)),
-  die Auslieferung erst, wenn das Hosting entschieden ist ([ADR-004](adr-004-technik-wie-tco-app.md)).
+- Die CI läuft auf Pull Requests gegen `dev` und `main` (`.github/workflows/check.yml`).
+  **Vorgesehen, noch nicht eingerichtet:** die Auslieferung, ein Merge nach `dev` auf die
+  Test-Umgebung, ein Merge nach `main` live, sobald das Hosting entschieden ist
+  ([ADR-004](adr-004-technik-wie-tco-app.md)).
 
 Der Ablauf (Start, Abschluss, Merge, Release, Aufräumen) steht im Skill `bb-branching`
 (`.claude/skills/bb-branching/SKILL.md`).

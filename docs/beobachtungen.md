@@ -24,6 +24,99 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Der Pre-Push-Hook sperrt nur `main`, nicht `dev`
+
+**Thema:** Hooks
+
+**Fundort:** Pre-Push-Hook, `CLAUDE.md` (Abschnitt «Branches»)
+
+**Beobachtung:** Die `CLAUDE.md` verbietet Push auf `main` und `dev`; der Hook der tco-app kennt
+nur `main` (dort ist `dev` per Branch-Schutz gesperrt). Auf GitHub ist `dev` auch hier geschützt.
+
+**Ursprung:** Issue #7, Abschluss-Review.
+
+**Einschätzung:** Optional `dev` im Hook ergänzen; der Branch-Schutz fängt es ab.
+
+### 2026-11-29 — Datenauskunft gab einmal 500, nicht nachgestellt
+
+**Thema:** Auskunft
+
+**Fundort:** Datenauskunft eines Seed-Mitglieds, lokale Datenbank
+
+**Beobachtung:** Beim Design-Schritt meldete die Datenauskunft für ein Seed-Mitglied einmal
+einen 500. Die Nachprüfung über alle 260 Seed-IDs (direkt und per HTTP) blieb ohne Fehler.
+
+**Ursprung:** Issue #7, Abschluss-Review.
+
+**Einschätzung:** Beobachten; bei Wiederauftreten den Stack aus `make dev` sichern.
+
+### 2026-11-29 — Die Annahmen-Prüfung liest die Doku von Badibeach nicht
+
+**Thema:** Prüfskripte
+
+**Fundort:** `scripts/pruefungen/annahmen.ts`; [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md),
+[ADR-004](adr/adr-004-technik-wie-tco-app.md), [Anforderungen](anforderungen/anforderungen.md),
+[Fachmodell](fachmodell.md), [Rollen und Rechte](rollen-und-rechte.md), [Roadmap](roadmap.md),
+[Übernahme aus MyTCO](uebernahme-mytco.md), [arc42](arc42.md),
+[Präsentationen](praesentation/README.md)
+
+**Beobachtung:** Auf die Doku angewendet meldet `annahmen.ts` die `Annahme K-14.2` an der schon
+beantworteten Frage K-14.2 (ADRs, Anforderungen, Fachmodell, Rollen, Roadmap, Übernahme-Seite,
+arc42) und in `docs/praesentation/README.md` K-02, K-03 und K-13. Die Regel der tco-app
+«beantwortet heisst auflösen» kennt keine Annahme, die an einer beantworteten Frage hängt (hier:
+Abgleich per CSV, bis #4 geklärt ist). Darum prüft das Skript `docs/` vorerst nicht.
+
+**Ursprung:** Issue #7, Kopie der tco-app.
+
+**Einschätzung:** Konvention klären (z. B. die Annahme an #4 statt an K-14.2 hängen), dann
+`docs/` wieder prüfen lassen.
+
+### 2026-11-29 — Ein E2E-Fall der Verwaltung scheiterte einmal
+
+**Thema:** Tests
+
+**Fundort:** `tests/e2e/verwaltung.test.ts`, Fall «#96: … entzieht sich die Rolle»
+
+**Beobachtung:** Der Fall scheiterte einmal auf dem iPhone (Name nicht in der Rückfrage); allein
+laufen gelassen war er grün.
+
+**Ursprung:** Issue #7, Kopie der tco-app.
+
+**Einschätzung:** Vermutlich die gemeinsame E2E-Datenbank. Beobachten; tritt es wieder auf,
+in der tco-app nachsehen, ob es dort bekannt ist.
+
+### 2026-11-29 — Nach den Schnitten ist toter Code geblieben
+
+**Thema:** Übernahme aus MyTCO
+
+**Fundort:** `src/lib/design/karten.css`, `src/lib/design/verlauf.css` (Stile für Interclub und
+CM); `tagText` in `anzeige.ts` und `formatiereDatum` in `datum.ts` (ohne Aufrufer ausser
+Tests); Option `bis` bzw. `migriereBis` in `tests/hilfen/eigene-datenbank.ts` (ohne Aufrufer);
+Parameter `trotzdem` im `Aktionsdialog` (immer `false`)
+
+**Beobachtung:** Nach dem Wegschneiden von Interclub, CM, Turnier, Gespräch und Brief hat
+dieser Code keinen Nutzer mehr.
+
+**Ursprung:** Issue #7, Kopie der tco-app.
+
+**Einschätzung:** Stehen lassen, bis die Datei ohnehin umgebaut wird (nah am Original bleibt
+das Nachziehen einfach), oder gesammelt in einem Schritt aufräumen.
+
+### 2026-11-29 — Die Suche beim Vergeben von Rollen lädt die ganze Mitgliederliste
+
+**Thema:** Verwaltung
+
+**Fundort:** `src/lib/verwaltung/Spielersuche.svelte`
+
+**Beobachtung:** Die Suche holt bei jeder Eingabe alle aktiven Mitglieder und kürzt im Browser
+auf 20 Treffer. In der tco-app begrenzte der Server (über eine Schnittstelle von CM und
+Turnierverwaltung, die weggefallen ist).
+
+**Ursprung:** Issue #7, Kopie der tco-app.
+
+**Einschätzung:** Bei rund 200 Mitgliedern unkritisch. Erst ändern, wenn die Liste spürbar
+langsam wird.
+
 ### 2026-11-29 — Die tco-app weiss nicht, dass Korrekturen an ihren Grundteilen nach Badibeach gehören
 
 **Thema:** Übernahme aus MyTCO
@@ -36,9 +129,9 @@ Hinweis nirgends.
 
 **Ursprung:** Wrap-up der Session zu Roadmap und Fundament.
 
-**Einschätzung:** Relevant erst, wenn das Gerüst (#7) kopiert hat. Dann eine Zeile in der
-`CLAUDE.md` oder im Branching-Skill der tco-app, die beim Ändern dieser Pfade auf die
-Übernahme-Seite verweist.
+**Einschätzung:** Jetzt relevant: Die Kopie steht (Stand `45086c3` der tco-app, Issue #7).
+Eine Zeile in der `CLAUDE.md` oder im Branching-Skill der tco-app, die beim Ändern dieser Pfade
+auf die Übernahme-Seite verweist; ändern kann das nur eine Session in der tco-app.
 
 ### 2026-11-29 — In der Einsammel-Tabelle sind K-01.1 und K-01.2 vertauscht
 

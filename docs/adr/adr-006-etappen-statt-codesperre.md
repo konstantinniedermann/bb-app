@@ -41,6 +41,14 @@ auf keine Frage.
   Vorstand*, K-18 vor *Spielersuche* ([Abklärungen](../abklaerungen.md)).
 - Ändert eine Antwort etwas an einer schon gebauten Etappe, ist das eine Änderung wie jede andere
   (Issue, Pull Request).
+- Die Übernahme aus MyTCO darf Code späterer Etappen mitbringen (Entscheid des Projektleiters
+  vom 29.11.2026: alles Gemeinsame in einem Schritt kopieren). Mit der Kopie in Issue #7 sind so
+  Passkey, Löschfristen, Löschen mit Bedenkzeit, Auskunft, Datenschutz-Seiten, Hilfe und Betrieb
+  (Etappe *Test beim Vorstand*, K-19) sowie Anlässe (Etappe *Turniere und Open Court*, K-16)
+  schon im Repo. Dieser Code bleibt bis zu seiner Etappe unverändert, ausser eine Änderung der
+  laufenden Etappe trifft ihn zwingend (beim Kopieren: Stellen, die weggeschnittene Tabellen
+  lesen). In Betrieb genommen und fachlich angepasst wird er erst in seiner Etappe, wenn deren
+  Fragen beantwortet sind ([Übernahme aus MyTCO](../uebernahme-mytco.md#später)).
 
 ## Reevaluations-Trigger
 

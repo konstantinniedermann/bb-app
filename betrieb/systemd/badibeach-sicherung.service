@@ -1,0 +1,11 @@
+# Nächtliche Sicherung von Live mit anschliessender Probe (von Hand einrichten, siehe README).
+[Unit]
+Description=Badibeach: Sicherung von Live und Wiederherstellungsprobe
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=badibeach
+ExecStart=/opt/badibeach/gemeinsam/bin/sichern live
+ExecStartPost=/opt/badibeach/gemeinsam/bin/probe live

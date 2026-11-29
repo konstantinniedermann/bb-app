@@ -7,10 +7,11 @@ fürs Smartphone (iOS und Android), mit Push-Mitteilungen.
 
 ## Stand
 
-Die Umsetzung ist geplant ([Roadmap](docs/roadmap.md)); als Erstes kommt die Etappe
+Die Umsetzung läuft nach der [Roadmap](docs/roadmap.md); als Erstes kommt die Etappe
 **Fundament**: Login mit Code per E-Mail, Rollen, Mitglieder aus der Vereinssoftware ClubDesk,
-Mitteilungen des Vorstands mit Push. Code gibt es noch keinen; er entsteht etappenweise, sobald
-die Fragen einer Etappe beantwortet sind ([ADR-006](docs/adr/adr-006-etappen-statt-codesperre.md)).
+Mitteilungen des Vorstands mit Push. Der Code ist eine Kopie von MyTCO ohne das, was nur der
+Tennis-Club braucht; die Etappen passen ihn an und nehmen ihn in Betrieb, sobald ihre Fragen
+beantwortet sind ([ADR-006](docs/adr/adr-006-etappen-statt-codesperre.md)).
 Die App teilt den Code mit [MyTCO](https://github.com/konstantinniedermann/tco-app), der App des
 Tennis-Club Olten, und hat einen eigenen Server: zuerst als Kopie mit Herkunftsvermerk, später
 als gemeinsamer Baustein ([ADR-003](docs/adr/adr-003-verhaeltnis-zur-tco-app.md),
@@ -26,6 +27,26 @@ als gemeinsamer Baustein ([ADR-003](docs/adr/adr-003-verhaeltnis-zur-tco-app.md)
 | Fragen an den Verein | [`docs/abklaerungen.md`](docs/abklaerungen.md) |
 | Architektur-Entscheidungen | [`docs/adr/adr-index.md`](docs/adr/adr-index.md) |
 | Arbeitsregeln für Claude Code | [`CLAUDE.md`](CLAUDE.md) |
+
+## Entwickeln
+
+Voraussetzungen: Node in genau der Hauptversion aus `.nvmrc` (Make und Hooks brechen sonst ab),
+Docker Desktop (Datenbank und Mail-Fänger; Make startet es auf dem Mac bei Bedarf) und gitleaks
+(Secret-Scan vor jedem Commit).
+
+```bash
+npm ci --ignore-scripts                              # Pakete installieren
+npm exec --no -- playwright install chromium webkit  # Browser für die E2E-Tests
+make hooks            # einmal pro Klon: Git-Hooks aktivieren (gilt für alle Worktrees)
+cp .env.example .env  # je Ordner bzw. Worktree: lokale Einstellungen (nur erfundene Werte)
+make help             # alle Befehle
+make seed             # Datenbank migrieren, erfundene Testdaten anlegen
+make dev              # Entwicklungsserver auf http://localhost:5174
+make check            # alle Prüfungen wie in der CI (braucht Docker)
+```
+
+Die Codes für den Login landen lokal in Mailpit (http://localhost:59025). Vor einem Pull Request
+muss `make check` grün sein; die Regeln für den Code stehen in der [`CLAUDE.md`](CLAUDE.md).
 
 ## Lizenz
 

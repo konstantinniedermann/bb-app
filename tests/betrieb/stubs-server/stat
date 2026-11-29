@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Ersatz für `stat -c '%U:%G %a' <pfad>`: …/opt/badibeach/bin → $STUB_STAT_BIN, …/opt/badibeach → $STUB_STAT_BASIS.
+pfad="${*: -1}"
+case "$pfad" in
+*/opt/badibeach/bin) echo "${STUB_STAT_BIN-}" ;;
+*/opt/badibeach) echo "${STUB_STAT_BASIS-}" ;;
+*) exit 1 ;;
+esac

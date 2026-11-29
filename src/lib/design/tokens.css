@@ -1,0 +1,67 @@
+/*
+ * Design-Tokens von Badibeach — die einzige Stelle im Code mit Farb-, Grössen- und Abstandswerten.
+ * Bedeutung und Regeln: docs/ui-leitbild.md. Die CI gleicht beide ab (design-tokens);
+ * ausserhalb dieser Datei sind Farbwerte und px verboten (design-festwerte).
+ * Ändern: zuerst das Leitbild, dann hier.
+ */
+:root {
+	/* Farben */
+	/* Petrol und Limette aus der Quelle des Teaser-Videos (docs/praesentation/teaser-quelle) */
+	--farbe-marke: #062628;
+	--farbe-marke-hover: #1f3c3e;
+	--farbe-marke-dunkel: #021314;
+	--farbe-marke-zart: #e7ebe4;
+	--farbe-marke-hell: #e2fd42;
+	/* Limette nur für die Haupttaste, Schrift darauf in Petrol */
+	--farbe-aktion: #e2fd42;
+	--farbe-aktion-dunkel: #c9e62f;
+	--farbe-flaeche: #ffffff;
+	--farbe-hintergrund: #f2f4ef;
+	--farbe-text: #062628;
+	/* Leise, Fehler und Hinweis: aus den Teaser-Farben abgedunkelt, damit sie WCAG AA erfüllen */
+	--farbe-text-leise: #4d6162;
+	--farbe-rand: #4d6162;
+	--farbe-linie: #dde3dc;
+	--farbe-fehler: #b23a2a;
+	--farbe-fehler-flaeche: #fce9e6;
+	--farbe-hinweis: #765400;
+	--farbe-hinweis-flaeche: #fdf4d8;
+
+	/* Schrift — Grössen in rem, damit sie der Systemeinstellung folgen */
+	--schrift-text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--schrift-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--groesse-klein: 1rem;
+	--groesse-text: 1.125rem;
+	--groesse-gross: 1.375rem;
+	--groesse-titel: 1.75rem;
+	--groesse-symbol: 1.5rem;
+	--zeilenhoehe-text: 1.5;
+	--zeilenhoehe-titel: 1.25;
+
+	/* Abstände */
+	--abstand-1: 0.25rem;
+	--abstand-2: 0.5rem;
+	--abstand-3: 0.75rem;
+	--abstand-4: 1rem;
+	--abstand-5: 1.5rem;
+	--abstand-6: 2rem;
+
+	/* Formen */
+	--radius: 10px;
+	--radius-rund: 999px;
+	--tippflaeche: 3rem;
+	--rand-duenn: 1px;
+	--rand-dick: 2px;
+	--fokus-breite: 3px;
+	--fokus-abstand: 2px;
+	--rand-akzent: 4px;
+	--schatten-karte: 0 1px 3px rgb(0 0 0 / 0.13);
+	--breite-inhalt: 40rem;
+
+	/* Bewegung (UI-09) — nur für Seitenwechsel, Reiter, Aufklappbereich und Rückfrage */
+	--dauer-kurz: 150ms;
+	--dauer-mittel: 250ms;
+	--dauer-schieben: 350ms;
+	--kurve-standard: cubic-bezier(0.2, 0, 0, 1);
+	--kurve-schieben: cubic-bezier(0.32, 0.72, 0, 1);
+}
