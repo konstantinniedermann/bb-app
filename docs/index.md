@@ -12,6 +12,7 @@ Was hier verlinkt ist, existiert. Code gibt es noch keinen
 | [Anforderungsdokument (Abschrift)](anforderungen/2026-11-16-anforderungsdokument.md) | Das Dokument des Vereins im Wortlaut |
 | [Abklärungen beim Verein](abklaerungen.md) | Fragen an den Vorstand nach Priorität; zurückgestellte Detailfragen mit Vorschlag |
 | [Glossar](glossar.md) | Begriffe des Vereins und der App |
+| [Mit MyTCO teilen? Pro und Kontra](k-11-mytco-teilen.md) | Antwort auf K-11 für den Vorstand: drei Wege, Folgen, Vorschlag |
 
 ## Architektur
 
