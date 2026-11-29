@@ -20,8 +20,9 @@ Namen.
   `Annahme K-NN: <was angenommen ist>`.
 - Zusammengesetzte Fragen haben Unterfragen (`K-03.2`). Die ID der ganzen Frage bleibt gültig.
 - **Priorität 1:** gebraucht für den Entscheid über die Übernahme aus MyTCO
-  ([ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)) und den Umfang der ersten Etappe. Erst
-  danach entsteht Code ([ADR-002](adr/adr-002-erst-klaeren-dann-bauen.md)).
+  ([ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md)) und den Umfang der ersten Etappe. Seit
+  29.11.2026 sperrt eine offene Frage nur noch die Etappe, die in der [Roadmap](roadmap.md) auf sie
+  wartet ([ADR-006](adr/adr-006-etappen-statt-codesperre.md)).
   **Priorität 2:** gebraucht, bevor der betroffene Bereich gebaut wird.
 
 **Einsammeln:** wie bei MyTCO über die Google-Tabelle *Badibeach-App – Fragen an den Vorstand*
@@ -34,7 +35,7 @@ Hauptliste. Welche Person im Verein welche Aufgabe hat, kommt nur in die Tabelle
 ## Priorität 1 — vor dem Entscheid über Übernahme und erste Etappe
 
 Stand nach Runde 1 (Rückmeldungen vom 16.11. und 28.11.2026, Nachträge des Projektleiters vom
-29.11.2026): Hier stehen nur noch die offenen
+29.11.2026, K-07 und K-11 beantwortet am 29.11.2026): Hier stehen nur noch die offenen
 Fragen und Unterfragen. Was zurückkam, ohne die Frage zu beantworten, steht in der Zeile als
 *Rückmeldung*.
 
@@ -43,16 +44,16 @@ Fragen und Unterfragen. Was zurückkam, ohne die Frage zu beantworten, steht in 
 | K-02 | (K-02.1) Soll die App die Feldreservation **ersetzen**, also Antrag und Zuteilung in der App? Oder bleibt die Zuteilung beim Formular, und die App zeigt nur den Plan und erlaubt Freigabe und Übernahme? *Rückmeldung (Kommunikation, 28.11.2026):* Das hängt davon ab, was ClubDesk bietet. Auf der Website von ClubDesk ist keine Reservation von Plätzen zu finden ([ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md#clubdesk)). K-02.2 ist beantwortet. | Co-Präsidium, zuständige Person Feldreservation | A-FELD-02; Umfang des grössten neuen Bereichs |
 | K-03 | (K-03.3, Rest) Wird an Sperrtagen die ganze Anlage gesperrt oder nur einzelne Felder? K-03.1 und K-03.2 sind beantwortet, K-03.3 zum Teil. | Zuständige Person Feldreservation | A-FELD-10; Datenmodell der Sperrtage |
 | K-04 | Helfereinsätze: Heute leistet jeder reservierende Spieler einen Einsatz, der Plan kommt als PDF. Im Anforderungsdokument fehlen sie. (K-04.1) Soll die App auch die Helfereinsätze führen (Einsätze ausschreiben, sich eintragen, Pflicht erfüllt ja/nein)? (K-04.2) Was ist ein Einsatz (Art, Dauer, bei welchen Anlässen)? K-04.3 ist beantwortet. | Co-Präsidium, Events | A-FELD-09; Umfang und Datenmodell |
-| K-07 | Gibt es Mitglieder unter 18 Jahren (die Jugend-Mitgliedschaft gilt bis 20), und ab welchem Alter? Bekommen sie ein eigenes Konto? | Co-Präsidium | A-MITGLIED-01, N-DATENSCHUTZ-01; Einwilligung, Sichtbarkeit von Profilen |
 | K-09 | (K-09.1) Wie viel darf die App pro Jahr höchstens kosten (Server, Mailversand; bei MyTCO geschätzt ca. CHF 95–175 pro Jahr)? K-09.2 ist beantwortet. | Vorstand | N-KOSTEN-01; Hosting, [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md) |
-| K-11 | Wäre der Vorstand einverstanden, wenn die App Code oder sogar Server mit MyTCO teilt, der App des Tennis-Club Olten? Die Daten der beiden Vereine blieben getrennt, die Kosten würden eventuell geteilt. Gibt es Bedenken, etwa zu Datenschutz oder Abhängigkeit von einem anderen Verein? *Rückmeldung (Kommunikation, 28.11.2026):* Gewünscht ist eine Liste mit Pro und Kontra: Was folgt langfristig, und was geschieht, wenn MyTCO eingestellt wird, Badibeach die App aber weiter betreiben will? Die Liste liegt vor: [Mit MyTCO teilen? Pro und Kontra](k-11-mytco-teilen.md). | Vorstand | [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md) |
 | K-14 | (K-14.3) Wer teilt in der App Felder zu oder korrigiert Reservationen? *Rückmeldung (Kommunikation, 28.11.2026):* Hängt an K-02.1. Eine automatische Zuteilung wäre gut, wenn die App die Vorgaben prüft (Angaben vollständig, Helfereinsätze eingetragen). K-14.1, K-14.2 und K-14.4 sind beantwortet. | Vorstand | A-FELD-02; Rollenmodell |
 | K-20 | Das Repo der App ist öffentlich auf GitHub, wie bei MyTCO: Anforderungen, diese Fragen und später der Code sind für alle sichtbar, aber nie Namen oder Daten von Mitgliedern. Ist der Vorstand einverstanden, dass dort auch das Anforderungsdokument im Wortlaut steht (als Abschrift, ohne Personennamen)? | Co-Präsidium | [ADR-001](adr/adr-001-repo-oeffentlich.md) |
 
 ## Priorität 2 — vor dem Bau des betroffenen Bereichs
 
-Diese Fragen gingen nicht in der ersten Runde hinaus. Sie werden gestellt, sobald der
-Projektleiter die erste Etappe festlegt (K-01.1), und nur die zu den Bereichen dieser Etappe.
+Diese Fragen gingen nicht in der ersten Runde hinaus. Sie werden gestellt, bevor ihre Etappe der
+[Roadmap](roadmap.md) beginnt ([ADR-006](adr/adr-006-etappen-statt-codesperre.md)): K-19 vor
+*Test beim Vorstand*, K-18 vor *Spielersuche*, K-15 und K-16 vor *Turniere und Open Court*,
+K-17 vor *Feldreservation*, K-21 erst für den Zutritt.
 
 | ID | Frage | An wen | Wozu |
 |----|-------|--------|------|
@@ -110,11 +111,13 @@ widerspricht.
 | K-05.2 | Lässt sich die Liste als Datei ausgeben? | Ja | Projektleiter, 16.11.2026 | Einlesen per CSV wie bei MyTCO möglich |
 | K-05.3 | Bekommen Passivmitglieder einen Zugang? | Ja, aber nur zum Lesen | Projektleiter, 16.11.2026 | A-ROLLE-01: Passivmitglieder lesen, reservieren nicht |
 | K-06 | Kennt der Verein von allen Mitgliedern eine E-Mail-Adresse, die sie lesen? | Ja, von allen. Der Verein kommuniziert heute nur per Mail, der Newsletter wird oft geöffnet. Vorschlag: Beim Eintritt die E-Mail-Adresse als Pflicht ausweisen und im Formular doppelt abfragen | Projektleiter, 16.11.2026; ergänzt von Kommunikation, 28.11.2026 | Login mit Code per E-Mail, ohne Brief. Der Vorschlag betrifft das Eintrittsformular der Website, nicht die App |
+| K-07 | Gibt es Mitglieder unter 18 Jahren, und ab welchem Alter? Bekommen sie ein eigenes Konto? | Keine Kinder; die jüngsten Mitglieder sind 17 und älter, alle haben ein Smartphone und eine eigene E-Mail-Adresse. Jedes Mitglied bekommt ein eigenes Konto | Projektleiter, 29.11.2026 | A-MITGLIED-01 erfasst; kein Konto, das ein Elternteil führt (anders als bei MyTCO) |
 | K-08 | Muss die App in den App Store und zu Google Play? | Wäre schön, ist aber nicht nötig | Projektleiter, 16.11.2026; Kommunikation stimmt zu, 28.11.2026 | Start als installierbare Web-App, Store später möglich; N-APP-01, [ADR-004](adr/adr-004-technik-wie-tco-app.md) |
 | K-09.2 | Wer gibt die Kosten frei? | Das Ressort Finanzen, solange das Budget reicht | Projektleiter, 16.11.2026 | Vor einer Bestellung Finanzen fragen |
 | K-10.1 | Darf die App unter einer Adresse von badibeach.ch laufen? | Ja | Projektleiter, 16.11.2026; Kommunikation stimmt zu, 28.11.2026 | `app.badibeach.ch`, keine eigene Domain nötig |
 | K-10.2 | Darf die App über das Google Workspace des Vereins Mails senden? | Ja | Projektleiter, 16.11.2026; Kommunikation stimmt zu, 28.11.2026 | Mailversand über Google Workspace ([ADR-004](adr/adr-004-technik-wie-tco-app.md)) |
 | K-10.3 | Wer verwaltet Hostpoint und Google Workspace? | Der Projektleiter | Projektleiter, 16.11.2026 | Adresse und Mailversand richtet der Projektleiter selbst ein |
+| K-11 | Wäre der Vorstand einverstanden, wenn die App Code oder sogar Server mit MyTCO teilt? | Ja, aber nur den Code, eigener Server (Weg 2 der Liste [Mit MyTCO teilen?](k-11-mytco-teilen.md)) | Vorstand, 29.11.2026 (übermittelt vom Projektleiter) | [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md) entschieden: Code teilen, zuerst als Kopie mit Herkunftsvermerk, später als gemeinsamer Baustein; C verworfen |
 | K-12.1 | Worüber tauschen sich die Mitglieder heute aus, und soll die App das ersetzen? | Es geht vor allem um die kurzfristige Spielersuche. Die App ersetzt sie mit Formularen, freien Austausch gibt es in der App nicht | Kommunikation, 28.11.2026; entschieden vom Projektleiter, 29.11.2026 | A-AUSTAUSCH-05, Spielersuche (A-SUCHE); eine Befragung der Mitglieder ist dafür nicht nötig |
 | K-12.2 | Sollen alle Mitglieder Beiträge veröffentlichen und kommentieren können, oder nur der Vorstand? | Nur der Vorstand schreibt. Mitglieder schreiben keine Beiträge, sie lösen nur über Formulare etwas aus, z. B. «Suche Mitspieler». Die Mail bleibt der offizielle Kanal zum Vorstand; eine Moderation von Beiträgen der Mitglieder ist nicht zu leisten | Kommunikation, 28.11.2026; präzisiert vom Projektleiter, 29.11.2026 | A-AUSTAUSCH-01 bis -03 verworfen, neu A-AUSTAUSCH-05 |
 | K-12.3 | Genügt ein Bereich mit Beiträgen und Kommentaren, oder braucht es getrennte Bereiche? | Entfällt: Nur der Vorstand schreibt (K-12.2), es gibt einen Bereich für seine Mitteilungen | Projektleiter, 29.11.2026 | Keine getrennten Bereiche |

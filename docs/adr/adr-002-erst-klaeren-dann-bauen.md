@@ -2,7 +2,7 @@
 
 # ADR-002: Code entsteht erst, wenn die Fragen der Priorität 1 beantwortet sind und ADR-003 entschieden ist
 
-**Status:** Entschieden · **Datum:** 2026-11-16
+**Status:** Ersetzt durch [ADR-006](adr-006-etappen-statt-codesperre.md) (29.11.2026) · **Datum:** 2026-11-16
 
 ## Kontext
 

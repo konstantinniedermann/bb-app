@@ -2,7 +2,7 @@
 
 # ADR-004: Die Badibeach-App nutzt dieselbe Technik wie MyTCO
 
-**Status:** Vorgeschlagen · **Datum:** 2026-11-16
+**Status:** Entschieden (29.11.2026) · **Datum:** 2026-11-16
 
 ## Kontext
 
@@ -19,26 +19,26 @@ setzt dieselbe Technik voraus.
 | A: Technik von MyTCO übernehmen | Begründung liegt vor, der Code ist gebaut und lokal nachgewiesen (Betriebserfahrung fehlt noch, MyTCO ist nicht live); Voraussetzung für Kopie, Kern oder gemeinsame App; ein Projektleiter, ein Stack | Was bei MyTCO auf den TCO zugeschnitten ist, passt nicht automatisch (Brief, Hosting) |
 | B: eigene Technik wählen | Freie Wahl | Schliesst die Übernahme aus MyTCO praktisch aus; zwei Stacks für einen ehrenamtlichen Projektleiter |
 
-## Entscheidung (vorgeschlagen)
+## Entscheidung
 
 **Die Badibeach-App übernimmt die Technik-Entscheide von MyTCO (A), soweit nicht unten anders
-vermerkt.** Entschieden wird zusammen mit ADR-003.
+vermerkt.** Entschieden zusammen mit [ADR-003](adr-003-verhaeltnis-zur-tco-app.md) am 29.11.2026, Entscheid des Projektleiters.
 
 | Thema | Übernommen aus MyTCO | Was bei Badibeach anders ist |
 |-------|---------------------|------------------------------|
 | App-Form | Installierbare Web-App mit Web Push, Store-App über Capacitor bei Bedarf ([ADR-001 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-001-web-app-zuerst.md)) | Gleich: eine Web-App genügt, Store später möglich (K-08) |
 | Sprache, Framework, Datenbank | TypeScript, SvelteKit, PostgreSQL, Drizzle ([ADR-002 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-002-sveltekit-postgresql.md)) | — |
-| Login | Einmal-Code ohne Passwort, Sitzung in einer Tabelle ([ADR-004 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-004-login-einmal-code.md)), freiwilliger Passkey ([ADR-005 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-005-passkey-simplewebauthn.md)) | Start per E-Mail statt per Brief, weil der Verein alle E-Mail-Adressen kennt (K-06) |
-| Hosting | MyTCO: eigener Server in der Schweiz bei Infomaniak ([ADR-003 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-003-hosting-infomaniak-vps.md)) | Nicht übernommen. Eigener oder gemeinsamer Server hängt an ADR-003 (dieses Repo), K-09.1 und K-11 |
+| Login | Einmal-Code ohne Passwort, Sitzung in einer Tabelle ([ADR-004 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-004-login-einmal-code.md)), freiwilliger Passkey ([ADR-005 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-005-passkey-simplewebauthn.md)) | Start per E-Mail statt per Brief, weil der Verein alle E-Mail-Adressen kennt (K-06). Der Passkey kommt mit der Etappe *Test beim Vorstand*, weil er HTTPS braucht ([Roadmap](../roadmap.md)) |
+| Hosting | MyTCO: eigener Server in der Schweiz bei Infomaniak ([ADR-003 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-003-hosting-infomaniak-vps.md)) | Eigener Server ([ADR-003](adr-003-verhaeltnis-zur-tco-app.md), Weg 2). Anbieter und Grösse hängen am Budget (K-09.1) und werden vor der Etappe *Test beim Vorstand* entschieden |
 | Mailversand | MyTCO: Postfach des Vereins oder Scaleway (EU) | Versand über das Google Workspace des Vereins, von einer Adresse @badibeach.ch (K-10.2) |
 | Mitgliederliste | MyTCO führt eine eigene Liste ([ADR-006 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-006-eigenstaendig-ohne-fairgate.md)) | Die Hauptliste führt ClubDesk (K-05.1); die App liest sie ein (`Annahme K-14.2`: per CSV-Export, [ADR-003](adr-003-verhaeltnis-zur-tco-app.md#clubdesk)) |
 
 ## Konsequenzen
 
-- Bei Entscheid gelten die Bauregeln der tco-app auch hier. Sie kommen mit dem ersten Code in
-  die `CLAUDE.md` dieses Repos.
-- Kosten bei eigenem Server wie MyTCO, ca. CHF 95–175 pro Jahr (Schätzung der tco-app); bei
-  gemeinsamem Server (ADR-003 C) geteilt.
+- Die Bauregeln der tco-app gelten auch hier. Sie kommen mit dem ersten Code (Issue zum Gerüst)
+  in die `CLAUDE.md` dieses Repos.
+- Kosten für den eigenen Server wie bei MyTCO, ca. CHF 95–175 pro Jahr (Schätzung der tco-app),
+  ab der Etappe *Test beim Vorstand*.
 
 ## Reevaluations-Trigger
 

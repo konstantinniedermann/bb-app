@@ -2,7 +2,7 @@
 
 # ADR-003: Verhältnis zur tco-app: Kopie, gemeinsamer Kern oder eine App für zwei Vereine
 
-**Status:** Offen · **Datum:** 2026-11-16
+**Status:** Entschieden (29.11.2026) · **Datum:** 2026-11-16
 
 ## Kontext
 
@@ -62,6 +62,22 @@ Damit verschiebt sich das Gewicht: Die eigene Mitgliederverwaltung von MyTCO zä
 das Einlesen aus einer fremden Hauptliste mehr. Was ClubDesk nicht abdeckt (Felder,
 Spielersuche, Push), bleibt der Kern der App.
 
+### Wie eng die Grundteile der tco-app an den TCO gebunden sind
+
+Gelesen im Code der tco-app am 29.11.2026 (Stand `bdde46f` auf `dev`), alles **B**:
+
+| Baustein | Was auf den TCO zugeschnitten ist |
+|----------|-----------------------------------|
+| Tabelle `mitglied` | Pflichtadresse, Klassierung von Swiss Tennis, Lizenznummer, Markierung *für Fairgate offen* |
+| Tabelle `konto` | Brief-Code und die Themen *Anlässe*, *Clubmeisterschaft*, *Verein* als feste Spalten |
+| Tabelle `konto_rolle` | Die Rollen `mytco`, `mitglieder`, `cm`, `lizenz` sind in der Datenbank als einzige Werte erlaubt |
+| Tabelle `mitteilung` | Bezug nur auf Anlass, Verein oder Turnier |
+| Einlesen per CSV (`src/lib/server/admin/einlesen.ts`) | Erwartet die Spalten im Schema von MyTCO |
+
+Login, Sitzung, Push, Rechteprüfung und die Antworten des Servers haben dagegen je einen festen
+Ort ([ADR-013 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-013-gemeinsame-bausteine.md));
+sie lassen sich kopieren, ohne den Rest mitzunehmen.
+
 ## Optionen
 
 | Option | Dafür | Dagegen |
@@ -73,38 +89,50 @@ Spielersuche, Push), bleibt der Kern der App.
 
 ## Entscheidung
 
-**Offen zwischen A, B und C; D ist verworfen.** Entschieden wird, wenn die Fragen der Priorität 1 beantwortet sind; die Tabelle
-zeigt, welche davon die Wahl am stärksten verschieben. Bleibt Option C im Rennen, braucht es
-zusätzlich die Zustimmung des TCO-Vorstands; die Frage dazu fehlt in der tco-app noch
-([Beobachtungen](../beobachtungen.md)). Vorher entsteht kein Code
-([ADR-002](adr-002-erst-klaeren-dann-bauen.md)).
+**Badibeach teilt den Code mit MyTCO und hat einen eigenen Server (Weg 2 der
+[Liste für den Vorstand](../k-11-mytco-teilen.md)); umgesetzt in zwei Schritten.** Entscheid des
+Projektleiters vom 29.11.2026; der Vorstand hat Weg 2 am selben Tag bestätigt (K-11).
 
-Was die Wahl entscheidet:
+1. **Jetzt: Kopie mit Herkunftsvermerk (A).** Die Grundteile werden aus der tco-app kopiert und
+   für Badibeach angepasst ([Übernahme aus MyTCO](../uebernahme-mytco.md)). Dabei gilt eine
+   **Trennlinie:** Die kopierten Grundteile (Login, Sitzung, Push, Rechteprüfung, Antworten und
+   Fehlerform des Servers, Abruf der Oberfläche) bleiben so nah wie möglich am Original; was nur
+   Badibeach braucht, steht in eigenen Dateien daneben. Die Übernahme-Seite hält fest, von
+   welchem Stand der tco-app jeder Baustein kopiert ist. Eine Korrektur in MyTCO wird gezielt
+   nachgezogen.
+2. **Später: gemeinsamer Baustein (B).** Sobald MyTCO live ist und das Fundament der
+   Badibeach-App steht, werden die Grundteile, die in beiden Apps gleich geblieben sind, an einen
+   gemeinsamen Ort gelegt, den beide Apps nutzen.
 
-| Frage | Was sie verschiebt |
-|-------|--------------------|
-| K-01 (erste Etappe, Termin) | Ein naher Termin spricht für A. Beantwortet: kein Termin, keine vorgegebene Reihenfolge; K-01 drängt zu keiner Option |
-| K-05, K-06, K-07 (Mitgliederliste, E-Mail, Minderjährige) | Je ähnlicher dem Ablauf von MyTCO, desto mehr trägt B oder C. K-05 und K-06 sind beantwortet: Login wie MyTCO ohne Brief; die Mitglieder kommen aus ClubDesk. Offen ist K-07 |
-| ClubDesk (K-05.1, K-14.2) | Die Mitgliederverwaltung von MyTCO bringt weniger; ein Einlesen aus ClubDesk braucht es bei jeder Option |
-| K-08, K-09, K-10 (Store, Budget, Domain und Mail) | Ein knappes Budget spricht für C, eine Store-App betrifft beide gleich. K-08 und K-10 sind beantwortet: Web-App, eigene Adresse und Mailversand über badibeach.ch. Offen ist K-09.1 |
-| K-11 (Zustimmung zu geteiltem Code oder Server) | Ein Nein schliesst C aus. Der Vorstand wünscht zuerst eine Liste mit Pro und Kontra; sie liegt vor ([Mit MyTCO teilen?](../k-11-mytco-teilen.md)) und schlägt Code teilen, eigener Server vor (A oder B) |
-| Bei TCO: Budget und Hosting ([Abklärungen der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/abklaerungen.md), dort K-03, K-09, K-10) und die Zustimmung des TCO-Vorstands zu C | Ein Nein des TCO schliesst C aus; ein geklärtes Hosting bei TCO macht C günstiger |
+**Begründung:** Ein gemeinsamer Baustein sofort hiesse, die tco-app mitten im Pilot umzubauen
+(Rollen, Konto und Mitglied sind auf den TCO zugeschnitten, siehe oben), und der Schnitt wäre
+geraten. Eine Kopie ohne Vermerk (Weg 1) liesse die Apps auseinanderlaufen. Die Kopie mit
+Trennlinie startet schnell, lässt die tco-app unberührt und bereitet den Schnitt vor: Was beim
+Nachziehen gleich bleibt, ist der spätere Baustein. **C** (eine App für zwei Vereine) ist
+verworfen: Die Ersparnis ist klein gegenüber der Abhängigkeit (Liste für den Vorstand), und der
+Vorstand hat Weg 2 gewählt. **D** (neu bauen) war schon verworfen.
 
 ## Konsequenzen
 
-Folgen erst mit der Entscheidung. Schon jetzt gilt:
-
-- Die Anforderungen der Badibeach-App stehen unabhängig von MyTCO, damit jede Option offen
-  bleibt.
-- **Zuerst MyTCO prüfen** (Entscheid des Projektleiters, 29.11.2026): Bei jeder Kernfunktion und
-  jedem grösseren Feature wird zuerst geprüft, ob MyTCO es schon hat. Dann wird es übernommen
-  oder kopiert und nur angepasst. Denselben Login, dieselben Rollen und denselben Datenschutz
-  zweimal zu bauen, kostet einen ehrenamtlichen Projektleiter am meisten Zeit, und zwei
-  Fassungen derselben Funktion laufen auseinander. Damit fällt Option D (neu bauen) weg; offen
-  ist noch, ob übernommen wird als Kopie (A), als gemeinsamer Baustein (B) oder als eine App (C).
-  Die Dauerregel steht in der `CLAUDE.md`.
+- Jede Korrektur an einem kopierten Grundteil in MyTCO ist auch für Badibeach zu prüfen. Die
+  [Übernahme aus MyTCO](../uebernahme-mytco.md) nennt dafür Pfad und Stand.
+- Bis zum zweiten Schritt wird eine Korrektur zweimal eingespielt; das ist der Preis für den
+  schnellen Start.
+- Badibeach hängt nicht vom TCO ab: eigener Server, eigene Daten, vollständige Kopie des Codes.
+  Wird MyTCO eingestellt, pflegt Badibeach die Grundteile allein weiter.
+- Die Technik ist dieselbe wie bei MyTCO ([ADR-004](adr-004-technik-wie-tco-app.md)); Rechte und
+  Lizenz regelt [ADR-007](adr-007-lizenz-mit.md).
+- Mit der Entscheidung ist [ADR-002](adr-002-erst-klaeren-dann-bauen.md) abgelöst; Code entsteht
+  etappenweise ([ADR-006](adr-006-etappen-statt-codesperre.md)).
+- Schon vorher galt (Entscheid des Projektleiters, 29.11.2026): Bei jeder Kernfunktion und jedem
+  grösseren Feature wird zuerst geprüft, ob MyTCO es schon hat. Dann wird es übernommen oder
+  kopiert und nur angepasst. Die Dauerregel steht in der `CLAUDE.md`.
 
 ## Reevaluations-Trigger
 
-- Die Fragen der Priorität 1 sind beantwortet, und, falls C im Rennen ist, auch die Zustimmung
-  des TCO-Vorstands. Dann wird diese ADR entschieden.
+- MyTCO ist live und das Fundament der Badibeach-App steht: Dann wird der zweite Schritt
+  (gemeinsamer Baustein) geplant.
+- Eine Korrektur an einem Grundteil lässt sich nicht nachziehen, weil die Kopie zu weit vom
+  Original abgewichen ist: Dann ist die Trennlinie verletzt und vor dem nächsten Baustein zu
+  klären.
+- Der Vorstand zieht seine Zustimmung zum Teilen des Codes zurück (K-11).
