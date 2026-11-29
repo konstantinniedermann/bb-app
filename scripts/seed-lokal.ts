@@ -18,7 +18,6 @@ import {
 	legeBeispielClubabendAn,
 	meldeBeispielAntworten
 } from './beispiel-anlass.ts';
-import { legeBeispielInterclubAn } from './beispiel-interclub.ts';
 import { legeBeispielMitgliederAn } from './beispiel-mitglieder.ts';
 import { beispielTurnierSpieler } from './beispiel-turnier-fuellung.ts';
 import {
@@ -66,8 +65,6 @@ async function seed(): Promise<void> {
 		const gv = await legeBeispielAnlassAn(db, erika.id, jetzt);
 		// Eine Beispiel-Clubmeisterschaft fürs nächste offene Jahr (Rolle und Kontaktperson folgen unten).
 		await legeBeispielTurnierAn(db, jetzt);
-		// Interclub-Resultate 2026 aus Dateien, ohne Netz.
-		await legeBeispielInterclubAn(db, jetzt);
 		// Testbestand: rund 200 Mitglieder, ein zweiter Anlass, gemischte Antworten auf beide (auf die
 		// GV auch die 80 Spieler des Beispielturniers).
 		const bestand = await legeBeispielMitgliederAn(db, jetzt);

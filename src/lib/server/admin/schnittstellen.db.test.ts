@@ -1073,8 +1073,7 @@ describe('Admin-Schnittstellen', () => {
 			passkeyHinweis: false,
 			verwaltung: true,
 			ansicht: null,
-			nachrichtenOffen: 0,
-			interclub: expect.any(Boolean)
+			nachrichtenOffen: 0
 		});
 		expect(await rn.json()).toMatchObject({ verwaltung: false });
 		expect((await getSitzung(ereignis(), db)).status).toBe(401);

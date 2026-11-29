@@ -32,8 +32,7 @@ const SITZUNG = {
 	passkeyHinweis: true,
 	verwaltung: false,
 	ansicht: null,
-	nachrichtenOffen: 0,
-	interclub: true
+	nachrichtenOffen: 0
 };
 
 describe('ladeSitzung', () => {

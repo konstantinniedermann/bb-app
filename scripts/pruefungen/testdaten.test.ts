@@ -57,9 +57,7 @@ describe('pruefeTestdaten', () => {
 	});
 	it('prüft auch Dateien in Ordnern mit Präfix beispiel-', () => {
 		expect(
-			pruefeTestdaten(
-				new Map([['scripts/beispiel-interclub/2026/bericht-1.json', 'bob@gmail.com']])
-			)
+			pruefeTestdaten(new Map([['scripts/beispiel-daten/2026/bericht-1.json', 'bob@gmail.com']]))
 		).toHaveLength(1);
 	});
 	it('erlaubt nur example.org selbst, keine Unterdomains', () => {

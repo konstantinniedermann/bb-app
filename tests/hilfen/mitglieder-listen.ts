@@ -5,8 +5,6 @@ import { CM_SCHNITTSTELLEN } from '../../src/lib/server/cm/schnittstellen.ts';
 import type { CmDienste } from '../../src/lib/server/cm/typen.ts';
 import { GESPRAECH_SCHNITTSTELLEN } from '../../src/lib/server/gespraech/schnittstellen.ts';
 import type { Ereignis } from '../../src/lib/server/http.ts';
-import { INTERCLUB_SCHNITTSTELLEN } from '../../src/lib/server/interclub/schnittstellen.ts';
-import type { InterclubDienste } from '../../src/lib/server/interclub/typen.ts';
 import { PASSKEY_SCHNITTSTELLEN } from '../../src/lib/server/login/passkey-schnittstellen.ts';
 import type { PasskeyDienst } from '../../src/lib/server/login/passkey.ts';
 import { MITTEILUNG_SCHNITTSTELLEN } from '../../src/lib/server/mitteilung/schnittstellen.ts';
@@ -18,7 +16,6 @@ import type { ProfilDienste } from '../../src/lib/server/profil/typen.ts';
 export type MitgliederDienste = {
 	cm: CmDienste;
 	anlass: AnlassDienste;
-	interclub: InterclubDienste;
 	profil: ProfilDienste;
 	gespraech: CmDienste;
 	passkey: PasskeyDienst;
@@ -43,7 +40,6 @@ export const MITGLIEDER_LISTEN: {
 } = {
 	cm: CM_SCHNITTSTELLEN,
 	anlass: ANLASS_SCHNITTSTELLEN,
-	interclub: INTERCLUB_SCHNITTSTELLEN,
 	profil: PROFIL_SCHNITTSTELLEN,
 	gespraech: GESPRAECH_SCHNITTSTELLEN,
 	passkey: PASSKEY_SCHNITTSTELLEN,

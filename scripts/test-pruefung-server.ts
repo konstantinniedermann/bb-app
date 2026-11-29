@@ -3,22 +3,17 @@
 // Legt zwei erfundene Prüfkonten an, falls sie fehlen, und meldet die Punkte der Checkliste, die
 // nur der Server zeigt. Ausgabe nur feste Texte (DS-06): nie Adresse, Code oder Werte.
 // Kein Teil von testdaten.ts: Neue Testdaten dort setzen Test neu auf (betrieb/test-neu-aufsetzen).
-import { and, count, eq, gt, inArray, isNull } from 'drizzle-orm';
+import { and, count, eq, inArray, isNull } from 'drizzle-orm';
 import { ladeRollen, setzeRollen } from '../src/lib/server/admin/rollen.ts';
-import { jahrInZuerich } from '../src/lib/server/datum.ts';
 import { erstelleDb, type Db } from '../src/lib/server/db/index.ts';
-import { icAbruf, konto, kontoRolle, mitglied } from '../src/lib/server/db/schema.ts';
+import { konto, kontoRolle, mitglied } from '../src/lib/server/db/schema.ts';
 import { legeErfundeneMitgliederAn } from './erfundene-mitglieder.ts';
 import { PRUEFKONTEN } from './pruefkonten.ts';
 
 export { PRUEFKONTEN };
 
-export type Punkt = 'zeitgeber' | 'ic-abruf' | 'admin';
+export type Punkt = 'zeitgeber' | 'admin';
 export type Befund = { punkt: Punkt; ok: boolean; text: string };
-
-// Der Abruf läuft täglich, aber nicht von 23 bis 7 Uhr (interclub/faellig.ts): 24 h wären an
-// manchen Morgen knapp überschritten, ohne dass etwas fehlt.
-const ABRUF_FRISCH_MS = 26 * 60 * 60 * 1000;
 
 /** Mehrfach ausführbar: Paul als Spieler mit Login, Pia zusätzlich mit der Rolle Mitglieder-Admin. */
 export async function legePruefkontenAn(db: Db, jetzt: Date): Promise<void> {
@@ -58,20 +53,9 @@ export async function legePruefkontenAn(db: Db, jetzt: Date): Promise<void> {
 
 export async function pruefeServer(
 	db: Db,
-	env: Record<string, string | undefined>,
-	jetzt: Date
+	env: Record<string, string | undefined>
 ): Promise<Befund[]> {
-	const zeitgeberAn = env.ZEITGEBER !== 'aus' && env.IC_ABRUF === 'an';
-
-	const [{ n: abrufe }] = await db
-		.select({ n: count() })
-		.from(icAbruf)
-		.where(
-			and(
-				eq(icAbruf.saison, jahrInZuerich(jetzt)),
-				gt(icAbruf.versuchtAm, new Date(jetzt.getTime() - ABRUF_FRISCH_MS))
-			)
-		);
+	const zeitgeberAn = env.ZEITGEBER !== 'aus';
 
 	const [{ n: admins }] = await db
 		.select({ n: count() })
@@ -86,17 +70,7 @@ export async function pruefeServer(
 		{
 			punkt: 'zeitgeber',
 			ok: zeitgeberAn,
-			text: zeitgeberAn
-				? 'ZEITGEBER nicht aus, IC_ABRUF an'
-				: 'ZEITGEBER aus oder IC_ABRUF nicht an'
-		},
-		{
-			punkt: 'ic-abruf',
-			ok: abrufe > 0,
-			text:
-				abrufe > 0
-					? 'Abruf der laufenden Saison in den letzten 26 h'
-					: 'kein Abruf der laufenden Saison in den letzten 26 h'
+			text: zeitgeberAn ? 'ZEITGEBER nicht aus' : 'ZEITGEBER aus'
 		},
 		{
 			punkt: 'admin',
@@ -128,7 +102,7 @@ async function starte(env: Record<string, string | undefined>): Promise<void> {
 	try {
 		const jetzt = new Date();
 		await legePruefkontenAn(db, jetzt);
-		for (const b of await pruefeServer(db, env, jetzt)) console.log(zeile(b));
+		for (const b of await pruefeServer(db, env)) console.log(zeile(b));
 	} catch {
 		// Fehler aus der Datenbank nennen Parameter (= Werte): nichts davon ausgeben.
 		console.log('pruefung: abgebrochen');

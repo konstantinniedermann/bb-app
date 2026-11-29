@@ -630,7 +630,7 @@
 	</div>
 </details>
 
-<Benachrichtigungen {nurAnsehen} interclub={data.interclub} />
+<Benachrichtigungen {nurAnsehen} />
 
 <div class="karte">
 	<button
