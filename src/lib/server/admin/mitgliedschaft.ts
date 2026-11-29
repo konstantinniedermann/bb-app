@@ -6,7 +6,7 @@ import type { Db, DbOderTx } from '../db/index.ts';
 import { konto, mitglied, pushAbo } from '../db/schema.ts';
 import { beendeAlleSitzungen } from '../login/sitzung.ts';
 import type { MitgliedStatus } from './mitglieder.ts';
-import { sperreRollen, waereLetzterMytco } from './rollen.ts';
+import { sperreRollen, waereLetzteAdministration } from './rollen.ts';
 import { schreibeVerlauf, type Aktion, type Urheber } from './verlauf.ts';
 
 // Annahme K-38: Die Daten bleiben nach dem Austritt ein Kalenderjahr, falls das Mitglied zurückkommt.
@@ -95,23 +95,23 @@ async function sperreLogin(tx: DbOderTx, kontoId: number): Promise<void> {
 const vermerke = (tx: DbOderTx, id: number, urheber: Urheber, aktion: Aktion, jetzt: Date) =>
 	schreibeVerlauf(tx, id, urheber, [{ aktion }], jetzt);
 
-// RR-10: Den eigenen Austritt erfasst, sich selbst merkt ein anderer Mitglieder-Admin vor.
+// RR-10: Den eigenen Austritt erfasst, sich selbst merkt ein anderer Vorstand vor.
 const istEigenes = (urheber: Urheber, id: number) =>
 	urheber.art !== 'automatisch' && urheber.mitgliedId === id;
 
 /**
  * FR-04: Austritt ab sofort, nur aus `aktiv`. RR-10: nicht der eigene. RR-03: nicht für den
- * letzten App-Admin.
+ * letzten Administration.
  */
 export function erfasseAustritt(
 	db: Db,
 	urheber: Urheber,
 	id: number,
 	jetzt: Date
-): Promise<'ok' | 'nicht-gefunden' | 'veraltet' | 'eigenes-konto' | 'letzter-mytco'> {
+): Promise<'ok' | 'nicht-gefunden' | 'veraltet' | 'eigenes-konto' | 'letzter-admin'> {
 	return uebergang(db, id, ['aktiv'], async (tx, _m, kontoId) => {
 		if (istEigenes(urheber, id)) return 'eigenes-konto' as const;
-		if (await waereLetzterMytco(tx, kontoId)) return 'letzter-mytco' as const;
+		if (await waereLetzteAdministration(tx, kontoId)) return 'letzter-admin' as const;
 		await tx
 			.update(mitglied)
 			// «Für Fairgate» zeigt nur aktive Mitglieder: die Markierung ist mit dem Austritt erledigt.
@@ -145,17 +145,17 @@ export function erfasseWiedereintritt(
 
 /**
  * «Mitglied löschen»: aus `aktiv` oder `ausgetreten` zum Löschen vormerken (Bedenkzeit).
- * RR-10: nicht sich selbst. RR-03: nicht den letzten App-Admin.
+ * RR-10: nicht sich selbst. RR-03: nicht die letzte Administration.
  */
 export function merkeZumLoeschenVor(
 	db: Db,
 	urheber: Urheber,
 	id: number,
 	jetzt: Date
-): Promise<'ok' | 'nicht-gefunden' | 'veraltet' | 'eigenes-konto' | 'letzter-mytco'> {
+): Promise<'ok' | 'nicht-gefunden' | 'veraltet' | 'eigenes-konto' | 'letzter-admin'> {
 	return uebergang(db, id, ['aktiv', 'ausgetreten'], async (tx, m, kontoId) => {
 		if (istEigenes(urheber, id)) return 'eigenes-konto' as const;
-		if (await waereLetzterMytco(tx, kontoId)) return 'letzter-mytco' as const;
+		if (await waereLetzteAdministration(tx, kontoId)) return 'letzter-admin' as const;
 		// `austrittAm` bleibt: Rückgängig stellt «ausgetreten» mit dem alten Datum wieder her.
 		await tx
 			.update(mitglied)

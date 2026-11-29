@@ -121,7 +121,7 @@ test('SI-08, A-MITGLIED-01, A-MITGLIED-02, A-ROLLE-01, A-MITGLIED-06: Admin best
 	// A-ROLLE-01 (#96): Rollen stehen hier nur zum Lesen; ändern geht auf der Seite «Rollen».
 	await expect(page.getByText('Rollen: Mitglied', { exact: false })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Auf der Seite «Rollen» ändern' })).toBeVisible();
-	await expect(page.getByRole('checkbox', { name: 'Mitglieder-Admin' })).toHaveCount(0);
+	await expect(page.getByRole('checkbox', { name: 'Vorstand' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Rollen speichern' })).toHaveCount(0);
 
 	// A-MITGLIED-06 / FR-26: Verlauf ohne Werte.
@@ -202,27 +202,27 @@ test('RR-07: Mitglied ohne Rolle sieht keine Kachel und landet bei /verwaltung a
 	expect(fehler).toEqual([]);
 });
 
-test('RR-03: der letzte App-Admin sieht die Meldung beim Entzug seiner Rolle', async ({
+test('RR-03: die letzte Administration sieht die Meldung beim Entzug seiner Rolle', async ({
 	page
 }, info) => {
-	// In der gemeinsamen Testdatenbank gibt es weitere App-Admins; die Antwort des Servers ist hier
+	// In der gemeinsamen Testdatenbank gibt es weitere Administrationen; die Antwort des Servers ist hier
 	// gestellt. Die Regel selbst prüfen die Datenbanktests (schnittstellen-letzter-admin).
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
-	const admin = await legeRollenkontoAn('Emil', ['mytco', 'mitglieder'], nachname);
+	const admin = await legeRollenkontoAn('Emil', ['admin', 'vorstand'], nachname);
 	await oeffneVerwaltung(page, admin);
 	await page.route('**/api/admin/rollen/entziehen', (route) =>
-		route.fulfill({ status: 409, json: { fehler: 'letzter-mytco' } satisfies Fehlerkoerper })
+		route.fulfill({ status: 409, json: { fehler: 'letzter-admin' } satisfies Fehlerkoerper })
 	);
 	await seitenleiste(page).getByRole('link', { name: 'Rollen' }).click();
-	await page.locator('summary', { hasText: 'App-Admin' }).click();
+	await page.locator('summary', { hasText: 'Administration' }).click();
 	const eigener = page
-		.getByRole('list', { name: 'App-Admin' })
+		.getByRole('list', { name: 'Administration' })
 		.getByRole('listitem')
 		.filter({ hasText: `${nachname}, Emil` });
 	await eigener.getByRole('button', { name: 'Entziehen' }).click();
 	// Wer sich selbst die Rolle entzieht, wird vorher gefragt; «Abbrechen» schickt nichts.
-	const rueckfrage = page.getByRole('dialog', { name: 'Rolle App-Admin entziehen?' });
+	const rueckfrage = page.getByRole('dialog', { name: 'Rolle Administration entziehen?' });
 	await expect(
 		rueckfrage.getByText(
 			'Du kannst danach keine Rollen mehr vergeben und siehst diese Seite nicht mehr.'
@@ -234,35 +234,36 @@ test('RR-03: der letzte App-Admin sieht die Meldung beim Entzug seiner Rolle', a
 	await expect(rueckfrage).toBeHidden();
 	await eigener.getByRole('button', { name: 'Entziehen' }).click();
 	await rueckfrage.getByRole('button', { name: 'Entziehen' }).click();
-	const meldung = 'Du bist der letzte App-Admin. Gib zuerst jemand anderem die Rolle App-Admin.';
+	const meldung =
+		'Du bist die letzte Administration. Gib zuerst jemand anderem die Rolle Administration.';
 	await expect(rueckfrage.getByText(meldung)).toBeVisible();
 	await pruefeBildschirm(page, info, 'verwaltung-letzter-admin');
 	expect(fehler).toEqual([]);
 });
 
-test('#96: App-Admin entzieht sich die Rolle und landet auf seiner übrigen Verwaltung', async ({
+test('#96: Administration entzieht sich die Rolle und landet auf seiner übrigen Verwaltung', async ({
 	page
 }) => {
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
-	// Ein zweiter App-Admin, damit der Entzug nicht am letzten scheitert (RR-03).
-	await legeRollenkontoAn('Zora', ['mytco']);
-	const admin = await legeRollenkontoAn('Ivo', ['mytco', 'mitglieder'], nachname);
+	// Eine zweite Administration, damit der Entzug nicht am letzten scheitert (RR-03).
+	await legeRollenkontoAn('Zora', ['admin']);
+	const admin = await legeRollenkontoAn('Ivo', ['admin', 'vorstand'], nachname);
 	await oeffneVerwaltung(page, admin);
 	await seitenleiste(page).getByRole('link', { name: 'Rollen' }).click();
-	await page.locator('summary', { hasText: 'App-Admin' }).click();
+	await page.locator('summary', { hasText: 'Administration' }).click();
 	await page
-		.getByRole('list', { name: 'App-Admin' })
+		.getByRole('list', { name: 'Administration' })
 		.getByRole('listitem')
 		.filter({ hasText: `${nachname}, Ivo` })
 		.getByRole('button', { name: 'Entziehen' })
 		.click();
-	const rueckfrage = page.getByRole('dialog', { name: 'Rolle App-Admin entziehen?' });
+	const rueckfrage = page.getByRole('dialog', { name: 'Rolle Administration entziehen?' });
 	// Erst bestätigen, wenn die Rückfrage wirklich den eigenen Namen nennt (gemeinsame Datenbank).
 	await expect(rueckfrage.getByText(`${nachname}, Ivo`)).toBeVisible();
 	await expect(rueckfrage.getByText('siehst diese Seite nicht mehr')).toBeVisible();
 	await rueckfrage.getByRole('button', { name: 'Entziehen' }).click();
-	// Ohne App-Admin gibt es die Seite «Rollen» nicht mehr: weiter zur Mitgliederverwaltung.
+	// Ohne Administration gibt es die Seite «Rollen» nicht mehr: weiter zur Mitgliederverwaltung.
 	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
 	await expect(seitenleiste(page).getByRole('link', { name: 'Rollen' })).toHaveCount(0);
 	expect(fehler).toEqual([]);
@@ -456,30 +457,30 @@ function postAusDerSeite(page: Page, pfad: string, inhalt: object): Promise<numb
 	);
 }
 
-test('A-ROLLE-01, RR-07: App-Admin vergibt eine Rolle, schaut als Mitglieder-Admin, kann nicht absenden, beendet die Ansicht', async ({
+test('A-ROLLE-01, RR-07: Administration vergibt eine Rolle, schaut als Vorstand, kann nicht absenden, beendet die Ansicht', async ({
 	page
 }, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
 	const eigenerName = `Probe${randomUUID().slice(0, 8)}`;
-	const mytco = await legeRollenkontoAn('Theo', ['mytco'], eigenerName);
+	const administration = await legeRollenkontoAn('Theo', ['admin'], eigenerName);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
 	await legeKontoAn('Selma', nachname);
-	await oeffneVerwaltung(page, mytco);
+	await oeffneVerwaltung(page, administration);
 
-	// Regel 7: Der App-Admin sieht alle Bereiche und dazu die Rollen.
+	// Regel 7: Die Administration sieht alle Bereiche und dazu die Rollen.
 	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toBeVisible();
 	await expect(seitenleiste(page).getByRole('link', { name: 'Rollen' })).toBeVisible();
 
-	// Regel 2, #96: Rolle Mitglieder-Admin auf der Seite «Rollen» an ein erfundenes Mitglied vergeben.
+	// Regel 2, #96: Rolle Vorstand auf der Seite «Rollen» an ein erfundenes Mitglied vergeben.
 	await seitenleiste(page).getByRole('link', { name: 'Rollen' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Rollen' })).toBeVisible();
 	const mitgliederAdmins = page.locator('details.klappe', {
-		has: page.locator('summary', { hasText: 'Mitglieder-Admin' })
+		has: page.locator('summary', { hasText: 'Vorstand' })
 	});
 	await mitgliederAdmins.locator('summary').click();
-	await mitgliederAdmins.getByRole('button', { name: 'Mitglieder-Admin vergeben' }).click();
-	const vergeben = page.getByRole('dialog', { name: 'Mitglieder-Admin vergeben' });
+	await mitgliederAdmins.getByRole('button', { name: 'Vorstand vergeben' }).click();
+	const vergeben = page.getByRole('dialog', { name: 'Vorstand vergeben' });
 	const vergebenHaekchen = vergeben.getByRole('checkbox', { name: 'Mitglied benachrichtigen' });
 	// FR-56: An sich selbst geht keine Meldung: Wählt Theo sich selbst, fehlt das Häkchen.
 	await vergeben.getByLabel('Mitglied suchen').fill(eigenerName);
@@ -492,26 +493,26 @@ test('A-ROLLE-01, RR-07: App-Admin vergibt eine Rolle, schaut als Mitglieder-Adm
 	await pruefeBildschirm(page, info, 'rollen-vergeben');
 	await vergeben.getByRole('button', { name: 'Vergeben' }).click();
 	await expect(vergeben).toBeHidden();
-	await expect(page.getByText(`${nachname}, Selma ist jetzt Mitglieder-Admin.`)).toBeVisible();
-	// Die Übersicht nennt es unter «Mitglieder-Admin», als Link zu seiner Seite.
+	await expect(page.getByText(`${nachname}, Selma hat jetzt die Rolle Vorstand.`)).toBeVisible();
+	// Die Übersicht nennt es unter «Vorstand», als Link zu seiner Seite.
 	const selma = mitgliederAdmins.getByRole('link', { name: `${nachname}, Selma` });
 	await expect(selma).toBeVisible();
 	await pruefeBildschirm(page, info, 'rollen-seite');
 
 	// Wer die Rolle schon hat, ist in der Suche gesperrt.
-	await mitgliederAdmins.getByRole('button', { name: 'Mitglieder-Admin vergeben' }).click();
+	await mitgliederAdmins.getByRole('button', { name: 'Vorstand vergeben' }).click();
 	await vergeben.getByLabel('Mitglied suchen').fill(nachname);
 	await expect(vergeben.getByRole('radio', { name: new RegExp(`${nachname}`) })).toBeDisabled();
 	await expect(vergeben.getByText('hat die Rolle schon')).toBeVisible();
 	await vergeben.getByRole('button', { name: 'Abbrechen' }).click();
 
-	// Entziehen mit Rückfrage: danach steht es nicht mehr unter «Mitglieder-Admin».
+	// Entziehen mit Rückfrage: danach steht es nicht mehr unter «Vorstand».
 	await mitgliederAdmins
 		.getByRole('listitem')
 		.filter({ hasText: `${nachname}, Selma` })
 		.getByRole('button', { name: 'Entziehen' })
 		.click();
-	const entziehen = page.getByRole('dialog', { name: 'Rolle Mitglieder-Admin entziehen?' });
+	const entziehen = page.getByRole('dialog', { name: 'Rolle Vorstand entziehen?' });
 	await expect(entziehen.getByText(`${nachname}, Selma`)).toBeVisible();
 	await expect(entziehen.getByText('Du kannst danach keine Rollen mehr vergeben')).toHaveCount(0);
 	await expect(
@@ -520,13 +521,13 @@ test('A-ROLLE-01, RR-07: App-Admin vergibt eine Rolle, schaut als Mitglieder-Adm
 	await entziehen.getByRole('button', { name: 'Entziehen' }).click();
 	await expect(entziehen).toBeHidden();
 	await expect(
-		page.getByText(`${nachname}, Selma hat die Rolle Mitglieder-Admin nicht mehr.`)
+		page.getByText(`${nachname}, Selma hat die Rolle Vorstand nicht mehr.`)
 	).toBeVisible();
 	await expect(selma).toHaveCount(0);
 
 	// #96: Ein Ausgetretener mit Rolle steht mit Plakette da; seine Rolle lässt sich entziehen,
 	// damit sie bei einem Wiedereintritt nicht zurückkommt.
-	const otto = await legeRollenkontoAn('Otto', ['mitglieder'], nachname);
+	const otto = await legeRollenkontoAn('Otto', ['vorstand'], nachname);
 	await setzeAusgetreten(otto.mitgliedId);
 	await page.reload();
 	await mitgliederAdmins.locator('summary').click();
@@ -538,12 +539,12 @@ test('A-ROLLE-01, RR-07: App-Admin vergibt eine Rolle, schaut als Mitglieder-Adm
 	await expect(entziehen.getByRole('checkbox')).toHaveCount(0);
 	await entziehen.getByRole('button', { name: 'Entziehen' }).click();
 	await expect(
-		page.getByText(`${nachname}, Otto hat die Rolle Mitglieder-Admin nicht mehr.`)
+		page.getByText(`${nachname}, Otto hat die Rolle Vorstand nicht mehr.`)
 	).toBeVisible();
 	await expect(ottoZeile).toHaveCount(0);
 
-	// Ansicht als Mitglieder-Admin: zuerst zu den Mitgliedern, ohne Rollen, Band oben.
-	await schaueAls(page, 'Mitglieder-Admin');
+	// Ansicht als Vorstand: zuerst zu den Mitgliedern, ohne Rollen, Band oben.
+	await schaueAls(page, 'Vorstand');
 	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
 	await wartetAufMitgliederliste(page);
 	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toBeVisible();
@@ -568,10 +569,10 @@ test('RR-07: Ansicht als Mitglied – auch in der App fehlt jede Taste zum Speic
 }, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoAn('Tamara', ['mytco']);
+	const administration = await legeRollenkontoAn('Tamara', ['admin']);
 	const titel = `Probeanlass ${randomUUID().slice(0, 8)}`;
-	const anlassId = await legeOffenenAnlassAn(mytco.mitgliedId, titel);
-	await oeffneVerwaltung(page, mytco);
+	const anlassId = await legeOffenenAnlassAn(administration.mitgliedId, titel);
+	await oeffneVerwaltung(page, administration);
 
 	// «Mitglied» hat keine Verwaltung: es geht zur Startseite der App, ohne Kachel Verwaltung.
 	await schaueAls(page, 'Mitglied');
@@ -595,7 +596,7 @@ test('RR-07: Ansicht als Mitglied – auch in der App fehlt jede Taste zum Speic
 	// Profil: die Angaben ohne «Ändern», kein Passkey; Abmelden bleibt.
 	await page.goto('/profil');
 	await klappeAuf(page, 'Meine Angaben');
-	await expect(page.getByText(mytco.email)).toBeVisible();
+	await expect(page.getByText(administration.email)).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Ändern' })).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Ändern' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Abmelden' })).toBeVisible();
@@ -608,18 +609,18 @@ test('RR-07: Ansicht als Mitglied – auch in der App fehlt jede Taste zum Speic
 	expect(fehler).toEqual([]);
 });
 
-test('RR-07, Regel 3: App-Admin sieht Mitglied nur lesend (fieldset disabled, Hinweis Nur ansehen)', async ({
+test('RR-07, Regel 3: Administration sieht Mitglied nur lesend (fieldset disabled, Hinweis Nur ansehen)', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoAn('Tobias', ['mytco']);
+	const administration = await legeRollenkontoAn('Tobias', ['admin']);
 	const mitglied = await legeKontoAn('Rahel');
-	await oeffneVerwaltung(page, mytco);
+	await oeffneVerwaltung(page, administration);
 
 	// Liste: ohne «Mitglied anlegen»; die Seite zum Anlegen führt zur Liste zurück.
 	const hinweis = page.getByText('Nur ansehen.');
 	await expect(hinweis).toBeVisible();
-	await expect(page.getByText('Ändern kann hier nur der Mitglieder-Admin.')).toBeVisible();
+	await expect(page.getByText('Ändern kann hier nur die Rolle Vorstand.')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Mitglied anlegen' })).toHaveCount(0);
 	await page.goto('/verwaltung/mitglieder/neu');
 	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
@@ -641,7 +642,7 @@ test('RR-07, Regel 3: App-Admin sieht Mitglied nur lesend (fieldset disabled, Hi
 	// #96: Rollen nur zum Lesen, mit dem Weg zur Seite «Rollen».
 	await expect(page.getByText('Rollen: Mitglied', { exact: false })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Auf der Seite «Rollen» ändern' })).toBeVisible();
-	await pruefeBildschirm(page, info, 'mytco-mitglied-nur-lesen');
+	await pruefeBildschirm(page, info, 'administration-mitglied-nur-lesen');
 
 	// Gesperrt heisst nicht ungespeichert: Der Schriftzug fragt nicht nach.
 	await page.getByRole('link', { name: 'Badibeach, zur Startseite', exact: true }).click();
@@ -649,9 +650,9 @@ test('RR-07, Regel 3: App-Admin sieht Mitglied nur lesend (fieldset disabled, Hi
 	expect(fehler).toEqual([]);
 });
 
-test('RR-07, Regel 2: Mitglieder-Admin sieht keine Rollenvergabe', async ({ page }, info) => {
+test('RR-07, Regel 2: Vorstand sieht keine Rollenvergabe', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Mona', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
 	const mitglied = await legeKontoAn('Ruth');
 	await oeffneVerwaltung(page, admin);
 	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toBeVisible();
@@ -674,11 +675,11 @@ test('RR-07, Regel 2: Mitglieder-Admin sieht keine Rollenvergabe', async ({ page
 	expect(fehler).toEqual([]);
 });
 
-test('Einstellungen: Mitglieder-Admin sieht Themen, Geräte mit Push und Passkeys des Mitglieds', async ({
+test('Einstellungen: Vorstand sieht Themen, Geräte mit Push und Passkeys des Mitglieds', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Edda', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Edda', ['vorstand']);
 	const mitglied = await legeKontoAn('Linus');
 	await schalteThemaVereinAb(mitglied.kontoId);
 	await legeGeraetAn(mitglied.kontoId, true);
@@ -702,11 +703,11 @@ test('Einstellungen: Mitglieder-Admin sieht Themen, Geräte mit Push und Passkey
 	expect(fehler).toEqual([]);
 });
 
-test('FR-56: Mitglieder-Admin ändert Angaben; nur mit Häkchen bekommt das Mitglied eine Meldung', async ({
+test('FR-56: Vorstand ändert Angaben; nur mit Häkchen bekommt das Mitglied eine Meldung', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Greta', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Greta', ['vorstand']);
 	const mitglied = await legeKontoAn('Hugo');
 	// Ohne Mail-Code: das Budget je IP reicht sonst nicht für alle Tests.
 	await meldeAn(page, admin);
@@ -768,7 +769,7 @@ test('Handy: Kopfleiste bleibt stehen, Titel ersetzt «Verwaltung»', async ({ p
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Am PC klebt statt des Titels in der Kopfleiste der Seitenkopf
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
-	const admin = await legeRollenkontoAn('Wilma', ['mitglieder'], nachname);
+	const admin = await legeRollenkontoAn('Wilma', ['vorstand'], nachname);
 	await oeffneVerwaltung(page, admin);
 	await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
 	await page.goto(`/verwaltung/mitglieder/${admin.mitgliedId}`);
@@ -802,10 +803,10 @@ test('Handy: Kopfleiste bleibt stehen, Titel ersetzt «Verwaltung»', async ({ p
 test('PC: Seitenleiste bleibt beim Scrollen stehen', async ({ page }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Unter 60rem scrollt die Seitenleiste mit der Seite weg (Test oben)
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoAn('Walter', ['mytco']);
-	await oeffneVerwaltung(page, mytco);
+	const administration = await legeRollenkontoAn('Walter', ['admin']);
+	await oeffneVerwaltung(page, administration);
 	await page.setViewportSize({ width: 1280, height: 500 });
-	await page.goto(`/verwaltung/mitglieder/${mytco.mitgliedId}`);
+	await page.goto(`/verwaltung/mitglieder/${administration.mitgliedId}`);
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Walter');
 	const kopf = page.locator('header.kopf');
 
@@ -846,7 +847,7 @@ test('Handy: Langer Titel in der Kopfleiste der Verwaltung bleibt einzeilig', as
 }, info) => {
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Am PC kommt der Titel nicht in die Kopfleiste
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Wiebke', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Wiebke', ['vorstand']);
 	const lang = 'Grillabend mit dem ganzen Verein und allen Freunden auf der Anlage am See'.padEnd(
 		80,
 		'!'
@@ -884,9 +885,9 @@ test('Handy: Langer Titel in der Kopfleiste der Verwaltung bleibt einzeilig', as
 test('Band «Ansicht als …» und feste Kopfleiste überlappen nicht', async ({ page }, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoAn('Wendelin', ['mytco']);
-	await oeffneVerwaltung(page, mytco);
-	await schaueAls(page, 'Mitglieder-Admin');
+	const administration = await legeRollenkontoAn('Wendelin', ['admin']);
+	await oeffneVerwaltung(page, administration);
+	await schaueAls(page, 'Vorstand');
 	await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 });
 	const kopf = page.locator('header.kopf');
 	const ueberlappen = async () => {
@@ -896,7 +897,7 @@ test('Band «Ansicht als …» und feste Kopfleiste überlappen nicht', async ({
 	};
 
 	// Verwaltung: Das Dokument scrollt, die Kopfleiste bleibt oben stehen.
-	await page.goto(`/verwaltung/mitglieder/${mytco.mitgliedId}`);
+	await page.goto(`/verwaltung/mitglieder/${administration.mitgliedId}`);
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Wendelin');
 	expect(await ueberlappen()).toBe(false);
 	await scrolleFenster(page, 'unten');
@@ -924,7 +925,7 @@ test('Tabelle: am PC bleiben die Spaltentitel der Mitgliederliste beim Scrollen 
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Seitenkopf und Spaltentitel kleben nur ab 60rem
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Lotte', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Lotte', ['vorstand']);
 	for (let i = 0; i < 15; i++) await legeKontoAn('Liste', `Scrolltest ${i}`);
 	await oeffneVerwaltung(page, admin);
 	// Schmalstes PC-Fenster: Die Seitenleiste nimmt Platz, die Tabelle muss trotzdem passen
@@ -958,8 +959,8 @@ test('Tabelle: am PC bleiben die Spaltentitel der Mitgliederliste beim Scrollen 
 
 test('#93: jede Menüseite der Verwaltung erklärt sich in ihrer Seiteninfo', async ({ page }) => {
 	const fehler = sammleKonsolenfehler(page);
-	const mytco = await legeRollenkontoAn('Selina', ['mytco']);
-	await oeffneVerwaltung(page, mytco);
+	const administration = await legeRollenkontoAn('Selina', ['admin']);
+	await oeffneVerwaltung(page, administration);
 	const seiteninfo = page.getByRole('note', { name: 'Über diese Seite' });
 
 	const seiten: [string, string, string[]][] = [

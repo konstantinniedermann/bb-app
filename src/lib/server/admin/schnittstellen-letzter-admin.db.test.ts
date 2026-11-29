@@ -31,7 +31,7 @@ afterAll(async () => {
 
 const start = new Date('2026-11-02T12:00:00Z');
 
-async function bestaetigterMytcoAdmin(rollen: string[] = ['mytco', 'mitglieder']) {
+async function bestaetigteAdministration(rollen: string[] = ['admin', 'vorstand']) {
 	const db = eigene!.db;
 	const post: { text: string }[] = [];
 	const zugang = erstelleZugangDienst({
@@ -65,50 +65,50 @@ async function bestaetigterMytcoAdmin(rollen: string[] = ['mytco', 'mitglieder']
 }
 
 describe('Admin-Schnittstelle Rollen, eigene Datenbank', () => {
-	test('RR-03: der letzte App-Admin kann sich mytco nicht entziehen → 409 letzter-mytco', async () => {
-		const { d, admin, konto } = await bestaetigterMytcoAdmin();
+	test('RR-03: die letzte Administration kann sich admin nicht entziehen → 409 letzter-admin', async () => {
+		const { d, admin, konto } = await bestaetigteAdministration();
 		const r = await postRolleEntziehen(
 			d,
-			ereignis({ body: { mitgliedId: admin.mitgliedId, rolle: 'mytco' }, konto })
+			ereignis({ body: { mitgliedId: admin.mitgliedId, rolle: 'admin' }, konto })
 		);
 		expect(r.status).toBe(409);
-		expect(await r.json()).toEqual({ fehler: 'letzter-mytco' });
+		expect(await r.json()).toEqual({ fehler: 'letzter-admin' });
 	});
 
-	test('Wer mytco abgegeben hat, vergibt keine Rollen mehr → 403 kein-admin', async () => {
-		const { d, konto } = await bestaetigterMytcoAdmin();
+	test('Wer admin abgegeben hat, vergibt keine Rollen mehr → 403 kein-admin', async () => {
+		const { d, konto } = await bestaetigteAdministration();
 		const db = eigene!.db;
 		const ziel = await legeMitgliedAn(db);
-		// Der angemeldete App-Admin gibt mytco ab und hat danach nur noch mitglieder.
-		await legeMitgliedAn(db, { rollen: ['mytco'] });
+		// Der angemeldete Administration gibt admin ab und hat danach nur noch vorstand.
+		await legeMitgliedAn(db, { rollen: ['admin'] });
 		const abgeben = await postRolleEntziehen(
 			d,
-			ereignis({ body: { mitgliedId: konto.mitgliedId, rolle: 'mytco' }, konto })
+			ereignis({ body: { mitgliedId: konto.mitgliedId, rolle: 'admin' }, konto })
 		);
 		expect(abgeben.status).toBe(200);
 		const r = await postRolleVergeben(
 			d,
-			ereignis({ body: { mitgliedId: ziel.mitgliedId, rolle: 'mitglieder' }, konto })
+			ereignis({ body: { mitgliedId: ziel.mitgliedId, rolle: 'vorstand' }, konto })
 		);
 		expect(r.status).toBe(403);
 		expect(await r.json()).toEqual({ fehler: 'kein-admin' });
 	});
 
-	test('RR-03: Austritt und Vormerken des letzten App-Admins → 409 letzter-mytco', async () => {
-		const { admin } = await bestaetigterMytcoAdmin();
-		// RR-10: Den Austritt erfasst ein anderer Mitglieder-Admin (zählt nicht als App-Admin).
-		const { d, konto } = await bestaetigterMytcoAdmin(['mitglieder']);
-		// Die Tests davor haben weitere App-Admins angelegt; dieser soll der einzige sein.
+	test('RR-03: Austritt und Vormerken des letzten Administrationen → 409 letzter-admin', async () => {
+		const { admin } = await bestaetigteAdministration();
+		// RR-10: Den Austritt erfasst jemand anderes aus der Administration (zählt nicht als Administration).
+		const { d, konto } = await bestaetigteAdministration(['vorstand']);
+		// Die Tests davor haben weitere Administrationen angelegt; dieser soll der einzige sein.
 		await eigene!.db
 			.delete(kontoRolle)
-			.where(and(eq(kontoRolle.rolle, 'mytco'), ne(kontoRolle.kontoId, admin.kontoId)));
+			.where(and(eq(kontoRolle.rolle, 'admin'), ne(kontoRolle.kontoId, admin.kontoId)));
 		for (const fn of [postAustritt, postLoeschen]) {
 			const r = await fn(
 				d,
 				ereignis({ body: {}, params: { id: String(admin.mitgliedId) }, konto })
 			);
 			expect(r.status).toBe(409);
-			expect(await r.json()).toEqual({ fehler: 'letzter-mytco' });
+			expect(await r.json()).toEqual({ fehler: 'letzter-admin' });
 		}
 	});
 });

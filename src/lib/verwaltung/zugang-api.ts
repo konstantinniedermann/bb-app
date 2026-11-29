@@ -18,12 +18,12 @@ export const fordereCodeAn = (holen: Holen = fetch) =>
 export const bestaetige = (code: string, holen: Holen = fetch) =>
 	schicke<Record<string, never>>(`${ADMIN}/zugang`, { code }, holen);
 
-/** Regel 2: wer welche Rolle hat (nur App-Admin). */
+/** Regel 2: wer welche Rolle hat (nur Administration). */
 export const ladeRollenListe = (holen: Holen = fetch) =>
 	lese<RollenListe>(`${ADMIN}/rollen`, holen);
 
 /**
- * A-ROLLE-01: gibt einem Mitglied eine Rolle (nur App-Admin). `benachrichtigen`: das Häkchen
+ * A-ROLLE-01: gibt einem Mitglied eine Rolle (nur Administration). `benachrichtigen`: das Häkchen
  * «Mitglied benachrichtigen» (FR-56).
  */
 export const vergibRolle = (
@@ -38,7 +38,7 @@ export const vergibRolle = (
 		holen
 	);
 
-/** A-ROLLE-01, RR-03: nimmt einem Mitglied eine Rolle; der letzte App-Admin behält seine. */
+/** A-ROLLE-01, RR-03: nimmt einem Mitglied eine Rolle; die letzte Administration behält seine. */
 export const entziehRolle = (
 	mitgliedId: number,
 	rolle: Rolle,

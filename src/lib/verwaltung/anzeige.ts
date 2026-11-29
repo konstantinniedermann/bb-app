@@ -9,9 +9,9 @@ import type { RollenStand } from '../server/admin/rollen.ts';
 const NUR_ANSEHEN = 'In der Ansicht kannst du nichts speichern.';
 const KEIN_RECHT = 'Das darfst du hier nur ansehen, nicht ändern.';
 
-/** RR-03: Meldung, wenn der letzte App-Admin sich die Rolle entziehen will. */
-export const LETZTER_MYTCO =
-	'Du bist der letzte App-Admin. Gib zuerst jemand anderem die Rolle App-Admin.';
+/** RR-03: Meldung, wenn die letzte Administration sich die Rolle entziehen will. */
+export const LETZTE_ADMINISTRATION =
+	'Du bist die letzte Administration. Gib zuerst jemand anderem die Rolle Administration.';
 
 /**
  * Meldung für eine Antwort, die keine Seite eigens behandelt: In der Ansicht oder ohne
@@ -19,12 +19,12 @@ export const LETZTER_MYTCO =
  */
 export function fehlerText(a: Antwort<unknown>): string {
 	if (a.art === 'nur-ansehen') return NUR_ANSEHEN;
-	if (a.art === 'letzter-mytco') return LETZTER_MYTCO;
+	if (a.art === 'letzter-admin') return LETZTE_ADMINISTRATION;
 	if (a.art === 'kein-recht') return KEIN_RECHT;
 	return MELDUNG.stoerung;
 }
 
-/** Rollen als Namen in der Reihenfolge der Rollen-Seite: «App-Admin, Mitglieder-Admin». */
+/** Rollen als Namen in der Reihenfolge der Rollen-Seite: «Administration, Vorstand». */
 export function rollenText(rollen: readonly Rolle[]): string {
 	return (Object.keys(ROLLEN_NAME) as Rolle[])
 		.filter((r) => rollen.includes(r))
@@ -32,7 +32,7 @@ export function rollenText(rollen: readonly Rolle[]): string {
 		.join(', ');
 }
 
-/** #96: Zeile der Rollen auf der Seite eines Mitglieds: «Mitglied · App-Admin · Mitglieder-Admin». */
+/** #96: Zeile der Rollen auf der Seite eines Mitglieds: «Mitglied · Administration · Vorstand». */
 export function rollenZeile(rollen: readonly Rolle[]): string {
 	const namen = (Object.keys(ROLLEN_NAME) as Rolle[])
 		.filter((r) => rollen.includes(r))
@@ -56,8 +56,8 @@ export const VERALTET =
 /** Geschlecht als Wort, wie im Angabenformular. */
 export const GESCHLECHT_NAME = { w: 'weiblich', m: 'männlich' } as const;
 
-// Verlaufseinträge von vor dem Umbau der Rollen nennen noch die alte Rolle admin.
-const VERLAUF_ROLLEN: Record<string, string> = { ...ROLLEN_NAME, admin: 'Admin' };
+// Rollennamen im Verlauf; alte Rollen der tco-app gibt es in Badibeach nicht (Migration 0002).
+const VERLAUF_ROLLEN: Record<string, string> = ROLLEN_NAME;
 
 /** Meldung beim Feld, wenn E-Mail oder Nummer schon einem anderen Mitglied gehört (409). */
 export const VERGEBEN = {
@@ -73,7 +73,7 @@ export function feldMeldung(text: string): string {
 const nameVon = <T extends string>(namen: Record<T, string>, roh: string | null) =>
 	roh !== null && roh in namen ? namen[roh as T] : (roh ?? '');
 
-/** «Telefon geändert», «Rolle Mitglieder-Admin vergeben» … (FR-26: nie Werte). */
+/** «Telefon geändert», «Rolle Vorstand vergeben» … (FR-26: nie Werte). */
 export function aktionText(z: Pick<VerlaufEintrag, 'aktion' | 'detail'>): string {
 	switch (z.aktion) {
 		case 'angelegt':

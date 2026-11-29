@@ -21,7 +21,7 @@
 
 	// A-ROLLE-01: Vergeben. Die Suche beginnt bei jedem Öffnen leer (`{#key}`).
 	let vergeben = $state<Dialog>();
-	let vergabeRolle = $state<Rolle>('mitglieder');
+	let vergabeRolle = $state<Rolle>('vorstand');
 	let wahl = $state<{ id: number; name: string } | null>(null);
 	let suchlauf = $state(0);
 	// FR-56: An sich selbst geht keine Meldung; dann fehlt das Häkchen und die Aktion schickt `false`.
@@ -36,11 +36,11 @@
 		vergeben?.oeffne();
 	}
 
-	// A-ROLLE-01, RR-03: Entziehen mit Rückfrage; beim eigenen App-Admin mit Folge.
+	// A-ROLLE-01, RR-03: Entziehen mit Rückfrage; beim eigenen Administration mit Folge.
 	let entziehen = $state<Dialog>();
 	let ziel = $state<(Inhaber & { rolle: Rolle }) | null>(null);
-	const eigenerMytco = $derived(
-		ziel !== null && ziel.rolle === 'mytco' && ziel.id === data.eigeneMitgliedId
+	const eigeneAdministration = $derived(
+		ziel !== null && ziel.rolle === 'admin' && ziel.id === data.eigeneMitgliedId
 	);
 	// FR-56: Meldung nur an aktive Mitglieder mit offenem Konto, nie an sich selbst.
 	const entzugMeldbar = $derived(
@@ -67,7 +67,10 @@
 	<h1>Rollen</h1>
 </Seitenkopf>
 <Seiteninfo>
-	<p>Wer welche Rolle hat. Hier werden Rollen vergeben und entzogen; ein App-Admin bleibt immer.</p>
+	<p>
+		Wer welche Rolle hat. Hier werden Rollen vergeben und entzogen; eine Administration bleibt
+		immer.
+	</p>
 </Seiteninfo>
 <p class="leise" role="status">{rueckmeldung}</p>
 
@@ -117,7 +120,7 @@
 	benachrichtigen={vergabeMeldbar ? { standard: false } : undefined}
 	aktion={(_, benachrichtigen) =>
 		vergibRolle(wahl!.id, vergabeRolle, vergabeMeldbar && benachrichtigen)}
-	erfolg="{wahl?.name} ist jetzt {ROLLEN_NAME[vergabeRolle]}."
+	erfolg="{wahl?.name} hat jetzt die Rolle {ROLLEN_NAME[vergabeRolle]}."
 	folgen={{ 'nicht-gefunden': 'Dieses Mitglied gibt es nicht mehr.' }}
 	onfertig={fertig}
 >
@@ -150,7 +153,7 @@
 >
 	{#if ziel}
 		<p>{ziel.name}</p>
-		{#if eigenerMytco}
+		{#if eigeneAdministration}
 			<p>Du kannst danach keine Rollen mehr vergeben und siehst diese Seite nicht mehr.</p>
 		{/if}
 	{/if}

@@ -118,7 +118,7 @@ describe('Mitgliedschaft: Austritt, Löschung, Auskunft', () => {
 	it.each(aktionen)('409 und weitere Antworten werden eigene Ergebnisse (%#)', async (aktion) => {
 		const mit = <S extends number>(s: S, i: Koerper<S>) => aktion(1, holer(json(s, i)).holen);
 		expect(await mit(409, { fehler: 'veraltet' })).toEqual({ art: 'veraltet' });
-		expect(await mit(409, { fehler: 'letzter-mytco' })).toEqual({ art: 'letzter-mytco' });
+		expect(await mit(409, { fehler: 'letzter-admin' })).toEqual({ art: 'letzter-admin' });
 		expect(await mit(409, { fehler: 'frist-abgelaufen' })).toEqual({ art: 'frist-abgelaufen' });
 		expect(await mit(409, { fehler: 'eigenes-konto' })).toEqual({ art: 'eigenes-konto' });
 		expect(await mit(403, { fehler: 'nur-ansehen' })).toEqual({ art: 'nur-ansehen' });

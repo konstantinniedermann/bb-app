@@ -42,7 +42,7 @@ async function mailAnzahl(adresse: string): Promise<number> {
 	return ((await antwort.json()) as { messages: unknown[] }).messages.length;
 }
 
-/** Ein Login und ein Admin-Code: danach steht die Verwaltung offen (App- und Mitglieder-Admin). */
+/** Ein Login und ein Admin-Code: danach steht die Verwaltung offen (App- und Vorstand). */
 async function oeffneVerwaltung(page: Page) {
 	const admin = await legeAdminAn('Ada');
 	await meldeMitSitzungAn(page, admin.kontoId);
@@ -187,14 +187,14 @@ test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rol
 	const fehler = sammleKonsolenfehler(page);
 	const projekt = info.project.name;
 	const name = `Beispiel${projekt}`;
-	const mitRolle = await legeEhemaligesAn('Vera', name, 'ausgetreten', ['mitglieder']);
+	const mitRolle = await legeEhemaligesAn('Vera', name, 'ausgetreten', ['vorstand']);
 	const ohneRolle = await legeEhemaligesAn('Otto', name, 'ausgetreten', []);
-	const vorgemerkt = await legeEhemaligesAn('Lena', name, 'vorgemerkt', ['mitglieder']);
+	const vorgemerkt = await legeEhemaligesAn('Lena', name, 'vorgemerkt', ['vorstand']);
 	const vorgemerktAusgetreten = await legeEhemaligesAn(
 		'Ruth',
 		name,
 		'vorgemerkt',
-		['mitglieder'],
+		['vorstand'],
 		'ausgetreten'
 	);
 	await oeffneVerwaltung(page);
@@ -219,7 +219,7 @@ test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rol
 	await karte.getByRole('button', { name: 'Wiedereintritt erfassen' }).click();
 	const frage = page.getByRole('dialog', { name: `Wiedereintritt von Vera ${name} erfassen?` });
 	await expect(frage).toBeVisible();
-	await expect(frage).toContainText('Vera bekommt die Rolle Mitglieder-Admin zurück.');
+	await expect(frage).toContainText('Vera bekommt die Rolle Vorstand zurück.');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-rueckfrage-wiedereintritt');
 	await bild(page, projekt, 'rueckfrage-wiedereintritt');
 	await frage.getByRole('button', { name: 'Abbrechen' }).click();
@@ -253,7 +253,7 @@ test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rol
 	const frageZurueck = page.getByRole('dialog', {
 		name: `Löschung von Lena ${name} rückgängig machen?`
 	});
-	await expect(frageZurueck).toContainText('Lena bekommt die Rolle Mitglieder-Admin zurück.');
+	await expect(frageZurueck).toContainText('Lena bekommt die Rolle Vorstand zurück.');
 	await frageZurueck.getByRole('button', { name: 'Weiter' }).click();
 	await expect(karte).toContainText(aktiv);
 
@@ -278,7 +278,7 @@ test('RR-10: auf der eigenen Seite weder Austritt noch Löschen, dafür ein Hinw
 	// Kein «erfasse ihn hier», wo die Taste fehlt
 	await expect(karte).not.toContainText('erfasse ihn hier');
 	await expect(karte).toContainText(
-		'Deinen Austritt und dein Löschen erfasst ein anderer Mitglieder-Admin.'
+		'Deinen Austritt und dein Löschen erfasst jemand anderes aus der Administration.'
 	);
 	await expect(karte.getByRole('button', { name: 'Austritt erfassen' })).toHaveCount(0);
 	await expect(karte.getByRole('button', { name: 'Mitglied löschen' })).toHaveCount(0);

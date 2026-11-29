@@ -116,7 +116,7 @@ describe('Bremsen über alle Dienste-Einstiege', () => {
 	test.each(paare)(
 		'SI-04: drei Mails über %s schöpfen die Adress-Grenze auch für %s aus',
 		async (von, fuer) => {
-			const m = await mitglied(['mytco']);
+			const m = await mitglied(['admin']);
 			for (let i = 0; i < 3; i++) await verbraucher[von](m);
 			expect(await pruefer[fuer](m)).toBe(429);
 			// Alle drei Mails sind wirklich gegangen; die Prüfung danach hat keine ausgelöst.
@@ -136,8 +136,8 @@ describe('Bremsen über alle Dienste-Einstiege', () => {
 	});
 
 	test('SI-09: der Hinweis an die alte Adresse zählt zur Adress-Grenze von Login und Profil', async () => {
-		// Ein bestätigter Mitglieder-Admin ändert die Adresse eines Mitglieds: Hinweis an die alte.
-		const admin = await mitglied(['mitglieder']);
+		// Ein bestätigter Vorstand ändert die Adresse eines Mitglieds: Hinweis an die alte.
+		const admin = await mitglied(['vorstand']);
 		expect((await rufe(zugangCode, { body: {}, konto: admin.konto })).status).toBe(202);
 		await vi.waitFor(() => expect(mailsAn(admin.email)).toHaveLength(1), WARTEN);
 		const code = mailsAn(admin.email)[0].text.slice(0, 6);

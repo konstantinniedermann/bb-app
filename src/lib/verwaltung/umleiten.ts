@@ -49,7 +49,7 @@ export function rechte(rollen: readonly VerwaltungsRolle[], ansicht: boolean): R
 }
 
 /**
- * Erste Seite der Verwaltung: App- und Mitglieder-Admins beginnen bei den Mitgliedern. Wer keinen
+ * Erste Seite der Verwaltung: App- und Vorstandsmitglieder beginnen bei den Mitgliedern. Wer keinen
  * lesbaren Bereich hat, geht zur Startseite der App (sonst liefe die Umleitung im Kreis).
  */
 export const startziel = (rollen: readonly VerwaltungsRolle[]) =>

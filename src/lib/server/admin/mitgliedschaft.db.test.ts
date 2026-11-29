@@ -26,10 +26,10 @@ import {
 	merkeZumLoeschenVor,
 	nimmLoeschungZurueck
 } from './mitgliedschaft.ts';
-import { istMytcoAdmin, ladeRollen } from './rollen.ts';
+import { istAdministration, ladeRollen } from './rollen.ts';
 import { utcZuZuerich } from '../../anlass/zeit.ts';
 
-// «Letzter App-Admin» ist global; darum eine eigene Datenbank statt der gemeinsamen.
+// «Letzte Administration» ist global; darum eine eigene Datenbank statt der gemeinsamen.
 let eigene: EigeneDatenbank | undefined;
 let db: Db;
 
@@ -49,16 +49,16 @@ const hash = (kennung: string) => createHash('sha256').update(kennung).digest('h
 let admin: Awaited<ReturnType<typeof legeMitgliedAn>>;
 let urheber: { art: 'admin'; mitgliedId: number };
 
-// Jeder Test beginnt mit genau einem zählenden App-Admin, der die Schritte auslöst.
+// Jeder Test beginnt mit genau einer zählenden Administration, die die Schritte auslöst.
 beforeEach(async () => {
 	await db.delete(kontoRolle);
-	admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+	admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 	urheber = { art: 'admin', mitgliedId: admin.mitgliedId };
 });
 
-// RR-10: Den eigenen Austritt erfasst ein anderer; dieser zählt nicht als App-Admin (RR-03).
+// RR-10: Den eigenen Austritt erfasst ein anderer; dieser zählt nicht als Administration (RR-03).
 async function andererMitgliederAdmin() {
-	const m = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+	const m = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 	return { art: 'admin' as const, mitgliedId: m.mitgliedId };
 }
 
@@ -114,7 +114,7 @@ async function anlassAm(beginn: Date) {
 
 describe('Austritt', () => {
 	test('FR-04: Status ausgetreten, Login weg, Passkeys und Rollen bleiben, Verlauf', async () => {
-		const m = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+		const m = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 		await db
 			.update(mitglied)
 			.set({ fairgateOffenSeit: jetzt })
@@ -131,7 +131,7 @@ describe('Austritt', () => {
 		expect(await db.select().from(pushAbo).where(eq(pushAbo.kontoId, m.kontoId))).toHaveLength(0);
 		expect(await pruefeSitzung(db, kennung, jetzt)).toBeNull();
 		expect(await db.select().from(passkey).where(eq(passkey.kontoId, m.kontoId))).toHaveLength(1);
-		expect(await ladeRollen(db, m.kontoId)).toEqual(['mitglieder']);
+		expect(await ladeRollen(db, m.kontoId)).toEqual(['vorstand']);
 		expect(await aktionen(m.mitgliedId)).toEqual([['ausgetreten', admin.mitgliedId]]);
 	});
 
@@ -164,25 +164,25 @@ describe('Austritt', () => {
 		expect(await erfasseAustritt(db, urheber, -1, jetzt)).toBe('nicht-gefunden');
 	});
 
-	test('RR-03: der letzte App-Admin kann nicht austreten, nichts geändert', async () => {
+	test('RR-03: die letzte Administration kann nicht austreten, nichts geändert', async () => {
 		const kennung = await erstelleSitzung(db, admin.kontoId, jetzt);
 		const anderer = await andererMitgliederAdmin();
-		expect(await erfasseAustritt(db, anderer, admin.mitgliedId, jetzt)).toBe('letzter-mytco');
+		expect(await erfasseAustritt(db, anderer, admin.mitgliedId, jetzt)).toBe('letzter-admin');
 		expect((await zeile(admin.mitgliedId)).status).toBe('aktiv');
 		expect(await pruefeSitzung(db, kennung, jetzt)).not.toBeNull();
 		expect(await aktionen(admin.mitgliedId)).toEqual([]);
 	});
 
-	test('RR-03: mit einem zweiten App-Admin geht der Austritt', async () => {
-		const zweiter = await legeMitgliedAn(db, { rollen: ['mytco'] });
+	test('RR-03: mit einer zweiten Administration geht der Austritt', async () => {
+		const zweiter = await legeMitgliedAn(db, { rollen: ['admin'] });
 		const durchZweiten = { art: 'admin' as const, mitgliedId: zweiter.mitgliedId };
 		expect(await erfasseAustritt(db, durchZweiten, admin.mitgliedId, jetzt)).toBe('ok');
-		expect(await istMytcoAdmin(db, admin.kontoId)).toBe(false);
+		expect(await istAdministration(db, admin.kontoId)).toBe(false);
 	});
 
-	test('RR-10: Mitglieder-Admin kann den eigenen Austritt nicht erfassen', async () => {
-		// Auch ohne App-Admin-Rolle (RR-03 greift dann nicht) und beim App-Admin vor RR-03.
-		const selbst = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+	test('RR-10: Vorstand kann den eigenen Austritt nicht erfassen', async () => {
+		// Auch ohne Administration-Rolle (RR-03 greift dann nicht) und beim Administration vor RR-03.
+		const selbst = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 		const kennung = await mitLogin(selbst.kontoId);
 		const ich = { art: 'admin' as const, mitgliedId: selbst.mitgliedId };
 		const vorher = await zeile(selbst.mitgliedId);
@@ -199,9 +199,9 @@ describe('Austritt', () => {
 
 describe('Wiedereintritt', () => {
 	test('FR-04: innert Frist wieder aktiv, Rollen wirken', async () => {
-		const m = await legeMitgliedAn(db, { rollen: ['mytco'] });
+		const m = await legeMitgliedAn(db, { rollen: ['admin'] });
 		expect(await erfasseAustritt(db, urheber, m.mitgliedId, jetzt)).toBe('ok');
-		expect(await istMytcoAdmin(db, m.kontoId)).toBe(false);
+		expect(await istAdministration(db, m.kontoId)).toBe(false);
 
 		const spaeter = new Date(jetzt.getTime() + 30 * TAG);
 		expect(await erfasseWiedereintritt(db, urheber, m.mitgliedId, spaeter)).toBe('ok');
@@ -213,7 +213,7 @@ describe('Wiedereintritt', () => {
 			vorgemerktAm: null,
 			statusVorher: null
 		});
-		expect(await istMytcoAdmin(db, m.kontoId)).toBe(true);
+		expect(await istAdministration(db, m.kontoId)).toBe(true);
 		expect((await aktionen(m.mitgliedId)).map(([a]) => a)).toEqual([
 			'ausgetreten',
 			'wiedereingetreten'
@@ -273,7 +273,7 @@ describe('Löschung vormerken und rückgängig', () => {
 	});
 
 	test('aus aktiv vormerken: Login weg; rückgängig → aktiv, Rollen wirken', async () => {
-		const m = await legeMitgliedAn(db, { rollen: ['mytco'] });
+		const m = await legeMitgliedAn(db, { rollen: ['admin'] });
 		const kennung = await mitLogin(m.kontoId);
 
 		expect(await merkeZumLoeschenVor(db, urheber, m.mitgliedId, jetzt)).toBe('ok');
@@ -285,7 +285,7 @@ describe('Löschung vormerken und rückgängig', () => {
 		expect(await pruefeSitzung(db, kennung, jetzt)).toBeNull();
 		expect(await db.select().from(pushAbo).where(eq(pushAbo.kontoId, m.kontoId))).toHaveLength(0);
 		expect(await db.select().from(passkey).where(eq(passkey.kontoId, m.kontoId))).toHaveLength(1);
-		expect(await istMytcoAdmin(db, m.kontoId)).toBe(false);
+		expect(await istAdministration(db, m.kontoId)).toBe(false);
 
 		expect(await nimmLoeschungZurueck(db, urheber, m.mitgliedId, jetzt)).toBe('ok');
 		expect(await zeile(m.mitgliedId)).toMatchObject({
@@ -294,12 +294,12 @@ describe('Löschung vormerken und rückgängig', () => {
 			vorgemerktAm: null,
 			statusVorher: null
 		});
-		expect(await istMytcoAdmin(db, m.kontoId)).toBe(true);
+		expect(await istAdministration(db, m.kontoId)).toBe(true);
 	});
 
-	test('RR-03: den letzten App-Admin nicht vormerken; vorgemerkt → veraltet; rückgängig nur aus vorgemerkt', async () => {
+	test('RR-03: die letzte Administration nicht vormerken; vorgemerkt → veraltet; rückgängig nur aus vorgemerkt', async () => {
 		const anderer = await andererMitgliederAdmin();
-		expect(await merkeZumLoeschenVor(db, anderer, admin.mitgliedId, jetzt)).toBe('letzter-mytco');
+		expect(await merkeZumLoeschenVor(db, anderer, admin.mitgliedId, jetzt)).toBe('letzter-admin');
 		expect((await zeile(admin.mitgliedId)).status).toBe('aktiv');
 
 		const m = await legeMitgliedAn(db, { status: 'vorgemerkt' });
@@ -310,9 +310,9 @@ describe('Löschung vormerken und rückgängig', () => {
 		expect(await nimmLoeschungZurueck(db, urheber, -1, jetzt)).toBe('nicht-gefunden');
 	});
 
-	test('RR-10: Mitglieder-Admin kann sich nicht selbst zum Löschen vormerken', async () => {
+	test('RR-10: Vorstand kann sich nicht selbst zum Löschen vormerken', async () => {
 		for (const status of ['aktiv', 'ausgetreten'] as const) {
-			const selbst = await legeMitgliedAn(db, { rollen: ['mitglieder'], status });
+			const selbst = await legeMitgliedAn(db, { rollen: ['vorstand'], status });
 			const ich = { art: 'admin' as const, mitgliedId: selbst.mitgliedId };
 			const vorher = await zeile(selbst.mitgliedId);
 			expect(await merkeZumLoeschenVor(db, ich, selbst.mitgliedId, jetzt)).toBe('eigenes-konto');
@@ -450,17 +450,17 @@ describe('Gleichzeitig (Review-Fokus 1)', () => {
 		}
 	});
 
-	test('RR-03 parallel: zwei App-Admins treten gleichzeitig aus, einer bleibt', async () => {
-		const zweiter = await legeMitgliedAn(db, { rollen: ['mytco'] });
+	test('RR-03 parallel: zwei Administrationen treten gleichzeitig aus, einer bleibt', async () => {
+		const zweiter = await legeMitgliedAn(db, { rollen: ['admin'] });
 		const anderer = await andererMitgliederAdmin();
 		const ergebnisse = await Promise.all([
 			erfasseAustritt(db, anderer, admin.mitgliedId, jetzt),
 			merkeZumLoeschenVor(db, anderer, zweiter.mitgliedId, jetzt)
 		]);
-		expect([...ergebnisse].sort()).toEqual(['letzter-mytco', 'ok']);
+		expect([...ergebnisse].sort()).toEqual(['letzter-admin', 'ok']);
 		const zaehlend = [
-			await istMytcoAdmin(db, admin.kontoId),
-			await istMytcoAdmin(db, zweiter.kontoId)
+			await istAdministration(db, admin.kontoId),
+			await istAdministration(db, zweiter.kontoId)
 		];
 		expect(zaehlend.filter(Boolean)).toHaveLength(1);
 	});

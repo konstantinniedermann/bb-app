@@ -21,7 +21,7 @@ export async function legeKontoAn(vorname: string, nachname?: string) {
 	return legeMitgliedAn(hole().db, { vorname, nachname });
 }
 
-/** Erfundenes Mitglied mit Konto und den Rollen des ersten Admins, App-Admin und Mitglieder-Admin. */
+/** Erfundenes Mitglied mit Konto und den Rollen des ersten Admins, Administration und Vorstand. */
 export async function legeAdminAn(vorname: string) {
 	const konto = await legeKontoAn(vorname);
 	await machAdmin(hole().db, konto.kontoId, new Date());

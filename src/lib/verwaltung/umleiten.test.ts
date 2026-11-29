@@ -2,10 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { bereichVon, nurAnsehen, rechte, startziel, umleitung } from './umleiten.ts';
 
 describe('RR-07: Bereiche der Verwaltung je Rolle', () => {
-	test('startziel: App- und Mitglieder-Admin beginnen bei den Mitgliedern', () => {
-		expect(startziel(['mytco'])).toBe('/verwaltung/mitglieder');
-		expect(startziel(['mitglieder'])).toBe('/verwaltung/mitglieder');
-		expect(startziel(['mytco', 'mitglieder'])).toBe('/verwaltung/mitglieder');
+	test('startziel: App- und Vorstand beginnen bei den Mitgliedern', () => {
+		expect(startziel(['admin'])).toBe('/verwaltung/mitglieder');
+		expect(startziel(['vorstand'])).toBe('/verwaltung/mitglieder');
+		expect(startziel(['admin', 'vorstand'])).toBe('/verwaltung/mitglieder');
 		expect(startziel([])).toBe('/');
 	});
 
@@ -25,7 +25,7 @@ describe('RR-07: Bereiche der Verwaltung je Rolle', () => {
 	});
 
 	test('eine Seite ausserhalb der lesbaren Bereiche leitet zum startziel um', () => {
-		expect(umleitung('/verwaltung/rollen', ['mitglieder'], false)).toBe('/verwaltung/mitglieder');
+		expect(umleitung('/verwaltung/rollen', ['vorstand'], false)).toBe('/verwaltung/mitglieder');
 		expect(umleitung('/verwaltung/rollen', [], false)).toBe('/');
 		expect(umleitung('/verwaltung/mitglieder', [], false)).toBe('/');
 		expect(umleitung('/verwaltung/anlaesse', [], false)).toBe('/');
@@ -33,51 +33,49 @@ describe('RR-07: Bereiche der Verwaltung je Rolle', () => {
 	});
 
 	test('das startziel führt nie im Kreis: es bleibt, oder es liegt ausserhalb der Verwaltung', () => {
-		for (const r of [['mytco'], ['mitglieder'], ['mytco', 'mitglieder'], []] as const) {
+		for (const r of [['admin'], ['vorstand'], ['admin', 'vorstand'], []] as const) {
 			const ziel = startziel(r);
 			if (ziel.startsWith('/verwaltung')) expect(umleitung(ziel, r, false)).toBeNull();
 		}
 	});
 
 	test('lesbare Seiten und die Bestätigung bleiben', () => {
-		expect(umleitung('/verwaltung/rollen', ['mytco'], false)).toBeNull();
-		expect(umleitung('/verwaltung/mitglieder/12', ['mytco'], false)).toBeNull();
+		expect(umleitung('/verwaltung/rollen', ['admin'], false)).toBeNull();
+		expect(umleitung('/verwaltung/mitglieder/12', ['admin'], false)).toBeNull();
 		expect(umleitung('/verwaltung/bestaetigen', [], false)).toBeNull();
 	});
 
 	test('Regel 3: Seiten zum Anlegen ohne Schreibrecht führen zur Liste ihres Bereichs', () => {
-		expect(umleitung('/verwaltung/mitglieder/neu', ['mytco'], false)).toBe(
+		expect(umleitung('/verwaltung/mitglieder/neu', ['admin'], false)).toBe(
 			'/verwaltung/mitglieder'
 		);
-		expect(umleitung('/verwaltung/anlaesse/neu', ['mytco'], false)).toBe('/verwaltung/anlaesse');
-		expect(umleitung('/verwaltung/mitglieder/neu', ['mitglieder'], false)).toBeNull();
+		expect(umleitung('/verwaltung/anlaesse/neu', ['admin'], false)).toBe('/verwaltung/anlaesse');
+		expect(umleitung('/verwaltung/mitglieder/neu', ['vorstand'], false)).toBeNull();
 		// In der Ansicht schreibt keine Rolle, auch nicht die gewählte.
-		expect(umleitung('/verwaltung/anlaesse/neu', ['mitglieder'], true)).toBe(
-			'/verwaltung/anlaesse'
-		);
+		expect(umleitung('/verwaltung/anlaesse/neu', ['vorstand'], true)).toBe('/verwaltung/anlaesse');
 	});
 
-	test('rechte: der App-Admin liest alles und schreibt nur Rollen; in der Ansicht schreibt niemand', () => {
-		expect(rechte(['mytco'], false)).toEqual({
+	test('rechte: die Administration liest alles und schreibt nur Rollen; in der Ansicht schreibt niemand', () => {
+		expect(rechte(['admin'], false)).toEqual({
 			darfLesen: { mitglieder: true, rollen: true },
 			darfSchreiben: { mitglieder: false, rollen: true }
 		});
-		expect(rechte(['mitglieder'], false)).toEqual({
+		expect(rechte(['vorstand'], false)).toEqual({
 			darfLesen: { mitglieder: true, rollen: false },
 			darfSchreiben: { mitglieder: true, rollen: false }
 		});
-		expect(rechte(['mitglieder'], true)).toEqual({
+		expect(rechte(['vorstand'], true)).toEqual({
 			darfLesen: { mitglieder: true, rollen: false },
 			darfSchreiben: { mitglieder: false, rollen: false }
 		});
 	});
 
 	test('nurAnsehen: Hinweis auf Seiten, die die Rolle nur lesen darf, nicht im Verlauf und nicht in der Ansicht', () => {
-		expect(nurAnsehen('/verwaltung/mitglieder/12', ['mytco'], false)).toBe('mitglieder');
-		expect(nurAnsehen('/verwaltung/verlauf', ['mytco'], false)).toBeNull();
-		expect(nurAnsehen('/verwaltung/rollen', ['mytco'], false)).toBeNull();
-		expect(nurAnsehen('/verwaltung/mitglieder', ['mitglieder'], false)).toBeNull();
-		expect(nurAnsehen('/verwaltung/mitglieder', ['mytco'], true)).toBeNull();
-		expect(nurAnsehen('/verwaltung/bestaetigen', ['mytco'], false)).toBeNull();
+		expect(nurAnsehen('/verwaltung/mitglieder/12', ['admin'], false)).toBe('mitglieder');
+		expect(nurAnsehen('/verwaltung/verlauf', ['admin'], false)).toBeNull();
+		expect(nurAnsehen('/verwaltung/rollen', ['admin'], false)).toBeNull();
+		expect(nurAnsehen('/verwaltung/mitglieder', ['vorstand'], false)).toBeNull();
+		expect(nurAnsehen('/verwaltung/mitglieder', ['admin'], true)).toBeNull();
+		expect(nurAnsehen('/verwaltung/bestaetigen', ['admin'], false)).toBeNull();
 	});
 });

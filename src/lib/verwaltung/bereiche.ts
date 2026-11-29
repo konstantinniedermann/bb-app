@@ -5,14 +5,14 @@ import type { VerwaltungsRolle } from '../server/admin/rollen.ts';
 export type Bereich = 'mitglieder' | 'rollen';
 export type Art = 'lesen' | 'schreiben';
 
-// Der App-Admin liest alles und schreibt nur die Rollen (Regel 3); keine Rolle vertritt eine
+// Die Administration liest alles und schreibt nur die Rollen (Regel 3); keine Rolle vertritt eine
 // andere (Regel 4).
 export const BEREICHE: Record<
 	Bereich,
 	{ lesen: readonly VerwaltungsRolle[]; schreiben: readonly VerwaltungsRolle[] }
 > = {
-	mitglieder: { lesen: ['mitglieder', 'mytco'], schreiben: ['mitglieder'] },
-	rollen: { lesen: ['mytco'], schreiben: ['mytco'] }
+	mitglieder: { lesen: ['admin', 'vorstand'], schreiben: ['vorstand'] },
+	rollen: { lesen: ['admin'], schreiben: ['admin'] }
 };
 
 /** RR-01: Die Rechte addieren sich; eine der Rollen genügt. */

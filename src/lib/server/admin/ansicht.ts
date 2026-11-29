@@ -1,4 +1,4 @@
-// «Ansicht als …»: Der App-Admin sieht Badibeach wie jemand mit einer anderen Rolle, nur lesend.
+// «Ansicht als …»: Die Administration sieht Badibeach wie jemand mit einer anderen Rolle, nur lesend.
 // Die Ansicht ist ein Zustand der Sitzung; sie schreibt keinen Eintrag in den Änderungsverlauf.
 import { eq } from 'drizzle-orm';
 import type { Db } from '../db/index.ts';

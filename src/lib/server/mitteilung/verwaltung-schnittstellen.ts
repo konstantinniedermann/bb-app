@@ -25,7 +25,7 @@ type Ziel =
 	| { art: 'verein' }
 	| { art: 'anlass'; anlass: NonNullable<Awaited<ReturnType<typeof ladeAnlassKopf>>> };
 
-/** Spec A1: Mitteilungen sendet der Mitglieder-Admin. */
+/** Spec A1: Mitteilungen sendet der Vorstand. */
 const bereich: Bereich = 'mitglieder';
 
 const bezug = (z: Ziel): Bezug =>

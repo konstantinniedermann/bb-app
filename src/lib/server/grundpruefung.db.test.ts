@@ -172,7 +172,7 @@ const OHNE_ROLLE_ANDERS: Record<string, [number, unknown]> = {
  * Gewollt: Der Zugang wird erst bestätigt (SI-08), die Ansicht lässt sich immer beenden.
  */
 const UNBESTAETIGT_ANDERS: Record<string, [number, unknown]> = {
-	'admin.getZugang': [200, { bestaetigt: false, rollen: ['mytco'] }],
+	'admin.getZugang': [200, { bestaetigt: false, rollen: ['admin'] }],
 	'admin.postZugangCode': [202, {}],
 	'admin.postZugang': [400, { fehler: 'falsch' }],
 	'admin.postAnsichtBeenden': [200, {}]
@@ -216,7 +216,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 	});
 
 	// RR-07, RR-09 über alle Listen der Verwaltung. Ohne Rolle: ein Mitglied ohne Verwaltungsrolle;
-	// unbestätigt: der App-Admin ohne eingelösten Code (er liest jeden Bereich, darum gilt die
+	// unbestätigt: die Administration ohne eingelösten Code (sie liest jeden Bereich, darum gilt die
 	// Erwartung für jede Liste).
 	test('jede Schnittstelle der Verwaltung antwortet ohne Sitzung 401, ohne Rolle 403, unbestätigt 403 (benannte Ausnahmen)', async () => {
 		const { liste } = verwaltungsDienste();
@@ -226,7 +226,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 			return { konto: (await pruefeSitzung(db, kennung, start))!.konto, cookie: kennung };
 		};
 		const ohneRolle = await konto();
-		const unbestaetigt = await konto(['mytco']);
+		const unbestaetigt = await konto(['admin']);
 		for (const [name, fn] of liste) {
 			const ohne = await fn(anfrage(name));
 			expect(await antwortVon(name, ohne)).toEqual([name, 401, { fehler: 'abgemeldet' }]);
@@ -260,7 +260,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 
 	test('jede schreibende Schnittstelle der Verwaltung weist mit bestätigter Sitzung, aber ohne JSON 415 ab', async () => {
 		const v = verwaltungsDienste();
-		const m = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const m = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const kennung = await erstelleSitzung(db, m.kontoId, start);
 		const konto = (await pruefeSitzung(db, kennung, start))!.konto;
 		await (

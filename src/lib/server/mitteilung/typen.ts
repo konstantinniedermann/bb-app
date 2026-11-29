@@ -8,7 +8,7 @@ import type { PushSender } from './versand.ts';
 
 /**
  * Die Rechte prüft die Verwaltung (`liest`/`schreibt`; Anlass und Verein Bereich `mitglieder`):
- * Der Mitglieder-Admin sendet, der App-Admin liest nur den Verlauf. `push: null` heisst: kein VAPID, Push ist aus.
+ * Der Vorstand sendet, die Administration liest nur den Verlauf. `push: null` heisst: kein VAPID, Push ist aus.
  * `adresse`: Adresse von Badibeach für die Links; `kontakt`: wen Mitglieder bei Fragen anschreiben
  * (Einladung, BB-FR-15).
  */

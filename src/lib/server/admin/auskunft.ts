@@ -40,7 +40,7 @@ export type Auskunft = {
 	login: {
 		/**
 		 * Gültige Sitzungen, je angemeldetes Gerät; bei Admins, wann die Verwaltung bestätigt wurde,
-		 * beim App-Admin eine laufende «Ansicht als …».
+		 * beim Administration eine laufende «Ansicht als …».
 		 */
 		geraete: {
 			erstelltAm: Date;

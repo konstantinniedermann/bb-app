@@ -58,7 +58,7 @@ async function bestaetigt(
 describe('Zugang zur Verwaltung', () => {
 	test('SI-08, RR-09: Admin bestätigt mit Code, danach 30 Tage bestätigt', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);
 		expect((await z.dienst.pruefe(konto)).stufe).toBe('unbestaetigt');
 
@@ -74,7 +74,7 @@ describe('Zugang zur Verwaltung', () => {
 			stufe: 'bestaetigt',
 			kontoId: admin.kontoId,
 			mitgliedId: admin.mitgliedId,
-			rollen: ['mytco', 'mitglieder']
+			rollen: ['admin', 'vorstand']
 		});
 		z.zeit.t = new Date(start.getTime() + 30 * TAG - MINUTE);
 		expect((await z.dienst.pruefe(konto)).stufe).toBe('bestaetigt');
@@ -101,7 +101,7 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('SI-08: falscher Code fünfmal → auch der richtige gilt nicht mehr', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);
 		await (
 			await z.dienst.fordereCodeAn(konto)
@@ -116,7 +116,7 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('SI-08: ohne Code, ungültige Eingabe oder nach 15 Minuten → falsch', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);
 		expect(await z.dienst.bestaetige(konto, '123456')).toBe('falsch');
 		await (
@@ -131,7 +131,7 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('SI-08: Admin-Code gilt nur einmal', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);
 		expect(await bestaetigt(z, konto)).toBe('ok');
 		const [zeile] = await db
@@ -146,7 +146,7 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('SI-08: Bestätigung gilt nur für diese Sitzung', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const a = await einloggen(admin.kontoId);
 		const b = await einloggen(admin.kontoId);
 		expect(await bestaetigt(z, a)).toBe('ok');
@@ -157,7 +157,7 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('SI-07, SI-08: nach «Alle Sitzungen beenden» ist eine neue Sitzung unbestätigt', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const alt = await einloggen(admin.kontoId);
 		expect(await bestaetigt(z, alt)).toBe('ok');
 		await beendeAlleSitzungen(db, admin.kontoId);
@@ -174,7 +174,7 @@ describe('Zugang zur Verwaltung', () => {
 			bremsen: z.bremsen,
 			jetzt: () => z.zeit.t
 		});
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);
 
 		await login.fordereMailCodeAn(admin.email, 'ip-1').arbeit;
@@ -202,13 +202,13 @@ describe('Zugang zur Verwaltung', () => {
 		}
 	});
 
-	test('RR-07: Mitglieder-Admin ohne mytco bekommt Zugang mit Rollen [mitglieder]', async () => {
+	test('RR-07: Vorstand ohne admin bekommt Zugang mit Rollen [vorstand]', async () => {
 		const z = baue();
-		const m = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+		const m = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 		const konto = await einloggen(m.kontoId);
 		expect(await z.dienst.pruefe(konto)).toEqual<Zugang>({
 			stufe: 'unbestaetigt',
-			rollen: ['mitglieder']
+			rollen: ['vorstand']
 		});
 		expect(await bestaetigt(z, konto)).toBe('ok');
 		expect(z.post.at(-1)!.an).toBe(m.email);
@@ -216,15 +216,15 @@ describe('Zugang zur Verwaltung', () => {
 			stufe: 'bestaetigt',
 			kontoId: m.kontoId,
 			mitgliedId: m.mitgliedId,
-			rollen: ['mitglieder']
+			rollen: ['vorstand']
 		});
 	});
 
-	test('RR-07, RR-08: Sperre oder Austritt eines bestätigten Mitglieder-Admin-Kontos → keine-rolle bei der nächsten Prüfung', async () => {
+	test('RR-07, RR-08: Sperre oder Austritt eines bestätigten Vorstand-Kontos → keine-rolle bei der nächsten Prüfung', async () => {
 		// Die Sitzungsprüfung lässt solche Konten gar nicht erst ein; der Zugang prüft trotzdem selbst.
 		const z = baue();
-		const gesperrt = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
-		const ausgetreten = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+		const gesperrt = await legeMitgliedAn(db, { rollen: ['vorstand'] });
+		const ausgetreten = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 		const kg = await einloggen(gesperrt.kontoId);
 		const ka = await einloggen(ausgetreten.kontoId);
 		expect(await bestaetigt(z, kg)).toBe('ok');
@@ -243,33 +243,33 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('RR-07: entzogene Rolle hebt eine bestehende Bestätigung auf', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);
 		expect(await bestaetigt(z, konto)).toBe('ok');
 		await db.delete(kontoRolle).where(eq(kontoRolle.kontoId, admin.kontoId));
 		expect(await z.dienst.pruefe(konto)).toEqual({ stufe: 'keine-rolle' });
 	});
 
-	test('RR-07: entzogenes mitglieder bei verbleibendem mytco wirkt sofort, Bestätigung bleibt für mytco', async () => {
+	test('RR-07: entzogenes vorstand bei verbleibendem admin wirkt sofort, Bestätigung bleibt für admin', async () => {
 		const z = baue();
-		const m = await legeMitgliedAn(db, { rollen: ['mitglieder', 'mytco'] });
+		const m = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(m.kontoId);
 		expect(await bestaetigt(z, konto)).toBe('ok');
-		expect(await z.dienst.pruefe(konto)).toMatchObject({ rollen: ['mytco', 'mitglieder'] });
+		expect(await z.dienst.pruefe(konto)).toMatchObject({ rollen: ['admin', 'vorstand'] });
 		await db
 			.delete(kontoRolle)
-			.where(and(eq(kontoRolle.kontoId, m.kontoId), eq(kontoRolle.rolle, 'mitglieder')));
+			.where(and(eq(kontoRolle.kontoId, m.kontoId), eq(kontoRolle.rolle, 'vorstand')));
 		expect(await z.dienst.pruefe(konto)).toEqual<Zugang>({
 			stufe: 'bestaetigt',
 			kontoId: m.kontoId,
 			mitgliedId: m.mitgliedId,
-			rollen: ['mytco']
+			rollen: ['admin']
 		});
 	});
 
 	test('SI-08: vierte Code-Anfrage in einer Stunde → zu-viele, keine Mail', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);
 		for (let i = 0; i < 3; i++) await (await z.dienst.fordereCodeAn(konto)).arbeit;
 		expect(z.post).toHaveLength(3);
@@ -281,7 +281,7 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('SI-05: Admin-Code steht nur als Hash in der Datenbank', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);
 		await (
 			await z.dienst.fordereCodeAn(konto)
@@ -297,7 +297,7 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('SI-05: Fehler beim Versand erscheint nur als feste Logzeile', async () => {
 		const z = baue();
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(admin.kontoId);
 		const kaputt = erstelleZugangDienst({
 			db,

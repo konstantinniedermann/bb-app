@@ -118,14 +118,14 @@ export const sitzung = pgTable(
 		adminCodeHash: text('admin_code_hash'),
 		adminCodeAblauf: timestamp('admin_code_ablauf', { withTimezone: true }),
 		adminCodeFehlversuche: integer('admin_code_fehlversuche').notNull().default(0),
-		// «Ansicht als …» des App-Admins, nur für diese Sitzung; null heisst keine Ansicht.
+		// «Ansicht als …» des Administrationen, nur für diese Sitzung; null heisst keine Ansicht.
 		ansichtRolle: text('ansicht_rolle')
 	},
 	(t) => [
 		index('sitzung_konto_id_idx').on(t.kontoId),
 		check(
 			'sitzung_ansicht_rolle_check',
-			sql`${t.ansichtRolle} is null or ${t.ansichtRolle} in ('mitglied', 'mitglieder')`
+			sql`${t.ansichtRolle} is null or ${t.ansichtRolle} in ('mitglied', 'vorstand')`
 		)
 	]
 );
@@ -163,7 +163,7 @@ export const kontoRolle = pgTable(
 	},
 	(t) => [
 		primaryKey({ columns: [t.kontoId, t.rolle] }),
-		check('konto_rolle_rolle_check', sql`${t.rolle} in ('mytco', 'mitglieder')`)
+		check('konto_rolle_rolle_check', sql`${t.rolle} in ('admin', 'vorstand')`)
 	]
 );
 

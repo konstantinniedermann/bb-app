@@ -66,8 +66,8 @@ export const AUSWAHL_NAMEN: Record<AnlassAuswahl, string> = {
 /** Spec B11, B13: Empfänger einer Mitteilung an den Verein, Rollen wie auf der Seite *Rollen*. */
 export const VEREIN_NAMEN: Record<VereinAuswahl, string> = {
 	alle: AUSWAHL_NAMEN.alle,
-	'rolle-mytco': `Alle mit Rolle ${ROLLEN_NAME.mytco}`,
-	'rolle-mitglieder': `Alle mit Rolle ${ROLLEN_NAME.mitglieder}`
+	'rolle-admin': `Alle mit Rolle ${ROLLEN_NAME.admin}`,
+	'rolle-vorstand': `Alle mit Rolle ${ROLLEN_NAME.vorstand}`
 };
 
 const NAMEN: Record<string, string> = { ...AUSWAHL_NAMEN, ...VEREIN_NAMEN };

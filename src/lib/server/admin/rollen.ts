@@ -4,7 +4,7 @@ import { konto, kontoRolle, mitglied, sitzung } from '../db/schema.ts';
 import { ANSICHT_ROLLEN, type AnsichtRolle } from '../login/sitzung.ts';
 import { schreibeVerlauf, type Eintrag, type Urheber } from './verlauf.ts';
 
-export const ROLLEN = ['mytco', 'mitglieder'] as const;
+export const ROLLEN = ['admin', 'vorstand'] as const;
 export type Rolle = (typeof ROLLEN)[number];
 
 // Schlüssel der Advisory-Sperre, die gleichzeitige Rollenänderungen hintereinander ordnet.
@@ -18,8 +18,8 @@ export async function ladeRollen(db: DbOderTx, kontoId: number): Promise<Rolle[]
 	return zeilen.map((z) => z.rolle as Rolle);
 }
 
-// RR-08: Als App-Admin zählt nur ein Konto mit Rolle `mytco`, nicht gesperrt, Mitglied aktiv.
-function zaehlendeMytcoAdmins(db: DbOderTx, ausser?: number, nur?: number) {
+// RR-08: Als Administration zählt nur ein Konto mit Rolle `admin`, nicht gesperrt, Mitglied aktiv.
+function zaehlendeAdministrationen(db: DbOderTx, ausser?: number, nur?: number) {
 	return db
 		.select({ n: count() })
 		.from(kontoRolle)
@@ -27,7 +27,7 @@ function zaehlendeMytcoAdmins(db: DbOderTx, ausser?: number, nur?: number) {
 		.innerJoin(mitglied, eq(mitglied.id, konto.mitgliedId))
 		.where(
 			and(
-				eq(kontoRolle.rolle, 'mytco'),
+				eq(kontoRolle.rolle, 'admin'),
 				eq(konto.gesperrt, false),
 				eq(mitglied.status, 'aktiv'),
 				ausser === undefined ? undefined : ne(kontoRolle.kontoId, ausser),
@@ -36,27 +36,27 @@ function zaehlendeMytcoAdmins(db: DbOderTx, ausser?: number, nur?: number) {
 		);
 }
 
-export async function istMytcoAdmin(db: DbOderTx, kontoId: number): Promise<boolean> {
-	const [zeile] = await zaehlendeMytcoAdmins(db, undefined, kontoId);
+export async function istAdministration(db: DbOderTx, kontoId: number): Promise<boolean> {
+	const [zeile] = await zaehlendeAdministrationen(db, undefined, kontoId);
 	return zeile.n > 0;
 }
 
 /**
- * RR-03: Ordnet alle Schritte, die die Zahl der App-Admins senken können, hintereinander.
+ * RR-03: Ordnet alle Schritte, die die Zahl der Administrationen senken können, hintereinander.
  * Immer als erste Sperre der Transaktion nehmen, vor jeder Zeilensperre (keine Verklemmung).
  */
 export async function sperreRollen(tx: DbOderTx): Promise<void> {
 	await tx.execute(sql`select pg_advisory_xact_lock(${SPERRE_ROLLEN})`);
 }
 
-/** RR-03: Das Konto ist ein zählender App-Admin, und es gibt keinen anderen. Unter `sperreRollen`. */
-export async function waereLetzterMytco(tx: DbOderTx, kontoId: number): Promise<boolean> {
-	if (!(await istMytcoAdmin(tx, kontoId))) return false;
-	const [andere] = await zaehlendeMytcoAdmins(tx, kontoId);
+/** RR-03: Das Konto ist eine zählende Administration, und es gibt keinen anderen. Unter `sperreRollen`. */
+export async function waereLetzteAdministration(tx: DbOderTx, kontoId: number): Promise<boolean> {
+	if (!(await istAdministration(tx, kontoId))) return false;
+	const [andere] = await zaehlendeAdministrationen(tx, kontoId);
 	return andere.n === 0;
 }
 
-const VERWALTUNGSROLLEN = ['mytco', 'mitglieder'] as const satisfies readonly Rolle[];
+const VERWALTUNGSROLLEN = ['admin', 'vorstand'] as const satisfies readonly Rolle[];
 export type VerwaltungsRolle = (typeof VERWALTUNGSROLLEN)[number];
 
 // RR-07, RR-08: Rollen, die die Verwaltung öffnen, für ein Konto, das nicht gesperrt ist und
@@ -177,7 +177,7 @@ export async function vergibRolle(
 }
 
 /**
- * A-ROLLE-01, RR-03: Nimmt einem Mitglied eine Rolle; der letzte App-Admin behält `mytco`. Hat es
+ * A-ROLLE-01, RR-03: Nimmt einem Mitglied eine Rolle; die letzte Administration behält `admin`. Hat es
  * die Rolle nicht mehr, ist der gewünschte Stand erreicht: `ok` ohne Verlaufseintrag.
  */
 export async function entziehRolle(
@@ -186,19 +186,19 @@ export async function entziehRolle(
 	mitgliedId: number,
 	rolle: Rolle,
 	jetzt: Date
-): Promise<'ok' | 'letzter-mytco' | 'nicht-gefunden'> {
+): Promise<'ok' | 'letzter-admin' | 'nicht-gefunden'> {
 	return db.transaction(async (tx) => {
 		// RR-03: Zählen und Schreiben müssen gegenüber anderen Änderungen atomar sein.
 		await sperreRollen(tx);
 		const kontoId = await kontoVon(tx, mitgliedId);
 		if (kontoId === null) return 'nicht-gefunden';
 		if (!(await ladeRollen(tx, kontoId)).includes(rolle)) return 'ok';
-		if (rolle === 'mytco' && (await waereLetzterMytco(tx, kontoId))) return 'letzter-mytco';
+		if (rolle === 'admin' && (await waereLetzteAdministration(tx, kontoId))) return 'letzter-admin';
 		await tx
 			.delete(kontoRolle)
 			.where(and(eq(kontoRolle.kontoId, kontoId), eq(kontoRolle.rolle, rolle)));
-		// Ohne `mytco` endet jede «Ansicht als …» des Kontos; bei neuer Vergabe lebt sie nicht wieder auf.
-		if (rolle === 'mytco') {
+		// Ohne `admin` endet jede «Ansicht als …» des Kontos; bei neuer Vergabe lebt sie nicht wieder auf.
+		if (rolle === 'admin') {
 			await tx.update(sitzung).set({ ansichtRolle: null }).where(eq(sitzung.kontoId, kontoId));
 		}
 		await schreibeVerlauf(
@@ -228,7 +228,7 @@ export async function setzeRollen(
 	rollen: Rolle[],
 	vorher: Rolle[],
 	jetzt: Date
-): Promise<'ok' | 'letzter-mytco' | 'veraltet' | 'nicht-gefunden'> {
+): Promise<'ok' | 'letzter-admin' | 'veraltet' | 'nicht-gefunden'> {
 	return db.transaction(async (tx) => {
 		// RR-03: Vergleichen, Zählen und Schreiben müssen gegenüber anderen Änderungen atomar sein.
 		await sperreRollen(tx);
@@ -245,9 +245,9 @@ export async function setzeRollen(
 		const vergeben = neu.filter((r) => !alt.includes(r));
 		const entzogen = alt.filter((r) => !neu.includes(r));
 
-		// RR-03: Mindestens ein App-Admin bleibt; für die übrigen Rollen gilt keine Untergrenze.
-		if (entzogen.includes('mytco') && (await waereLetzterMytco(tx, kontoId))) {
-			return 'letzter-mytco';
+		// RR-03: Mindestens eine Administration bleibt; für die übrigen Rollen gilt keine Untergrenze.
+		if (entzogen.includes('admin') && (await waereLetzteAdministration(tx, kontoId))) {
+			return 'letzter-admin';
 		}
 
 		if (entzogen.length > 0) {
@@ -255,8 +255,8 @@ export async function setzeRollen(
 				.delete(kontoRolle)
 				.where(and(eq(kontoRolle.kontoId, kontoId), inArray(kontoRolle.rolle, entzogen)));
 		}
-		// Ohne `mytco` endet jede «Ansicht als …» des Kontos; bei neuer Vergabe lebt sie nicht wieder auf.
-		if (entzogen.includes('mytco')) {
+		// Ohne `admin` endet jede «Ansicht als …» des Kontos; bei neuer Vergabe lebt sie nicht wieder auf.
+		if (entzogen.includes('admin')) {
 			await tx.update(sitzung).set({ ansichtRolle: null }).where(eq(sitzung.kontoId, kontoId));
 		}
 		if (vergeben.length > 0) {

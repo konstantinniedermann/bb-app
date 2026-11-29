@@ -61,7 +61,7 @@ async function ausgetreten(austrittAm: Date) {
 	const m = await legeMitgliedAn(db, {
 		nachname: NACHNAME,
 		vorname: 'Erika',
-		rollen: ['mitglieder']
+		rollen: ['vorstand']
 	});
 	await db
 		.update(mitglied)

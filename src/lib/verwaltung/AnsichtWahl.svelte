@@ -31,7 +31,7 @@
 		}
 		// Zur ersten Seite der gewählten Rolle; das Mitglied hat keine Verwaltung. Band und Bereiche
 		// hängen an der Sitzung: alles neu laden.
-		if (wahl === 'mitglieder') {
+		if (wahl === 'vorstand') {
 			await goto(resolve(startziel([wahl])), { refreshAll: true });
 		} else {
 			await goto(resolve('/'), { refreshAll: true });

@@ -3,7 +3,7 @@ import { MELDUNG } from '../login/anmelden.ts';
 import {
 	aktionText,
 	fehlerText,
-	LETZTER_MYTCO,
+	LETZTE_ADMINISTRATION,
 	feldMeldung,
 	geaendertText,
 	neueAngaben,
@@ -45,13 +45,13 @@ describe('Texte der Verwaltung', () => {
 
 	it('#96: die Zeile der Rollen beginnt mit Mitglied, dann in der Reihenfolge der Seite Rollen', () => {
 		expect(rollenZeile([])).toBe('Mitglied');
-		expect(rollenZeile(['mitglieder', 'mytco'])).toBe('Mitglied · App-Admin · Mitglieder-Admin');
+		expect(rollenZeile(['admin', 'vorstand'])).toBe('Mitglied · Administration · Vorstand');
 	});
 
-	it('RR-03: der letzte App-Admin erfährt, was zuerst zu tun ist', () => {
-		expect(fehlerText({ art: 'letzter-mytco' })).toBe(LETZTER_MYTCO);
-		expect(LETZTER_MYTCO).toBe(
-			'Du bist der letzte App-Admin. Gib zuerst jemand anderem die Rolle App-Admin.'
+	it('RR-03: die letzte Administration erfährt, was zuerst zu tun ist', () => {
+		expect(fehlerText({ art: 'letzter-admin' })).toBe(LETZTE_ADMINISTRATION);
+		expect(LETZTE_ADMINISTRATION).toBe(
+			'Du bist die letzte Administration. Gib zuerst jemand anderem die Rolle Administration.'
 		);
 	});
 
@@ -60,14 +60,12 @@ describe('Texte der Verwaltung', () => {
 		expect(aktionText({ aktion: 'feld-geaendert', detail: 'klassierung' })).toBe(
 			'Klassierung geändert'
 		);
-		expect(aktionText({ aktion: 'rolle-vergeben', detail: 'mitglieder' })).toBe(
-			'Rolle Mitglieder-Admin vergeben'
+		expect(aktionText({ aktion: 'rolle-vergeben', detail: 'vorstand' })).toBe(
+			'Rolle Vorstand vergeben'
 		);
-		expect(aktionText({ aktion: 'rolle-vergeben', detail: 'mytco' })).toBe(
-			'Rolle App-Admin vergeben'
+		expect(aktionText({ aktion: 'rolle-vergeben', detail: 'admin' })).toBe(
+			'Rolle Administration vergeben'
 		);
-		// Einträge von vor dem Umbau der Rollen nennen die alte Rolle.
-		expect(aktionText({ aktion: 'rolle-entzogen', detail: 'admin' })).toBe('Rolle Admin entzogen');
 		expect(aktionText({ aktion: 'angelegt', detail: null })).toBe('angelegt');
 		expect(aktionText({ aktion: 'angelegt', detail: 'einlesen' })).toBe('angelegt (Einlesen)');
 		expect(aktionText({ aktion: 'fairgate-uebertragen', detail: null })).toBe(
@@ -139,8 +137,8 @@ describe('Texte der Verwaltung', () => {
 
 describe('Rollen als Text', () => {
 	it('RR-08: Namen in fester Reihenfolge, durch Komma', () => {
-		expect(rollenText(['mitglieder', 'mytco'])).toBe('App-Admin, Mitglieder-Admin');
-		expect(rollenText(['mytco'])).toBe('App-Admin');
+		expect(rollenText(['admin', 'vorstand'])).toBe('Administration, Vorstand');
+		expect(rollenText(['admin'])).toBe('Administration');
 		expect(rollenText([])).toBe('');
 	});
 });

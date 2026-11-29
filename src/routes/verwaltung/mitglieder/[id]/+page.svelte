@@ -87,7 +87,7 @@
 	// A-ROLLE-01: Rollen nur zum Lesen; vergeben und entziehen geht auf der Seite «Rollen» (#96).
 	const rollenZeileText = $derived(rollenZeile(detail.rollen));
 	const darfRollen = $derived(data.darfSchreiben.rollen);
-	// Regel 3: Der App-Admin liest die Angaben, ändern kann sie nur der Mitglieder-Admin.
+	// Regel 3: Die Administration liest die Angaben, ändern kann sie nur der Vorstand.
 	const nurLesen = $derived(!data.darfSchreiben.mitglieder);
 	// Eine Anfrage nach der anderen: ein Doppelklick schickt nicht zwei Mal (Verlaufseinträge).
 	// Solange eine läuft, sind die Tasten der Rückfragen gesperrt.

@@ -79,7 +79,7 @@ async function ladeTestdaten(env: Record<string, string | undefined>): Promise<v
 		const kontoIds = await legeErfundeneMitgliederAn(db);
 		console.log(`testdaten: ${kontoIds.length} erfundene Mitglieder angelegt`);
 		// Das erste erfundene Mitglied ist auf Test der erste Admin; es meldet sich mit einem Code per Mail an.
-		// Der erste Admin ist App-Admin und Mitglieder-Admin (machAdmin, K-18.4).
+		// Der erste Admin ist Administration und Vorstand (machAdmin, K-18.4).
 		await machAdmin(db, kontoIds[0], new Date());
 
 		const mailer = leiteUm(

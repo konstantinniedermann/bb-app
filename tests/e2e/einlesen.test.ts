@@ -38,8 +38,10 @@ const ohneScreenshotStil = (fehler: string[]) =>
 const eindeutig = (info: TestInfo) =>
 	`${info.project.name.replace(/[^A-Za-z0-9]/g, '')}${Date.now().toString(36)}`;
 
-async function meldeAdminAn(page: Page, nurMytco = false) {
-	const admin = nurMytco ? await legeRollenkontoAn('Mia', ['mytco']) : await legeAdminAn('Ada');
+async function meldeAdminAn(page: Page, nurAdministration = false) {
+	const admin = nurAdministration
+		? await legeRollenkontoAn('Mia', ['admin'])
+		: await legeAdminAn('Ada');
 	await meldeMitSitzungAn(page, admin.kontoId);
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1, name: `Hoi ${admin.vorname}` })).toBeVisible();
@@ -144,7 +146,7 @@ test('A-MITGLIED-07: Vorlage herunterladen, Datei aus Excel ohne UTF-8 wird abge
 	expect(ohneScreenshotStil(fehler)).toEqual([]);
 });
 
-test('RR-07: App-Admin sieht die Seite ohne Dateiwahl', async ({ page }, info) => {
+test('RR-07: Administration sieht die Seite ohne Dateiwahl', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	await meldeAdminAn(page, true);
 	await oeffneEinlesen(page);
