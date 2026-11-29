@@ -80,7 +80,7 @@ describe('Admin-Schnittstelle Rollen, eigene Datenbank', () => {
 		const { d, konto } = await bestaetigteAdministration();
 		const db = eigene!.db;
 		const ziel = await legeMitgliedAn(db);
-		// Der angemeldete Administration gibt admin ab und hat danach nur noch vorstand.
+		// Die angemeldete Administration gibt admin ab und hat danach nur noch vorstand.
 		await legeMitgliedAn(db, { rollen: ['admin'] });
 		const abgeben = await postRolleEntziehen(
 			d,

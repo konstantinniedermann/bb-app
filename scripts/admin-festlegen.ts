@@ -1,5 +1,5 @@
-// Serverbefehl für den ersten Admin: legt das Mitglied an und gibt ihm die Rollen Administration und
-// Vorstand.
+// Serverbefehl für die erste Administration: legt das Mitglied an und gibt ihm die Rolle
+// Administration (FR-01); den Vorstand vergibt sie danach auf der Seite «Rollen».
 // Auf Live: `docker compose exec app node scripts/admin-festlegen.ts --mitgliedernummer … --vorname …`
 // (siehe betrieb/README.md); lokal über `make admin ARGS='…'`.
 // Ausgabe: nur das Ergebnis, bei Fehlern Feldnamen mit Grund, nie Werte (DS-06, SI-05).

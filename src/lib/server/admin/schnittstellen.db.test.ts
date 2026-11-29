@@ -970,11 +970,11 @@ describe('Admin-Schnittstellen', () => {
 	});
 
 	test('RR-07: Startseite zeigt die Verwaltung auch für den Vorstand', async () => {
-		const mitgliederAdmin = await legeMitgliedAn(db, { rollen: ['vorstand'] });
+		const nurVorstand = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 		const ohneRolle = await legeMitgliedAn(db);
 		const sitzung = async (kontoId: number) =>
 			(await getSitzung(ereignis({ konto: await einloggen(kontoId) }), db)).json();
-		expect(await sitzung(mitgliederAdmin.kontoId)).toMatchObject({ verwaltung: true });
+		expect(await sitzung(nurVorstand.kontoId)).toMatchObject({ verwaltung: true });
 		expect(await sitzung(ohneRolle.kontoId)).toMatchObject({ verwaltung: false });
 	});
 
@@ -1117,7 +1117,7 @@ describe('Einlesen', () => {
 		return `S${id};Sina;Schnittstelle;Erfundenweg 1;4600;Olten;schnitt-${id}@example.org`;
 	};
 
-	test('A-MITGLIED-07: Vorschau und Übernahme durch den Vorstand', async () => {
+	test('A-MITGLIED-07: Vorschau und Übernahme durch die Administration', async () => {
 		const s = baue();
 		const admin = await bestaetigterAdmin(s, ['admin']);
 		const text = `${KOPF}\n${zeile()}\n${zeile()}\n`;

@@ -200,7 +200,7 @@ function leseRollenAuftrag(koerper: Record<string, unknown>) {
 	return nummerOk && istRolle(rolle) ? { mitgliedId, rolle } : null;
 }
 
-// A-ROLLE-01, Regel 2: Nur der Administration vergibt Rollen, einzeln auf der Seite «Rollen» (#96).
+// A-ROLLE-01, Regel 2: Nur die Administration vergibt Rollen, einzeln auf der Seite «Rollen» (#96).
 // FR-56: `benachrichtigen` (Standard nein) meldet dem Mitglied die neue Rolle.
 export function postRolleVergeben(d: MitteilungAdminDienste, e: AdminEreignis): Promise<Response> {
 	return schreibt(d, e, 'rollen', async (urheber, koerper) => {
@@ -215,7 +215,7 @@ export function postRolleVergeben(d: MitteilungAdminDienste, e: AdminEreignis): 
 	});
 }
 
-// A-ROLLE-01, RR-03: Entziehen; die letzte Administration behält seine Rolle (409 letzter-admin).
+// A-ROLLE-01, RR-03: Entziehen; die letzte Administration behält ihre Rolle (409 letzter-admin).
 export function postRolleEntziehen(d: MitteilungAdminDienste, e: AdminEreignis): Promise<Response> {
 	return schreibt(d, e, 'rollen', async (urheber, koerper) => {
 		const auftrag = leseRollenAuftrag(koerper);
@@ -358,7 +358,7 @@ export function getFairgate(d: AdminDienste, e: AdminEreignis): Promise<Response
 }
 
 // A-MITGLIED-07: Der Text der Datei kommt im JSON-Körper und wird weder gespeichert noch geloggt
-// (SI-05). Schon die Vorschau ist schreibend: Nur der Vorstand lädt Mitgliederdaten hoch.
+// (SI-05). Schon die Vorschau ist schreibend: Nur die Administration lädt Mitgliederdaten hoch.
 export function postEinlesenVorschau(d: AdminDienste, e: AdminEreignis): Promise<Response> {
 	return schreibt(d, e, 'mitglieder', async (_urheber, koerper) => {
 		if (typeof koerper.text !== 'string') return eingabeFehler();

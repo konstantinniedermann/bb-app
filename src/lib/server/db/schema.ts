@@ -118,7 +118,7 @@ export const sitzung = pgTable(
 		adminCodeHash: text('admin_code_hash'),
 		adminCodeAblauf: timestamp('admin_code_ablauf', { withTimezone: true }),
 		adminCodeFehlversuche: integer('admin_code_fehlversuche').notNull().default(0),
-		// «Ansicht als …» des Administrationen, nur für diese Sitzung; null heisst keine Ansicht.
+		// «Ansicht als …» der Administration, nur für diese Sitzung; null heisst keine Ansicht.
 		ansichtRolle: text('ansicht_rolle')
 	},
 	(t) => [

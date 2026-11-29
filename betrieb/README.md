@@ -81,7 +81,7 @@ erfundenen Mitglieder neu an. Erst nach einer geglückten Auslieferung steht die
 `test/zustand/neu-aufgesetzt`; scheitert sie, setzt die nächste wieder neu auf. Live liest den
 Zähler nie.
 
-Dazu kommen zwei erfundene Prüfkonten, Paul und Pia Prüflauf (Pia ist Mitglieder-Admin). Sie
+Dazu kommen zwei erfundene Prüfkonten, Paul und Pia Prüflauf (Pia ist Vorstand). Sie
 entstehen nicht beim Neuaufsetzen, sondern beim nächsten `make test-pruefung`
 (`scripts/test-pruefung-server.ts`, verweigert ohne `MAIL_NUR_AN`, also nie auf Live).
 
@@ -204,8 +204,8 @@ Sicherung selbst.
 ## Ersten Admin festlegen
 
 Auf Live ist die Datenbank anfangs leer. Der Projektleiter wird einmal per Befehl als Mitglied
-angelegt und bekommt die Rollen App-Admin und Mitglieder-Admin (Mitgliedernummer, Name, Adresse
-und E-Mail sind Pflicht):
+angelegt und bekommt die Rolle Administration (FR-01; Mitgliedernummer, Name, Adresse und E-Mail
+sind Pflicht). Die Rolle Vorstand vergibt er sich danach selbst auf der Seite *Rollen*:
 
 ```
 cd /opt/badibeach && BB_UMGEBUNG=live \
@@ -219,11 +219,11 @@ cd /opt/badibeach && BB_UMGEBUNG=live \
 Als Benutzer `badibeach` ausführen (er liest `live/zustand/aktuell`); `BB_IMAGE` verlangt die
 Compose-Datei bei jedem Aufruf, hier das laufende Image von Live, Ablage wie `BB_REPO_STANDARD`
 in `bin/lib.sh`. Der Befehl legt nur den ersten Admin selbst an; alle anderen Mitglieder kommen danach über die
-Verwaltung. Gibt es das Mitglied schon (gleiche Nummer oder E-Mail), erhält es nur die fehlenden Rollen.
+Verwaltung. Gibt es das Mitglied schon (gleiche Nummer oder E-Mail), erhält es nur die Rolle Administration, vorhandene Rollen bleiben.
 Die Angaben landen im Shell-Verlauf: Befehl mit führendem Leerzeichen eingeben (bei
 `HISTCONTROL=ignorespace`) oder den Verlauf danach bereinigen. Die Ausgabe nennt das Ergebnis und bei Fehlern Feldnamen mit Grund, nie Werte. Danach meldet
 sich der erste Admin über «Code per E-Mail» an und verteilt die Rollen auf der Seite *Rollen*. Auf Test
-ist Erika Beispiel (erfunden) automatisch App- und Mitglieder-Admin.
+ist Erika Beispiel (erfunden) automatisch die erste Administration.
 
 ## Auslieferung ohne CI
 

@@ -36,7 +36,7 @@
 		vergeben?.oeffne();
 	}
 
-	// A-ROLLE-01, RR-03: Entziehen mit Rückfrage; beim eigenen Administration mit Folge.
+	// A-ROLLE-01, RR-03: Entziehen mit Rückfrage; bei der eigenen Administration mit Folge.
 	let entziehen = $state<Dialog>();
 	let ziel = $state<(Inhaber & { rolle: Rolle }) | null>(null);
 	const eigeneAdministration = $derived(

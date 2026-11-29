@@ -4,7 +4,7 @@ import { konto, passkey, pushAbo, sitzung, type Thema } from '../db/schema.ts';
 import { sitzungAbgelaufen } from '../login/sitzung.ts';
 
 /**
- * Was das Mitglied selbst einstellt, damit der Vorstand bei Problemen helfen kann
+ * Was das Mitglied selbst einstellt, damit die Administration bei Problemen helfen kann
  * (`docs/datenschutz.md`, «Welche Daten»). Nur der aktuelle Stand, ohne Geheimnisse: keine
  * Push-Adresse, keine Schlüssel, keine Kennungen.
  */

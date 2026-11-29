@@ -86,8 +86,8 @@ async function kontoVon(db: Db, mitgliedId: number): Promise<number> {
 }
 
 /**
- * Serverbefehl für den ersten Admin: legt das Mitglied an und gibt ihm die Rollen Administration und
- * Vorstand. Gibt es das Mitglied schon (Nummer oder E-Mail), bekommt es nur die Rollen;
+ * Serverbefehl für die erste Administration: legt das Mitglied an und gibt ihm die Rolle
+ * Administration (FR-01). Gibt es das Mitglied schon (Nummer oder E-Mail), bekommt es nur die Rolle;
  * ist es schon Administration, ändert sich nichts. Prüfung wie beim Anlegen durch einen Admin, die
  * Mitgliedernummer ist Pflicht.
  */

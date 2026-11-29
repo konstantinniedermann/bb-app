@@ -476,11 +476,11 @@ test('A-ROLLE-01, BB-RR-07: Administration vergibt eine Rolle, schaut als Vorsta
 	// Regel 2, #96: Rolle Vorstand auf der Seite «Rollen» an ein erfundenes Mitglied vergeben.
 	await seitenleiste(page).getByRole('link', { name: 'Rollen' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Rollen' })).toBeVisible();
-	const mitgliederAdmins = page.locator('details.klappe', {
+	const vorstandsliste = page.locator('details.klappe', {
 		has: page.locator('summary', { hasText: 'Vorstand' })
 	});
-	await mitgliederAdmins.locator('summary').click();
-	await mitgliederAdmins.getByRole('button', { name: 'Vorstand vergeben' }).click();
+	await vorstandsliste.locator('summary').click();
+	await vorstandsliste.getByRole('button', { name: 'Vorstand vergeben' }).click();
 	const vergeben = page.getByRole('dialog', { name: 'Vorstand vergeben' });
 	const vergebenHaekchen = vergeben.getByRole('checkbox', { name: 'Mitglied benachrichtigen' });
 	// FR-56: An sich selbst geht keine Meldung: Wählt Theo sich selbst, fehlt das Häkchen.
@@ -496,19 +496,19 @@ test('A-ROLLE-01, BB-RR-07: Administration vergibt eine Rolle, schaut als Vorsta
 	await expect(vergeben).toBeHidden();
 	await expect(page.getByText(`${nachname}, Selma hat jetzt die Rolle Vorstand.`)).toBeVisible();
 	// Die Übersicht nennt es unter «Vorstand», als Link zu seiner Seite.
-	const selma = mitgliederAdmins.getByRole('link', { name: `${nachname}, Selma` });
+	const selma = vorstandsliste.getByRole('link', { name: `${nachname}, Selma` });
 	await expect(selma).toBeVisible();
 	await pruefeBildschirm(page, info, 'rollen-seite');
 
 	// Wer die Rolle schon hat, ist in der Suche gesperrt.
-	await mitgliederAdmins.getByRole('button', { name: 'Vorstand vergeben' }).click();
+	await vorstandsliste.getByRole('button', { name: 'Vorstand vergeben' }).click();
 	await vergeben.getByLabel('Mitglied suchen').fill(nachname);
 	await expect(vergeben.getByRole('radio', { name: new RegExp(`${nachname}`) })).toBeDisabled();
 	await expect(vergeben.getByText('hat die Rolle schon')).toBeVisible();
 	await vergeben.getByRole('button', { name: 'Abbrechen' }).click();
 
 	// Entziehen mit Rückfrage: danach steht es nicht mehr unter «Vorstand».
-	await mitgliederAdmins
+	await vorstandsliste
 		.getByRole('listitem')
 		.filter({ hasText: `${nachname}, Selma` })
 		.getByRole('button', { name: 'Entziehen' })
@@ -531,8 +531,8 @@ test('A-ROLLE-01, BB-RR-07: Administration vergibt eine Rolle, schaut als Vorsta
 	const otto = await legeRollenkontoAn('Otto', ['vorstand'], nachname);
 	await setzeAusgetreten(otto.mitgliedId);
 	await page.reload();
-	await mitgliederAdmins.locator('summary').click();
-	const ottoZeile = mitgliederAdmins.getByRole('listitem').filter({ hasText: `${nachname}, Otto` });
+	await vorstandsliste.locator('summary').click();
+	const ottoZeile = vorstandsliste.getByRole('listitem').filter({ hasText: `${nachname}, Otto` });
 	await expect(ottoZeile.getByText('ausgetreten', { exact: true })).toBeVisible();
 	await ottoZeile.getByRole('button', { name: 'Entziehen' }).click();
 	// FR-56: Ausgetreten bekommt Otto keine Meldung, also kein Häkchen.

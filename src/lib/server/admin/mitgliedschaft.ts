@@ -95,13 +95,13 @@ async function sperreLogin(tx: DbOderTx, kontoId: number): Promise<void> {
 const vermerke = (tx: DbOderTx, id: number, urheber: Urheber, aktion: Aktion, jetzt: Date) =>
 	schreibeVerlauf(tx, id, urheber, [{ aktion }], jetzt);
 
-// RR-10: Den eigenen Austritt erfasst, sich selbst merkt ein anderer Vorstand vor.
+// RR-10: Den eigenen Austritt erfasst, sich selbst merkt jemand anderes aus der Administration vor.
 const istEigenes = (urheber: Urheber, id: number) =>
 	urheber.art !== 'automatisch' && urheber.mitgliedId === id;
 
 /**
  * FR-04: Austritt ab sofort, nur aus `aktiv`. RR-10: nicht der eigene. RR-03: nicht für den
- * letzten Administration.
+ * letzte Administration.
  */
 export function erfasseAustritt(
 	db: Db,

@@ -57,7 +57,7 @@ beforeEach(async () => {
 });
 
 // RR-10: Den eigenen Austritt erfasst ein anderer; dieser zählt nicht als Administration (RR-03).
-async function andererMitgliederAdmin() {
+async function andererUrheber() {
 	const m = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 	return { art: 'admin' as const, mitgliedId: m.mitgliedId };
 }
@@ -166,7 +166,7 @@ describe('Austritt', () => {
 
 	test('RR-03: die letzte Administration kann nicht austreten, nichts geändert', async () => {
 		const kennung = await erstelleSitzung(db, admin.kontoId, jetzt);
-		const anderer = await andererMitgliederAdmin();
+		const anderer = await andererUrheber();
 		expect(await erfasseAustritt(db, anderer, admin.mitgliedId, jetzt)).toBe('letzter-admin');
 		expect((await zeile(admin.mitgliedId)).status).toBe('aktiv');
 		expect(await pruefeSitzung(db, kennung, jetzt)).not.toBeNull();
@@ -181,7 +181,7 @@ describe('Austritt', () => {
 	});
 
 	test('RR-10: Vorstand kann den eigenen Austritt nicht erfassen', async () => {
-		// Auch ohne Administration-Rolle (RR-03 greift dann nicht) und beim Administration vor RR-03.
+		// Auch ohne Administration-Rolle (RR-03 greift dann nicht) und bei der Administration vor RR-03.
 		const selbst = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 		const kennung = await mitLogin(selbst.kontoId);
 		const ich = { art: 'admin' as const, mitgliedId: selbst.mitgliedId };
@@ -298,7 +298,7 @@ describe('Löschung vormerken und rückgängig', () => {
 	});
 
 	test('RR-03: die letzte Administration nicht vormerken; vorgemerkt → veraltet; rückgängig nur aus vorgemerkt', async () => {
-		const anderer = await andererMitgliederAdmin();
+		const anderer = await andererUrheber();
 		expect(await merkeZumLoeschenVor(db, anderer, admin.mitgliedId, jetzt)).toBe('letzter-admin');
 		expect((await zeile(admin.mitgliedId)).status).toBe('aktiv');
 
@@ -452,7 +452,7 @@ describe('Gleichzeitig (Review-Fokus 1)', () => {
 
 	test('RR-03 parallel: zwei Administrationen treten gleichzeitig aus, einer bleibt', async () => {
 		const zweiter = await legeMitgliedAn(db, { rollen: ['admin'] });
-		const anderer = await andererMitgliederAdmin();
+		const anderer = await andererUrheber();
 		const ergebnisse = await Promise.all([
 			erfasseAustritt(db, anderer, admin.mitgliedId, jetzt),
 			merkeZumLoeschenVor(db, anderer, zweiter.mitgliedId, jetzt)
