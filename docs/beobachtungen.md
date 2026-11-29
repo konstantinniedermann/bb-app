@@ -24,6 +24,22 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Die tco-app weiss nicht, dass Korrekturen an ihren Grundteilen nach Badibeach gehören
+
+**Thema:** Übernahme aus MyTCO
+
+**Fundort:** [ADR-003](adr/adr-003-verhaeltnis-zur-tco-app.md), Konsequenzen; [Übernahme aus MyTCO](uebernahme-mytco.md); tco-app `CLAUDE.md`
+
+**Beobachtung:** ADR-003 verlangt, jede Korrektur an einem kopierten Grundteil in MyTCO auch für
+Badibeach zu prüfen. Eine Session in der tco-app liest diese ADR aber nicht; dort steht der
+Hinweis nirgends.
+
+**Ursprung:** Wrap-up der Session zu Roadmap und Fundament.
+
+**Einschätzung:** Relevant erst, wenn das Gerüst (F1) kopiert hat. Dann eine Zeile in der
+`CLAUDE.md` oder im Branching-Skill der tco-app, die beim Ändern dieser Pfade auf die
+Übernahme-Seite verweist.
+
 ### 2026-11-29 — Die Werkzeuge für das Teaser-Video sind dokumentiert, ihre Freigabe nicht
 
 **Thema:** Werkzeuge
