@@ -628,7 +628,7 @@ Seite *Auskunft*.
 - **Du-Form**, kurze Sätze, Schweizer Schreibweise (ss statt ß), Begrüssung „Hoi".
 - Tasten sagen, was passiert („Anmelden", „Speichern und weiter"), nie „OK".
 - Optionale Felder tragen „(freiwillig)"; Pflichtfelder bleiben unmarkiert, kein Sternchen.
-- Fachbegriffe wie im [Glossar](glossar.md).
+- Fachbegriffe wie im [Glossar](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/glossar.md).
 - Beispiele in Mockups und Tests nur mit erfundenen Namen und Adressen `@example.org`.
 
 ## Barrierefreiheit
@@ -657,11 +657,11 @@ Vorlagen für die ersten Bildschirme (Abnahme durch den Projektleiter in #13). D
 (Zähler) und die Reiter am PC sind dort überholt; massgebend ist der Text dieses Leitbilds. Sie binden `tokens.css`
 und die Stil-Dateien unter `src/lib/design/` direkt ein und ändern sich mit, wenn sich ein Token ändert. Im Browser öffnen:
 
-- [Mockups](ui-mockups/index.html): Login, erstes Login (Schritt 2 von 3), Startseite mit
+- [Mockups](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/ui-mockups/index.html): Login, erstes Login (Schritt 2 von 3), Startseite mit
   Reitern, CM-Anmeldung, Mitgliederverwaltung am PC
-- [Passkey](ui-mockups/passkey.html): Hinweis nach dem Login, Login in zwei Karten, Profil mit
+- [Passkey](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/ui-mockups/passkey.html): Hinweis nach dem Login, Login in zwei Karten, Profil mit
   Aufklappbereich
-- [Hilfe beim Start](ui-mockups/hilfe.html): Einstiegsseite auf iPhone und Android (mit und
+- [Hilfe beim Start](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/ui-mockups/hilfe.html): Einstiegsseite auf iPhone und Android (mit und
   ohne Taste), „Bewegung reduzieren", Seite Hilfe, Login mit Fusszeile
-- [Grosse Schrift](ui-mockups/grosse-schrift.html): Startseite und CM-Anmeldung bei 150 %
+- [Grosse Schrift](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/ui-mockups/grosse-schrift.html): Startseite und CM-Anmeldung bei 150 %
   Systemschrift

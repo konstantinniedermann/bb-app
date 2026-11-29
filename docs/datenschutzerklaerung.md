@@ -1,11 +1,11 @@
 > **Entwurf:** Wörtliche Kopie aus der [tco-app](https://github.com/konstantinniedermann/tco-app) (Stand `45086c3`), noch nicht auf Badibeach angepasst. Code und Prüfskripte lesen diese Datei; die Anpassung folgt mit Issue #7.
 
-[← Datenschutzkonzept](datenschutz.md)
+[← Datenschutzkonzept](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/datenschutz.md)
 
 # Datenschutzerklärung MyTCO — Entwurf
 
 Text für die Mitglieder, in MyTCO und als Verweis auf den Login-Briefen. Folgt dem
-[Datenschutzkonzept](datenschutz.md). Entwurf, Freigabe durch den Gesamtvorstand (K-06.2);
+[Datenschutzkonzept](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/datenschutz.md). Entwurf, Freigabe durch den Gesamtvorstand (K-06.2);
 Platzhalter in eckigen Klammern füllt der Verein aus.
 
 Die App zeigt den Teil nach der Trennlinie unter «Datenschutz» an (`src/lib/datenschutz/erklaerung.ts`).

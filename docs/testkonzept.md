@@ -8,17 +8,17 @@ Wie MyTCO getestet wird. Gearbeitet wird testgetrieben: erst der Test, dann der 
 Fehler wird zuerst mit einem Test nachgestellt, dann behoben. Fertig ist eine Änderung erst,
 wenn die CI grün ist und, bei Änderungen an der Oberfläche, Screenshots sie zeigen.
 
-Technik nach [ADR-002](adr/adr-002-sveltekit-postgresql.md). Wie die CI aufgebaut ist und
-wann ausgeliefert wird, regelt [CI/CD und Release](ci-cd-und-release.md).
+Technik nach [ADR-002](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/adr/adr-002-sveltekit-postgresql.md). Wie die CI aufgebaut ist und
+wann ausgeliefert wird, regelt [CI/CD und Release](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/ci-cd-und-release.md).
 
 ## Testebenen
 
 | Ebene | Was | Werkzeug | Läuft |
 |-------|-----|----------|-------|
-| Fachlogik | Fachregeln `FR-NN` aus dem [Fachmodell](fachmodell.md): Fristen, Grenzen, Zustände, Berechnungen | Vitest | `make check`, CI |
-| Schnittstellen und Rechte | Jede Schnittstelle (`+server.ts`) gegen eine echte PostgreSQL; für jede Rolle, ob sie zugreifen darf ([Rollen und Rechte](rollen-und-rechte.md), `RR-NN`) | Vitest, PostgreSQL im Container | `make check`, CI |
+| Fachlogik | Fachregeln `FR-NN` aus dem [Fachmodell](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/fachmodell.md): Fristen, Grenzen, Zustände, Berechnungen | Vitest | `make check`, CI |
+| Schnittstellen und Rechte | Jede Schnittstelle (`+server.ts`) gegen eine echte PostgreSQL; für jede Rolle, ob sie zugreifen darf ([Rollen und Rechte](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/rollen-und-rechte.md), `RR-NN`) | Vitest, PostgreSQL im Container | `make check`, CI |
 | Ende-zu-Ende | Wichtige Abläufe durch die Oberfläche, mit Barrierefreiheits-Prüfung (N-BARRIEREFREI-01) | Playwright, axe | `make check`, CI |
-| Skripte und Migrationen | Beispielskripte (`tests/scripts/`), Migrationen und Schema (`src/lib/server/db/*.db.test.ts`, `scripts/migrate.test.ts`), Prüfskripte (`scripts/**/*.test.ts`; was sie prüfen: [CI/CD](ci-cd-und-release.md)) | Vitest, PostgreSQL im Container | `make check`, CI |
+| Skripte und Migrationen | Beispielskripte (`tests/scripts/`), Migrationen und Schema (`src/lib/server/db/*.db.test.ts`, `scripts/migrate.test.ts`), Prüfskripte (`scripts/**/*.test.ts`; was sie prüfen: [CI/CD](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/ci-cd-und-release.md)) | Vitest, PostgreSQL im Container | `make check`, CI |
 | Betrieb | Einrichtungs- und Auslieferungsskripte (`betrieb/bin`) mit Ersatz-docker; Gesamtnachweis auf Docker Desktop | Vitest (`tests/betrieb`), `make betrieb-nachweis` | `make check` (Vitest-Teil), Nachweis von Hand |
 | Echte Geräte | Installation, Push, E-Mail auf echten Handys | von Hand, [Checkliste](#checkliste-vor-dem-release) | vor jedem Release, sobald Test läuft |
 
@@ -153,7 +153,7 @@ einer Testdatei; dass sie im Namen des richtigen Tests steht, sichert das Review
 - jede Fachregel `FR-NN` aus dem Fachmodell,
 - jeder Grundsatz `RR-NN` aus Rollen und Rechte,
 - jede funktionale Anforderung (`A-…`) mit Status `umgesetzt` in den
-  [Anforderungen](anforderungen/anforderungen.md); ist sie nur von Hand prüfbar (z. B.
+  [Anforderungen](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/anforderungen/anforderungen.md); ist sie nur von Hand prüfbar (z. B.
   A-LOGIN-01, Brief per Post), zählt ihr Punkt in der
   [Checkliste vor dem Release](#checkliste-vor-dem-release) als Test.
 
@@ -163,7 +163,7 @@ ausserhalb ihrer Muster (`scripts/pruefungen/testmuster.ts`) ist ein Fehler.
 Fachregeln und Grundsätze von Etappen, die noch nicht gebaut sind, nimmt die Prüfung aus.
 Massgebend ist die Spalte *Status*: Die CI verlangt einen Test nur für `umgesetzt`.
 Nicht-funktionale Anforderungen (`N-…`), Datenschutz-Vorgaben (`DS-NN`) und
-Sicherheits-Vorgaben (`SI-NN`, [Sicherheitskonzept](sicherheitskonzept.md)) erhalten
+Sicherheits-Vorgaben (`SI-NN`, [Sicherheitskonzept](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/sicherheitskonzept.md)) erhalten
 Tests, wo sie prüfbar sind (z. B. DS-06: keine Einmal-Codes im Log), ohne Pflicht.
 
 ## Testdaten
@@ -225,16 +225,16 @@ Jeder Punkt hat eine Art, wie er geprüft wird: **automatisch (CI)**, **Prüflau
 steht, prüft jeder Teil etwas anderes (z. B. Hilfe: CI das Verhalten, der Prüflauf die echte
 Auslieferung, die Handrunde den Inhalt des Kontakts). Jeder Punkt nennt die IDs, die
 er prüft. Das Ergebnis jedes Releases steht im Release-PR (Vorlage `.github/release-pr.md`,
-Ablauf [CI/CD und Release](ci-cd-und-release.md#ablauf)).
+Ablauf [CI/CD und Release](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/ci-cd-und-release.md#ablauf)).
 
-Geprüft wird auf der [Test-Umgebung](ci-cd-und-release.md#umgebungen) `test.my.tcolten.ch` (bis
+Geprüft wird auf der [Test-Umgebung](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/ci-cd-und-release.md#umgebungen) `test.my.tcolten.ch` (bis
 K-10.2 unter der Übergangsadresse), auf dem Image mit der neuen Nummer. Test behält seine Daten
 über Auslieferungen hinweg; die erfundenen Mitglieder (Erika Beispiel, Kurt Erfunden, Hanna
 Muster, alle `@example.org`) entstehen neu, wenn Test neu aufgesetzt wird (erste Auslieferung,
 Zähler `betrieb/test-neu-aufsetzen`), und dann kommt ein Brief-Code für Erika Beispiel per E-Mail.
 Was eine frühere Runde geändert hat (E-Mail-Adresse, Passkey, Push-Abos, Mails im Mail-Fänger),
 bleibt sonst stehen; einen frischen Stand gibt ein Commit, der den Zähler erhöht
-([Test neu aufsetzen](../betrieb/README.md#test-neu-aufsetzen)). Alle Mails von Test, auch die
+([Test neu aufsetzen](https://github.com/konstantinniedermann/tco-app/blob/45086c3/)). Alle Mails von Test, auch die
 Codes per E-Mail, gehen über die Umleitung (`MAIL_NUR_AN`) in den Mail-Fänger unter `/_mail/`;
 der Betreff nennt den ursprünglichen Empfänger. Test läuft seit 18.11.2026 auf dem Server
 ([#39](https://github.com/konstantinniedermann/tco-app/issues/39)).
@@ -274,12 +274,12 @@ unter `test-results/test-server/`.
 
 **Welche Runden:** Bei jedem Release die *Grundrunde*, dazu die Punkte der übrigen Runden, die
 das Release seit dem letzten Release berührt; Claude wählt sie anhand von
-[Versionen](versionen.md) und den geänderten Pfaden aus und begründet die Auswahl im PR. Die
+[Versionen](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/versionen.md) und den geänderten Pfaden aus und begründet die Auswahl im PR. Die
 *volle Runde* (alle Punkte unten) ist fällig vor dem Einschalten von Live und wenn ein Release
 Login, Passkey, Push, Startbildschirm oder Briefe ändert. Solange Live aus ist, darf die
 Android-Runde mit Grund ausgesetzt werden («Android: ausgesetzt, Grund …» im PR); vor dem
 Einschalten von Live wird sie nachgeholt, danach ist sie Pflicht. Ein iPhone hat der
-Projektleiter; Android prüft eine externe Person (Zugang wie im [Probelauf der Testgruppe](testgruppe.md#voraussetzungen)).
+Projektleiter; Android prüft eine externe Person (Zugang wie im [Probelauf der Testgruppe](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/testgruppe.md#voraussetzungen)).
 
 #### Grundrunde (je Gerät etwa 5 Minuten)
 
@@ -295,7 +295,7 @@ Projektleiter; Android prüft eine externe Person (Zugang wie im [Probelauf der 
   steht da (A-LOGIN-10)
 - [ ] Passkey: nach einem Code-Login einrichten (die Abfrage erscheint beim ersten Tippen),
   abmelden, mit Passkey anmelden; die Abfrage darf sich nicht wiederholen oder hängen (A-LOGIN-07,
-  [ADR-005](adr/adr-005-passkey-simplewebauthn.md), Restrisiken)
+  [ADR-005](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/adr/adr-005-passkey-simplewebauthn.md), Restrisiken)
 - [ ] QR-Code scannen → Einstiegsseite mit Anleitung; Schritte und Beschriftungen stimmen mit
   Safari überein; nach dem Ablegen startet MyTCO vom Symbol direkt mit dem Login (A-HILFE-02)
 - [ ] Anlass «In den Kalender»: der Termin landet mit Datum, Zeit und Ort im Kalender (A-ANLASS-01,
@@ -347,7 +347,7 @@ Passwort von Test, ihre erfundene Persona, und meldet pro Punkt «klappt» oder 
 
 #### Einmal vor 1.0.0 (Live)
 
-Was der [Probelauf der Testgruppe](testgruppe.md) auf Test nicht prüfen kann:
+Was der [Probelauf der Testgruppe](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/testgruppe.md) auf Test nicht prüfen kann:
 
 - [ ] Live läuft unter der endgültigen Adresse `my.tcolten.ch` (K-10)
 - [ ] Ein neuer Code per Mail kommt auf Live bei verbreiteten Anbietern (Bluewin, Gmail, GMX,
@@ -361,7 +361,7 @@ Nach dem Release einmal `my.tcolten.ch` öffnen: Die Fusszeile zeigt die neue Ve
 Eine Testgruppe des Projektleiters spielt vor dem Briefversand die ganze App in einem
 Probelauf auf Test durch (Etappe *Pilot*): erfundene Personas mit Rollen, ein Drehbuch in acht
 Akten, ein Rollenbuch pro Person und ein Formular pro Akt. Die Daten sind erfunden (DS-08), bis
-auf die Mail-Adresse der Testpersonen ([Datenschutz](datenschutz.md#testgruppe)). Was nur auf
+auf die Mail-Adresse der Testpersonen ([Datenschutz](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/datenschutz.md#testgruppe)). Was nur auf
 Live prüfbar ist, steht oben unter [Einmal vor 1.0.0](#einmal-vor-100-live).
 
 **Älteres Handy:** ein iPhone mit iOS 16 oder 17 oder ein Android-Handy mit Android 9 bis 11
@@ -371,8 +371,8 @@ die Testgruppe liefert Erfahrungswerte. Faktisch zielt der Build auf die Vorgabe
 auf dem iPhone ohnehin iOS 16.4 (ADR-001). `Object.hasOwn` (ab iOS 15.4) liegt darunter und
 setzt die Grenze nicht. Ältere Geräte sind nicht ausgeschlossen, aber nicht geprüft.
 
-Rollen, Drehbuch, Texte und Auswertung → [Testgruppe](testgruppe.md), Rollenbücher →
-[Rollenbücher](testgruppe-rollenbuecher.md).
+Rollen, Drehbuch, Texte und Auswertung → [Testgruppe](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/testgruppe.md), Rollenbücher →
+[Rollenbücher](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/testgruppe-rollenbuecher.md).
 
 ## Werkzeuge
 

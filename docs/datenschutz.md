@@ -11,7 +11,7 @@ werden (Art. 6 nDSG). Eine Einwilligung braucht es dafür nicht.
 **Grundlage für jede Funktion:** Was hier nicht steht, baut MyTCO nicht — erst wird das
 Konzept angepasst, dann die Funktion ([Änderungen](#änderungen-an-diesem-konzept)).
 
-**Vorschlag K-NN** = vom Vorstand noch zu bestätigen, Frage in den [Abklärungen](abklaerungen.md).
+**Vorschlag K-NN** = vom Vorstand noch zu bestätigen, Frage in den [Abklärungen](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/abklaerungen.md).
 
 ## Verantwortung
 
@@ -19,7 +19,7 @@ Konzept angepasst, dann die Funktion ([Änderungen](#änderungen-an-diesem-konze
   Vorstand bestimmt (**Vorschlag K-06.1:** Präsidium; der Vorstand nennt eventuell den Kommunikationsverantwortlichen). Die Datenschutzerklärung gibt der
   Gesamtvorstand frei (K-06.2).
 - Projektleiter und die Admin-Rollen (MyTCO-, Mitglieder-, CM- und Lizenz-Admin) bearbeiten
-  Daten nur für ihre Aufgabe ([Rollen und Rechte](rollen-und-rechte.md)).
+  Daten nur für ihre Aufgabe ([Rollen und Rechte](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/rollen-und-rechte.md)).
 - Hoster und E-Mail-Dienst bearbeiten Daten nur im Auftrag des Vereins (Art. 9 nDSG).
 
 ## Welche Daten
@@ -122,7 +122,7 @@ Angefragten); sie gehen einzeln an die Beteiligten, wie es die Ausnahme in DS-05
   rückgängig machen; dann gilt wieder der Zustand davor (*aktiv*, oder *ausgetreten* mit dem alten Austrittsdatum). Nach der Woche wird gelöscht wie nach der Frist beim Austritt.
 - **CM-Anmeldungen:** bleiben beim vergangenen Turnier, wie Resultate. Wird ein Mitglied gelöscht, bleibt in seinen Anmeldungen nur der Name (der Wildcard-Kommentar einer Einzel-Anmeldung und der Kommentar *sucht Partner* werden geleert, Partner-Anfragen gelöscht); Grund: Die Turniergeschichte mit Namen und Resultaten ist bei Swiss Tennis ohnehin öffentlich einsehbar.
 - **Gefolgte Interclub-Teams:** entfallen mit dem Konto. Beim Austritt bleiben sie wie die Themen stehen; Push gibt es dann ohnehin nicht mehr (Abos weg).
-- **Interclub:** Resultate und Einzelpartien bleiben über die Saisons, wie bei Swiss Tennis öffentlich. Sie hängen nicht an Konten: Austritt und Löschung eines Mitglieds ändern daran nichts, und die Auskunft (DS-07) enthält sie nicht. Ausblenden auf Wunsch gibt es nicht. Übernommen werden die Saisons ab 2021 ([ADR-011](adr/adr-011-interclub-schnittstelle-swiss-tennis.md)), auch mit Spielern, die heute nicht mehr Mitglied sind. Einen Spielbericht übernimmt MyTCO einmal nach dem Spiel und holt ihn nicht neu: Korrigiert oder entfernt Swiss Tennis ihn später, bleibt der frühere Stand, bis er auf Hinweis von Hand nachgeführt wird.
+- **Interclub:** Resultate und Einzelpartien bleiben über die Saisons, wie bei Swiss Tennis öffentlich. Sie hängen nicht an Konten: Austritt und Löschung eines Mitglieds ändern daran nichts, und die Auskunft (DS-07) enthält sie nicht. Ausblenden auf Wunsch gibt es nicht. Übernommen werden die Saisons ab 2021 ([ADR-011](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/adr/adr-011-interclub-schnittstelle-swiss-tennis.md)), auch mit Spielern, die heute nicht mehr Mitglied sind. Einen Spielbericht übernimmt MyTCO einmal nach dem Spiel und holt ihn nicht neu: Korrigiert oder entfernt Swiss Tennis ihn später, bleibt der frühere Stand, bis er auf Hinweis von Hand nachgeführt wird.
 - **Partner-Anfragen:** Erledigte Anfragen werden sofort gelöscht (abgelehnte, zurückgezogene, verfallene); angenommene werden zur Anmeldung. Der Kommentar *sucht Partner* wird gelöscht, sobald ein Partner gefunden ist oder der Spieler abmeldet.
 - **Gespräche mit der Turnierleitung:** alle Gespräche eines Turniers samt Nachrichten ab dem 1.1. nach dem Turnierjahr (Schweizer Kalenderzeit), vom Zeitgeber; das Gespräch eines Mitglieds mit seiner endgültigen Löschung (nicht schon beim Vormerken). Antwortende Admins erscheinen danach als *gelöschtes Konto*. DS-05 gilt: Meldungen ohne Inhalt und ohne Namen.
 - **Ende der CM:** Kontaktdaten sind für Gegner nicht mehr sichtbar.
@@ -165,7 +165,7 @@ Angefragten); sie gehen einzeln an die Beteiligten, wie es die Ausnahme in DS-05
 ## Testgruppe
 
 Vor dem Briefversand spielt eine Testgruppe die ganze App in einem Probelauf auf Test durch,
-mit erfundenen Personas ([Testgruppe](testgruppe.md)).
+mit erfundenen Personas ([Testgruppe](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/testgruppe.md)).
 
 - **Daten auf Test** sind erfunden (DS-08). **Ausnahme:** Die Persona trägt die echte
   Mail-Adresse der Testperson, mit ihrem Einverständnis, damit die Mails von MyTCO echt
@@ -196,10 +196,10 @@ mit erfundenen Personas ([Testgruppe](testgruppe.md)).
 - **Rollenbuch und Brief-PDF** enthalten nur erfundene Daten der Persona; der Projektleiter
   schickt sie privat.
 
-Die [Datenschutzerklärung](datenschutzerklaerung.md) bleibt unverändert: Der Probelauf läuft auf
+Die [Datenschutzerklärung](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/datenschutzerklaerung.md) bleibt unverändert: Der Probelauf läuft auf
 Test, nicht im Betrieb, und Liste, Formular und Chat sind Organisation durch den Projektleiter,
 nicht Funktionen von MyTCO. Die Testpersonen erfahren in der
-[Begrüssung](testgruppe.md#chat-nachrichten), was mit ihrer Mail-Adresse und den Antworten
+[Begrüssung](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/testgruppe.md#chat-nachrichten), was mit ihrer Mail-Adresse und den Antworten
 geschieht und wann sie gelöscht werden.
 
 ## Junioren
@@ -227,7 +227,7 @@ von Junioren anderer Vereine, die gegen den TCO spielen.
 Mitglieder können erfahren, welche Daten MyTCO über sie hat, sie als Datei erhalten,
 berichtigen und löschen lassen (Art. 25, 28, 32 nDSG). Die Ansprechperson antwortet innert
 30 Tagen. Informiert werden die Mitglieder über die
-[Datenschutzerklärung](datenschutzerklaerung.md), auf die die Login-Briefe verweisen
+[Datenschutzerklärung](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/datenschutzerklaerung.md), auf die die Login-Briefe verweisen
 (Art. 19 nDSG).
 
 ## Vorgaben für Technik und Hosting
@@ -238,7 +238,7 @@ Verbindlich für ADRs, Code und Tests, insbesondere
 | ID | Vorgabe |
 |----|---------|
 | DS-01 | Server, Datenbank, Backups und E-Mail-Versand in der Schweiz oder in der EU/EWR (Art. 16 nDSG) |
-| DS-02 | Hoster und E-Mail-Dienst mit Auftragsbearbeitungsvertrag oder passenden AGB (Infomaniak: [ADR-003](adr/adr-003-hosting-infomaniak-vps.md); Metanet: kein Vertrag (K-09.7), darum kein Versand über ein Postfach dort, Entscheid Projektleiter; Scaleway: DPA vorhanden, [Kosten](kosten.md)) |
+| DS-02 | Hoster und E-Mail-Dienst mit Auftragsbearbeitungsvertrag oder passenden AGB (Infomaniak: [ADR-003](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/adr/adr-003-hosting-infomaniak-vps.md); Metanet: kein Vertrag (K-09.7), darum kein Versand über ein Postfach dort, Entscheid Projektleiter; Scaleway: DPA vorhanden, [Kosten](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/kosten.md)) |
 | DS-03 | Kein Tracking, keine Werbung, keine Inhalte von fremden Servern (CDN, Google Fonts); nur technisch nötige Cookies, deshalb kein Cookie-Banner. Im Browser liegen nur Login, E-Mail-Wechsel, der weggeklickte Push-Hinweis und in der Verwaltung die Spaltenbreiten der Listen (keine Personendaten) |
 | DS-04 | Nur Felder aus [Welche Daten](#welche-daten); Exporte nur mit den Feldern, die Swiss Tennis braucht |
 | DS-05 | Push-Nachrichten und Sammel-E-Mails ohne Daten anderer Mitglieder („Neues Resultat in Ihrer Gruppe“). Ausnahme: Einzelmeldungen zum Doppel an die Beteiligten nennen den anderen Spieler (Partner, Anfragender oder Angefragter), nie dessen Telefon oder E-Mail und nie den Namen des CM-Admins (die Rolle «Der CM-Admin» darf stehen). E-Mails gehen je Empfänger einzeln, nie mehrere Adressen in einem Empfängerfeld. Bei Mitteilungen (FR-42) weist das Formular darauf hin; die Vorschau zeigt dem Mitglieder-Admin nur Namen, die er schon sehen darf |
@@ -246,20 +246,20 @@ Verbindlich für ADRs, Code und Tests, insbesondere
 | DS-07 | Der Mitglieder-Admin kann die Daten eines Mitglieds als druckbare Auskunft ausgeben und das Mitglied löschen (umgesetzt, Etappe 3 von #43) |
 | DS-08 | Entwicklung und Tests nur mit erfundenen Personendaten; öffentliche Daten ohne Personennamen (z. B. Interclub-Resultate der Teams von Swiss Tennis) dürfen 1:1 verwendet werden; in Beispiel-Einzelpartien sind Namen und Personennummern der Spieler erfunden; Begegnungsnummer, Position, Klassierung und Rangliste-Nummer bleiben echt, obwohl sie über Swiss Tennis zur echten Person führen (dort öffentlich, Entscheid Projektleiter). Auf Test, hinter dem Test-Passwort, stehen die echten Interclub-Daten von Swiss Tennis, wie auf mytennis.ch öffentlich (Entscheid Projektleiter, 22.11.2026). Screenshots fürs Repo und für Issues zeigen davon nur Teams, Endstände und Tabellen, nie Einzelpartien mit Namen. Ausnahme Probelauf der [Testgruppe](#testgruppe): Die erfundene Persona trägt die echte Mail-Adresse der Testperson, mit ihrem Einverständnis; gelöscht beim Neuaufsetzen von Test nach dem Lauf (Entscheid Projektleiter, 23.11.2026) |
 | DS-09 | Die Datenschutzerklärung ist in MyTCO auch ohne Login erreichbar |
-| DS-10 | Datensicherheit (verschlüsselte Verbindung, Einmal-Codes nur als Hash, Zugriff nach Rolle) regelt das [Sicherheitskonzept](sicherheitskonzept.md) |
+| DS-10 | Datensicherheit (verschlüsselte Verbindung, Einmal-Codes nur als Hash, Zugriff nach Rolle) regelt das [Sicherheitskonzept](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/sicherheitskonzept.md) |
 
 ## Offene Fragen an den Verein
 
 K-06.1 (Ansprechperson), K-08 (Konten der Junioren), K-38 (Löschfrist), K-39 (öffentlicher Spielplan), K-40.1
-(Jahrgang für Lizenzanträge) — alle in den [Abklärungen](abklaerungen.md). Was schon entschieden ist, steht unter
-[Beantwortet](abklaerungen.md#beantwortet).
+(Jahrgang für Lizenzanträge) — alle in den [Abklärungen](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/abklaerungen.md). Was schon entschieden ist, steht unter
+[Beantwortet](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/abklaerungen.md#beantwortet).
 
 ## Änderungen an diesem Konzept
 
 Bevor eine Funktion Personendaten neu erhebt, anders verwendet, anderen zeigt, an einen
 neuen Dienst gibt oder länger aufbewahrt: dieses Konzept und die
-[Datenschutzerklärung](datenschutzerklaerung.md) anpassen, bei Bedarf eine Frage in den
-[Abklärungen](abklaerungen.md) eintragen. Jedes Issue prüft das im Abschnitt *Datenschutz*
+[Datenschutzerklärung](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/datenschutzerklaerung.md) anpassen, bei Bedarf eine Frage in den
+[Abklärungen](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/abklaerungen.md) eintragen. Jedes Issue prüft das im Abschnitt *Datenschutz*
 der Issue-Vorlage.
 
 - 24.11.2026: Zusagen präzisiert (Entscheid Projektleiter, Beobachtungs-Auswertung): Interclub ab der Saison 2021 mit früheren Spielern, ein Spielbericht wird einmal übernommen und auf Hinweis von Hand nachgeführt; gefolgte Teams im Profil nur, solange sie in der neusten Saison spielen; die Verwaltung speichert die Spaltenbreiten ihrer Listen im Browser. Die Auskunft (DS-07) nennt bei gefolgten Teams jetzt auch «seit wann».
