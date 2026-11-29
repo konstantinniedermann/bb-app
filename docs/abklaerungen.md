@@ -28,7 +28,8 @@ Namen.
 **Einsammeln:** wie bei MyTCO über die Google-Tabelle *Badibeach-App – Fragen an den Vorstand*
 im Drive des Projektleiters. Blätter: Vorstand, Feldreservation & Helfer, Kommunikation, dazu
 *Wer ist wer* und *Beantwortet*. Runde 1 enthält nur die Fragen der Priorität 1, aufgeteilt in
-Unterfragen, mit Auswahlliste und Freitext. Immer wählbar sind
+Unterfragen, mit Auswahlliste und Freitext. Runde 2 bringt die Fragen der Priorität 2 jeweils vor
+ihrer Etappe, zuerst K-19 (seit 29.11.2026). Immer wählbar sind
 auch «Noch offen» und «Weiss ich nicht – bitte jemand anderen fragen». Diese Seite bleibt die
 Hauptliste. Welche Person im Verein welche Aufgabe hat, kommt nur in die Tabelle, nicht ins Repo.
 
@@ -61,7 +62,7 @@ K-17 vor *Feldreservation*, K-21 erst für den Zutritt.
 | K-16 | Open Court: Was ist ein Open-Court-Termin genau (wer leitet, für wen, kostet er etwas)? Was passiert, wenn die Mindestzahl nicht erreicht ist (Absage, Frist, Benachrichtigung)? | Events, Turniere | A-OPENCOURT-01, -02, -04; [Glossar](glossar.md) |
 | K-17 | Feldfreigabe: (K-17.1) Bis wann muss ein Feld freigegeben werden? (K-17.2) Wer ein freigegebenes Feld will: Bekommt es, wer zuerst klickt? (K-17.3) Sollen Mitglieder benachrichtigt werden, wenn ein Feld frei wird (alle, nur Interessierte)? | Zuständige Person Feldreservation | A-FELD-05, -07 |
 | K-18 | Spielniveau: (K-18.1) Wie wird das Niveau beschrieben (z. B. Level 1–5, Einsteiger bis Lizenz)? (K-18.2) Legt es jedes Mitglied selbst fest, oder bestimmt es der Verein? | Turniere | A-PROFIL-03, A-SUCHE-02, -04 |
-| K-19 | Wer ist im Verein Ansprechperson für den Datenschutz? Darf die Datenschutzerklärung auf badibeach.ch um die App ergänzt werden, oder bekommt die App eine eigene? | Vorstand | N-DATENSCHUTZ-01 |
+| K-19 | Datenschutz, seit 29.11.2026 in der Tabelle (Runde 2, Blatt *Vorstand*): (K-19.1) Wer ist im Verein Ansprechperson für den Datenschutz (Fragen, Auskunft, Löschen)? (K-19.2) Darf die Datenschutzerklärung auf badibeach.ch um die App ergänzt werden, oder bekommt die App eine eigene? (K-19.3) Dürfen die jüngsten Mitglieder (17) der App selbst zustimmen, ohne ihre Eltern (`Annahme K-07`)? | Co-Präsidium (K-19.1, K-19.3), Kommunikation (K-19.2) | N-DATENSCHUTZ-01; vor der Etappe *Test beim Vorstand* |
 | K-21 | Zutritt mit dem Handy: (K-21.1) Welches Schliesssystem haben Türe und Materialcontainer heute (Hersteller, Art des Badges), und wer verwaltet die Badges? (K-21.2) Lässt das System zu, dass ein Handy statt des Badges öffnet oder dass die App ein Schloss freigibt? (K-21.3) Was kostet das, einmalig und pro Jahr? | Co-Präsidium | A-ZUTRITT-01; entscheidet, ob die Funktion überhaupt machbar ist |
 
 ## Zurückgestellt
@@ -111,7 +112,7 @@ widerspricht.
 | K-05.2 | Lässt sich die Liste als Datei ausgeben? | Ja | Projektleiter, 16.11.2026 | Einlesen per CSV wie bei MyTCO möglich |
 | K-05.3 | Bekommen Passivmitglieder einen Zugang? | Ja, aber nur zum Lesen | Projektleiter, 16.11.2026 | A-ROLLE-01: Passivmitglieder lesen, reservieren nicht |
 | K-06 | Kennt der Verein von allen Mitgliedern eine E-Mail-Adresse, die sie lesen? | Ja, von allen. Der Verein kommuniziert heute nur per Mail, der Newsletter wird oft geöffnet. Vorschlag: Beim Eintritt die E-Mail-Adresse als Pflicht ausweisen und im Formular doppelt abfragen | Projektleiter, 16.11.2026; ergänzt von Kommunikation, 28.11.2026 | Login mit Code per E-Mail, ohne Brief. Der Vorschlag betrifft das Eintrittsformular der Website, nicht die App |
-| K-07 | Gibt es Mitglieder unter 18 Jahren, und ab welchem Alter? Bekommen sie ein eigenes Konto? | Keine Kinder; die jüngsten Mitglieder sind 17 und älter, alle haben ein Smartphone und eine eigene E-Mail-Adresse. Jedes Mitglied bekommt ein eigenes Konto | Projektleiter, 29.11.2026 | A-MITGLIED-01 erfasst; kein Konto, das ein Elternteil führt (anders als bei MyTCO). `Annahme K-07: 17-Jährige willigen für die App selbst ein`; mit K-19 und der Datenschutzerklärung bestätigen |
+| K-07 | Gibt es Mitglieder unter 18 Jahren, und ab welchem Alter? Bekommen sie ein eigenes Konto? | Keine Kinder; die jüngsten Mitglieder sind 17 und älter, alle haben ein Smartphone und eine eigene E-Mail-Adresse. Jedes Mitglied bekommt ein eigenes Konto | Projektleiter, 29.11.2026 | A-MITGLIED-01 erfasst; kein Konto, das ein Elternteil führt (anders als bei MyTCO). `Annahme K-07: 17-Jährige willigen für die App selbst ein`; mit K-19.3 und der Datenschutzerklärung bestätigen |
 | K-08 | Muss die App in den App Store und zu Google Play? | Wäre schön, ist aber nicht nötig | Projektleiter, 16.11.2026; Kommunikation stimmt zu, 28.11.2026 | Start als installierbare Web-App, Store später möglich; N-APP-01, [ADR-004](adr/adr-004-technik-wie-tco-app.md) |
 | K-09.2 | Wer gibt die Kosten frei? | Das Ressort Finanzen, solange das Budget reicht | Projektleiter, 16.11.2026 | Vor einer Bestellung Finanzen fragen |
 | K-10.1 | Darf die App unter einer Adresse von badibeach.ch laufen? | Ja | Projektleiter, 16.11.2026; Kommunikation stimmt zu, 28.11.2026 | `app.badibeach.ch`, keine eigene Domain nötig |
