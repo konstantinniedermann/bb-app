@@ -112,9 +112,12 @@ test('SI-08, A-MITGLIED-01, A-MITGLIED-02, A-ROLLE-01, A-MITGLIED-06: Admin best
 	await speichern.click();
 	await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible();
 	await expect(speichern).toBeDisabled();
-	// Nur Leerzeichen geändert: der Server bereinigt, die Rückmeldung kommt trotzdem.
-	await page.getByLabel('Ort', { exact: true }).fill('Olten  ');
-	await speichern.click();
+	// Nur Leerzeichen geändert: der Server bereinigt, die Rückmeldung kommt trotzdem. Am PC sendet
+	// die Eingabetaste das Formular ab, auch in einem Feld mitten im Formular (Tastatur, UI-Leitbild).
+	const ort = page.getByLabel('Ort', { exact: true });
+	await ort.fill('Olten  ');
+	if (info.project.name === 'desktop') await ort.press('Enter');
+	else await speichern.click();
 	await expect(page.getByLabel('Ort', { exact: true })).toHaveValue('Olten');
 	await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible();
 	await expect(speichern).toBeDisabled();
@@ -591,6 +594,8 @@ test('RR-07: Ansicht als Mitglied – auch in der App fehlt jede Taste zum Speic
 	await expect(page.getByRole('button', { name: 'Ändern' })).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Ändern' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Abmelden' })).toBeVisible();
+	await klappeAuf(page, 'Benachrichtigungen');
+	await expect(page.getByRole('checkbox', { name: 'Mitteilungen des Vorstands' })).toBeDisabled();
 	await pruefeBildschirm(page, info, 'ansicht-mitglied-profil');
 
 	// Beenden: die Seite bleibt, «Ändern» ist wieder da.
