@@ -1,0 +1,283 @@
+> **Entwurf:** Wörtliche Kopie aus der [tco-app](https://github.com/konstantinniedermann/tco-app) (Stand `45086c3`), noch nicht auf Badibeach angepasst. Code und Prüfskripte lesen diese Datei; die Anpassung folgt mit Issue #7.
+
+[← Übersicht](index.md)
+
+# Datenschutzkonzept
+
+Was MyTCO mit Personendaten tut. Grundlage ist das Schweizer Datenschutzgesetz (nDSG):
+nur nötige Daten, für die Mitglieder erkennbar, gelöscht, wenn sie nicht mehr gebraucht
+werden (Art. 6 nDSG). Eine Einwilligung braucht es dafür nicht.
+
+**Grundlage für jede Funktion:** Was hier nicht steht, baut MyTCO nicht — erst wird das
+Konzept angepasst, dann die Funktion ([Änderungen](#änderungen-an-diesem-konzept)).
+
+**Vorschlag K-NN** = vom Vorstand noch zu bestätigen, Frage in den [Abklärungen](abklaerungen.md).
+
+## Verantwortung
+
+- Verantwortlich ist der **TC Olten**. Fragen von Mitgliedern gehen an eine Person, die der
+  Vorstand bestimmt (**Vorschlag K-06.1:** Präsidium; der Vorstand nennt eventuell den Kommunikationsverantwortlichen). Die Datenschutzerklärung gibt der
+  Gesamtvorstand frei (K-06.2).
+- Projektleiter und die Admin-Rollen (MyTCO-, Mitglieder-, CM- und Lizenz-Admin) bearbeiten
+  Daten nur für ihre Aufgabe ([Rollen und Rechte](rollen-und-rechte.md)).
+- Hoster und E-Mail-Dienst bearbeiten Daten nur im Auftrag des Vereins (Art. 9 nDSG).
+
+## Welche Daten
+
+Nur diese Felder (vom Vorstand bestätigt, K-07):
+
+| Feld | Wozu | Pflicht |
+|------|------|---------|
+| Vorname, Nachname | Konto, Anmeldung, Resultate | ja |
+| Rufname | Wiedererkennen im Club, angezeigt neben dem Namen | nein (freiwillig, setzt nur das Mitglied) |
+| Postadresse | Login-Briefe | ja |
+| E-Mail-Adresse | Bestätigungen, Benachrichtigungen, neuer Einmal-Code (A-LOGIN-10); je Mitglied eine eigene (FR-25) | ja, ausser bei Junioren, die ein Elternteil führt (Vorschlag K-08) |
+| Telefonnummer | Absprache der Gruppenspiele | für die CM ja |
+| Geschlecht, Jahrgang | Zulassung zu Kategorien; Empfänger von Mitteilungen zur CM auswählen (über die Spielberechtigung); für die CM reicht der Jahrgang (K-40.2); volles Geburtsdatum nur, falls Swiss Tennis es für Lizenzanträge verlangt (hängt an K-40.1) | für die CM ja, beim Anlegen freiwillig; leer trägt das Mitglied sie einmal selbst ein (FR-37) |
+| Mitgliedernummer aus Fairgate | Wiedererkennen beim Einlesen (A-MITGLIED-07) | Pflicht beim Einlesen und beim Befehl *Admin festlegen*, sonst freiwillig |
+| Lizenznummer, Klassierung | Anmeldung (die Klassierung fragt die CM-Seite vor der ersten Anmeldung ab, FR-37), Empfänger von Mitteilungen zur CM auswählen (über die Spielberechtigung), Lizenzanträge, Export an Swiss Tennis | nein; Klassierung für die CM ja |
+| Konto, Rollen, Benachrichtigungs-Einstellungen: Themen *Anlässe*, *Clubmeisterschaft*, *Verein* (für neue Konten an); gefolgte Interclub-Teams (Team-Nummer von Swiss Tennis, seit wann) | Login, Berechtigungen, Empfänger von Mitteilungen an eine Rolle, Mitteilungen abstellen; Push nach neuem Endstand (A-INTERCLUB-02); Hilfe bei Problemen (der Mitglieder-Admin sieht den Stand der Themen auf der Detailseite, die gefolgten Teams nicht) | ja; Folgen ist freiwillig |
+| Push-Abo je Gerät (nur nach Einschalten durch das Mitglied): Adresse beim Push-Dienst, zwei Schlüssel, eingerichtet am, zugehörige Sitzung | Push zustellen (FR-40); Hilfe bei Problemen (der Mitglieder-Admin sieht je Gerät nur, ob Push an ist und seit wann, nie Adresse oder Schlüssel) | nein |
+| Verlauf der Mitteilungen: Absender, Zeit, Titel, Text, Auswahl in Worten (bei der CM mit Name der Kategorie), Weg, Zahlen; keine Empfängernamen (FR-45) | Doppelte Mitteilungen vermeiden, nachvollziehen | — |
+| Sitzungen: je angemeldetes Gerät *angemeldet am* und *zuletzt genutzt*, ohne IP-Adresse und Gerätenamen; beim MyTCO-Admin die Rolle einer laufenden *Ansicht als …*; bei Admins der Zeitpunkt, zu dem die Verwaltung per Code bestätigt wurde, und der laufende Admin-Code als Hash mit Ablauf und Fehlversuchen (SI-08) | Hilfe bei Problemen (der Mitglieder-Admin sieht je Gerät *angemeldet am* und *zuletzt genutzt*); Login merken und nach einem Jahr ohne Nutzung beenden (*zuletzt genutzt*); *angemeldet am*, um Missbrauch nachzuvollziehen, etwa wenn ein Mitglied ein fremdes Gerät vermutet; die Ansicht, damit sie nur lesend bleibt; die Bestätigung, damit die Verwaltung höchstens einmal pro 30 Tage einen Code verlangt | — |
+| Passkey (A-LOGIN-07): je Passkey Kennung, öffentlicher Schlüssel, Zähler, Übertragungswege, Adresse der App (Relying-Party-ID), grobe Gerätebezeichnung (nur das Etikett aus dem Browser, z. B. *iPhone*), eingerichtet am, zuletzt benutzt; je Konto eine zufällige Passkey-Kennung (keine Personendaten); je Sitzung ein Merker, ob der Passkey-Hinweis noch erscheint. Name und E-Mail-Adresse liegen nur im Schlüsselbund des Mitglieds (sein Gerät zeigt sie an), MyTCO speichert sie dafür nicht zusätzlich | Login ohne Code; Hilfe bei Problemen (der Mitglieder-Admin sieht Gerätebezeichnung, eingerichtet am, zuletzt benutzt) | nein |
+| IP-Adresse bei Login-Versuchen und E-Mail-Wechseln; eingetippte E-Mail-Adresse einer Code-Anfrage, Empfänger-Adressen eines E-Mail-Wechsels und des Hinweises an die alte Adresse | Schutz vor Durchprobieren von Codes und E-Mail-Adressen; die Adresse nur im Arbeitsspeicher und nur für die Grenze; beides höchstens 24 Stunden | — |
+| Laufender E-Mail-Wechsel (A-KONTO-01, SI-09): neue Adresse, beide Codes nur als Hash, Ablauf, Fehlversuche; nur im Arbeitsspeicher des Servers, gültig höchstens 15 Minuten. Die neue Adresse liegt dazu im Gerätespeicher des eigenen Geräts, damit Schritt 2 ein Neuladen übersteht (wie die Code-Anfrage beim Login); gelöscht nach Bestätigung, bei «‹ Andere Adresse», beim Abmelden, sonst nach Ablauf (15 Minuten) spätestens beim nächsten Start der App | Neue Adresse mit je einem Code an die alte und die neue bestätigen | — |
+| Markierung *für Fairgate offen seit* (Annahme K-19.2) | Der Mitglieder-Admin sieht, welche selbst geänderten Kontaktangaben (Adresse, E-Mail, Telefon) er noch von Hand nach Fairgate übertragen muss (Liste *Für Fairgate*, A-KONTO-02) | — |
+| Anmeldungen zur CM (Kategorie, Status, bei Wildcard mit Kommentar, im Doppel bei *sucht Partner* mit freiwilligem Kommentar bis 120 Zeichen), Spiele, Resultate, Lizenzanträge | Clubmeisterschaft, Lizenzen, Empfänger von Mitteilungen zur CM auswählen | — |
+| Partner-Anfragen zur CM (Kategorie, von, an, gestellt am); erledigte Anfragen werden gelöscht | Doppelpartner anfragen, annehmen oder ablehnen | — |
+| Gespräche mit der Turnierleitung (je Mitglied und Turnier: Nachrichten mit Text und Zeitpunkt, Absender Mitglied oder Turnierleitung mit dem antwortenden Admin, Zustand *offen*/*erledigt*, wann das Mitglied zuletzt geöffnet hat; keine Angaben zur Gesundheit) | Fragen zur CM beantworten | nein (freiwillig, setzt nur das Mitglied) |
+| Anmeldungen zu Anlässen: Antwort *kommt* / *kommt nicht*, freiwillige Bemerkung (ohne Angaben zur Gesundheit) | Planung des Anlasses, z. B. der Generalversammlung (A-ANLASS-01) | nein |
+| *Erstellt von* am Anlass: der Mitglieder-Admin, der ihn angelegt hat | Rückfragen zum Anlass: nachvollziehen, wer ihn angelegt hat | — |
+| *Kontaktperson* am Turnier: ein CM-Admin, den der CM-Admin wählt | Mitglieder wissen, an wen sie sich bei Fragen zur CM wenden | nein |
+| Interclub-Einzelpartien der TCO-Teams (A-INTERCLUB-01): Einzel oder Doppel, Position, Sätze, w.o.; von den TCO-Spielern Vor- und Nachname, Klassierung, Rangliste-Nummer und Personennummer bei Swiss Tennis, übernommen von Swiss Tennis, wo sie öffentlich sind; von den Gegnern (keine Mitglieder) Vor- und Nachname und Klassierung, ohne Nummern | Resultate der TCO-Teams zeigen und über die Saisons verfolgen | — |
+| Austrittsdatum; Zeitpunkt der Löschvormerkung und Zustand davor | Löschfrist, Bedenkzeit, Rückgängig | — |
+| *Verwaltet von*: Elternteil, der das Konto eines Juniors führt (Vorschlag K-08) | Kind ohne eigenes Login | — |
+| Änderungsverlauf: wer hat wann welches Feld geändert oder welche Aktion ausgelöst, ohne Werte (SI-12) | Fehler und Missbrauch nachvollziehen, Abgleich mit Fairgate (A-MITGLIED-07) | — |
+
+E-Mail, Telefon und Lizenznummer (Annahme K-19.1, FR-02) sowie die Adresse (Annahme K-19.2) ändert das Mitglied selbst im Profil; die E-Mail erst nach je einem Code an die alte und die neue Adresse (SI-09). Geschlecht und Jahrgang trägt das Mitglied einmal selbst ein, wenn sie leer sind (FR-37), danach ändert sie der Mitglieder-Admin; den Rufnamen setzt, ändert und löscht nur das Mitglied selbst im Profil; Name und Mitgliedernummer ändert weiterhin nur der Mitglieder-Admin. Ändert er die E-Mail-Adresse, erhält die alte einen Hinweis ohne Adressen (SI-09). Ausser dem Rufnamen (eigene Datenart, siehe Tabelle der Datenarten) entstehen dadurch keine neuen Datenarten.
+
+Der Befehl *Admin festlegen* legt nur den ersten Admin selbst an (MyTCO- und Mitglieder-Admin, K-18.4); alle anderen Mitglieder kommen über das Einlesen oder die Verwaltung.
+
+Keine Gesundheitsdaten (auch nicht als Grund für eine Abmeldung), keine Fotos, keine
+Bankdaten.
+
+
+Die Liste der bereits gemeldeten Interclub-Begegnungen (Saison, Begegnung, gemeldet am) enthält keine Personendaten.
+
+## Wer sieht was
+
+| Wer | Sieht |
+|-----|-------|
+| Mitglied | alle eigenen Daten, auch die gefolgten Interclub-Teams (im Profil die Teams der neusten Saison, jedes gefolgte Team auf seiner Seite; die Karte «Einstellungen» der Verwaltung zeigt sie nicht; über die Auskunft DS-07 sieht sie der Mitglieder-Admin, der MyTCO-Admin nur lesend), auch die eigenen Anmeldungen zu Anlässen und das eigene Gespräch mit der Turnierleitung (ohne den Namen der antwortenden Admins); den Änderungsverlauf zum eigenen Konto auf Anfrage bei der Ansprechperson |
+| Elternteil, der ein Kind führt | alle Daten des Kindes, ändert sie und meldet es an (Vorschlag K-08) |
+| Mitglieder-Admin | alle Daten der Mitglieder (von der CM nur bestätigte Anmeldungen, ohne Wildcard-Anträge, Kommentare und Gespräche mit der Turnierleitung) und den Änderungsverlauf; in der Liste *Für Fairgate* die selbst geänderten Kontaktangaben, bis er sie abhakt; alle Anmeldungen zu Anlässen mit Bemerkung (**Annahme K-50:** nur Mitglieder- und MyTCO-Admins, nicht der ganze Vorstand); Einmal-Codes sind nach der Ausgabe für niemanden abrufbar. Die Druckansicht der Login-Briefe hält Name, Adresse und Code nur im Browser des Mitglieder-Admins; eine als PDF gespeicherte Datei löscht er nach dem Druck |
+| MyTCO-Admin | alles, was eine der anderen Rollen sieht, auch Bemerkungen zu Anlässen und Wildcard-Kommentare, und den Änderungsverlauf, auch die Gespräche mit der Turnierleitung; nur lesend. **Zweck:** die anderen Rollen unterstützen, Fehler suchen, die Rollenvergabe prüfen. *Ansicht als …* zeigt ihm nichts darüber hinaus. Die Rolle erhalten nur Personen, die MyTCO technisch betreuen: zum Start Projektleiter und Hauptansprechperson im Vorstand als Stellvertretung (K-18.4, vgl. SI-16), nicht weitere Vorstandsmitglieder; eine Abmachung des Vereins, die App erzwingt sie nicht |
+| CM-Admin | Namen aller Mitglieder; E-Mail und Telefon nur der Spieler eines Turniers: wer eine aktive Anmeldung hat (bestätigt oder als Wildcard beantragt, auch *sucht Partner*) oder an einer offenen Partner-Anfrage beteiligt ist, auch nach Austritt oder Löschvormerkung, bis zum 1.1. nach dem Turnierjahr (K-42, eingegrenzt); Anmeldungen mit Kommentar und Wildcard-Antrag; Klassierung, Geschlecht und Jahrgang der Spieler (zum Zuordnen in Kategorien), ebenso der Treffer der Suche beim Anmelden von Hand (jedes aktive Mitglied, höchstens 20 Treffer). Die Klassierung korrigiert auch der CM-Admin (A-ANMELDUNG-06, Matrix in `rollen-und-rechte.md`); Geschlecht und Jahrgang ändert nur der Mitglieder-Admin; offene Partner-Anfragen (von, an, seit wann); alle Gespräche mit der Turnierleitung, auch wer geantwortet hat; den Verlauf der Mitteilungen zur CM (ohne Empfängernamen) |
+| Lizenz-Admin | Name, E-Mail und Telefon der Mitglieder mit Lizenz oder Lizenzantrag (K-42, eingegrenzt; umgesetzt mit [#53](https://github.com/konstantinniedermann/tco-app/issues/53)); Lizenzanträge |
+| Alle Mitglieder | Name und Rufname, Kategorien (Namen der bestätigten Anmeldungen) und Resultate der Clubmeisterschaft; Name und Rufname der Kontaktperson, die der CM-Admin für das Turnier gewählt hat (die Seite zeigt Vor- und Nachname), ohne E-Mail und Telefon, solange sie als Kontaktperson gültig ist (FR-55); wer in einer Doppelkategorie *sucht Partner* mit seinem Kommentar; bei der Wahl des Doppelpartners die Namen und die Klassierung der Mitglieder, die für die Kategorie passen, dazu den Vermerk *Klassierung fehlt* oder *Angaben fehlen* (im Doppel: Geschlecht fehlt); die Interclub-Resultate der TCO-Teams mit den Einzelpartien, darin Name und Klassierung der Spieler beider Teams (Rangliste- und Personennummer zeigt MyTCO nicht) |
+| Angefragter Doppelpartner | mit der Anfrage Name, Klassierung und Telefonnummer (sonst E-Mail) des Anfragenden, den dieser damit freigibt; die Kontaktdaten des Angefragten sieht der Anfragende erst nach dem Annehmen |
+| Gegner und Doppelpartner | E-Mail und Telefon, bis zum Ende der CM, ohne weitere Einwilligung (K-31); beim Doppelpartner erst nach dem Annehmen der Anfrage und nicht mehr, wenn der Partner ausgetreten oder zum Löschen vorgemerkt ist |
+| Alle, ohne Login | Kalenderdatei eines Anlasses über einen nicht erratbaren Link: Titel, Beginn, Ort, Einladung, keine Personendaten |
+| Alle, ohne Login | Spielplan des Finalwochenendes mit Name (ohne Rufname), Kategorie, Platz, Zeit, Resultat (**Vorschlag K-39**, spätere Etappe) |
+| Swiss Tennis | Anmeldungen, Resultate und Lizenzanträge, als Export von Hand |
+
+**Kontaktdaten:** Wer sich zur CM anmeldet, wird vorher darauf hingewiesen, dass Gegner
+und Doppelpartner E-Mail und Telefon sehen. Verbergen geht nicht — die Spieler sprechen
+die Gruppenspiele selbst ab. Wer das nicht will, meldet sich nicht an.
+Ein Doppelpartner wird vor dem Annehmen einer Anfrage nochmals darauf hingewiesen. Wer
+eine Partner-Anfrage stellt, gibt dem Angefragten Name, Klassierung und Telefonnummer (sonst
+E-Mail) frei; die Kontaktdaten des Angefragten sieht er erst nach dem Annehmen. Der Kommentar
+bei *sucht Partner* soll keine Angaben zur Gesundheit enthalten. Meldungen zum Doppel (an das
+Mitglied und aus der Verwaltung) nennen den anderen Spieler (Partner, Anfragenden oder
+Angefragten); sie gehen einzeln an die Beteiligten, wie es die Ausnahme in DS-05 erlaubt. Ändert die Verwaltung Angaben, Rollen oder CM-Anmeldungen eines Mitglieds, kann sie ihm eine persönliche Meldung schicken (FR-56); sie geht nur an das Mitglied selbst. Bei Angaben nennt sie nur das geänderte Feld, nie den neuen Wert; bei Rollen und CM-Anmeldungen nennt sie die Änderung (Rolle, Kategorie; im Doppel den anderen Spieler nach DS-05). Gibt der CM-Admin bei der Ablehnung eines Wildcard-Antrags einen Grund an, steht er nur in der Meldung an den Spieler und wird nicht gespeichert.
+
+## Löschen
+
+- **Austritt:** Der Mitglieder-Admin erfasst ihn. Konto sofort inaktiv (Login gesperrt, Sitzungen und
+  Push-Abos weg; Passkeys und Rollen bleiben, damit sie nach einem Wiedereintritt wieder wirken).
+  Einzel- und Doppel-Anmeldungen zur CM (auch Wildcard-Anträge) werden bis zum Datum des Anmeldeschlusses zurückgezogen (im Doppel bekommt der Partner eine Meldung ohne Grund), auch wenn der CM-Admin die Anmeldung vorher von Hand geschlossen hat; danach bleiben sie stehen. Offene Partner-Anfragen verfallen,
+  Antworten zu kommenden Anlässen werden gelöscht, die Markierung *für Fairgate offen* entfernt. Die Daten
+  bleiben eine Frist lang, falls das Mitglied zurückkommt, dann werden sie gelöscht; der Name bleibt in
+  vergangenen Resultaten (**Vorschlag K-38:** Austritt plus 1 Jahr; die Frist legt der Verein fest).
+  Heute erfasst der Mitglieder-Admin den Austritt von Hand; später übernimmt das das Einlesen der
+  Mitgliederliste (A-MITGLIED-07, K-17.1, [#46](https://github.com/konstantinniedermann/tco-app/issues/46)).
+- **Zeitgeber:** Ein täglicher Zeitgeber der App (auch kurz nach jedem Start; `ZEITGEBER=aus` schaltet
+  ihn ab, ein Datenbank-Sperrschloss verhindert parallele Läufe) löscht, was fällig ist. Die Frist nach
+  dem Austritt und die Bedenkzeit rechnen nach Schweizer Kalenderzeit; gelöscht wird nie vor dem
+  angezeigten Datum. Verlauf und Antworten zu Anlässen löscht der Lauf nach einer Grenze von 12 Monaten (UTC).
+- **Was bei der Löschung bleibt:** nur Vor- und Nachname; der Rufname wird gelöscht. Konto mit Sitzungen, Passkeys, Rollen und
+  Push-Abos, die eigenen Verlauf-Einträge, die Antworten zu Anlässen und das eigene Gespräch mit der Turnierleitung entfallen. Verweise als *erstellt
+  von*, Urheber oder Absender werden leer und erscheinen als *gelöschtes Konto*; die *Kontaktperson*
+  eines Turniers wird leer.
+- **Auskunft** (Mitglieder-Admin, DS-07): druckbare Seite mit allen gespeicherten Daten des Mitglieds
+  ausser Geheimnissen; Verlauf-Einträge, in denen die Person nur Urheber bei anderen ist, fehlen (sie
+  nennen Dritte). Interclub-Einzelpartien fehlen, weil sie nicht am Konto hängen (Abschnitt *Interclub*). Schritte der Verwaltung zeigt die Auskunft als «Mitgliederverwaltung», nicht mit dem
+  Namen des Admins. Von der CM enthält sie nur bestätigte Anmeldungen, ohne Wildcard-Kommentar, weil
+  der Mitglieder-Admin Wildcard-Anträge nicht sieht; die übrigen Anmeldungen, Wildcard-Anträge und Kommentare
+  gibt auf Wunsch der CM-Admin bekannt, ebenso die Gespräche mit der Turnierleitung. Das Erstellen steht im Änderungsverlauf, auch wenn der MyTCO-Admin
+  die Auskunft nur lesend oder in der «Ansicht als …» öffnet: So bleibt sichtbar, wer die Daten eingesehen hat.
+- **Mitglied löschen** (Mitglieder-Admin, DS-07): Bedenkzeit von 7 Tagen (Anzeige «wird gelöscht»); wie beim Austritt werden Einzel- und Doppel-Anmeldungen bis zum Datum des Anmeldeschlusses zurückgezogen, auch wenn von Hand früher geschlossen wurde, und Antworten zu kommenden Anlässen gelöscht. Die Markierung *für Fairgate offen* entfernt nur der Austritt; die Löschung räumt sie ohnehin ab. In dieser Zeit steht das Mitglied
+  im Zustand *Löschung vorgemerkt*, das Login ist gesperrt, und der Mitglieder-Admin kann die Löschung
+  rückgängig machen; dann gilt wieder der Zustand davor (*aktiv*, oder *ausgetreten* mit dem alten Austrittsdatum). Nach der Woche wird gelöscht wie nach der Frist beim Austritt.
+- **CM-Anmeldungen:** bleiben beim vergangenen Turnier, wie Resultate. Wird ein Mitglied gelöscht, bleibt in seinen Anmeldungen nur der Name (der Wildcard-Kommentar einer Einzel-Anmeldung und der Kommentar *sucht Partner* werden geleert, Partner-Anfragen gelöscht); Grund: Die Turniergeschichte mit Namen und Resultaten ist bei Swiss Tennis ohnehin öffentlich einsehbar.
+- **Gefolgte Interclub-Teams:** entfallen mit dem Konto. Beim Austritt bleiben sie wie die Themen stehen; Push gibt es dann ohnehin nicht mehr (Abos weg).
+- **Interclub:** Resultate und Einzelpartien bleiben über die Saisons, wie bei Swiss Tennis öffentlich. Sie hängen nicht an Konten: Austritt und Löschung eines Mitglieds ändern daran nichts, und die Auskunft (DS-07) enthält sie nicht. Ausblenden auf Wunsch gibt es nicht. Übernommen werden die Saisons ab 2021 ([ADR-011](adr/adr-011-interclub-schnittstelle-swiss-tennis.md)), auch mit Spielern, die heute nicht mehr Mitglied sind. Einen Spielbericht übernimmt MyTCO einmal nach dem Spiel und holt ihn nicht neu: Korrigiert oder entfernt Swiss Tennis ihn später, bleibt der frühere Stand, bis er auf Hinweis von Hand nachgeführt wird.
+- **Partner-Anfragen:** Erledigte Anfragen werden sofort gelöscht (abgelehnte, zurückgezogene, verfallene); angenommene werden zur Anmeldung. Der Kommentar *sucht Partner* wird gelöscht, sobald ein Partner gefunden ist oder der Spieler abmeldet.
+- **Gespräche mit der Turnierleitung:** alle Gespräche eines Turniers samt Nachrichten ab dem 1.1. nach dem Turnierjahr (Schweizer Kalenderzeit), vom Zeitgeber; das Gespräch eines Mitglieds mit seiner endgültigen Löschung (nicht schon beim Vormerken). Antwortende Admins erscheinen danach als *gelöschtes Konto*. DS-05 gilt: Meldungen ohne Inhalt und ohne Namen.
+- **Ende der CM:** Kontaktdaten sind für Gegner nicht mehr sichtbar.
+- **1.1. nach dem Turnierjahr:** Die CM-Admins sehen in den Listen des Turniers keine Kontaktdaten mehr, nur noch Namen.
+- **Lizenzanträge:** Ende des Folgejahres.
+- **Anmeldungen zu Anlässen:** ein Jahr nach Beginn des Anlasses (**Vorschlag K-50**), vom Zeitgeber gelöscht;
+  mit dem Anlass sind alle Anmeldungen dazu ohnehin gelöscht.
+- **Push-Abo:** mit der Sitzung (Abmelden, Sitzung beendet, nach einem Jahr ohne Nutzung), beim Abschalten, wenn der Push-Dienst es als ungültig meldet, beim Austritt und bei der Löschvormerkung sowie mit dem Konto.
+- **Verlauf der Mitteilungen:** 365 Tage nach dem Versand, ohne Hintergrund-Job: Jeder neue Versand löscht ältere Einträge mit; mit dem Anlass, wenn er gelöscht wird.
+- **Merker «Push-Hinweis abgelehnt»:** nur im Gerätespeicher.
+- **Eingelesene Mitgliederliste** (A-MITGLIED-07): wird nach dem Einlesen nicht aufbewahrt;
+  übernommen werden nur Felder aus [Welche Daten](#welche-daten).
+- **Logs und Backups:** höchstens 30 Tage.
+- **Änderungsverlauf:** 12 Monate, vom Zeitgeber gelöscht; Einträge zu einem Mitglied früher, sobald es den Status *gelöscht* hat (FR-04).
+- **IP-Adressen** (Schutz vor Durchprobieren von Codes, Logs): höchstens 24 Stunden.
+- **E-Mail-Adresse einer Code-Anfrage** (Grenze pro Adresse): nur im Arbeitsspeicher, höchstens 24 Stunden.
+- **Passkeys:** wenn das Mitglied ihn entfernt, sonst mit dem Konto. Die zufällige Passkey-Kennung des Kontos entsteht beim ersten Einrichten-Versuch (auch bei Abbruch) und bleibt, bis das Konto gelöscht wird.
+- **Sitzungen:** beim Abmelden, beim Widerruf oder nach einem Jahr ohne Nutzung (dann beim
+  nächsten Login eines Mitglieds). Die Rolle einer *Ansicht als …* mit *Beenden*, beim Abmelden
+  oder mit dem Entzug der Rolle MyTCO-Admin.
+- ***Erstellt von* am Anlass:** mit dem Anlass; wird der Mitglieder-Admin als Mitglied gelöscht, bleibt der
+  Anlass ohne diese Angabe.
+- ***Kontaktperson* am Turnier:** bleibt beim Turnier wie die CM-Anmeldungen, auch wenn die Person nicht mehr
+  gültig ist (FR-55: Rolle entzogen, ausgetreten, Konto gesperrt; Mitglieder sehen sie dann nicht mehr); wird sie als Mitglied gelöscht, bleibt das Turnier
+  ohne Kontaktperson.
+- **E-Mail-Adresse im Gerätespeicher** während einer Code-Anfrage: nach dem Login, sonst beim
+  nächsten Start der App, sobald die Anfrage älter als 15 Minuten ist.
+- **Laufender E-Mail-Wechsel** (neue Adresse, Code-Hashes): nur im Arbeitsspeicher; weg bei
+  Bestätigung oder neuem Wechsel, nach 5 Fehlversuchen, abgelaufen (15 Minuten) spätestens
+  10 Minuten später, und mit jedem Neustart von MyTCO.
+- **Neue E-Mail-Adresse im Gerätespeicher** während eines E-Mail-Wechsels: nach der
+  Bestätigung, bei «‹ Andere Adresse» zu Schritt 1, beim Abmelden, sonst nach Ablauf (15 Minuten)
+  spätestens beim nächsten Start der App.
+- **Markierung für Fairgate offen:** sobald der Mitglieder-Admin die Angaben als übertragen abhakt; das
+  Abhaken steht im Änderungsverlauf.
+- **Testgruppe:** Mail-Adressen der Testpersonen auf Test beim Neuaufsetzen von Test nach dem
+  Probelauf; Liste der Testpersonen nach dem letzten Lauf; Formularantworten nach der Auswertung des jeweiligen Laufs; Spalten zur
+  Testgruppe in der Fragen-Tabelle bei der Übernahme in die Liste ([Testgruppe](#testgruppe)).
+
+## Testgruppe
+
+Vor dem Briefversand spielt eine Testgruppe die ganze App in einem Probelauf auf Test durch,
+mit erfundenen Personas ([Testgruppe](testgruppe.md)).
+
+- **Daten auf Test** sind erfunden (DS-08). **Ausnahme:** Die Persona trägt die echte
+  Mail-Adresse der Testperson, mit ihrem Einverständnis, damit die Mails von MyTCO echt
+  ankommen. Die Adresse sehen wie im Betrieb die Admin-Personas (Mitglieder-Admin; CM-Admin bei Spielern
+  des Turniers), der Doppelpartner nach dem Annehmen und ein Angefragter, wenn die Persona keine
+  Telefonnummer hat (FR-19); darum tragen alle eine erfundene Telefonnummer ein.
+  Versand über einen Anbieter in der Schweiz oder EU (DS-01). Gelöscht beim Neuaufsetzen von
+  Test nach dem Lauf. Zweite Adressen fürs «E-Mail ändern» gelten gleich.
+- **Erfundene Konten der Testdaten:** Ihre Mails werden weiter umgeleitet (heute in den
+  Mail-Fänger hinter dem Test-Passwort). Damit darüber niemand in die Verwaltung mit den echten
+  Adressen kommt, haben diese Konten während des Laufs keine Admin-Rolle; die Regie arbeitet mit
+  einer eigenen Persona.
+- **Test-Passwort:** Die Testpersonen bekommen es und sehen damit auch die öffentlichen
+  Interclub-Resultate mit Spielernamen (DS-08).
+- **Liste der Testpersonen** (Name, Persona, Gerät, Softwareversion, Mail-Adresse,
+  Altersgruppe grob) nur im gitignorierten Ordner `intern/`, vom Projektleiter selbst angelegt.
+  An Claude (Anthropic, USA) gehen nur Persona, Gerät, Softwareversion und Altersgruppe. Ins Repo
+  kommen nur Anzahl und Verteilung.
+- **Fragen-Tabelle** (Google): Wer aus dem Vorstand mitmachen will, trägt sich auf *Wer ist
+  wer* mit Handymodell ein. Die Spalten werden bei der Übernahme in die Liste geleert.
+- **Formular** (Google, ausserhalb CH/EU): ohne Name und ohne E-Mail-Adresse, aber mit Persona.
+  Der Projektleiter kann die Antworten über die Persona den Personen zuordnen; das sagt die
+  Begrüssung. Antworten und Tabelle werden nach der Auswertung gelöscht.
+- **Chat** (WhatsApp-Gruppe des Projektleiters) ist nicht Teil von MyTCO. In der Gruppe sehen
+  alle die Telefonnummern der anderen; das sagt die Begrüssung. Codes und Adressen gehören nicht
+  in den Chat, auch nicht in die Meldungen der Einsätze. Inhalte kommen nur als Befund ohne Namen
+  ins Repo.
+- **Rollenbuch und Brief-PDF** enthalten nur erfundene Daten der Persona; der Projektleiter
+  schickt sie privat.
+
+Die [Datenschutzerklärung](datenschutzerklaerung.md) bleibt unverändert: Der Probelauf läuft auf
+Test, nicht im Betrieb, und Liste, Formular und Chat sind Organisation durch den Projektleiter,
+nicht Funktionen von MyTCO. Die Testpersonen erfahren in der
+[Begrüssung](testgruppe.md#chat-nachrichten), was mit ihrer Mail-Adresse und den Antworten
+geschieht und wann sie gelöscht werden.
+
+## Junioren
+
+Junioren spielen ab der Clubmeisterschaft 2027 mit (K-46). Über Junioren speichert MyTCO nicht
+mehr als über Erwachsene. Sie werden zum Start mit allen Mitgliedern erfasst (K-17.1),
+spätestens bis zur CM-Anmeldung. Spielt ein Junior Interclub, sehen alle eingeloggten Mitglieder
+seinen Namen und seine Klassierung in den Einzelpartien, wie bei Swiss Tennis öffentlich; ebenso
+von Junioren anderer Vereine, die gegen den TCO spielen.
+
+**Vorschlag K-08:**
+
+- Jeder Junior hat ein eigenes Konto; eine Altersgrenze gibt es nicht (Vorstand, 11.11.2026).
+- Hat das Kind keine eigene E-Mail-Adresse und ist ein Elternteil Mitglied, führt der
+  Elternteil das Konto: Er wechselt in seiner eigenen App zum Kind und erledigt dort das
+  Administrative (Daten, CM-Anmeldung), ohne zweites Login. Für Gegner und Doppelpartner
+  gelten dann E-Mail und Telefon des Elternteils (K-31).
+- Sobald das Kind eine eigene Adresse hat, meldet es sich selbst an; das Führen durch den
+  Elternteil endet (FR-25: eine Adresse gehört zu höchstens einem Mitglied).
+- Sind die Eltern nicht Mitglied, meldet sich das Kind selbst an, mit der Adresse der Eltern.
+- Die Bestätigung des Vorstands zu diesem Vorschlag steht aus (Rückfrage vom 12.11.2026).
+
+## Rechte der Mitglieder
+
+Mitglieder können erfahren, welche Daten MyTCO über sie hat, sie als Datei erhalten,
+berichtigen und löschen lassen (Art. 25, 28, 32 nDSG). Die Ansprechperson antwortet innert
+30 Tagen. Informiert werden die Mitglieder über die
+[Datenschutzerklärung](datenschutzerklaerung.md), auf die die Login-Briefe verweisen
+(Art. 19 nDSG).
+
+## Vorgaben für Technik und Hosting
+
+Verbindlich für ADRs, Code und Tests, insbesondere
+[Backend und Hosting](https://github.com/konstantinniedermann/tco-app/issues/8).
+
+| ID | Vorgabe |
+|----|---------|
+| DS-01 | Server, Datenbank, Backups und E-Mail-Versand in der Schweiz oder in der EU/EWR (Art. 16 nDSG) |
+| DS-02 | Hoster und E-Mail-Dienst mit Auftragsbearbeitungsvertrag oder passenden AGB (Infomaniak: [ADR-003](adr/adr-003-hosting-infomaniak-vps.md); Metanet: kein Vertrag (K-09.7), darum kein Versand über ein Postfach dort, Entscheid Projektleiter; Scaleway: DPA vorhanden, [Kosten](kosten.md)) |
+| DS-03 | Kein Tracking, keine Werbung, keine Inhalte von fremden Servern (CDN, Google Fonts); nur technisch nötige Cookies, deshalb kein Cookie-Banner. Im Browser liegen nur Login, E-Mail-Wechsel, der weggeklickte Push-Hinweis und in der Verwaltung die Spaltenbreiten der Listen (keine Personendaten) |
+| DS-04 | Nur Felder aus [Welche Daten](#welche-daten); Exporte nur mit den Feldern, die Swiss Tennis braucht |
+| DS-05 | Push-Nachrichten und Sammel-E-Mails ohne Daten anderer Mitglieder („Neues Resultat in Ihrer Gruppe“). Ausnahme: Einzelmeldungen zum Doppel an die Beteiligten nennen den anderen Spieler (Partner, Anfragender oder Angefragter), nie dessen Telefon oder E-Mail und nie den Namen des CM-Admins (die Rolle «Der CM-Admin» darf stehen). E-Mails gehen je Empfänger einzeln, nie mehrere Adressen in einem Empfängerfeld. Bei Mitteilungen (FR-42) weist das Formular darauf hin; die Vorschau zeigt dem Mitglieder-Admin nur Namen, die er schon sehen darf |
+| DS-06 | Löschfristen aus [Löschen](#löschen) sind umgesetzt; Logs ohne Inhalte (keine Einmal-Codes, Kontaktdaten, Resultate); IP-Adressen höchstens 24 Stunden, auch in Logs |
+| DS-07 | Der Mitglieder-Admin kann die Daten eines Mitglieds als druckbare Auskunft ausgeben und das Mitglied löschen (umgesetzt, Etappe 3 von #43) |
+| DS-08 | Entwicklung und Tests nur mit erfundenen Personendaten; öffentliche Daten ohne Personennamen (z. B. Interclub-Resultate der Teams von Swiss Tennis) dürfen 1:1 verwendet werden; in Beispiel-Einzelpartien sind Namen und Personennummern der Spieler erfunden; Begegnungsnummer, Position, Klassierung und Rangliste-Nummer bleiben echt, obwohl sie über Swiss Tennis zur echten Person führen (dort öffentlich, Entscheid Projektleiter). Auf Test, hinter dem Test-Passwort, stehen die echten Interclub-Daten von Swiss Tennis, wie auf mytennis.ch öffentlich (Entscheid Projektleiter, 22.11.2026). Screenshots fürs Repo und für Issues zeigen davon nur Teams, Endstände und Tabellen, nie Einzelpartien mit Namen. Ausnahme Probelauf der [Testgruppe](#testgruppe): Die erfundene Persona trägt die echte Mail-Adresse der Testperson, mit ihrem Einverständnis; gelöscht beim Neuaufsetzen von Test nach dem Lauf (Entscheid Projektleiter, 23.11.2026) |
+| DS-09 | Die Datenschutzerklärung ist in MyTCO auch ohne Login erreichbar |
+| DS-10 | Datensicherheit (verschlüsselte Verbindung, Einmal-Codes nur als Hash, Zugriff nach Rolle) regelt das [Sicherheitskonzept](sicherheitskonzept.md) |
+
+## Offene Fragen an den Verein
+
+K-06.1 (Ansprechperson), K-08 (Konten der Junioren), K-38 (Löschfrist), K-39 (öffentlicher Spielplan), K-40.1
+(Jahrgang für Lizenzanträge) — alle in den [Abklärungen](abklaerungen.md). Was schon entschieden ist, steht unter
+[Beantwortet](abklaerungen.md#beantwortet).
+
+## Änderungen an diesem Konzept
+
+Bevor eine Funktion Personendaten neu erhebt, anders verwendet, anderen zeigt, an einen
+neuen Dienst gibt oder länger aufbewahrt: dieses Konzept und die
+[Datenschutzerklärung](datenschutzerklaerung.md) anpassen, bei Bedarf eine Frage in den
+[Abklärungen](abklaerungen.md) eintragen. Jedes Issue prüft das im Abschnitt *Datenschutz*
+der Issue-Vorlage.
+
+- 24.11.2026: Zusagen präzisiert (Entscheid Projektleiter, Beobachtungs-Auswertung): Interclub ab der Saison 2021 mit früheren Spielern, ein Spielbericht wird einmal übernommen und auf Hinweis von Hand nachgeführt; gefolgte Teams im Profil nur, solange sie in der neusten Saison spielen; die Verwaltung speichert die Spaltenbreiten ihrer Listen im Browser. Die Auskunft (DS-07) nennt bei gefolgten Teams jetzt auch «seit wann».
+- 24.11.2026: Neue Zwecke «Empfänger von Mitteilungen zur CM auswählen» (über Anmeldung und Spielberechtigung: Geschlecht, Jahrgang, Klassierung) für den CM-Admin und «Empfänger von Mitteilungen an eine Rolle» (Rollen) für den Mitglieder-Admin; der Verlauf der Mitteilungen zur CM nennt den Namen der Kategorie, keine Empfängernamen, und ist sichtbar für die CM-Admins, lesend für den MyTCO-Admin (#95, #97).
+- 23.11.2026: Testgruppe läuft als Probelauf auf Test statt auf Live; DS-08 mit Ausnahme für die Mail-Adresse der Testpersonen (Entscheid Projektleiter, #40).
+- 23.11.2026: Persönliche Meldungen der Verwaltung an das Mitglied über Änderungen an seinen Daten, Rollen und CM-Anmeldungen (Push, sonst E-Mail): bei Angaben nur das geänderte Feld, nie der Wert; bei Rollen und CM die Änderung (Rolle, Kategorie, im Doppel der andere Spieler); nur an das Mitglied selbst (#94).
+- 23.11.2026: Gefolgte Interclub-Teams (Team-Nummer, seit wann) als freiwillige Daten für den Push nach neuem Endstand; sichtbar für das Mitglied und über die Auskunft (DS-07) für den Mitglieder-Admin, lesend für den MyTCO-Admin, nicht auf der Karte «Einstellungen» der Verwaltung; Push nennt Teams und Endstand, keine Personen (#81 Teil 3b, A-INTERCLUB-02).
+- 23.11.2026: Zweck der Bestätigung der Verwaltung angepasst: höchstens einmal pro 30 Tage statt pro 24 Stunden einen Code (SI-08, Entscheid Projektleiter); keine neuen Daten, keine längere Aufbewahrung.
+- 23.11.2026: Neuer Zweck «Hilfe bei Problemen» (Entscheid Projektleiter): Mitglieder-Admin (MyTCO-Admin nur lesend) sieht auf der Detailseite eines Mitglieds den aktuellen Stand von Themen, angemeldeten Geräten mit Push-Stand und Passkeys, ohne Push-Adresse und Schlüssel; kein Verlauf, keine neuen Daten.
+- 22.11.2026: DS-08 präzisiert (Entscheid Projektleiter, #81 Teil 3a): Test holt mit dem regelmässigen Abruf dieselben echten Interclub-Daten wie Live, auch die Einzelpartien mit Namen; lokal und im E2E bleibt der Abruf aus. Screenshots zeigen davon nur Teams, Endstände und Tabellen.
+- 13.11.2026: Auskunft ohne Interclub-Einzelpartien (hängen nicht am Konto, in der Erklärung genannt); DS-08: Beispiel-Einzelpartien mit echten Begegnungsnummern, Positionen und Ranglisten (Entscheid Projektleiter, #81 Teil 2).
+- 13.11.2026: Interclub-Einzelpartien (Entscheid Projektleiter, #81 Teil 2): Name, Klassierung, Rangliste- und Personennummer der TCO-Spieler, auch von Junioren; sichtbar für alle eingeloggten Mitglieder nur Name und Klassierung; von den Gegnern (keine Mitglieder, auch Junioren) Name und Klassierung, ohne Nummern, wie bei Swiss Tennis öffentlich; bleiben über die Saisons; kein Ausblenden auf Wunsch.
+- 13.11.2026: DS-08 präzisiert (Entscheid Projektleiter): gilt für Personendaten; öffentliche Daten ohne Personennamen wie die Interclub-Resultate der Teams dürfen 1:1 in Tests und Seed (#81, Teil 1 ohne Spielernamen).
+- 09.11.2026: Kontaktdaten für CM- und Lizenz-Admin nach Aufgabe statt von allen (K-42 eingegrenzt, Entscheid Projektleiter): CM-Admin nur die Spieler eines Turniers (aktive Anmeldung oder offene Partner-Anfrage) bis zum 1.1. nach dem Turnierjahr, Lizenz-Admin nur Mitglieder mit Lizenz oder Lizenzantrag.
+- 09.11.2026: Zusagen an den Code angeglichen (Beobachtungs-Auswertung, Entscheid Projektleiter): Alle Mitglieder bekommen Name und Rufname der Kontaktperson, solange sie nach FR-55 gültig ist (aktiv, Konto nicht gesperrt, CM-Admin); das Öffnen einer Auskunft steht auch beim nur lesenden MyTCO-Admin und in der «Ansicht als …» im Änderungsverlauf.
+- 09.11.2026: Gespräche mit der Turnierleitung: Nachrichten des Mitglieds und Antworten der CM-Admins, lesbar für alle CM-Admins und lesend für den MyTCO-Admin, nicht für den Mitglieder-Admin; gelöscht ab dem 1.1. nach dem Turnierjahr (#71).
+- 09.11.2026 (Doku-Abgleich vor dem Release): Mitglieder-Admin sieht die Gespräche mit der Turnierleitung nicht; bei der Löschung entfällt das eigene Gespräch. Datenschutzerklärung: Nachrichten an die Turnierleitung unter *Welche Daten*, «nur» CM- und MyTCO-Admins lesen sie, Auskunft dazu durch die CM-Admins.
+- 09.11.2026: Kontaktperson im Datenkatalog nachgetragen; die Löschung eines Mitglieds leert sie am Turnier.
+- 09.11.2026: Alle Mitglieder sehen auf der Seite einer CM den Namen der Kontaktperson, die der CM-Admin unter den CM-Admins wählt (ohne E-Mail und Telefon).
+- 08.11.2026: CM-Admin sieht offene Partner-Anfragen; Doppelpartner sieht Kontaktdaten nicht mehr, wenn der Partner ausgetreten oder zum Löschen vorgemerkt ist; Meldungen der Verwaltung zum Doppel nennen den anderen Spieler (#59 Etappe 2).
+- 08.11.2026: DS-05 präzisiert (Entscheid Projektleiter): Einzelmeldungen zum Doppel an die Beteiligten nennen den anderen Spieler, nie dessen Telefon oder E-Mail und nie den CM-Admin; gilt auch für die Meldungen aus Etappe 1 (#59).
