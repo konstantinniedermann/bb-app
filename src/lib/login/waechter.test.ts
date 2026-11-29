@@ -216,19 +216,4 @@ describe('leiteUmNachAktion: Hülle nach einer Aktion', () => {
 		expect(await leiteUmNachAktion({ art: 'unbestaetigt' }, 'verwaltung')).toBe(true);
 		expect(navigation.goto.mock.calls).toEqual([['/'], ['/verwaltung/bestaetigen']]);
 	});
-
-	test('«ganz neu laden» lädt die App mit der Adresse neu statt zu wechseln (Fall D)', async () => {
-		const assign = vi.fn();
-		vi.stubGlobal('window', { location: { assign } });
-		expect(await leiteUmNachAktion({ art: 'abgemeldet' }, 'ohne-mailcode', 'ganz-neu')).toBe(true);
-		expect(assign).toHaveBeenCalledExactlyOnceWith('/login');
-		expect(navigation.goto).not.toHaveBeenCalled();
-	});
-
-	test('«ganz neu laden» ohne Fall des Wächters: nichts geschieht', async () => {
-		const assign = vi.fn();
-		vi.stubGlobal('window', { location: { assign } });
-		expect(await leiteUmNachAktion({ art: 'stoerung' }, 'ohne-mailcode', 'ganz-neu')).toBe(false);
-		expect(assign).not.toHaveBeenCalled();
-	});
 });

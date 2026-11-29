@@ -4,16 +4,12 @@ import {
 	aenderung,
 	anlass,
 	anlassAnmeldung,
-	anmeldung,
-	anmeldungSpieler,
-	kategorie,
 	konto,
 	mitglied,
 	mitteilung,
 	passkey,
 	pushAbo,
 	sitzung,
-	turnier,
 	type Thema,
 	type Antwort
 } from '../db/schema.ts';
@@ -64,10 +60,6 @@ export type Auskunft = {
 	}[];
 	/** Anlässe, die das Mitglied angelegt hat. */
 	anlaesseErstellt: { titel: string; beginn: Date }[];
-	/** Nur bestätigte Anmeldungen, ohne Kommentar: Wildcard-Anträge sieht der Mitglieder-Admin nicht (FR-08). */
-	cm: { turnier: string; kategorie: string; angemeldetAm: Date }[];
-	/** Turniere, für die das Mitglied als Kontaktperson gewählt ist (nur der Name ist sichtbar). */
-	kontaktperson: { turnier: string }[];
 	/** Mitteilungen, die das Mitglied gesendet hat; ohne Empfänger (FR-45). */
 	mitteilungen: { titel: string; gesendetAm: Date }[];
 	verlauf: AuskunftVerlauf[];
@@ -99,115 +91,86 @@ function wer(
 export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Auskunft | null> {
 	const m = await ladeMitglied(db, id, jetzt);
 	if (!m || m.status === 'geloescht') return null;
-	const [
-		[zusatz],
-		sitzungen,
-		passkeys,
-		push,
-		anlaesse,
-		anlaesseErstellt,
-		cm,
-		kontaktperson,
-		mitteilungen,
-		verlauf
-	] = await Promise.all([
-		db
-			.select({
-				rufname: mitglied.rufname,
-				klassierung: mitglied.klassierung,
-				fairgateOffenSeit: mitglied.fairgateOffenSeit,
-				themaAnlaesse: konto.themaAnlaesse,
-				themaCm: konto.themaCm,
-				themaVerein: konto.themaVerein
-			})
-			.from(mitglied)
-			.innerJoin(konto, eq(konto.mitgliedId, mitglied.id))
-			.where(eq(mitglied.id, id)),
-		db
-			.select({
-				erstelltAm: sitzung.erstelltAm,
-				zuletztGenutzt: sitzung.zuletztGenutzt,
-				verwaltungBestaetigtAm: sitzung.adminBestaetigtAm,
-				ansicht: sitzung.ansichtRolle
-			})
-			.from(sitzung)
-			.innerJoin(
-				konto,
-				and(eq(konto.id, sitzung.kontoId), eq(konto.sitzungsversion, sitzung.sitzungsversion))
-			)
-			.where(eq(sitzung.kontoId, m.kontoId))
-			.orderBy(asc(sitzung.erstelltAm)),
-		db
-			.select({
-				geraet: passkey.geraet,
-				eingerichtetAm: passkey.eingerichtetAm,
-				zuletztBenutzt: passkey.zuletztBenutzt
-			})
-			.from(passkey)
-			.where(eq(passkey.kontoId, m.kontoId))
-			.orderBy(asc(passkey.eingerichtetAm)),
-		db
-			.select({ eingerichtetAm: pushAbo.eingerichtetAm })
-			.from(pushAbo)
-			.where(eq(pushAbo.kontoId, m.kontoId))
-			.orderBy(asc(pushAbo.eingerichtetAm)),
-		db
-			.select({
-				titel: anlass.titel,
-				beginn: anlass.beginn,
-				antwort: anlassAnmeldung.antwort,
-				bemerkung: anlassAnmeldung.bemerkung,
-				geaendertAm: anlassAnmeldung.geaendertAm
-			})
-			.from(anlassAnmeldung)
-			.innerJoin(anlass, eq(anlass.id, anlassAnmeldung.anlassId))
-			.where(eq(anlassAnmeldung.mitgliedId, id))
-			.orderBy(desc(anlass.beginn), asc(anlass.id)),
-		db
-			.select({ titel: anlass.titel, beginn: anlass.beginn })
-			.from(anlass)
-			.where(eq(anlass.erstelltVon, id))
-			.orderBy(desc(anlass.beginn), asc(anlass.id)),
-		db
-			.select({
-				turnier: turnier.name,
-				kategorie: kategorie.name,
-				angemeldetAm: anmeldung.angemeldetAm
-			})
-			.from(anmeldungSpieler)
-			.innerJoin(anmeldung, eq(anmeldung.id, anmeldungSpieler.anmeldungId))
-			.innerJoin(kategorie, eq(kategorie.id, anmeldung.kategorieId))
-			.innerJoin(turnier, eq(turnier.id, kategorie.turnierId))
-			.where(and(eq(anmeldungSpieler.mitgliedId, id), eq(anmeldung.status, 'bestaetigt')))
-			.orderBy(desc(turnier.jahr), asc(kategorie.name), asc(anmeldung.id)),
-		db
-			.select({ turnier: turnier.name })
-			.from(turnier)
-			.where(eq(turnier.kontaktMitgliedId, id))
-			.orderBy(desc(turnier.jahr)),
-		// Nur Titel und Zeit; Text, Auswahl und Zahlen sind keine Daten dieser Person.
-		db
-			.select({ titel: mitteilung.titel, gesendetAm: mitteilung.gesendetAm })
-			.from(mitteilung)
-			.where(eq(mitteilung.absenderId, id))
-			.orderBy(desc(mitteilung.gesendetAm), asc(mitteilung.id)),
-		// Alles, was gespeichert ist (der Zeitgeber löscht nach 12 Monaten), ohne Grenze.
-		db
-			.select({
-				zeitpunkt: aenderung.zeitpunkt,
-				urheberArt: aenderung.urheberArt,
-				urheberMitgliedId: aenderung.urheberMitgliedId,
-				aktion: aenderung.aktion,
-				detail: aenderung.detail
-			})
-			.from(aenderung)
-			.where(eq(aenderung.mitgliedId, id))
-			.orderBy(desc(aenderung.zeitpunkt), desc(aenderung.id))
-	]);
+	const [[zusatz], sitzungen, passkeys, push, anlaesse, anlaesseErstellt, mitteilungen, verlauf] =
+		await Promise.all([
+			db
+				.select({
+					rufname: mitglied.rufname,
+					klassierung: mitglied.klassierung,
+					fairgateOffenSeit: mitglied.fairgateOffenSeit,
+					themaAnlaesse: konto.themaAnlaesse,
+					themaVerein: konto.themaVerein
+				})
+				.from(mitglied)
+				.innerJoin(konto, eq(konto.mitgliedId, mitglied.id))
+				.where(eq(mitglied.id, id)),
+			db
+				.select({
+					erstelltAm: sitzung.erstelltAm,
+					zuletztGenutzt: sitzung.zuletztGenutzt,
+					verwaltungBestaetigtAm: sitzung.adminBestaetigtAm,
+					ansicht: sitzung.ansichtRolle
+				})
+				.from(sitzung)
+				.innerJoin(
+					konto,
+					and(eq(konto.id, sitzung.kontoId), eq(konto.sitzungsversion, sitzung.sitzungsversion))
+				)
+				.where(eq(sitzung.kontoId, m.kontoId))
+				.orderBy(asc(sitzung.erstelltAm)),
+			db
+				.select({
+					geraet: passkey.geraet,
+					eingerichtetAm: passkey.eingerichtetAm,
+					zuletztBenutzt: passkey.zuletztBenutzt
+				})
+				.from(passkey)
+				.where(eq(passkey.kontoId, m.kontoId))
+				.orderBy(asc(passkey.eingerichtetAm)),
+			db
+				.select({ eingerichtetAm: pushAbo.eingerichtetAm })
+				.from(pushAbo)
+				.where(eq(pushAbo.kontoId, m.kontoId))
+				.orderBy(asc(pushAbo.eingerichtetAm)),
+			db
+				.select({
+					titel: anlass.titel,
+					beginn: anlass.beginn,
+					antwort: anlassAnmeldung.antwort,
+					bemerkung: anlassAnmeldung.bemerkung,
+					geaendertAm: anlassAnmeldung.geaendertAm
+				})
+				.from(anlassAnmeldung)
+				.innerJoin(anlass, eq(anlass.id, anlassAnmeldung.anlassId))
+				.where(eq(anlassAnmeldung.mitgliedId, id))
+				.orderBy(desc(anlass.beginn), asc(anlass.id)),
+			db
+				.select({ titel: anlass.titel, beginn: anlass.beginn })
+				.from(anlass)
+				.where(eq(anlass.erstelltVon, id))
+				.orderBy(desc(anlass.beginn), asc(anlass.id)),
+			// Nur Titel und Zeit; Text, Auswahl und Zahlen sind keine Daten dieser Person.
+			db
+				.select({ titel: mitteilung.titel, gesendetAm: mitteilung.gesendetAm })
+				.from(mitteilung)
+				.where(eq(mitteilung.absenderId, id))
+				.orderBy(desc(mitteilung.gesendetAm), asc(mitteilung.id)),
+			// Alles, was gespeichert ist (der Zeitgeber löscht nach 12 Monaten), ohne Grenze.
+			db
+				.select({
+					zeitpunkt: aenderung.zeitpunkt,
+					urheberArt: aenderung.urheberArt,
+					urheberMitgliedId: aenderung.urheberMitgliedId,
+					aktion: aenderung.aktion,
+					detail: aenderung.detail
+				})
+				.from(aenderung)
+				.where(eq(aenderung.mitgliedId, id))
+				.orderBy(desc(aenderung.zeitpunkt), desc(aenderung.id))
+		]);
 	const name = `${m.angaben.nachname}, ${m.angaben.vorname}`;
 	const themen: Thema[] = [];
 	if (zusatz.themaAnlaesse) themen.push('anlaesse');
-	if (zusatz.themaCm) themen.push('cm');
 	if (zusatz.themaVerein) themen.push('verein');
 	return {
 		erstelltAm: jetzt,
@@ -229,8 +192,6 @@ export async function ladeAuskunft(db: Db, id: number, jetzt: Date): Promise<Aus
 		},
 		anlaesse,
 		anlaesseErstellt,
-		cm,
-		kontaktperson,
 		mitteilungen,
 		verlauf: verlauf.map((z) => ({
 			zeitpunkt: z.zeitpunkt,

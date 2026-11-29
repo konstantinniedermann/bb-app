@@ -12,16 +12,12 @@ import {
 	aenderung,
 	anlass,
 	anlassAnmeldung,
-	anmeldung,
-	anmeldungSpieler,
-	kategorie,
 	konto,
 	mitglied,
 	mitteilung,
 	passkey,
 	pushAbo,
-	sitzung,
-	turnier
+	sitzung
 } from '../db/schema.ts';
 import { erstelleBremsen } from '../login/bremse.ts';
 import { erstelleSitzung, pruefeSitzung } from '../login/sitzung.ts';
@@ -46,7 +42,6 @@ const jetzt = new Date('2026-11-07T08:00:00Z');
 const hash = (kennung: string) => createHash('sha256').update(kennung).digest('hex');
 
 // Mitglied mit allem, was MyTCO speichert; Geheimnisse tragen erkennbare Werte.
-let jahr = 2088;
 async function vollesMitglied() {
 	const m = await legeMitgliedAn(db, { vorname: 'Erika', nachname: 'Beispiel', rollen: ['cm'] });
 	await db
@@ -64,7 +59,7 @@ async function vollesMitglied() {
 		.set({
 			briefCodeHash: `GEHEIM-BRIEFCODE-${randomUUID()}`,
 			briefCodeAblauf: new Date('2030-01-01T00:00:00Z'),
-			themaCm: false
+			themaVerein: false
 		})
 		.where(eq(konto.id, m.kontoId));
 	const kennung = await erstelleSitzung(db, m.kontoId, jetzt);
@@ -116,55 +111,6 @@ async function vollesMitglied() {
 		bemerkung: 'Ferien',
 		geaendertAm: jetzt
 	});
-	const [t] = await db
-		.insert(turnier)
-		.values({ jahr: jahr++, name: 'CM 2088', anmeldeschluss: '2088-05-31', status: 'offen' })
-		.returning({ id: turnier.id });
-	const [k] = await db
-		.insert(kategorie)
-		.values({
-			turnierId: t.id,
-			name: 'Herren A',
-			geschlecht: 'herren',
-			art: 'einzel',
-			klassierungVon: 'R1',
-			klassierungBis: 'R5'
-		})
-		.returning({ id: kategorie.id });
-	const [an] = await db
-		.insert(anmeldung)
-		.values({
-			kategorieId: k.id,
-			status: 'bestaetigt',
-			kommentar: 'Wildcard Erfunden',
-			angemeldetAm: new Date('2026-10-05T07:00:00Z'),
-			geaendertAm: jetzt
-		})
-		.returning({ id: anmeldung.id });
-	await db.insert(anmeldungSpieler).values({ anmeldungId: an.id, mitgliedId: m.mitgliedId });
-	// Offener Wildcard-Antrag: sieht der Mitglieder-Admin nicht (Rechte-Matrix, FR-08).
-	const [k2] = await db
-		.insert(kategorie)
-		.values({
-			turnierId: t.id,
-			name: 'Herren Open',
-			geschlecht: 'herren',
-			art: 'einzel',
-			klassierungVon: 'N1',
-			klassierungBis: 'R3'
-		})
-		.returning({ id: kategorie.id });
-	const [wc] = await db
-		.insert(anmeldung)
-		.values({
-			kategorieId: k2.id,
-			status: 'beantragt',
-			kommentar: 'WILDCARD-KOMMENTAR-NICHT-IN-AUSKUNFT',
-			angemeldetAm: new Date('2026-10-06T07:00:00Z'),
-			geaendertAm: jetzt
-		})
-		.returning({ id: anmeldung.id });
-	await db.insert(anmeldungSpieler).values({ anmeldungId: wc.id, mitgliedId: m.mitgliedId });
 	// 60 Einträge: mehr als die 50 der Mitgliederseite.
 	await db.insert(aenderung).values(
 		Array.from({ length: 60 }, (_, i) => ({
@@ -208,7 +154,7 @@ describe('ladeAuskunft (DS-07)', () => {
 		expect(a!.rollen).toEqual(['cm']);
 		expect(a!.klassierung).toBe('R4');
 		expect(a!.fairgateOffenSeit).toEqual(new Date('2026-10-01T08:00:00Z'));
-		expect(a!.themen).toEqual(['anlaesse', 'verein']);
+		expect(a!.themen).toEqual(['anlaesse']);
 		expect(a!.login).toEqual({
 			geraete: [
 				{ erstelltAm: jetzt, zuletztGenutzt: jetzt, verwaltungBestaetigtAm: jetzt, ansicht: 'cm' }
@@ -237,15 +183,6 @@ describe('ladeAuskunft (DS-07)', () => {
 				geaendertAm: jetzt
 			}
 		]);
-		expect(a!.cm).toEqual([
-			{
-				turnier: 'CM 2088',
-				kategorie: 'Herren A',
-				angemeldetAm: new Date('2026-10-05T07:00:00Z')
-			}
-		]);
-		expect(JSON.stringify(a)).not.toContain('Wildcard Erfunden');
-		expect(JSON.stringify(a)).not.toContain('WILDCARD-KOMMENTAR');
 		expect(a!.verlauf).toHaveLength(60);
 		expect(a!.mitgliedschaft).toEqual({ austrittAm: null, vorgemerktAm: null, loeschtAm: null });
 	});
@@ -309,20 +246,6 @@ describe('ladeAuskunft (DS-07)', () => {
 		]);
 		expect(JSON.stringify(a)).not.toContain('Verwalterich');
 		expect(JSON.stringify(a)).not.toContain('(selbst)');
-	});
-
-	test('nennt die Turniere, für die das Mitglied Kontaktperson ist', async () => {
-		const m = await legeMitgliedAn(db, { rollen: ['cm'] });
-		expect((await ladeAuskunft(db, m.mitgliedId, jetzt))!.kontaktperson).toEqual([]);
-		await db.insert(turnier).values({
-			jahr: jahr++,
-			name: 'CM Kontakt Erfunden',
-			anmeldeschluss: '2089-05-31',
-			kontaktMitgliedId: m.mitgliedId
-		});
-		expect((await ladeAuskunft(db, m.mitgliedId, jetzt))!.kontaktperson).toEqual([
-			{ turnier: 'CM Kontakt Erfunden' }
-		]);
 	});
 
 	test('gelöschtes oder unbekanntes Mitglied → null', async () => {

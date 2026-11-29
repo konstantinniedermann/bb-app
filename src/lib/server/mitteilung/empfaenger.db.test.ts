@@ -227,7 +227,7 @@ describe('Empfänger einer Mitteilung', () => {
 		const an = await legeMitgliedAn(db);
 		await abo(aus.kontoId);
 		await themaAus(aus.kontoId, { themaAnlaesse: false });
-		await themaAus(an.kontoId, { themaVerein: false, themaCm: false });
+		await themaAus(an.kontoId, { themaVerein: false });
 		expect(ids(await anlassEmpfaenger(db, id, 'alle', JETZT), aus, an)).toEqual([an.mitgliedId]);
 	});
 

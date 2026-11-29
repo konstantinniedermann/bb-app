@@ -100,8 +100,6 @@ export function aktionText(z: Pick<VerlaufEintrag, 'aktion' | 'detail'>): string
 			return 'Auskunft erstellt';
 		case 'brief-code-ausgestellt':
 			return 'Brief-Code ausgestellt';
-		case 'cm-anmeldung-geaendert':
-			return 'CM-Anmeldung geändert (CM)';
 		default:
 			return z.aktion;
 	}
@@ -204,7 +202,6 @@ const DATUM_ZEIT = new Intl.DateTimeFormat('de-CH', {
 /** Themen der Mitteilungen (FR-41), wie das Profil sie nennt. */
 export const THEMA_NAME = {
 	anlaesse: 'Anlässe',
-	cm: 'Clubmeisterschaft',
 	verein: 'Verein'
 } as const;
 

@@ -31,8 +31,7 @@ const SITZUNG = {
 	rufname: null,
 	passkeyHinweis: true,
 	verwaltung: false,
-	ansicht: null,
-	nachrichtenOffen: 0
+	ansicht: null
 };
 
 describe('ladeSitzung', () => {

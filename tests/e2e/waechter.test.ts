@@ -3,15 +3,12 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { MELDUNG } from '../../src/lib/login/anmelden.ts';
 import { MAILANFRAGE_SCHLUESSEL } from '../../src/lib/login/mailanfrage.ts';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
-import type { KategorieWerte } from '../../src/lib/server/turnier/angaben.ts';
 import {
 	bestaetigeVerwaltungDirekt,
 	legeAdminMitBriefCodeAn,
 	legeKontoMitBriefCodeAn,
-	legeRollenkontoMitBriefCodeAn,
 	schliesseLoginHilfen
 } from './hilfen/login.ts';
-import { legeOffenesTurnierAn, setzeKontaktperson, setzeSpielerangaben } from './hilfen/turnier.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
 import {
 	klappeAuf,
@@ -37,18 +34,9 @@ test.afterAll(async () => {
 const handy = (info: TestInfo) => info.project.name !== 'desktop';
 
 /** Die Seiten der Mitglieder-App ausser der Startseite; der Server prüft die Sitzung vor der Nummer. */
-const MITGLIEDER_SEITEN = [
-	'/profil',
-	'/profil/email',
-	'/anlass/1',
-	'/clubmeisterschaft',
-	'/clubmeisterschaft/1',
-	'/clubmeisterschaft/1/kategorie/1',
-	'/clubmeisterschaft/1/doppel/1',
-	'/clubmeisterschaft/1/kontakt'
-];
+const MITGLIEDER_SEITEN = ['/profil', '/profil/email', '/anlass/1'];
 
-/** Alle 22 Adressen der Verwaltung, Nummern beliebig. */
+/** Alle 15 Adressen der Verwaltung, Nummern beliebig. */
 const VERWALTUNG = [
 	'/verwaltung',
 	'/verwaltung/anlaesse',
@@ -64,37 +52,8 @@ const VERWALTUNG = [
 	'/verwaltung/mitglieder/neu',
 	'/verwaltung/mitteilungen',
 	'/verwaltung/rollen',
-	'/verwaltung/turniere',
-	'/verwaltung/turniere/1',
-	'/verwaltung/turniere/1/kategorien/1',
-	'/verwaltung/turniere/1/kategorien/neu',
-	'/verwaltung/turniere/1/nachrichten',
-	'/verwaltung/turniere/1/nachrichten/1',
-	'/verwaltung/turniere/neu',
 	'/verwaltung/verlauf'
 ];
-
-const OFFEN: KategorieWerte = {
-	name: 'Offen R1–R9',
-	geschlecht: 'offen',
-	art: 'einzel',
-	jahrgangVon: null,
-	jahrgangBis: null,
-	klassierungVon: 'R1',
-	klassierungBis: 'R9',
-	mindestsumme: null
-};
-
-const MIXED: KategorieWerte = {
-	name: 'Mixed Doppel',
-	geschlecht: 'mixed',
-	art: 'doppel',
-	jahrgangVon: null,
-	jahrgangBis: null,
-	klassierungVon: null,
-	klassierungBis: null,
-	mindestsumme: 9
-};
 
 type Ziel = 'login' | 'login-mail' | 'willkommen' | 'bestaetigen' | { start: string };
 
@@ -199,11 +158,11 @@ test.describe('ohne Sitzung (Teil 1)', () => {
 	});
 
 	test('die erste Hälfte der Verwaltung führt zum Login', async ({ page }) => {
-		await fuehrtZu(page, VERWALTUNG.slice(0, 11), 'login');
+		await fuehrtZu(page, VERWALTUNG.slice(0, 8), 'login');
 	});
 
 	test('die zweite Hälfte der Verwaltung führt zum Login', async ({ page }) => {
-		await fuehrtZu(page, VERWALTUNG.slice(11), 'login');
+		await fuehrtZu(page, VERWALTUNG.slice(8), 'login');
 	});
 
 	test('mit wartender Mail-Anfrage führen Startseite und Mitglieder-Seiten zum Feld «Code aus der Mail»', async ({
@@ -226,14 +185,14 @@ test.describe('ohne Sitzung (Teil 1)', () => {
 		page
 	}) => {
 		await mailAnfrageWartet(page);
-		await fuehrtZu(page, VERWALTUNG.slice(0, 11), 'login');
+		await fuehrtZu(page, VERWALTUNG.slice(0, 8), 'login');
 	});
 
 	test('mit wartender Mail-Anfrage führt die zweite Hälfte der Verwaltung zum Login (Fall E)', async ({
 		page
 	}) => {
 		await mailAnfrageWartet(page);
-		await fuehrtZu(page, VERWALTUNG.slice(11), 'login');
+		await fuehrtZu(page, VERWALTUNG.slice(8), 'login');
 	});
 
 	test('ein Anlass ohne Zahl fragt nichts ab und zeigt «gibt es nicht» (Fall H)', async ({
@@ -245,10 +204,6 @@ test.describe('ohne Sitzung (Teil 1)', () => {
 		).toBeVisible();
 		await expect(page.getByText('Diesen Anlass gibt es nicht mehr.')).toBeVisible();
 		await expect(page).toHaveURL(/\/anlass\/abc$/);
-	});
-
-	test('eine CM ohne Zahl führt über die Startseite weiter (Fall H)', async ({ page }, info) => {
-		await fuehrtZu(page, ['/clubmeisterschaft/abc'], handy(info) ? 'willkommen' : 'login');
 	});
 });
 
@@ -302,60 +257,6 @@ test.describe('mit Konto (Teil 2)', () => {
 		expect(fehler).toEqual([]);
 	});
 
-	test('CM-Seite: «Anmelden» nach abgelaufener Anmeldung führt zum Login, auch mit Mail-Anfrage (Fall C)', async ({
-		page
-	}) => {
-		const fehler = sammleKonsolenfehler(page);
-		const { turnierId, jahr } = await legeOffenesTurnierAn([OFFEN]);
-		const konto = await legeKontoMitBriefCodeAn('Walter', `Probe${randomUUID().slice(0, 6)}`);
-		await setzeSpielerangaben(konto.mitgliedId, {
-			geschlecht: 'm',
-			jahrgang: 1990,
-			klassierung: 'R5'
-		});
-		await meldeAn(page, konto);
-		await page.goto(`/clubmeisterschaft/${turnierId}`);
-		await expect(
-			page.getByRole('heading', { level: 1, name: `Clubmeisterschaft ${jahr}` })
-		).toBeVisible();
-		await setzeMarke(page);
-		await meldungLaeuftAb(page);
-		await mailAnfrageWartetJetzt(page);
-		await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
-		await page
-			.getByRole('dialog', { name: 'Bevor du dich anmeldest' })
-			.getByRole('button', { name: 'Anmelden', exact: true })
-			.click();
-		await istAuf(page, 'login', 'CM-Seite');
-		expect(await hatMarke(page)).toBe(true);
-		expect(fehler).toEqual([]);
-	});
-
-	test('Doppel-Seite: Partner suchen nach abgelaufener Anmeldung führt zum Login', async ({
-		page
-	}) => {
-		const fehler = sammleKonsolenfehler(page);
-		const {
-			turnierId,
-			kategorieIds: [kategorieId]
-		} = await legeOffenesTurnierAn([MIXED]);
-		const konto = await legeKontoMitBriefCodeAn('Wally', `Probe${randomUUID().slice(0, 6)}`);
-		await setzeSpielerangaben(konto.mitgliedId, {
-			geschlecht: 'w',
-			jahrgang: 1992,
-			klassierung: 'R4'
-		});
-		await meldeAn(page, konto);
-		await page.goto(`/clubmeisterschaft/${turnierId}/doppel/${kategorieId}`);
-		await expect(page.getByRole('heading', { level: 1, name: MIXED.name })).toBeVisible();
-		await setzeMarke(page);
-		await meldungLaeuftAb(page);
-		await page.getByLabel('Partner suchen').fill('Pr');
-		await istAuf(page, 'login', 'Doppel-Seite');
-		expect(await hatMarke(page)).toBe(true);
-		expect(fehler).toEqual([]);
-	});
-
 	test('Anlass: Antwort senden nach abgelaufener Anmeldung führt zum Login', async ({ page }) => {
 		const fehler = sammleKonsolenfehler(page);
 		const konto = await legeKontoMitBriefCodeAn('Werner');
@@ -370,32 +271,6 @@ test.describe('mit Konto (Teil 2)', () => {
 		await page.getByRole('button', { name: 'Antwort senden' }).click();
 		await istAuf(page, 'login', 'Anlass');
 		expect(await hatMarke(page)).toBe(true);
-		expect(fehler).toEqual([]);
-	});
-
-	test('Gespräch: Senden nach abgelaufener Anmeldung lädt die App ganz neu auf dem Login (Fall D)', async ({
-		page
-	}, info) => {
-		const fehler = sammleKonsolenfehler(page);
-		const { turnierId } = await legeOffenesTurnierAn([OFFEN]);
-		const cmAdmin = await legeRollenkontoMitBriefCodeAn(
-			'Leonie',
-			['cm'],
-			`Leitung${info.project.name}`
-		);
-		await setzeKontaktperson(turnierId, cmAdmin.mitgliedId);
-		const konto = await legeKontoMitBriefCodeAn('Wendelin', `Probe${randomUUID().slice(0, 6)}`);
-		await meldeAn(page, konto);
-		await page.goto(`/clubmeisterschaft/${turnierId}/kontakt`);
-		await expect(
-			page.getByRole('heading', { level: 1, name: 'Frage an die Turnierleitung' })
-		).toBeVisible();
-		await setzeMarke(page);
-		await meldungLaeuftAb(page);
-		await page.getByLabel('Deine Nachricht').fill('Gilt die Anmeldung noch?');
-		await page.getByRole('button', { name: 'Senden' }).click();
-		await istAuf(page, 'login', 'Gespräch');
-		expect(await hatMarke(page)).toBe(false);
 		expect(fehler).toEqual([]);
 	});
 
@@ -464,12 +339,12 @@ test.describe('mit Konto (Teil 2)', () => {
 	});
 });
 
-// Die vier Listen der Verwaltung (Schritt 15, Lauf 2, Anhang E.5 «Für Lauf 2 dazu»): Sie laden heute
+// Die drei Listen der Verwaltung (Schritt 15, Lauf 2, Anhang E.5 «Für Lauf 2 dazu»): Sie laden heute
 // im Baustein und ziehen in eine `+page.ts`. Eine Störung beim ersten Laden bleibt eine Meldung in
 // der Seite (keine Fehlerseite), und die Mitgliederliste fragt beim Öffnen genau einmal. Die
 // Verwaltung ist direkt in der Datenbank bestätigt; kein Fall fordert einen Mail-Code an.
 test.describe('Listen der Verwaltung (Teil 4)', () => {
-	/** Admin (MyTCO und Mitglieder) mit bestätigter Verwaltung; liest alle drei Bereiche. */
+	/** Admin (MyTCO und Mitglieder) mit bestätigter Verwaltung; liest alle Bereiche. */
 	async function meldeAdminAn(page: Page, vorname: string) {
 		const admin = await legeAdminMitBriefCodeAn(vorname);
 		await meldeAn(page, admin);
@@ -478,14 +353,6 @@ test.describe('Listen der Verwaltung (Teil 4)', () => {
 	}
 
 	const LISTEN = [
-		{
-			adresse: '/verwaltung/turniere',
-			abfrage: '/api/admin/turniere',
-			titel: 'Clubmeisterschaft',
-			status: '0 Turniere',
-			leer: 'Noch keine Turniere.',
-			zeilen: 0
-		},
 		{
 			adresse: '/verwaltung/anlaesse',
 			abfrage: '/api/admin/anlaesse',
@@ -528,7 +395,7 @@ test.describe('Listen der Verwaltung (Teil 4)', () => {
 			await expect(page).toHaveURL(new RegExp(`${l.adresse}$`));
 			if (l.status !== null) await expect(page.getByRole('status')).toHaveText(l.status);
 			await expect(page.getByText(l.leer)).toHaveCount(0);
-			// Keine Zeile ausser der Kopfzeile; Turniere und Anlässe zeigen ohne Zeilen keine Tabelle.
+			// Keine Zeile ausser der Kopfzeile; Anlässe zeigen ohne Zeilen keine Tabelle.
 			await expect(page.getByRole('row')).toHaveCount(l.zeilen);
 			// In der Konsole steht nur die vorgetäuschte 503.
 			expect(fehler.filter((f) => !/status of 503\b/.test(f))).toEqual([]);

@@ -4,7 +4,7 @@ import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { erstelleDb } from '../db/index.ts';
 import { pushAbo, sitzung } from '../db/schema.ts';
 import type { Mailer } from '../login/dienst.ts';
-import { cmAdmins, meldeMitgliedern } from './meldung.ts';
+import { meldeMitgliedern } from './meldung.ts';
 import type { PushSender } from './versand.ts';
 
 const db = erstelleDb(process.env.DATABASE_URL!);
@@ -28,7 +28,7 @@ afterEach(() => {
 
 const SITZUNG_ZEIT = new Date('2026-11-02T12:00:00Z');
 const ADRESSE = 'https://mytco.example.org';
-const M = { titel: 'Clubmeisterschaft', text: 'Du bist jetzt angemeldet.', pfad: '/cm/anmelden' };
+const M = { titel: 'Anlass', text: 'Du bist jetzt angemeldet.', pfad: '/anlass/1' };
 
 /** Legt ein Push-Abo mit eigener Sitzung für das Konto an und gibt den Endpunkt zurück. */
 async function legeAboAn(kontoId: number) {
@@ -104,9 +104,9 @@ describe('FR-47: persönliche Meldung', () => {
 		]);
 	});
 
-	test('FR-47: ohne Abo und Thema Clubmeisterschaft aus, trotzdem eine Mail', async () => {
+	test('FR-47: ohne Abo und Thema Anlässe aus, trotzdem eine Mail', async () => {
 		const m = await legeMitgliedAn(db);
-		await db.execute(`update konto set thema_cm = false where id = ${m.kontoId}`);
+		await db.execute(`update konto set thema_anlaesse = false where id = ${m.kontoId}`);
 		const ml = mailStub();
 		await meldeMitgliedern(
 			{ db, push: pushStub().push, mailer: ml.mailer, adresse: ADRESSE },
@@ -149,18 +149,5 @@ describe('FR-47: persönliche Meldung', () => {
 			)
 		).resolves.toBeUndefined();
 		expect(wirft.mails).toHaveLength(1);
-	});
-
-	test('FR-47: cmAdmins liefert nur gültige CM-Admins (aktiv, Konto nicht gesperrt, Rolle cm)', async () => {
-		const admin = await legeMitgliedAn(db, { rollen: ['cm'] });
-		const gesperrt = await legeMitgliedAn(db, { rollen: ['cm'], gesperrt: true });
-		const ausgetreten = await legeMitgliedAn(db, { rollen: ['cm'], status: 'ausgetreten' });
-		const vorgemerkt = await legeMitgliedAn(db, { rollen: ['cm'], status: 'vorgemerkt' });
-		const andere = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
-		const ohne = await legeMitgliedAn(db);
-		const ids = await cmAdmins(db);
-		expect(ids).toContain(admin.mitgliedId);
-		for (const x of [gesperrt, ausgetreten, vorgemerkt, andere, ohne])
-			expect(ids).not.toContain(x.mitgliedId);
 	});
 });

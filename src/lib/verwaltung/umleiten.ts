@@ -24,7 +24,6 @@ const SEITEN: Record<string, Bereich> = {
 	fairgate: 'mitglieder',
 	verlauf: 'mitglieder',
 	mitteilungen: 'mitglieder',
-	turniere: 'cm',
 	rollen: 'rollen'
 };
 
@@ -50,13 +49,15 @@ export function rechte(rollen: readonly VerwaltungsRolle[], ansicht: boolean): R
 }
 
 /**
- * Erste Seite der Verwaltung: MyTCO- und Mitglieder-Admins beginnen bei den Mitgliedern, nur `cm`
- * bei den Turnieren.
+ * Erste Seite der Verwaltung: MyTCO- und Mitglieder-Admins beginnen bei den Mitgliedern. Wer keinen
+ * lesbaren Bereich hat, geht zur Startseite der App (sonst liefe die Umleitung im Kreis).
  */
 export const startziel = (rollen: readonly VerwaltungsRolle[]) =>
 	darf(rollen, 'mitglieder', 'lesen')
 		? ('/verwaltung/mitglieder' as const)
-		: ('/verwaltung/turniere' as const);
+		: darf(rollen, 'rollen', 'lesen')
+			? ('/verwaltung/rollen' as const)
+			: ('/' as const);
 
 /**
  * Wohin eine Seite umleitet, oder `null`, wenn sie bleibt: Ausserhalb der lesbaren Bereiche zur
@@ -72,7 +73,7 @@ export function umleitung(
 	const { darfLesen, darfSchreiben } = rechte(rollen, ansicht);
 	if (!darfLesen[bereich]) return startziel(rollen);
 	if (pfad.endsWith('/neu') && !darfSchreiben[bereich]) {
-		return pfad.replace(/(\/kategorien)?\/neu$/, '');
+		return pfad.replace(/\/neu$/, '');
 	}
 	return null;
 }

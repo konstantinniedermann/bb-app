@@ -12,9 +12,8 @@ export default mergeConfig(
 				// Fachlogik, die auch im Browser läuft, zählt mit (Testkonzept, Abdeckung).
 				include: [
 					'src/lib/server/**',
-					'src/lib/turnier/**',
+					'src/lib/profil/klassierung.ts',
 					'src/lib/abruf.ts',
-					'src/lib/cm/ablauf.ts',
 					'src/lib/anlass/stand.ts',
 					'src/lib/anlass/zeit.ts'
 				],

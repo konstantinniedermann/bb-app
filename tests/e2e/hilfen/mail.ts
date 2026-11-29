@@ -22,8 +22,8 @@ const warte = () => new Promise((r) => setTimeout(r, 250));
 
 /**
  * Wartet auf die Code-Mail an `adresse` (der Versand läuft nach der Antwort) und liest den Code.
- * Nur Mails mit dem Betreff der Code-Mail: CM-Admins bekommen auch Meldungen paralleler Tests
- * (FR-47), etwa zu einem neuen Wildcard-Antrag.
+ * Nur Mails mit dem Betreff der Code-Mail: Admins bekommen auch Meldungen paralleler Tests
+ * (FR-56), etwa zu einer geänderten Rolle.
  */
 export async function holeMailCode(adresse: string, wartezeitMs = 15_000): Promise<string> {
 	const ende = Date.now() + wartezeitMs;

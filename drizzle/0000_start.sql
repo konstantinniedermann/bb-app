@@ -35,52 +35,6 @@ CREATE TABLE "anlass_anmeldung" (
 	CONSTRAINT "anlass_anmeldung_bemerkung_check" CHECK ("anlass_anmeldung"."antwort" = 'kommt-nicht' or "anlass_anmeldung"."bemerkung" is null)
 );
 --> statement-breakpoint
-CREATE TABLE "anmeldung" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"kategorie_id" integer NOT NULL,
-	"status" text DEFAULT 'bestaetigt' NOT NULL,
-	"kommentar" text,
-	"suchtext" text,
-	"angemeldet_am" timestamp with time zone NOT NULL,
-	"geaendert_am" timestamp with time zone NOT NULL,
-	CONSTRAINT "anmeldung_status_check" CHECK ("anmeldung"."status" in ('bestaetigt', 'beantragt', 'abgelehnt', 'zurueckgezogen')),
-	CONSTRAINT "anmeldung_suchtext_check" CHECK (char_length("anmeldung"."suchtext") <= 120)
-);
---> statement-breakpoint
-CREATE TABLE "anmeldung_spieler" (
-	"anmeldung_id" integer NOT NULL,
-	"mitglied_id" integer NOT NULL,
-	CONSTRAINT "anmeldung_spieler_anmeldung_id_mitglied_id_pk" PRIMARY KEY("anmeldung_id","mitglied_id")
-);
---> statement-breakpoint
-CREATE TABLE "gespraech" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"turnier_id" integer NOT NULL,
-	"mitglied_id" integer NOT NULL,
-	"zustand" text DEFAULT 'offen' NOT NULL,
-	"gelesen_am" timestamp with time zone,
-	"letzte_am" timestamp with time zone NOT NULL,
-	CONSTRAINT "gespraech_turnier_mitglied_unique" UNIQUE("turnier_id","mitglied_id"),
-	CONSTRAINT "gespraech_zustand_check" CHECK ("gespraech"."zustand" in ('offen', 'erledigt'))
-);
---> statement-breakpoint
-CREATE TABLE "kategorie" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"turnier_id" integer NOT NULL,
-	"name" text NOT NULL,
-	"geschlecht" text NOT NULL,
-	"art" text NOT NULL,
-	"jahrgang_von" integer,
-	"jahrgang_bis" integer,
-	"klassierung_von" text,
-	"klassierung_bis" text,
-	"mindestsumme" integer,
-	"status" text DEFAULT 'aktiv' NOT NULL,
-	CONSTRAINT "kategorie_geschlecht_check" CHECK ("kategorie"."geschlecht" in ('herren', 'damen', 'mixed', 'offen')),
-	CONSTRAINT "kategorie_art_check" CHECK (("kategorie"."art" = 'einzel' and "kategorie"."klassierung_von" is not null and "kategorie"."klassierung_bis" is not null and "kategorie"."mindestsumme" is null and "kategorie"."geschlecht" <> 'mixed') or ("kategorie"."art" = 'doppel' and "kategorie"."klassierung_von" is null and "kategorie"."klassierung_bis" is null and "kategorie"."mindestsumme" is not null)),
-	CONSTRAINT "kategorie_status_check" CHECK ("kategorie"."status" in ('aktiv', 'abgesagt'))
-);
---> statement-breakpoint
 CREATE TABLE "konto" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"mitglied_id" integer NOT NULL,
@@ -94,7 +48,6 @@ CREATE TABLE "konto" (
 	"mail_code_fehlversuche" integer DEFAULT 0 NOT NULL,
 	"passkey_kennung" text,
 	"thema_anlaesse" boolean DEFAULT true NOT NULL,
-	"thema_cm" boolean DEFAULT true NOT NULL,
 	"thema_verein" boolean DEFAULT true NOT NULL,
 	CONSTRAINT "konto_mitglied_id_unique" UNIQUE("mitglied_id"),
 	CONSTRAINT "konto_brief_code_hash_unique" UNIQUE("brief_code_hash"),
@@ -142,8 +95,6 @@ CREATE TABLE "mitteilung" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"bezug" text NOT NULL,
 	"anlass_id" integer,
-	"turnier_id" integer,
-	"kategorie" text,
 	"absender_id" integer,
 	"gesendet_am" timestamp with time zone NOT NULL,
 	"titel" text NOT NULL,
@@ -154,32 +105,9 @@ CREATE TABLE "mitteilung" (
 	"mails" integer DEFAULT 0 NOT NULL,
 	"ersatz_mails" integer DEFAULT 0 NOT NULL,
 	"nicht_erreichbar" integer DEFAULT 0 NOT NULL,
-	CONSTRAINT "mitteilung_bezug_check" CHECK ("mitteilung"."bezug" in ('anlass', 'verein', 'turnier')),
+	CONSTRAINT "mitteilung_bezug_check" CHECK ("mitteilung"."bezug" in ('anlass', 'verein')),
 	CONSTRAINT "mitteilung_anlass_check" CHECK (("mitteilung"."bezug" = 'anlass') = ("mitteilung"."anlass_id" is not null)),
-	CONSTRAINT "mitteilung_turnier_check" CHECK (("mitteilung"."bezug" = 'turnier') = ("mitteilung"."turnier_id" is not null)),
-	CONSTRAINT "mitteilung_kategorie_check" CHECK ("mitteilung"."kategorie" is null or "mitteilung"."bezug" = 'turnier'),
 	CONSTRAINT "mitteilung_weg_check" CHECK ("mitteilung"."weg" in ('push', 'push-sonst-mail', 'push-und-mail'))
-);
---> statement-breakpoint
-CREATE TABLE "nachricht" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"gespraech_id" integer NOT NULL,
-	"von" text NOT NULL,
-	"admin_mitglied_id" integer,
-	"text" text NOT NULL,
-	"gesendet_am" timestamp with time zone NOT NULL,
-	CONSTRAINT "nachricht_von_check" CHECK ("nachricht"."von" in ('mitglied', 'leitung')),
-	CONSTRAINT "nachricht_text_check" CHECK (char_length("nachricht"."text") between 1 and 1000)
-);
---> statement-breakpoint
-CREATE TABLE "partner_anfrage" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"kategorie_id" integer NOT NULL,
-	"von_id" integer NOT NULL,
-	"an_id" integer NOT NULL,
-	"gestellt_am" timestamp with time zone NOT NULL,
-	CONSTRAINT "partner_anfrage_von_unique" UNIQUE("kategorie_id","von_id"),
-	CONSTRAINT "partner_anfrage_selbst_check" CHECK ("partner_anfrage"."von_id" <> "partner_anfrage"."an_id")
 );
 --> statement-breakpoint
 CREATE TABLE "passkey" (
@@ -218,67 +146,26 @@ CREATE TABLE "sitzung" (
 	CONSTRAINT "sitzung_ansicht_rolle_check" CHECK ("sitzung"."ansicht_rolle" is null or "sitzung"."ansicht_rolle" in ('mitglied', 'mitglieder', 'cm', 'lizenz'))
 );
 --> statement-breakpoint
-CREATE TABLE "turnier" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"jahr" integer NOT NULL,
-	"name" text NOT NULL,
-	"anmeldeschluss" date NOT NULL,
-	"status" text DEFAULT 'vorbereitung' NOT NULL,
-	"erstellt_am" timestamp with time zone DEFAULT now() NOT NULL,
-	"kontakt_mitglied_id" integer,
-	CONSTRAINT "turnier_jahr_unique" UNIQUE("jahr"),
-	CONSTRAINT "turnier_status_check" CHECK ("turnier"."status" in ('vorbereitung', 'offen', 'geschlossen'))
-);
---> statement-breakpoint
-CREATE TABLE "turniernummer" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"turnier_id" integer NOT NULL,
-	"bezeichnung" text NOT NULL,
-	"nummer" text NOT NULL,
-	"reihenfolge" integer NOT NULL
-);
---> statement-breakpoint
 ALTER TABLE "aenderung" ADD CONSTRAINT "aenderung_mitglied_id_mitglied_id_fk" FOREIGN KEY ("mitglied_id") REFERENCES "public"."mitglied"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "aenderung" ADD CONSTRAINT "aenderung_urheber_mitglied_id_mitglied_id_fk" FOREIGN KEY ("urheber_mitglied_id") REFERENCES "public"."mitglied"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "anlass" ADD CONSTRAINT "anlass_erstellt_von_mitglied_id_fk" FOREIGN KEY ("erstellt_von") REFERENCES "public"."mitglied"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "anlass_anmeldung" ADD CONSTRAINT "anlass_anmeldung_anlass_id_anlass_id_fk" FOREIGN KEY ("anlass_id") REFERENCES "public"."anlass"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "anlass_anmeldung" ADD CONSTRAINT "anlass_anmeldung_mitglied_id_mitglied_id_fk" FOREIGN KEY ("mitglied_id") REFERENCES "public"."mitglied"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "anmeldung" ADD CONSTRAINT "anmeldung_kategorie_id_kategorie_id_fk" FOREIGN KEY ("kategorie_id") REFERENCES "public"."kategorie"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "anmeldung_spieler" ADD CONSTRAINT "anmeldung_spieler_anmeldung_id_anmeldung_id_fk" FOREIGN KEY ("anmeldung_id") REFERENCES "public"."anmeldung"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "anmeldung_spieler" ADD CONSTRAINT "anmeldung_spieler_mitglied_id_mitglied_id_fk" FOREIGN KEY ("mitglied_id") REFERENCES "public"."mitglied"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "gespraech" ADD CONSTRAINT "gespraech_turnier_id_turnier_id_fk" FOREIGN KEY ("turnier_id") REFERENCES "public"."turnier"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "gespraech" ADD CONSTRAINT "gespraech_mitglied_id_mitglied_id_fk" FOREIGN KEY ("mitglied_id") REFERENCES "public"."mitglied"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "kategorie" ADD CONSTRAINT "kategorie_turnier_id_turnier_id_fk" FOREIGN KEY ("turnier_id") REFERENCES "public"."turnier"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "konto" ADD CONSTRAINT "konto_mitglied_id_mitglied_id_fk" FOREIGN KEY ("mitglied_id") REFERENCES "public"."mitglied"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "konto_rolle" ADD CONSTRAINT "konto_rolle_konto_id_konto_id_fk" FOREIGN KEY ("konto_id") REFERENCES "public"."konto"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "mitteilung" ADD CONSTRAINT "mitteilung_anlass_id_anlass_id_fk" FOREIGN KEY ("anlass_id") REFERENCES "public"."anlass"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "mitteilung" ADD CONSTRAINT "mitteilung_turnier_id_turnier_id_fk" FOREIGN KEY ("turnier_id") REFERENCES "public"."turnier"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "mitteilung" ADD CONSTRAINT "mitteilung_absender_id_mitglied_id_fk" FOREIGN KEY ("absender_id") REFERENCES "public"."mitglied"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "nachricht" ADD CONSTRAINT "nachricht_gespraech_id_gespraech_id_fk" FOREIGN KEY ("gespraech_id") REFERENCES "public"."gespraech"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "nachricht" ADD CONSTRAINT "nachricht_admin_mitglied_id_mitglied_id_fk" FOREIGN KEY ("admin_mitglied_id") REFERENCES "public"."mitglied"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "partner_anfrage" ADD CONSTRAINT "partner_anfrage_kategorie_id_kategorie_id_fk" FOREIGN KEY ("kategorie_id") REFERENCES "public"."kategorie"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "partner_anfrage" ADD CONSTRAINT "partner_anfrage_von_id_mitglied_id_fk" FOREIGN KEY ("von_id") REFERENCES "public"."mitglied"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "partner_anfrage" ADD CONSTRAINT "partner_anfrage_an_id_mitglied_id_fk" FOREIGN KEY ("an_id") REFERENCES "public"."mitglied"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "passkey" ADD CONSTRAINT "passkey_konto_id_konto_id_fk" FOREIGN KEY ("konto_id") REFERENCES "public"."konto"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "push_abo" ADD CONSTRAINT "push_abo_sitzung_hash_sitzung_kennung_hash_fk" FOREIGN KEY ("sitzung_hash") REFERENCES "public"."sitzung"("kennung_hash") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "push_abo" ADD CONSTRAINT "push_abo_konto_id_konto_id_fk" FOREIGN KEY ("konto_id") REFERENCES "public"."konto"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sitzung" ADD CONSTRAINT "sitzung_konto_id_konto_id_fk" FOREIGN KEY ("konto_id") REFERENCES "public"."konto"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "turnier" ADD CONSTRAINT "turnier_kontakt_mitglied_id_mitglied_id_fk" FOREIGN KEY ("kontakt_mitglied_id") REFERENCES "public"."mitglied"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "turniernummer" ADD CONSTRAINT "turniernummer_turnier_id_turnier_id_fk" FOREIGN KEY ("turnier_id") REFERENCES "public"."turnier"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "aenderung_mitglied_zeitpunkt_idx" ON "aenderung" USING btree ("mitglied_id","zeitpunkt");--> statement-breakpoint
 CREATE INDEX "aenderung_zeitpunkt_idx" ON "aenderung" USING btree ("zeitpunkt");--> statement-breakpoint
-CREATE INDEX "anmeldung_kategorie_idx" ON "anmeldung" USING btree ("kategorie_id");--> statement-breakpoint
-CREATE INDEX "anmeldung_spieler_mitglied_idx" ON "anmeldung_spieler" USING btree ("mitglied_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "kategorie_name_aktiv_unique" ON "kategorie" USING btree ("turnier_id",lower("name")) WHERE "kategorie"."status" = 'aktiv';--> statement-breakpoint
 CREATE UNIQUE INDEX "mitglied_mitgliedernummer_klein_unique" ON "mitglied" USING btree (lower("mitgliedernummer"));--> statement-breakpoint
 CREATE UNIQUE INDEX "mitglied_email_klein_unique" ON "mitglied" USING btree (lower("email"));--> statement-breakpoint
 CREATE INDEX "mitteilung_anlass_id_gesendet_am_idx" ON "mitteilung" USING btree ("anlass_id","gesendet_am");--> statement-breakpoint
-CREATE INDEX "mitteilung_turnier_id_gesendet_am_idx" ON "mitteilung" USING btree ("turnier_id","gesendet_am");--> statement-breakpoint
 CREATE INDEX "mitteilung_gesendet_am_idx" ON "mitteilung" USING btree ("gesendet_am");--> statement-breakpoint
-CREATE INDEX "nachricht_gespraech_idx" ON "nachricht" USING btree ("gespraech_id");--> statement-breakpoint
-CREATE INDEX "partner_anfrage_an_idx" ON "partner_anfrage" USING btree ("an_id");--> statement-breakpoint
 CREATE INDEX "passkey_konto_id_idx" ON "passkey" USING btree ("konto_id");--> statement-breakpoint
 CREATE INDEX "push_abo_konto_id_idx" ON "push_abo" USING btree ("konto_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "push_abo_sitzung_hash_unique" ON "push_abo" USING btree ("sitzung_hash");--> statement-breakpoint
-CREATE INDEX "sitzung_konto_id_idx" ON "sitzung" USING btree ("konto_id");--> statement-breakpoint
-CREATE INDEX "turniernummer_turnier_idx" ON "turniernummer" USING btree ("turnier_id");
+CREATE INDEX "sitzung_konto_id_idx" ON "sitzung" USING btree ("konto_id");

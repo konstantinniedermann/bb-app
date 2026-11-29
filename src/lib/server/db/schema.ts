@@ -3,7 +3,6 @@ import {
 	bigint,
 	boolean,
 	check,
-	date,
 	index,
 	integer,
 	pgTable,
@@ -11,7 +10,6 @@ import {
 	serial,
 	text,
 	timestamp,
-	unique,
 	uniqueIndex
 } from 'drizzle-orm/pg-core';
 
@@ -98,14 +96,13 @@ export const konto = pgTable('konto', {
 	passkeyKennung: text('passkey_kennung').unique('konto_passkey_kennung_unique'),
 	// Themen, zu denen das Mitglied Mitteilungen erhält (FR-41); neue Konten haben alle an.
 	themaAnlaesse: boolean('thema_anlaesse').notNull().default(true),
-	themaCm: boolean('thema_cm').notNull().default(true),
 	themaVerein: boolean('thema_verein').notNull().default(true)
 });
 
-export type Thema = 'anlaesse' | 'cm' | 'verein';
+export type Thema = 'anlaesse' | 'verein';
 export type Weg = 'push' | 'push-sonst-mail' | 'push-und-mail';
-// Worauf sich eine Mitteilung bezieht; 'turnier' ist die Clubmeisterschaft (#95).
-export type Bezug = 'anlass' | 'verein' | 'turnier';
+// Worauf sich eine Mitteilung bezieht.
+export type Bezug = 'anlass' | 'verein';
 
 export const sitzung = pgTable(
 	'sitzung',
@@ -243,81 +240,6 @@ export const anlassAnmeldung = pgTable(
 	]
 );
 
-export type TurnierStatus = 'vorbereitung' | 'offen' | 'geschlossen';
-export type Geschlecht = 'herren' | 'damen' | 'mixed' | 'offen';
-export type Art = 'einzel' | 'doppel';
-export type KategorieStatus = 'aktiv' | 'abgesagt';
-
-// Clubmeisterschaft eines Jahres (FR-33). Der Anmeldeschluss ist ein Datum; offen bis und mit
-// 23:59 Schweizer Zeit dieses Tages.
-export const turnier = pgTable(
-	'turnier',
-	{
-		id: serial('id').primaryKey(),
-		jahr: integer('jahr').notNull().unique('turnier_jahr_unique'),
-		name: text('name').notNull(),
-		anmeldeschluss: date('anmeldeschluss', { mode: 'string' }).notNull(),
-		status: text('status').$type<TurnierStatus>().notNull().default('vorbereitung'),
-		erstelltAm: timestamp('erstellt_am', { withTimezone: true }).notNull().defaultNow(),
-		// Kontaktperson für Fragen der Mitglieder, ein CM-Admin; freiwillig.
-		kontaktMitgliedId: integer('kontakt_mitglied_id').references(() => mitglied.id, {
-			onDelete: 'set null'
-		})
-	},
-	(t) => [
-		check('turnier_status_check', sql`${t.status} in ('vorbereitung', 'offen', 'geschlossen')`)
-	]
-);
-
-// Turniernummern bei Swiss Tennis, freiwillig (0..n).
-export const turniernummer = pgTable(
-	'turniernummer',
-	{
-		id: serial('id').primaryKey(),
-		turnierId: integer('turnier_id')
-			.notNull()
-			.references(() => turnier.id, { onDelete: 'cascade' }),
-		bezeichnung: text('bezeichnung').notNull(),
-		nummer: text('nummer').notNull(),
-		reihenfolge: integer('reihenfolge').notNull()
-	},
-	(t) => [index('turniernummer_turnier_idx').on(t.turnierId)]
-);
-
-// Kategorie eines Turniers, Einzel oder Doppel (FR-34); Absagen ohne Rückweg (FR-35).
-export const kategorie = pgTable(
-	'kategorie',
-	{
-		id: serial('id').primaryKey(),
-		turnierId: integer('turnier_id')
-			.notNull()
-			.references(() => turnier.id, { onDelete: 'cascade' }),
-		name: text('name').notNull(),
-		geschlecht: text('geschlecht').$type<Geschlecht>().notNull(),
-		art: text('art').$type<Art>().notNull(),
-		jahrgangVon: integer('jahrgang_von'),
-		jahrgangBis: integer('jahrgang_bis'),
-		klassierungVon: text('klassierung_von'),
-		klassierungBis: text('klassierung_bis'),
-		mindestsumme: integer('mindestsumme'),
-		status: text('status').$type<KategorieStatus>().notNull().default('aktiv')
-	},
-	(t) => [
-		check(
-			'kategorie_geschlecht_check',
-			sql`${t.geschlecht} in ('herren', 'damen', 'mixed', 'offen')`
-		),
-		check(
-			'kategorie_art_check',
-			sql`(${t.art} = 'einzel' and ${t.klassierungVon} is not null and ${t.klassierungBis} is not null and ${t.mindestsumme} is null and ${t.geschlecht} <> 'mixed') or (${t.art} = 'doppel' and ${t.klassierungVon} is null and ${t.klassierungBis} is null and ${t.mindestsumme} is not null)`
-		),
-		check('kategorie_status_check', sql`${t.status} in ('aktiv', 'abgesagt')`),
-		uniqueIndex('kategorie_name_aktiv_unique')
-			.on(t.turnierId, sql`lower(${t.name})`)
-			.where(sql`${t.status} = 'aktiv'`)
-	]
-);
-
 // Push-Abo eines Geräts (FR-40); hängt an der Sitzung und verschwindet mit ihr.
 export const pushAbo = pgTable(
 	'push_abo',
@@ -347,9 +269,6 @@ export const mitteilung = pgTable(
 		id: serial('id').primaryKey(),
 		bezug: text('bezug').$type<Bezug>().notNull(),
 		anlassId: integer('anlass_id').references(() => anlass.id, { onDelete: 'cascade' }),
-		turnierId: integer('turnier_id').references(() => turnier.id, { onDelete: 'cascade' }),
-		// Name der Kategorie zum Sendezeitpunkt; `null` bei allen Turnier-Teilnehmern und ausserhalb des Turniers.
-		kategorie: text('kategorie'),
 		absenderId: integer('absender_id').references(() => mitglied.id, { onDelete: 'set null' }),
 		gesendetAm: timestamp('gesendet_am', { withTimezone: true }).notNull(),
 		titel: text('titel').notNull(),
@@ -362,126 +281,10 @@ export const mitteilung = pgTable(
 		nichtErreichbar: integer('nicht_erreichbar').notNull().default(0)
 	},
 	(t) => [
-		check('mitteilung_bezug_check', sql`${t.bezug} in ('anlass', 'verein', 'turnier')`),
+		check('mitteilung_bezug_check', sql`${t.bezug} in ('anlass', 'verein')`),
 		check('mitteilung_anlass_check', sql`(${t.bezug} = 'anlass') = (${t.anlassId} is not null)`),
-		check('mitteilung_turnier_check', sql`(${t.bezug} = 'turnier') = (${t.turnierId} is not null)`),
-		check('mitteilung_kategorie_check', sql`${t.kategorie} is null or ${t.bezug} = 'turnier'`),
 		check('mitteilung_weg_check', sql`${t.weg} in ('push', 'push-sonst-mail', 'push-und-mail')`),
 		index('mitteilung_anlass_id_gesendet_am_idx').on(t.anlassId, t.gesendetAm),
-		index('mitteilung_turnier_id_gesendet_am_idx').on(t.turnierId, t.gesendetAm),
 		index('mitteilung_gesendet_am_idx').on(t.gesendetAm)
-	]
-);
-
-export type AnmeldungStatus = 'bestaetigt' | 'beantragt' | 'abgelehnt' | 'zurueckgezogen';
-
-// Anmeldung zu einer Kategorie (FR-04, FR-06); Einzel mit einem, Doppel mit zwei Spielern.
-export const anmeldung = pgTable(
-	'anmeldung',
-	{
-		id: serial('id').primaryKey(),
-		kategorieId: integer('kategorie_id')
-			.notNull()
-			.references(() => kategorie.id, { onDelete: 'cascade' }),
-		status: text('status').$type<AnmeldungStatus>().notNull().default('bestaetigt'),
-		// Wildcard-Begründung (Teil 4).
-		kommentar: text('kommentar'),
-		// «Sucht Partner» (FR-49): freier Hinweis der Anmeldung, höchstens 120 Zeichen.
-		suchtext: text('suchtext'),
-		angemeldetAm: timestamp('angemeldet_am', { withTimezone: true }).notNull(),
-		geaendertAm: timestamp('geaendert_am', { withTimezone: true }).notNull()
-	},
-	(t) => [
-		check(
-			'anmeldung_status_check',
-			sql`${t.status} in ('bestaetigt', 'beantragt', 'abgelehnt', 'zurueckgezogen')`
-		),
-		check('anmeldung_suchtext_check', sql`char_length(${t.suchtext}) <= 120`),
-		index('anmeldung_kategorie_idx').on(t.kategorieId)
-	]
-);
-
-// Spieler einer Anmeldung. Das Mitglied wird nicht mitgelöscht: die Anmeldung bleibt bestehen.
-export const anmeldungSpieler = pgTable(
-	'anmeldung_spieler',
-	{
-		anmeldungId: integer('anmeldung_id')
-			.notNull()
-			.references(() => anmeldung.id, { onDelete: 'cascade' }),
-		mitgliedId: integer('mitglied_id')
-			.notNull()
-			.references(() => mitglied.id)
-	},
-	(t) => [
-		primaryKey({ columns: [t.anmeldungId, t.mitgliedId] }),
-		index('anmeldung_spieler_mitglied_idx').on(t.mitgliedId)
-	]
-);
-
-// Offene Partner-Anfrage (FR-48). Nur offene Anfragen werden gespeichert; erledigte werden gelöscht.
-// Die Mitglieder werden nicht mitgelöscht: eine Anfrage hängt nur an der Kategorie.
-export const partnerAnfrage = pgTable(
-	'partner_anfrage',
-	{
-		id: serial('id').primaryKey(),
-		kategorieId: integer('kategorie_id')
-			.notNull()
-			.references(() => kategorie.id, { onDelete: 'cascade' }),
-		vonId: integer('von_id')
-			.notNull()
-			.references(() => mitglied.id),
-		anId: integer('an_id')
-			.notNull()
-			.references(() => mitglied.id),
-		gestelltAm: timestamp('gestellt_am', { withTimezone: true }).notNull()
-	},
-	(t) => [
-		// Höchstens eine eigene offene Anfrage je Person und Kategorie.
-		unique('partner_anfrage_von_unique').on(t.kategorieId, t.vonId),
-		check('partner_anfrage_selbst_check', sql`${t.vonId} <> ${t.anId}`),
-		index('partner_anfrage_an_idx').on(t.anId)
-	]
-);
-
-// Gespräch zwischen einem Mitglied und der Turnierleitung (FR-50): höchstens eines je Turnier
-// und Mitglied. Es entsteht mit der ersten Nachricht des Mitglieds.
-export const gespraech = pgTable(
-	'gespraech',
-	{
-		id: serial('id').primaryKey(),
-		turnierId: integer('turnier_id')
-			.notNull()
-			.references(() => turnier.id, { onDelete: 'cascade' }),
-		mitgliedId: integer('mitglied_id')
-			.notNull()
-			.references(() => mitglied.id),
-		zustand: text('zustand').$type<'offen' | 'erledigt'>().notNull().default('offen'),
-		// Wann das Mitglied das Gespräch zuletzt geöffnet hat (für «neue Antwort»).
-		gelesenAm: timestamp('gelesen_am', { withTimezone: true }),
-		letzteAm: timestamp('letzte_am', { withTimezone: true }).notNull()
-	},
-	(t) => [
-		unique('gespraech_turnier_mitglied_unique').on(t.turnierId, t.mitgliedId),
-		check('gespraech_zustand_check', sql`${t.zustand} in ('offen', 'erledigt')`)
-	]
-);
-
-// Eine Nachricht im Gespräch; von der Leitung nur mit dem Admin, der sie geschrieben hat.
-export const nachricht = pgTable(
-	'nachricht',
-	{
-		id: serial('id').primaryKey(),
-		gespraechId: integer('gespraech_id')
-			.notNull()
-			.references(() => gespraech.id, { onDelete: 'cascade' }),
-		von: text('von').$type<'mitglied' | 'leitung'>().notNull(),
-		adminMitgliedId: integer('admin_mitglied_id').references(() => mitglied.id),
-		text: text('text').notNull(),
-		gesendetAm: timestamp('gesendet_am', { withTimezone: true }).notNull()
-	},
-	(t) => [
-		check('nachricht_von_check', sql`${t.von} in ('mitglied', 'leitung')`),
-		check('nachricht_text_check', sql`char_length(${t.text}) between 1 and 1000`),
-		index('nachricht_gespraech_idx').on(t.gespraechId)
 	]
 );

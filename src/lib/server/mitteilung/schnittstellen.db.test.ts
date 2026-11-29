@@ -55,7 +55,7 @@ describe('Schnittstellen für Mitteilungen (Mitglied)', () => {
 			await getBenachrichtigungen(d, ereignis({ method: 'GET', konto }))
 		).json();
 		expect(vorher).toEqual({
-			themen: { anlaesse: true, cm: true, verein: true },
+			themen: { anlaesse: true, verein: true },
 			pushHier: false,
 			schluessel: 'oeffentlicher-schluessel'
 		});
@@ -152,9 +152,9 @@ describe('Schnittstellen für Mitteilungen (Mitglied)', () => {
 		const konto = await einloggen();
 		const r = await postThemen(
 			d,
-			ereignis({ body: { themen: { anlaesse: false, cm: true, verein: false } }, konto })
+			ereignis({ body: { themen: { anlaesse: false, verein: false } }, konto })
 		);
-		const erwartet = { anlaesse: false, cm: true, verein: false };
+		const erwartet = { anlaesse: false, verein: false };
 		expect(r.status).toBe(200);
 		expect((await r.json()).themen).toEqual(erwartet);
 		const g = await (await getBenachrichtigungen(d, ereignis({ method: 'GET', konto }))).json();
@@ -163,11 +163,7 @@ describe('Schnittstellen für Mitteilungen (Mitglied)', () => {
 
 	test('FR-41: Themen mit fehlendem Schlüssel → 400', async () => {
 		const konto = await einloggen();
-		for (const themen of [
-			{ anlaesse: false, cm: true },
-			{ anlaesse: 'ja', cm: true, verein: true },
-			null
-		]) {
+		for (const themen of [{ anlaesse: false }, { anlaesse: 'ja', verein: true }, null]) {
 			const r = await postThemen(d, ereignis({ body: { themen }, konto }));
 			expect([r.status, await r.json()]).toEqual([400, { fehler: 'eingabe' }]);
 		}

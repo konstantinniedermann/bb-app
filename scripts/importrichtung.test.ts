@@ -34,9 +34,13 @@ const GESTELLT = mitAusnahmen([
 ]);
 // Zweite gestellte Ausnahme: eine Datei in einem Thema mit zwei Zielen in zwei Modulen.
 const ZWEI_ZIELE = [
-	{ von: 'cm/gestellt.ts', nach: 'turnier/schnittstellen.ts', schritt: 'gestellt für den Test' },
 	{
-		von: 'cm/gestellt.ts',
+		von: 'profil/gestellt.ts',
+		nach: 'mitteilung/schnittstellen.ts',
+		schritt: 'gestellt für den Test'
+	},
+	{
+		von: 'profil/gestellt.ts',
 		nach: 'anlass/verwaltung-schnittstellen.ts',
 		schritt: 'gestellt für den Test'
 	}
@@ -46,10 +50,10 @@ const GESTELLT_THEMA = mitAusnahmen(ZWEI_ZIELE);
 describe('Richtung der Importe zwischen den Server-Modulen', () => {
 	// Dateien ohne Ausnahme: jede Schicht einmal.
 	it.each([
-		['anlass/neu.ts', "import { x } from '../cm/schnittstellen.ts';"],
+		['anlass/neu.ts', "import { x } from '../profil/schnittstellen.ts';"],
 		['anlass/neu.ts', "import { x } from '$lib/server/admin/schnittstellen';"],
 		['anlass/neu.ts', "import type { X } from '../login/passkey-schnittstellen.ts';"],
-		['anlass/neu.ts', "export { x } from '../turnier/schnittstellen.ts';"],
+		['anlass/neu.ts', "export { x } from '../mitteilung/schnittstellen.ts';"],
 		['login/neu.ts', "import { x } from '../admin/rollen.ts';"],
 		['datum.ts', "import { x } from './login/sitzung.ts';"],
 		['db/neu.ts', "import { x } from '../datum.ts';"],
@@ -61,12 +65,12 @@ describe('Richtung der Importe zwischen den Server-Modulen', () => {
 		['db/neu.ts', "import { x } from '../admin';"],
 		['db/neu.ts', "import { x } from '..';"],
 		// Endung .js wie .ts
-		['anlass/neu.ts', "import { x } from '../cm/schnittstellen.js';"],
+		['anlass/neu.ts', "import { x } from '../profil/schnittstellen.js';"],
 		['login/neu.ts', "import { x } from '../admin/rollen.js';"],
 		// Schnittstellen-Dateien mit Vorsatz (Schritt 09): `verwaltung-schnittstellen.ts`
-		['cm/neu.ts', "import { x } from '../anlass/verwaltung-schnittstellen.ts';"],
+		['profil/neu.ts', "import { x } from '../anlass/verwaltung-schnittstellen.ts';"],
 		['admin/neu.ts', "import { x } from '$lib/server/anlass/verwaltung-schnittstellen';"],
-		['turnier/neu.ts', "export { x } from '../anlass/verwaltung-schnittstellen.js';"],
+		['mitteilung/neu.ts', "export { x } from '../anlass/verwaltung-schnittstellen.js';"],
 		// Thema `sitzung` (Schritt 10): die Antwort von /api/sitzung steht über login und den Themen.
 		['login/neu.ts', "import { x } from '../sitzung/schnittstellen.ts';"],
 		['anlass/neu.ts', "import { x } from '../sitzung/schnittstellen.ts';"],
@@ -86,17 +90,17 @@ describe('Richtung der Importe zwischen den Server-Modulen', () => {
 	});
 
 	it.each([
-		['anlass/neu.ts', "import { x } from '../cm/angaben.ts';"],
+		['anlass/neu.ts', "import { x } from '../profil/angaben.ts';"],
 		['anlass/neu.ts', "import { x } from './schnittstellen.ts';"],
 		['anlass/neu.ts', "import { x } from './verwaltung-schnittstellen.ts';"],
 		// Fachlogik mit «schnittstellen» im Namen, aber ohne Bindestrich davor, ist keine.
-		['anlass/neu.ts', "import { x } from '../cm/verwaltungschnittstellen.ts';"],
-		['anlass/neu.ts', "import { x } from '../../turnier/zeit.ts';"],
+		['anlass/neu.ts', "import { x } from '../profil/verwaltungschnittstellen.ts';"],
+		['anlass/neu.ts', "import { x } from '../../mitteilung/zeit.ts';"],
 		['login/neu.ts', "import { x } from '../db/index.ts';"],
 		['datum.ts', "import { x } from './db/index.ts';"],
 		// `sitzung` setzt Fachlogik anderer Themen und die Sitzung aus login zusammen.
 		['sitzung/neu.ts', "import { x } from '../admin/rollen.ts';"],
-		['sitzung/neu.ts', "import { x } from '../gespraech/gespraech.ts';"],
+		['sitzung/neu.ts', "import { x } from '../anlass/anlaesse.ts';"],
 		['sitzung/neu.ts', "import { x } from '../login/sitzung.ts';"]
 	])('lässt in %s den Import %s zu', async (datei, code) => {
 		expect(await meldungen(datei, code)).toEqual([]);
@@ -131,7 +135,7 @@ describe('Richtung der Importe zwischen den Server-Modulen', () => {
 	it.each([
 		"import { x } from './login/dienst.ts';",
 		"import { x } from './admin/zugang.ts';",
-		"import { x } from './cm/schnittstellen.ts';",
+		"import { x } from './profil/schnittstellen.ts';",
 		"import { x } from './login/passkey-schnittstellen.ts';"
 	])('lässt in dienste.ts jeden Import zu: %s', async (code) => {
 		expect(await meldungen('dienste.ts', code)).toEqual([]);
@@ -139,7 +143,7 @@ describe('Richtung der Importe zwischen den Server-Modulen', () => {
 
 	it('Tests sind von der Richtungsregel ausgenommen', async () => {
 		expect(
-			await meldungen('anlass/neu.test.ts', "import { x } from '../cm/schnittstellen.ts';")
+			await meldungen('anlass/neu.test.ts', "import { x } from '../profil/schnittstellen.ts';")
 		).toEqual([]);
 	});
 
@@ -154,20 +158,22 @@ describe('Richtung der Importe zwischen den Server-Modulen', () => {
 	});
 
 	it('eine Datei in einem Thema mit zwei Ausnahmen: beide Ziele frei, jedes andere gemeldet', async () => {
-		const turnier = "import { x } from '../turnier/schnittstellen.ts';";
+		const mitteilung = "import { x } from '../mitteilung/schnittstellen.ts';";
 		const anlass = "import { x } from '$lib/server/anlass/verwaltung-schnittstellen';";
-		expect(await meldungen('cm/gestellt.ts', turnier, GESTELLT_THEMA)).toEqual([]);
-		expect(await meldungen('cm/gestellt.ts', anlass, GESTELLT_THEMA)).toEqual([]);
+		expect(await meldungen('profil/gestellt.ts', mitteilung, GESTELLT_THEMA)).toEqual([]);
+		expect(await meldungen('profil/gestellt.ts', anlass, GESTELLT_THEMA)).toEqual([]);
 		for (const anderes of [
 			"import { x } from '../admin/schnittstellen.ts';",
-			"import { x } from '../turnier/verwaltung-schnittstellen.ts';",
+			"import { x } from '../mitteilung/verwaltung-schnittstellen.ts';",
 			"import { x } from '../anlass/schnittstellen.ts';",
 			"import { x } from '../dienste.ts';"
 		]) {
-			expect(await meldungen('cm/gestellt.ts', anderes, GESTELLT_THEMA), anderes).toHaveLength(1);
+			expect(await meldungen('profil/gestellt.ts', anderes, GESTELLT_THEMA), anderes).toHaveLength(
+				1
+			);
 		}
-		expect(await meldungen('cm/neu.ts', turnier, GESTELLT_THEMA)).toHaveLength(1);
-		expect(await meldungen('cm/neu.ts', anlass, GESTELLT_THEMA)).toHaveLength(1);
+		expect(await meldungen('profil/neu.ts', mitteilung, GESTELLT_THEMA)).toHaveLength(1);
+		expect(await meldungen('profil/neu.ts', anlass, GESTELLT_THEMA)).toHaveLength(1);
 	});
 
 	it.each(ZWEI_ZIELE.map((a) => [a.nach, a] as const))(
@@ -176,8 +182,8 @@ describe('Richtung der Importe zwischen den Server-Modulen', () => {
 			const ohne = mitAusnahmen(ZWEI_ZIELE.filter((x) => x !== a));
 			const [andere] = ZWEI_ZIELE.filter((x) => x !== a);
 			const importiere = (ziel: string) => `import { x } from '../${ziel}';`;
-			expect(await meldungen('cm/gestellt.ts', importiere(nach), ohne)).toHaveLength(1);
-			expect(await meldungen('cm/gestellt.ts', importiere(andere.nach), ohne)).toEqual([]);
+			expect(await meldungen('profil/gestellt.ts', importiere(nach), ohne)).toHaveLength(1);
+			expect(await meldungen('profil/gestellt.ts', importiere(andere.nach), ohne)).toEqual([]);
 		}
 	);
 

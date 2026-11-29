@@ -1,5 +1,5 @@
 // Die Verbindung der E2E-Hilfen: eine Datenbank und ein Login-Dienst je Testprozess. Nur für die
-// Hilfen in diesem Ordner; Konten, Turniere, Anlässe und Mails liegen in den Dateien daneben.
+// Hilfen in diesem Ordner; Konten, Anlässe und Mails liegen in den Dateien daneben.
 import { erstelleDb, type Db } from '../../../src/lib/server/db/index.ts';
 import { erstelleBremsen } from '../../../src/lib/server/login/bremse.ts';
 import { erstelleLoginDienst, type LoginDienst } from '../../../src/lib/server/login/dienst.ts';

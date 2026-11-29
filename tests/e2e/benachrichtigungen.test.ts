@@ -63,8 +63,8 @@ test('FR-41: Themen im Profil ab- und wieder einschalten bleibt nach Neuladen', 
 	await expect(page).toHaveURL(/\/profil$/);
 	await oeffneBenachrichtigungen(page);
 
-	// Neue Konten bekommen alle drei Themen.
-	for (const thema of ['Anlässe', 'Clubmeisterschaft', 'Verein']) {
+	// Neue Konten bekommen alle Themen.
+	for (const thema of ['Anlässe', 'Verein']) {
 		await expect(page.getByRole('checkbox', { name: thema })).toBeChecked();
 	}
 	// Push je Gerät: das iPhone im Browser bekommt den Weg zum Startbildschirm, die anderen den
@@ -81,18 +81,17 @@ test('FR-41: Themen im Profil ab- und wieder einschalten bleibt nach Neuladen', 
 		await expect(page.getByRole('checkbox', { name: 'Push auf diesem Gerät' })).not.toBeChecked();
 	}
 
-	await schalte(page, 'Clubmeisterschaft', false);
+	await schalte(page, 'Verein', false);
 	await pruefeBildschirm(page, info, 'profil-benachrichtigungen');
 	await page.reload();
 	await oeffneBenachrichtigungen(page);
-	await expect(page.getByRole('checkbox', { name: 'Clubmeisterschaft' })).not.toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Verein' })).not.toBeChecked();
 	await expect(page.getByRole('checkbox', { name: 'Anlässe' })).toBeChecked();
-	await expect(page.getByRole('checkbox', { name: 'Verein' })).toBeChecked();
 
-	await schalte(page, 'Clubmeisterschaft', true);
+	await schalte(page, 'Verein', true);
 	await page.reload();
 	await oeffneBenachrichtigungen(page);
-	await expect(page.getByRole('checkbox', { name: 'Clubmeisterschaft' })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Verein' })).toBeChecked();
 	expect(fehler).toEqual([]);
 });
 

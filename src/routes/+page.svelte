@@ -2,8 +2,6 @@
 	import { resolve } from '$app/paths';
 	import { standText } from '../lib/anlass/stand.ts';
 	import { formatiereBeginn } from '../lib/anlass/zeit.ts';
-	import { nachrichtenOffenText } from '../lib/cm/anzeige.ts';
-	import CmKachel from '../lib/cm/CmKachel.svelte';
 	import { MELDUNG } from '../lib/login/anmelden.ts';
 	import { hinweisErledigt, kannPasskey, richtePasskeyEin } from '../lib/login/passkey.ts';
 	import { anredeName } from '../lib/name.ts';
@@ -48,9 +46,7 @@
 {#if data.verwaltung}
 	<a class="karte kachel" href={resolve('/verwaltung')}>
 		<span>
-			<strong>Verwaltung</strong>{#if data.nachrichtenOffen > 0}<br /><span class="leise"
-					>{nachrichtenOffenText(data.nachrichtenOffen)}</span
-				>{/if}
+			<strong>Verwaltung</strong>
 		</span>
 		<span class="kachel-pfeil" aria-hidden="true">›</span>
 	</a>
@@ -79,23 +75,8 @@
 <!-- Ein Angebot nach dem anderen: Push erst, wenn der Passkey-Hinweis weg ist (UI-04). -->
 <PushHinweis aktiv={!sichtbar && data.ansicht === null} />
 
-{#if data.turniere.length > 0 || data.anlaesse.length > 0}
+{#if data.anlaesse.length > 0}
 	<h2>Jetzt aktuell</h2>
-	{#each data.turniere.filter((t) => t.neueAntwort) as t (t.id)}
-		<a
-			class="karte kachel hervor"
-			href={resolve('/clubmeisterschaft/[id]/kontakt', { id: String(t.id) })}
-		>
-			<span>
-				<strong>Neue Antwort der Turnierleitung</strong><br />
-				<span class="leise">{t.name}</span>
-			</span>
-			<span class="kachel-pfeil" aria-hidden="true">›</span>
-		</a>
-	{/each}
-	{#each data.turniere as t (t.id)}
-		<CmKachel turnier={t} />
-	{/each}
 	{#each data.anlaesse as a (a.id)}
 		<a class="karte kachel hervor" href={resolve('/anlass/[id]', { id: String(a.id) })}>
 			<span>

@@ -1,11 +1,8 @@
 import type { AdminEreignis } from '../../src/lib/server/admin/rechte.ts';
 import { ADMIN_SCHNITTSTELLEN } from '../../src/lib/server/admin/schnittstellen.ts';
 import { ANLASS_ADMIN_SCHNITTSTELLEN } from '../../src/lib/server/anlass/verwaltung-schnittstellen.ts';
-import { CM_ADMIN_SCHNITTSTELLEN } from '../../src/lib/server/cm/verwaltung-schnittstellen.ts';
-import { GESPRAECH_ADMIN_SCHNITTSTELLEN } from '../../src/lib/server/gespraech/verwaltung-schnittstellen.ts';
 import { MITTEILUNG_ADMIN_SCHNITTSTELLEN } from '../../src/lib/server/mitteilung/verwaltung-schnittstellen.ts';
 import type { MitteilungAdminDienste } from '../../src/lib/server/mitteilung/typen.ts';
-import { TURNIER_SCHNITTSTELLEN } from '../../src/lib/server/turnier/schnittstellen.ts';
 
 /** Eine Schnittstelle der Verwaltung; die Dienste der Mitteilungs-Verwaltung genügen jeder Liste. */
 export type VerwaltungsSchnittstelle = (
@@ -21,9 +18,6 @@ export type VerwaltungsSchnittstelle = (
  */
 export const VERWALTUNGS_LISTEN: Record<string, Record<string, VerwaltungsSchnittstelle>> = {
 	admin: ADMIN_SCHNITTSTELLEN,
-	turnier: TURNIER_SCHNITTSTELLEN,
-	'cm-admin': CM_ADMIN_SCHNITTSTELLEN,
-	'gespraech-admin': GESPRAECH_ADMIN_SCHNITTSTELLEN,
 	'mitteilung-admin': MITTEILUNG_ADMIN_SCHNITTSTELLEN,
 	'anlass-admin': ANLASS_ADMIN_SCHNITTSTELLEN
 };

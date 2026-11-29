@@ -26,16 +26,6 @@ describe('Übergänge beim Seitenwechsel (UI-09)', () => {
 		expect(uebergang('/profil', '/profil/email', 'link')).toBe('tiefer');
 		expect(uebergang('/', '/anlass/[id]', 'link')).toBe('tiefer');
 		expect(uebergang('/anlass/[id]', '/', 'link')).toBe('zurueck');
-		const doppel = '/clubmeisterschaft/[id]/doppel/[kid]';
-		expect(uebergang('/clubmeisterschaft/[id]', doppel, 'link')).toBe('tiefer');
-		expect(uebergang(doppel, '/clubmeisterschaft/[id]', 'goto')).toBe('zurueck');
-		const kategorie = '/clubmeisterschaft/[id]/kategorie/[kid]';
-		expect(uebergang('/clubmeisterschaft/[id]', kategorie, 'link')).toBe('tiefer');
-		expect(uebergang(kategorie, '/clubmeisterschaft/[id]', 'link')).toBe('zurueck');
-		// A-TURNIER-04: das Gespräch mit der Turnierleitung liegt eine Stufe unter der CM.
-		const kontakt = '/clubmeisterschaft/[id]/kontakt';
-		expect(uebergang('/clubmeisterschaft/[id]', kontakt, 'link')).toBe('tiefer');
-		expect(uebergang(kontakt, '/clubmeisterschaft/[id]', 'link')).toBe('zurueck');
 	});
 
 	it('schiebt zurück nach rechts weg', () => {
@@ -53,8 +43,8 @@ describe('Übergänge beim Seitenwechsel (UI-09)', () => {
 });
 
 describe('Reiter', () => {
-	it('hat die Reiter Start · CM · Profil', () => {
-		expect(reiterFuer()).toEqual(['/', '/clubmeisterschaft', '/profil']);
+	it('hat die Reiter Start · Profil', () => {
+		expect(reiterFuer()).toEqual(['/', '/profil']);
 	});
 
 	it.each([
@@ -62,11 +52,6 @@ describe('Reiter', () => {
 		['/anlass/[id]', '/'],
 		['/hilfe', '/'],
 		['/datenschutz', '/'],
-		['/clubmeisterschaft', '/clubmeisterschaft'],
-		['/clubmeisterschaft/[id]', '/clubmeisterschaft'],
-		['/clubmeisterschaft/[id]/doppel/[kid]', '/clubmeisterschaft'],
-		['/clubmeisterschaft/[id]/kategorie/[kid]', '/clubmeisterschaft'],
-		['/clubmeisterschaft/[id]/kontakt', '/clubmeisterschaft'],
 		['/profil', '/profil'],
 		['/profil/email', '/profil'],
 		['/login', null],
@@ -85,14 +70,13 @@ describe('Reiter', () => {
 		expect(zeigtReiter('/hilfe', false)).toBe(false);
 		expect(zeigtReiter('/datenschutz', false)).toBe(false);
 		expect(zeigtReiter('/login', true)).toBe(false);
-		expect(zeigtReiter('/verwaltung/turniere', true)).toBe(false);
+		expect(zeigtReiter('/verwaltung/mitglieder', true)).toBe(false);
 		expect(zeigtReiter(null, true)).toBe(false);
 	});
 
 	it('zeigt den Bereich des angetippten Ziels sofort als aktiv', () => {
 		expect(aktiverReiter('/', '/profil')).toBe('/profil');
 		expect(aktiverReiter('/profil/email', '/')).toBe('/');
-		expect(aktiverReiter('/', '/clubmeisterschaft/[id]')).toBe('/clubmeisterschaft');
 		expect(aktiverReiter('/', '/hilfe')).toBe('/');
 		expect(aktiverReiter('/profil', '/login')).toBe('/profil');
 		expect(aktiverReiter('/profil/email', null)).toBe('/profil');
@@ -116,26 +100,16 @@ describe('Reiter', () => {
 });
 
 describe('Zurück-Link führt eine Stufe höher in der festen Ordnung', () => {
-	const k = { angemeldet: true, bereichsWurzel: false };
+	const k = { angemeldet: true };
 	it.each([
 		['/anlass/[id]', k, { route: '/', text: 'Start' }],
 		['/profil/email', k, { route: '/profil', text: 'Profil' }],
-		['/clubmeisterschaft/[id]', k, { route: '/clubmeisterschaft', text: 'Clubmeisterschaft' }],
-		['/clubmeisterschaft/[id]', { ...k, bereichsWurzel: true }, null],
-		['/clubmeisterschaft/[id]/doppel/[kid]', k, { route: '/clubmeisterschaft/[id]', text: null }],
-		[
-			'/clubmeisterschaft/[id]/kategorie/[kid]',
-			k,
-			{ route: '/clubmeisterschaft/[id]', text: null }
-		],
-		['/clubmeisterschaft/[id]/kontakt', k, { route: '/clubmeisterschaft/[id]', text: null }],
 		['/hilfe', k, { route: '/', text: 'Start' }],
 		['/datenschutz', k, { route: '/', text: 'Start' }],
 		['/hilfe', { ...k, angemeldet: false }, { route: '/login', text: 'Anmelden' }],
 		['/datenschutz', { ...k, angemeldet: false }, { route: '/login', text: 'Anmelden' }],
 		['/login/mail', { ...k, angemeldet: false }, { route: '/login', text: 'Anmelden' }],
 		['/', k, null],
-		['/clubmeisterschaft', k, null],
 		['/profil', k, null],
 		[null, k, null]
 	])('%s', (seite, kontext, eltern) => {
@@ -145,26 +119,14 @@ describe('Zurück-Link führt eine Stufe höher in der festen Ordnung', () => {
 
 describe('Wechsel des Bereichs blendet über', () => {
 	it('blendet, wenn beide Seiten in verschiedenen Bereichen liegen', () => {
-		expect(uebergang('/', '/clubmeisterschaft/[id]', 'link')).toBe('blende');
-		expect(uebergang('/clubmeisterschaft/[id]', '/', 'link')).toBe('blende');
 		expect(uebergang('/profil', '/hilfe', 'link')).toBe('blende');
 		expect(uebergang('/profil/email', '/', 'link')).toBe('blende');
-		expect(uebergang('/', '/clubmeisterschaft', 'link')).toBe('blende');
-		expect(uebergang('/clubmeisterschaft/[id]', '/profil', 'link')).toBe('blende');
 	});
 
 	it('schiebt im selben Bereich weiter nach Ebenen', () => {
 		expect(uebergang('/', '/anlass/[id]', 'link')).toBe('tiefer');
 		expect(uebergang('/profil/email', '/profil', 'link')).toBe('zurueck');
-		expect(uebergang('/clubmeisterschaft', '/clubmeisterschaft/[id]', 'link')).toBe('tiefer');
 		expect(uebergang('/login', '/hilfe', 'link')).toBe('tiefer');
-		expect(uebergang('/clubmeisterschaft/[id]', '/clubmeisterschaft', 'link')).toBe('zurueck');
-		expect(uebergang('/clubmeisterschaft/[id]', '/clubmeisterschaft/[id]/kontakt', 'link')).toBe(
-			'tiefer'
-		);
-		expect(uebergang('/clubmeisterschaft/[id]/kontakt', '/clubmeisterschaft/[id]', 'link')).toBe(
-			'zurueck'
-		);
 	});
 });
 

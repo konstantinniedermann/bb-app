@@ -20,10 +20,7 @@ export type Aktion =
 	| 'loeschung-zurueckgenommen'
 	| 'auskunft-erstellt'
 	// RR-04: ohne `detail`; der Code selbst steht nie im Verlauf.
-	| 'brief-code-ausgestellt'
-	// FR-46, FR-08: jede Änderung des CM-Admins an einer Anmeldung, neutral: ohne Kategorie,
-	// Wildcard oder Entscheid, weil auch der Mitglieder-Admin den Verlauf sieht.
-	| 'cm-anmeldung-geaendert';
+	| 'brief-code-ausgestellt';
 
 // Record statt Liste: Kommt eine Aktion dazu, meldet der Compiler die Lücke hier (Filter «Was», #92).
 export const AKTIONEN: Record<Aktion, true> = {
@@ -38,8 +35,7 @@ export const AKTIONEN: Record<Aktion, true> = {
 	'loeschung-vorgemerkt': true,
 	'loeschung-zurueckgenommen': true,
 	'auskunft-erstellt': true,
-	'brief-code-ausgestellt': true,
-	'cm-anmeldung-geaendert': true
+	'brief-code-ausgestellt': true
 };
 export const istAktion = (s: string): s is Aktion => Object.hasOwn(AKTIONEN, s);
 

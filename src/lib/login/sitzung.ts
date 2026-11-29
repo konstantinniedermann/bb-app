@@ -8,7 +8,6 @@ export type Sitzung = {
 	passkeyHinweis: boolean;
 	verwaltung: boolean;
 	ansicht: AnsichtRolle | null;
-	nachrichtenOffen: number;
 };
 
 /**

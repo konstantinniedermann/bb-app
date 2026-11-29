@@ -15,13 +15,7 @@ import { load as mitglieder } from '../../src/routes/verwaltung/mitglieder/+page
 import { load as auskunft } from '../../src/routes/verwaltung/mitglieder/[id]/auskunft/+page.ts';
 import { load as mitteilungen } from '../../src/routes/verwaltung/mitteilungen/+page.ts';
 import { load as rollen } from '../../src/routes/verwaltung/rollen/+page.ts';
-import { load as turnier } from '../../src/routes/verwaltung/turniere/[id]/+page.ts';
-import { load as turniere } from '../../src/routes/verwaltung/turniere/+page.ts';
-import { load as kategorie } from '../../src/routes/verwaltung/turniere/[id]/kategorien/[kid]/+page.ts';
 import { load as verlauf } from '../../src/routes/verwaltung/verlauf/+page.ts';
-import { load as kategorieNeu } from '../../src/routes/verwaltung/turniere/[id]/kategorien/neu/+page.ts';
-import { load as nachrichten } from '../../src/routes/verwaltung/turniere/[id]/nachrichten/+page.ts';
-import { load as gespraech } from '../../src/routes/verwaltung/turniere/[id]/nachrichten/[gid]/+page.ts';
 
 // Ladefunktionen der Verwaltung und die Prüfung der Sitzung in der Mitglieder-App mit gestellten
 // Antworten (Schritt 15, Anhang E.5 in docs/refactoring-analyse.md). Im Browser gewinnt die
@@ -143,46 +137,6 @@ const SEITEN: Seite[] = [
 		nichtGefunden: { fehler: 503, text: 'Die Mitteilungen lassen sich gerade nicht laden.' },
 		stoerung: 503
 	},
-	{
-		name: 'turniere/[id]',
-		load: turnier,
-		params: { id: '3' },
-		keinAdmin: '/',
-		nichtGefunden: { fehler: 404, text: 'Dieses Turnier gibt es nicht.' },
-		stoerung: 503
-	},
-	{
-		name: 'turniere/[id]/kategorien/[kid]',
-		load: kategorie,
-		params: { id: '3', kid: '7' },
-		keinAdmin: '/',
-		nichtGefunden: { fehler: 404, text: 'Diese Kategorie gibt es nicht.' },
-		stoerung: 503
-	},
-	{
-		name: 'turniere/[id]/kategorien/neu',
-		load: kategorieNeu,
-		params: { id: '3' },
-		keinAdmin: '/',
-		nichtGefunden: { fehler: 404, text: 'Dieses Turnier gibt es nicht.' },
-		stoerung: 503
-	},
-	{
-		name: 'turniere/[id]/nachrichten',
-		load: nachrichten,
-		params: { id: '3' },
-		keinAdmin: '/',
-		nichtGefunden: { fehler: 404, text: 'Dieses Turnier gibt es nicht.' },
-		stoerung: 503
-	},
-	{
-		name: 'turniere/[id]/nachrichten/[gid]',
-		load: gespraech,
-		params: { id: '3', gid: '5' },
-		keinAdmin: '/',
-		nichtGefunden: { umleitung: '/verwaltung/turniere/3/nachrichten' },
-		stoerung: 503
-	},
 	// Fall B: Ohne Rolle führt die Seite «Rollen» zur Verwaltung, nicht zur Startseite.
 	{
 		name: 'rollen',
@@ -286,13 +240,13 @@ describe('Layout der Verwaltung', () => {
 		).toEqual({ umleitung: '/verwaltung/mitglieder' });
 		expect(
 			await lauf(zugang({ bestaetigt: true, rollen: ['cm'] }), '/verwaltung/bestaetigen')
-		).toEqual({ umleitung: '/verwaltung/turniere' });
+		).toEqual({ umleitung: '/' });
 	});
 
 	test('ausserhalb der lesbaren Bereiche zum Startziel, ohne Schreibrecht zur Liste', async () => {
 		expect(
 			await lauf(zugang({ bestaetigt: true, rollen: ['cm'] }), '/verwaltung/mitglieder')
-		).toEqual({ umleitung: '/verwaltung/turniere' });
+		).toEqual({ umleitung: '/' });
 		expect(
 			await lauf(zugang({ bestaetigt: true, rollen: ['mitglieder'] }), '/verwaltung/rollen')
 		).toEqual({ umleitung: '/verwaltung/mitglieder' });
@@ -303,13 +257,6 @@ describe('Layout der Verwaltung', () => {
 				'mitglieder'
 			)
 		).toEqual({ umleitung: '/verwaltung/mitglieder' });
-		expect(
-			await lauf(
-				zugang({ bestaetigt: true, rollen: ['cm'] }),
-				'/verwaltung/turniere/3/kategorien/neu',
-				'cm'
-			)
-		).toEqual({ umleitung: '/verwaltung/turniere/3' });
 	});
 
 	test('bestätigt im eigenen Bereich: Rechte und Zahl für Fairgate', async () => {
@@ -335,7 +282,7 @@ describe('Layout der Verwaltung', () => {
 				verwaltungEinstieg(ereignis(stelle(STOERUNG).holen, { eltern: { rollen: r } }))
 			);
 		expect(await einstieg(['mitglieder'])).toEqual({ umleitung: '/verwaltung/mitglieder' });
-		expect(await einstieg(['cm'])).toEqual({ umleitung: '/verwaltung/turniere' });
+		expect(await einstieg(['cm'])).toEqual({ umleitung: '/' });
 	});
 });
 
@@ -344,8 +291,7 @@ const SITZUNG = {
 	rufname: null,
 	passkeyHinweis: false,
 	verwaltung: false,
-	ansicht: null,
-	nachrichtenOffen: 0
+	ansicht: null
 };
 
 describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
@@ -401,9 +347,7 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 				rufname: null,
 				passkeyHinweis: false,
 				verwaltung: false,
-				nachrichtenOffen: 0,
-				anlaesse: [],
-				turniere: []
+				anlaesse: []
 			}
 		});
 		expect(angefragt[0]).toBe('/api/sitzung');
@@ -459,7 +403,7 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 	});
 });
 
-// Die vier Listen der Verwaltung (Schritt 15, Lauf 2, E-48): Ihr erstes Laden steht in `+page.ts`.
+// Die drei Listen der Verwaltung (Schritt 15, Lauf 2, E-48): Ihr erstes Laden steht in `+page.ts`.
 // Zugang wie die anderen Seiten der Verwaltung (Fall `verwaltung`); jede andere Antwort ist
 // «nicht geladen» (`zeilen: null`), keine Fehlerseite: Die Seite zeigt die Meldung der Störung,
 // wie vorher der Baustein.
@@ -472,13 +416,6 @@ type Liste = {
 };
 
 const LISTEN: Liste[] = [
-	{
-		name: 'turniere',
-		load: turniere,
-		pfad: '/verwaltung/turniere',
-		abfrage: '/api/admin/turniere',
-		daten: (zeilen) => ({ zeilen })
-	},
 	{
 		name: 'anlaesse',
 		load: anlaesse,

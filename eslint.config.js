@@ -15,25 +15,15 @@ import { defineConfig } from 'eslint/config';
 //   4. `dienste.ts` (Zusammenbau der Dienste) ist die oberste Schicht, in beide Richtungen: Sie darf
 //      alles importieren und steht darum in keinem Block, und kein Modul unter `src/lib/server/`
 //      importiert sie (eigenes Muster in `gruppe()`; `db` meldet sie mit seiner eigenen Regel).
-// Nicht erfasst: Fachlogik-Importe zwischen Themen (z. B. `cm` → `admin/mitglieder.ts`), nicht
-// normalisierte Pfade wie `./../cm/…`, `import()`, Importe zwischen `src/lib/server/` und dem Rest
+// Nicht erfasst: Fachlogik-Importe zwischen Themen (z. B. `anlass` → `admin/mitglieder.ts`), nicht
+// normalisierte Pfade wie `./../anlass/…`, `import()`, Importe zwischen `src/lib/server/` und dem Rest
 // von `src/lib/` (B-25) und Tests (`*.test.ts` überspannen die Module von Berufs wegen). Unterordner
 // in Modulen gibt es nicht; der Test meldet sie.
 // Verletzungen standen einzeln in AUSNAHMEN, je mit dem Schritt, der sie abbaut; seit Schritt 11 ist
 // die Liste leer, die Regel gilt damit ohne Ausnahme. Eine neue Ausnahme braucht einen Entscheid des
 // Projektleiters. Im Code unter `src/` steht dafür kein `eslint-disable`.
 const SERVER = 'src/lib/server';
-const THEMEN = [
-	'admin',
-	'anlass',
-	'brief',
-	'cm',
-	'gespraech',
-	'mitteilung',
-	'profil',
-	'sitzung',
-	'turnier'
-];
+const THEMEN = ['admin', 'anlass', 'brief', 'mitteilung', 'profil', 'sitzung'];
 const JEDE_DATEI = '[^/]+';
 // Vorsatz aus Kleinbuchstaben mit Bindestrich: `passkey-schnittstellen`, `verwaltung-schnittstellen`.
 const SCHNITTSTELLEN = '(?:[a-z]+-)?schnittstellen';

@@ -1,71 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
-import type { KategorieWerte } from '../../src/lib/server/turnier/angaben.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
-import { legeKontoMitBriefCodeAn, schliesseLoginHilfen, setzeTelefon } from './hilfen/login.ts';
-import { benenneTurnier, legeOffenesTurnierAn, setzeSpielerangaben } from './hilfen/turnier.ts';
+import { legeKontoMitBriefCodeAn, schliesseLoginHilfen } from './hilfen/login.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
-import { pruefeBildschirm, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/seite.ts';
+import {
+	klappeAuf,
+	pruefeBildschirm,
+	sammleKonsolenfehler,
+	wartetAufVorladen
+} from './hilfen/seite.ts';
 
-// Übersichtliche Navigation (#69, UI-Leitbild «Feste Ordnung»): Reiter Start · CM · Profil auf
-// allen Seiten nach dem Login, Zurück-Link mit Ziel, Reiter CM, Pfad in der Verwaltung.
+// Übersichtliche Navigation (#69, UI-Leitbild «Feste Ordnung»): Reiter Start · Profil auf
+// allen Seiten nach dem Login, Zurück-Link mit Ziel, Pfad in der Verwaltung.
 
 // Alle Browser kommen von 127.0.0.1 an denselben Server; die Grenze von 10 Code-Anfragen pro IP
 // und Stunde gilt für den ganzen Lauf und ist durch Login, Profil und Mitgliedschaft ausgeschöpft.
 // Diese Datei fordert darum keinen Code an: Anmeldung per Brief-Code, Mail-Antworten nachgebildet.
-
-const EINZEL: KategorieWerte = {
-	name: 'Herren R1–R9',
-	geschlecht: 'herren',
-	art: 'einzel',
-	jahrgangVon: null,
-	jahrgangBis: null,
-	klassierungVon: 'R1',
-	klassierungBis: 'R9',
-	mindestsumme: null
-};
-
-const DAMEN: KategorieWerte = { ...EINZEL, name: 'Damen R1–R9', geschlecht: 'damen' };
-const DAMEN_2: KategorieWerte = { ...DAMEN, name: 'Damen R1–R6', klassierungBis: 'R6' };
-const DAMEN_3: KategorieWerte = { ...DAMEN, name: 'Damen R1–R4', klassierungBis: 'R4' };
-
-type Stand = {
-	id: number;
-	name: string;
-	anmeldeschluss: string;
-	status: 'offen';
-	anzahl: 0;
-	anfragen: 0;
-};
-const stand = (id: number, name: string): Stand => ({
-	id,
-	name,
-	anmeldeschluss: '2099-05-31',
-	status: 'offen',
-	anzahl: 0,
-	anfragen: 0
-});
-
-/**
- * Ersetzt die Liste der laufenden CMs: In der E2E-Datenbank laufen viele Testturniere zugleich
- * (alle Jahre ab heute), «keine» und «eine» liessen sich sonst nicht prüfen.
- */
-async function laufendeCms(page: Page, liste: Stand[]) {
-	await page.route('**/api/cm', (route) =>
-		route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(liste) })
-	);
-}
-
-const MIXED: KategorieWerte = {
-	name: 'Mixed Doppel',
-	geschlecht: 'mixed',
-	art: 'doppel',
-	jahrgangVon: null,
-	jahrgangBis: null,
-	klassierungVon: null,
-	klassierungBis: null,
-	mindestsumme: 9
-};
 
 test.afterAll(async () => {
 	await schliesseLoginHilfen();
@@ -84,15 +34,15 @@ async function meldeAn(page: Page, vorname: string) {
 }
 
 const reiterleiste = (page: Page) => page.getByRole('navigation', { name: 'Hauptnavigation' });
-const reiter = (page: Page, name: 'Start' | 'CM' | 'Profil') =>
+const reiter = (page: Page, name: 'Start' | 'Profil') =>
 	reiterleiste(page).getByRole('link', { name, exact: true });
 
 test.describe('Mitglieder-App', () => {
 	test.skip(({ isMobile }) => !isMobile, 'nur Handy'); // skip: Die Reiter unten sind fürs Handy; am PC stehen sie in der Kopfleiste, das prüft bewegung.test.ts
 
-	test('#69: drei Reiter Start · CM · Profil', async ({ page }) => {
+	test('#69: zwei Reiter Start · Profil', async ({ page }) => {
 		await meldeAn(page, 'Nora');
-		await expect(reiterleiste(page).getByRole('link')).toHaveText(['Start', 'CM', 'Profil']);
+		await expect(reiterleiste(page).getByRole('link')).toHaveText(['Start', 'Profil']);
 	});
 
 	test('#69: Reiter stehen auf Unterseiten, der Bereich ist markiert', async ({ page }, info) => {
@@ -148,189 +98,45 @@ test.describe('Mitglieder-App', () => {
 		await expect(page).toHaveURL(/\/profil$/);
 	});
 
-	test('#69: Doppel nennt die CM, ein langer Name bleibt einzeilig', async ({ page }, info) => {
-		const fehler = sammleKonsolenfehler(page);
-		const {
-			jahr,
-			turnierId,
-			kategorieIds: [kategorieId]
-		} = await legeOffenesTurnierAn([MIXED]);
-		const lang = `Clubmeisterschaft ${jahr} mit einem sehr langen Namen für die Probe am Handy`;
-		await benenneTurnier(turnierId, lang);
-		const konto = await meldeAn(page, 'Tara');
-		await setzeSpielerangaben(konto.mitgliedId, {
-			geschlecht: 'w',
-			jahrgang: 1992,
-			klassierung: 'R4'
-		});
-		await setzeTelefon(konto.mitgliedId, '000 000 00 69');
-
-		await page.goto(`/clubmeisterschaft/${turnierId}/doppel/${kategorieId}`);
-		const zurueck = page.getByRole('link', { name: `‹ ${lang}` });
-		await expect(zurueck).toBeVisible();
-		// Doppelte Schrift (Systemschriftgrösse): einzeilig, mit «…», nichts ragt seitlich heraus.
-		await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
-		const masse = await zurueck.evaluate((a) => ({
-			hoehe: a.getBoundingClientRect().height,
-			zeile: parseFloat(getComputedStyle(a).lineHeight),
-			gekuerzt: a.scrollWidth > a.clientWidth
-		}));
-		expect(masse.hoehe).toBeLessThan(masse.zeile * 1.6);
-		expect(masse.gekuerzt).toBe(true);
-		expect(
-			await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
-		).toBe(true);
-		await page.evaluate(() => (document.documentElement.style.fontSize = ''));
-		await pruefeBildschirm(page, info, 'navigation-doppel-zurueck');
-
-		await zurueck.click();
-		await expect(page.getByRole('heading', { level: 1, name: lang })).toBeVisible();
-		expect(fehler).toEqual([]);
-	});
-
-	test('#69: Reiter CM ohne laufende CM zeigt den Hinweis', async ({ page }, info) => {
-		await meldeAn(page, 'Ursi');
-		await laufendeCms(page, []);
-		await reiter(page, 'CM').click();
-		await expect(page).toHaveURL(/\/clubmeisterschaft$/);
-		await expect(page.getByRole('heading', { level: 1, name: 'Clubmeisterschaft' })).toBeVisible();
-		await expect(
-			page.getByText(
-				'Zurzeit läuft keine Clubmeisterschaft. Sobald die Anmeldung offen ist, steht sie hier.',
-				{ exact: true }
-			)
-		).toBeVisible();
-		await expect(reiter(page, 'CM')).toHaveAttribute('aria-current', 'page');
-		await pruefeBildschirm(page, info, 'navigation-cm-keine');
-	});
-
-	test('#69: Reiter CM mit einer CM zeigt sie direkt', async ({ page }) => {
-		const fehler = sammleKonsolenfehler(page);
-		const { turnierId, jahr } = await legeOffenesTurnierAn([EINZEL]);
-		await meldeAn(page, 'Vera');
-		await laufendeCms(page, [stand(turnierId, `Clubmeisterschaft ${jahr}`)]);
-		await reiter(page, 'CM').click();
-		await expect(page).toHaveURL(new RegExp(`/clubmeisterschaft/${turnierId}$`));
-		await expect(
-			page.getByRole('heading', { level: 1, name: `Clubmeisterschaft ${jahr}` })
-		).toBeVisible();
-		await expect(page.locator('a.zurueck')).toHaveCount(0);
-		await expect(reiter(page, 'CM')).toHaveAttribute('aria-current', 'page');
-
-		// Nochmals antippen bleibt auf der Seite; die Zurück-Taste führt zur Seite vor dem Tipp.
-		await reiter(page, 'CM').click();
-		await expect(page).toHaveURL(new RegExp(`/clubmeisterschaft/${turnierId}$`));
-		await page.goBack();
-		await expect(page).toHaveURL(/\/$/);
-		await expect(page.getByRole('heading', { level: 1, name: 'Hoi Vera' })).toBeVisible();
-		expect(fehler).toEqual([]);
-	});
-
-	test('#69: Reiter CM mit mehreren CMs zeigt Kacheln', async ({ page }, info) => {
-		const { turnierId, jahr } = await legeOffenesTurnierAn([EINZEL]);
-		await meldeAn(page, 'Wanda');
-		await laufendeCms(page, [
-			stand(turnierId, `Clubmeisterschaft ${jahr}`),
-			stand(turnierId + 100000, 'Clubmeisterschaft Erfunden')
-		]);
-		await reiter(page, 'CM').click();
-		await expect(page).toHaveURL(/\/clubmeisterschaft$/);
-		await expect(page.locator('main a.kachel')).toHaveCount(2);
-		await pruefeBildschirm(page, info, 'navigation-cm-mehrere');
-		await page.getByRole('link', { name: new RegExp(`Clubmeisterschaft ${jahr}`) }).click();
-		await expect(
-			page.getByRole('heading', { level: 1, name: `Clubmeisterschaft ${jahr}` })
-		).toBeVisible();
-		await page.getByRole('link', { name: '‹ Clubmeisterschaft', exact: true }).click();
-		await expect(page).toHaveURL(/\/clubmeisterschaft$/);
-	});
-
-	test('#69: Kachel auf Start führt in den Reiter CM', async ({ page }) => {
-		const { turnierId, jahr } = await legeOffenesTurnierAn([EINZEL]);
-		await laufendeCms(page, [stand(turnierId, `Clubmeisterschaft ${jahr}`)]);
-		await meldeAn(page, 'Xenia');
-		await page.getByRole('link', { name: new RegExp(`Clubmeisterschaft ${jahr}`) }).click();
-		await expect(
-			page.getByRole('heading', { level: 1, name: `Clubmeisterschaft ${jahr}` })
-		).toBeVisible();
-		await expect(reiter(page, 'CM')).toHaveAttribute('aria-current', 'page');
-	});
-
 	test('#69: Reiter antippen mit ungespeicherten Änderungen fragt zurück', async ({ page }) => {
-		const {
-			turnierId,
-			kategorieIds: [kategorieId]
-		} = await legeOffenesTurnierAn([MIXED]);
-		const konto = await meldeAn(page, 'Yara');
-		await setzeSpielerangaben(konto.mitgliedId, {
-			geschlecht: 'w',
-			jahrgang: 1990,
-			klassierung: 'R4'
-		});
-		await setzeTelefon(konto.mitgliedId, '000 000 00 70');
-		await page.goto(`/clubmeisterschaft/${turnierId}/doppel/${kategorieId}`);
-		await page.getByLabel('Kommentar (freiwillig)').fill('Eher am Wochenende.');
+		await meldeAn(page, 'Yara');
+		await page.goto('/profil');
+		await klappeAuf(page, 'Meine Angaben');
+		await page
+			.locator('.kachel', { hasText: 'Telefon' })
+			.getByRole('button', { name: 'Ändern' })
+			.click();
+		const telefon = page.getByLabel('Telefon (freiwillig)');
+		await telefon.fill('000 000 00 70');
 		// Bei offener Tastatur sind die Reiter weg (UI-Leitbild); zuerst die Tastatur schliessen.
-		await page.getByLabel('Kommentar (freiwillig)').blur();
+		await telefon.blur();
 
-		await reiter(page, 'CM').click();
+		await reiter(page, 'Start').click();
 		const rueckfrage = page.getByRole('dialog', {
 			name: 'Nicht gespeichert – trotzdem verlassen?'
 		});
 		await expect(rueckfrage).toBeVisible();
 		await rueckfrage.getByRole('button', { name: 'Abbrechen' }).click();
-		await expect(page).toHaveURL(new RegExp(`/doppel/${kategorieId}$`));
-		await expect(page.getByLabel('Kommentar (freiwillig)')).toHaveValue('Eher am Wochenende.');
+		await expect(page).toHaveURL(/\/profil$/);
+		await expect(telefon).toHaveValue('000 000 00 70');
 
 		await reiter(page, 'Start').click();
 		await expect(rueckfrage).toBeVisible();
 		await rueckfrage.getByRole('button', { name: 'Verlassen' }).click();
 		await expect(page.getByRole('heading', { level: 1, name: 'Hoi Yara' })).toBeVisible();
 	});
-
-	test('#69: Anmelden auf der CM-Seite lädt die Seite nicht neu', async ({ page }) => {
-		const { turnierId, jahr } = await legeOffenesTurnierAn([EINZEL]);
-		const konto = await meldeAn(page, 'Zora');
-		await setzeSpielerangaben(konto.mitgliedId, {
-			geschlecht: 'm',
-			jahrgang: 1990,
-			klassierung: 'R5'
-		});
-		await page.goto(`/clubmeisterschaft/${turnierId}`);
-		await expect(
-			page.getByRole('heading', { level: 1, name: `Clubmeisterschaft ${jahr}` })
-		).toBeVisible();
-
-		// Nach dem Speichern verfällt nur die vorgeladene Startseite; diese Seite holt weder die
-		// Liste der CMs noch ihre Ansicht neu (sonst zeigte eine Störung danach die Fehlerseite).
-		const neuGeladen: string[] = [];
-		page.on('request', (r) => {
-			const pfad = new URL(r.url()).pathname;
-			if (pfad === '/api/cm' || pfad === `/api/cm/${turnierId}`) neuGeladen.push(pfad);
-		});
-		await page
-			.locator('div.karte')
-			.filter({ has: page.getByText(EINZEL.name, { exact: true }) })
-			.getByRole('button', { name: 'Anmelden' })
-			.click();
-		await page.getByRole('dialog').getByRole('button', { name: 'Anmelden' }).click();
-		await expect(page.getByRole('status')).toHaveText(
-			`Angemeldet für ${EINZEL.name}. Die Bestätigung kommt per Mail.`
-		);
-		expect(neuGeladen).toEqual([]);
-	});
 });
 
 test.describe('am PC', () => {
 	test.skip(({ isMobile }) => isMobile, 'nur PC'); // skip: Die Reiter unten am Handy prüft «Mitglieder-App» oben
-	test('#69: Reiter in der Kopfleiste auch auf Unterseiten, mit CM', async ({ page }) => {
+	test('#69: Reiter in der Kopfleiste auch auf Unterseiten', async ({ page }) => {
 		await meldeAn(page, 'Ada');
 		await page.goto('/profil/email');
-		await expect(reiterleiste(page).getByRole('link')).toHaveText(['Start', 'CM', 'Profil']);
+		await expect(reiterleiste(page).getByRole('link')).toHaveText(['Start', 'Profil']);
 		await expect(reiter(page, 'Profil')).toHaveAttribute('aria-current', 'page');
-		await reiter(page, 'CM').click();
-		await expect(page).toHaveURL(/\/clubmeisterschaft(\/\d+)?$/);
-		await expect(reiter(page, 'CM')).toHaveAttribute('aria-current', 'page');
+		await reiter(page, 'Start').click();
+		await expect(page).toHaveURL(/\/$/);
+		await expect(reiter(page, 'Start')).toHaveAttribute('aria-current', 'page');
 	});
 
 	test('PC: Reiter mit Symbol mittig in der Kopfleiste, aktiver als Pille', async ({
@@ -339,7 +145,7 @@ test.describe('am PC', () => {
 		test.skip(info.project.name !== 'desktop', 'nur Desktop'); // skip: Fensterbreite und Mitte sind nur dort fest
 		await meldeAn(page, 'Mia');
 		await page.goto('/profil');
-		await expect(page.locator('nav.reiter a .symbol')).toHaveCount(3);
+		await expect(page.locator('nav.reiter a .symbol')).toHaveCount(2);
 		for (const symbol of await page.locator('nav.reiter a .symbol').all()) {
 			await expect(symbol).toBeVisible();
 		}
@@ -444,36 +250,30 @@ test.describe('Titel in der Kopfleiste', () => {
 	});
 
 	test('Zurück an gespeicherte Stelle zeigt den Titel sofort', async ({ page }) => {
-		// Damen-Kategorien, damit für Yara (w) genug Karten stehen und die Seite hoch ist.
-		const { turnierId, jahr } = await legeOffenesTurnierAn([MIXED, DAMEN, DAMEN_2, DAMEN_3]);
-		const name = `Clubmeisterschaft ${jahr}`;
-		const konto = await meldeAn(page, 'Yara');
-		await setzeSpielerangaben(konto.mitgliedId, {
-			geschlecht: 'w',
-			jahrgang: 1992,
-			klassierung: 'R4'
-		});
-		await setzeTelefon(konto.mitgliedId, '000 000 00 71');
+		await meldeAn(page, 'Yara');
 		await page.setViewportSize({ width: page.viewportSize()!.width, height: 250 });
-		await page.goto(`/clubmeisterschaft/${turnierId}`);
-		await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+		await page.goto('/profil');
+		await expect(page.getByRole('heading', { level: 1, name: 'Profil' })).toBeVisible();
+		await klappeAuf(page, 'Meine Angaben');
 		await scrolle(page, 'unten');
 		await sichtbar(page);
-		// Das <h1> liegt weit über der Kopfleiste (mehr als ein Zurück-Link hoch, der bei mehreren
-		// laufenden CMs erscheinen kann), die Prüfung hängt also nicht von diesem Link ab.
+		// Das <h1> liegt weit über der Kopfleiste, die Prüfung hängt also nicht von einem Link ab.
 		const abstand = await page.evaluate(
 			() =>
 				document.querySelector('.rollbereich')!.getBoundingClientRect().top -
 				document.querySelector('main h1')!.getBoundingClientRect().bottom
 		);
 		expect(abstand).toBeGreaterThan(100);
-		await page.getByRole('link', { name: 'Anmelden' }).click();
-		await expect(page).toHaveURL(/\/doppel\//);
+		await page
+			.locator('.kachel', { hasText: 'E-Mail' })
+			.getByRole('link', { name: 'Ändern' })
+			.click();
+		await expect(page).toHaveURL(/\/profil\/email$/);
 		await unsichtbar(page);
-		await page.getByRole('link', { name: `‹ ${name}` }).click();
-		await expect(page).toHaveURL(new RegExp(`/clubmeisterschaft/${turnierId}$`));
+		await page.getByRole('link', { name: '‹ Profil' }).click();
+		await expect(page).toHaveURL(/\/profil$/);
 		// ohne erneutes Scrollen
 		await sichtbar(page);
-		await expect(titel(page)).toHaveText(name);
+		await expect(titel(page)).toHaveText('Profil');
 	});
 });

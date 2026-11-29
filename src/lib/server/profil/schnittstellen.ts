@@ -10,7 +10,7 @@ import {
 	nichtGefunden,
 	type Ereignis
 } from '../http.ts';
-import { setzeKlassierung } from '../cm/angaben.ts';
+import { setzeKlassierung } from './klassierung.ts';
 import { EIGENE_FELDER, aendereEigeneAngaben, ladeEigeneAngaben, setzeRufname } from './angaben.ts';
 import type { ProfilDienste } from './typen.ts';
 

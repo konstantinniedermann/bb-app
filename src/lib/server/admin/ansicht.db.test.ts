@@ -5,20 +5,12 @@ import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { legeAnlassAn } from '../anlass/anlaesse.ts';
 import { postAnmeldung } from '../anlass/schnittstellen.ts';
 import { erstelleDb } from '../db/index.ts';
-import {
-	aenderung,
-	anlassAnmeldung,
-	kontoRolle,
-	mitglied,
-	sitzung,
-	turnier
-} from '../db/schema.ts';
+import { aenderung, anlassAnmeldung, kontoRolle, mitglied, sitzung } from '../db/schema.ts';
 import { erstelleBremsen } from '../login/bremse.ts';
 import { erstelleLoginDienst } from '../login/dienst.ts';
 import { postLogout } from '../login/schnittstellen.ts';
 import { erstelleSitzung, pruefeSitzung, type AngemeldetesKonto } from '../login/sitzung.ts';
 import { getSitzung } from '../sitzung/schnittstellen.ts';
-import { postTurniere } from '../turnier/schnittstellen.ts';
 import { riegel } from './ansicht.ts';
 import { entziehRolle, ladeRollen, vergibRolle } from './rollen.ts';
 import {
@@ -158,8 +150,7 @@ describe('Ansicht als … (Server)', () => {
 			rufname: null,
 			passkeyHinweis: false,
 			verwaltung: true,
-			ansicht: null,
-			nachrichtenOffen: 0
+			ansicht: null
 		});
 		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglied' })).status).toBe(200);
 		const konto = (await lade(a.kennung))!;
@@ -169,8 +160,7 @@ describe('Ansicht als … (Server)', () => {
 			rufname: null,
 			passkeyHinweis: false,
 			verwaltung: false,
-			ansicht: 'mitglied',
-			nachrichtenOffen: 0
+			ansicht: 'mitglied'
 		});
 		const z = await getZugang(a.s.d, ereignis({ method: 'GET', konto }));
 		expect([z.status, await z.json()]).toEqual([403, { fehler: 'kein-admin' }]);
@@ -282,22 +272,6 @@ describe('Ansicht als … (Server)', () => {
 	});
 
 	// Zweite Schicht: Auch ohne den Riegel im Hook schreibt keine Schnittstelle in der Ansicht.
-	test('in der Ansicht cm scheitert postTurniere direkt mit 403 nur-ansehen, die DB bleibt gleich', async () => {
-		const a = await angemeldet(['mytco'], true);
-		expect((await schalteEin(a.s.d, a.konto, { rolle: 'cm' })).status).toBe(200);
-		const konto = (await lade(a.kennung))!;
-		const name = `Clubmeisterschaft ${crypto.randomUUID()}`;
-		const r = await postTurniere(
-			a.s.d,
-			ereignis({
-				konto,
-				body: { jahr: 2093, name, anmeldeschluss: '2093-05-31', nummern: [] }
-			})
-		);
-		expect([r.status, await r.json()]).toEqual([403, { fehler: 'nur-ansehen' }]);
-		expect(await db.select().from(turnier).where(eq(turnier.name, name))).toEqual([]);
-	});
-
 	test('in der Ansicht mitglieder scheitert postMitglieder direkt mit 403 nur-ansehen, die DB bleibt gleich', async () => {
 		const a = await angemeldet(['mytco'], true);
 		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' })).status).toBe(200);

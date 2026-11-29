@@ -9,8 +9,7 @@
 	const aktiv = $derived(aktiverReiter(page.route.id, navigating.to?.route.id ?? null));
 	const reiter = $derived(reiterFuer());
 	const index = $derived(reiter.findIndex((pfad) => pfad === aktiv));
-	// Die Seite einer CM ist die oberste des Reiters CM, wenn sie die einzige laufende ist.
-	const aufOberster = $derived(page.route.id === aktiv || page.data.bereichsWurzel === true);
+	const aufOberster = $derived(page.route.id === aktiv);
 
 	function antippen(ereignis: MouseEvent, pfad: Bereich) {
 		if (pfad !== aktiv || !aufOberster || navigating.to) return;
@@ -39,17 +38,6 @@
 		<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
 			<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
 		</svg>Start
-	</a>
-	<a
-		href={resolve('/clubmeisterschaft')}
-		aria-current={aktiv === '/clubmeisterschaft' ? 'page' : undefined}
-		onclick={(e) => antippen(e, '/clubmeisterschaft')}
-	>
-		<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
-			<circle cx="12" cy="12" r="9" />
-			<path d="M5.6 5.6a9 9 0 0 1 0 12.8" />
-			<path d="M18.4 5.6a9 9 0 0 0 0 12.8" />
-		</svg>CM
 	</a>
 	<a
 		href={resolve('/profil')}

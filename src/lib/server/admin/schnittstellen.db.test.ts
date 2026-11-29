@@ -2,18 +2,9 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
 import { ereignis } from '../../../../tests/hilfen/anfrage.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
-import { turnierjahre } from '../../../../tests/hilfen/turnierjahre.ts';
 import { erstelleDb } from '../db/index.ts';
-import {
-	anmeldung,
-	anmeldungSpieler,
-	kontoRolle,
-	mitglied,
-	partnerAnfrage,
-	sitzung
-} from '../db/schema.ts';
+import { kontoRolle, mitglied, sitzung } from '../db/schema.ts';
 import type { MitteilungAdminDienste } from '../mitteilung/typen.ts';
-import { legeKategorieAn, legeTurnierAn } from '../turnier/turniere.ts';
 import { erstelleBremsen } from '../login/bremse.ts';
 import { antwort } from '../http.ts';
 import { getSitzung } from '../sitzung/schnittstellen.ts';
@@ -90,7 +81,7 @@ function baue() {
 		jetzt: () => start
 	});
 	const hinweis = vi.fn<AdminDienste['hinweis']>(async () => {});
-	// Meldungen zum Doppel (FR-47): ohne VAPID gehen sie per E-Mail.
+	// Meldungen an Mitglieder (FR-56): ohne VAPID gehen sie per E-Mail.
 	const mails: { an: string; betreff: string; text: string }[] = [];
 	const d: MitteilungAdminDienste = {
 		db,
@@ -1072,8 +1063,7 @@ describe('Admin-Schnittstellen', () => {
 			rufname: null,
 			passkeyHinweis: false,
 			verwaltung: true,
-			ansicht: null,
-			nachrichtenOffen: 0
+			ansicht: null
 		});
 		expect(await rn.json()).toMatchObject({ verwaltung: false });
 		expect((await getSitzung(ereignis(), db)).status).toBe(401);
@@ -1119,7 +1109,7 @@ describe('Admin-Schnittstellen', () => {
 
 describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 	const post = (
-		fn: typeof postAustritt,
+		fn: typeof postWiedereintritt,
 		s: ReturnType<typeof baue>,
 		konto: AngemeldetesKonto,
 		id: string
@@ -1143,109 +1133,6 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 				{ fehler: 'nicht-gefunden' }
 			]);
 		}
-	});
-
-	// Eigene Turnierjahre dieser Datei (`tests/hilfen/turnierjahre.ts`), gemeinsame Test-Datenbank.
-	const naechstesJahr = turnierjahre(import.meta.url);
-
-	/** Offenes Doppel in einem freien Jahr mit Anmeldeschluss nach `start`. */
-	async function offenesDoppel() {
-		for (;;) {
-			const jahr = naechstesJahr();
-			const t = await legeTurnierAn(db, {
-				jahr,
-				name: `Clubmeisterschaft ${jahr}`,
-				anmeldeschluss: `${jahr}-05-31`,
-				nummern: []
-			});
-			if (t.ergebnis !== 'ok') continue;
-			const k = await legeKategorieAn(db, t.id, {
-				name: 'Herren Doppel',
-				geschlecht: 'herren',
-				art: 'doppel',
-				jahrgangVon: null,
-				jahrgangBis: null,
-				klassierungVon: null,
-				klassierungBis: null,
-				mindestsumme: 9
-			});
-			if (k.ergebnis !== 'ok') throw new Error(`Kategorie: ${k.ergebnis}`);
-			return { turnierId: t.id, kategorieId: k.id };
-		}
-	}
-
-	const meldung = (an: string, text: string, turnierId: number) => ({
-		an,
-		betreff: 'Clubmeisterschaft',
-		text: `${text}\n\n${ADRESSE}/clubmeisterschaft/${turnierId}`
-	});
-
-	for (const [name, fn] of [
-		['Austritt', postAustritt],
-		['Löschung vormerken', postLoeschen]
-	] as const) {
-		test(`FR-04, FR-47: ${name} meldet dem Partner den Rückzug und dem Dritten die hinfällige Anfrage`, async () => {
-			const s = baue();
-			const admin = await bestaetigterAdmin(s, ['mitglieder']);
-			const ziel = await legeMitgliedAn(db);
-			const partner = await legeMitgliedAn(db);
-			const dritter = await legeMitgliedAn(db);
-			const { turnierId, kategorieId } = await offenesDoppel();
-			const [a] = await db
-				.insert(anmeldung)
-				.values({ kategorieId, status: 'bestaetigt', angemeldetAm: start, geaendertAm: start })
-				.returning({ id: anmeldung.id });
-			await db.insert(anmeldungSpieler).values([
-				{ anmeldungId: a.id, mitgliedId: ziel.mitgliedId },
-				{ anmeldungId: a.id, mitgliedId: partner.mitgliedId }
-			]);
-			await db.insert(partnerAnfrage).values({
-				kategorieId,
-				vonId: dritter.mitgliedId,
-				anId: ziel.mitgliedId,
-				gestelltAm: start
-			});
-
-			const r = await post(fn, s, admin.konto, String(ziel.mitgliedId));
-
-			expect([r.status, await r.json()]).toEqual([200, {}]);
-			// Die Antwort wartet nicht auf die Meldungen; der Test wartet auf den Versand.
-			await vi.waitFor(() => expect(s.mails).toHaveLength(2));
-			expect(s.mails).toEqual(
-				expect.arrayContaining([
-					meldung(
-						partner.email,
-						'Eure Anmeldung für «Herren Doppel» ist zurückgezogen.',
-						turnierId
-					),
-					meldung(dritter.email, 'Die Anfrage für «Herren Doppel» ist hinfällig.', turnierId)
-				])
-			);
-			const [z] = await db.select().from(anmeldung).where(eq(anmeldung.id, a.id));
-			expect(z.status).toBe('zurueckgezogen');
-		});
-	}
-
-	test('FR-04, FR-47: Anfragen in beide Richtungen mit demselben Dritten ergeben eine Meldung', async () => {
-		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['mitglieder']);
-		const ziel = await legeMitgliedAn(db);
-		const dritter = await legeMitgliedAn(db);
-		const { turnierId, kategorieId } = await offenesDoppel();
-		await db.insert(partnerAnfrage).values([
-			{ kategorieId, vonId: dritter.mitgliedId, anId: ziel.mitgliedId, gestelltAm: start },
-			{ kategorieId, vonId: ziel.mitgliedId, anId: dritter.mitgliedId, gestelltAm: start }
-		]);
-
-		const r = await post(postAustritt, s, admin.konto, String(ziel.mitgliedId));
-
-		expect([r.status, await r.json()]).toEqual([200, {}]);
-		await vi.waitFor(() => expect(s.mails.length).toBeGreaterThan(0));
-		// Beide Meldungen starten vor der Antwort; eine zweite käme gleich nach der ersten.
-		await new Promise((fertig) => setTimeout(fertig, 500));
-		expect(s.mails).toEqual([
-			meldung(dritter.email, 'Die Anfrage für «Herren Doppel» ist hinfällig.', turnierId)
-		]);
 	});
 
 	test('Ablauf: Wiedereintritt, Löschung vormerken und zurücknehmen; falscher Zustand 409', async () => {

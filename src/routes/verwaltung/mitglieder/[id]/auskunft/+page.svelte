@@ -199,37 +199,6 @@
 		</div>
 	{/if}
 
-	<h2>Clubmeisterschaft</h2>
-	{#if a.cm.length === 0}
-		<p>Keine bestätigten Anmeldungen.</p>
-	{:else}
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<div class="tabelle" role="region" aria-label="Clubmeisterschaft" tabindex="0">
-			<table>
-				<thead
-					><tr
-						><th scope="col">Turnier</th><th scope="col">Kategorie</th><th scope="col"
-							>Angemeldet am</th
-						></tr
-					></thead
-				>
-				<tbody>
-					{#each a.cm as z, i (i)}
-						<tr><td>{z.turnier}</td><td>{z.kategorie}</td><td>{datumText(z.angemeldetAm)}</td></tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	{/if}
-
-	{#if a.kontaktperson.length > 0}
-		<p>
-			Kontaktperson für Fragen der Mitglieder (sichtbar ist nur der Name): {a.kontaktperson
-				.map((k) => k.turnier)
-				.join(', ')}
-		</p>
-	{/if}
-
 	{#if a.mitteilungen.length > 0}
 		<h2>Von dir gesendete Mitteilungen</h2>
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->

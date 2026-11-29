@@ -33,8 +33,7 @@ import {
 	erfasseAustritt,
 	erfasseWiedereintritt,
 	merkeZumLoeschenVor,
-	nimmLoeschungZurueck,
-	type MitRueckzug
+	nimmLoeschungZurueck
 } from './mitgliedschaft.ts';
 import {
 	liest,
@@ -54,13 +53,6 @@ import {
 } from './rollen.ts';
 import { istAktion, ladeVerlauf, schreibeVerlauf } from './verlauf.ts';
 import { meldeVerwaltung, profilMeldung, rolleMeldung, zugangMeldung } from './meldung.ts';
-import type { Rueckzug } from '../cm/austritt.ts';
-import {
-	austrittAnfrageMeldung,
-	austrittMeldung,
-	type DoppelMeldung
-} from '../cm/doppel-meldung.ts';
-import { meldeMitgliedern } from '../mitteilung/meldung.ts';
 import type { MitteilungAdminDienste } from '../mitteilung/typen.ts';
 
 // Record statt Liste: Kommt ein Status dazu, meldet der Compiler die Lücke hier.
@@ -322,48 +314,8 @@ function uebergang<E extends WortOhneZusatz>(
 	});
 }
 
-/**
- * FR-04, FR-47: Meldungen nach Austritt oder Vormerken, erst nach dem Commit: an den Partner
- * eines zurückgezogenen Paars und an den anderen jeder gelöschten Anfrage. Ohne Grund und ohne
- * Namen des Ausgetretenen; betrifft es den Admin selbst, entfällt sie. Gleiche Meldungen an
- * denselben Empfänger gehen nur einmal (Anfragen in beide Richtungen). Die Antwort wartet nicht
- * auf Push und Mail; wirft `meldeMitgliedern` doch, bleibt das still (SI-05).
- */
-function meldeRueckzug(d: MitteilungAdminDienste, urheber: AdminUrheber, cm: Rueckzug): void {
-	const melder = { db: d.db, push: d.push, mailer: d.mailer, adresse: d.adresse };
-	const gesendet = new Set<string>();
-	const sende = (an: number, m: DoppelMeldung) => {
-		if (an === urheber.mitgliedId) return;
-		const schluessel = JSON.stringify([an, m.titel, m.text, m.pfad]);
-		if (gesendet.has(schluessel)) return;
-		gesendet.add(schluessel);
-		void meldeMitgliedern(melder, [an], m).catch(() => {});
-	};
-	for (const p of cm.partner) sende(p.mitgliedId, austrittMeldung(p.kategorie, p.turnierId));
-	for (const h of cm.hinfaellig) sende(h.anderer, austrittAnfrageMeldung(h.kategorie, h.turnierId));
-}
-
-// Austritt und Vormerken: wie `uebergang`, nach dem Erfolg die Meldungen zum Doppel.
-function mitRueckzug<E extends WortOhneZusatz>(
-	d: MitteilungAdminDienste,
-	e: AdminEreignis,
-	fn: (
-		db: Db,
-		urheber: AdminUrheber,
-		id: number,
-		jetzt: Date
-	) => Promise<MitRueckzug | 'nicht-gefunden' | E>
-): Promise<Response> {
-	return uebergang(d, e, async (db, urheber, id, t) => {
-		const r = await fn(db, urheber, id, t);
-		if (typeof r === 'string') return r;
-		meldeRueckzug(d, urheber, r.cm);
-		return 'ok';
-	});
-}
-
 // FR-56: Wiedereintritt und Rücknahme der Löschung lesen `benachrichtigen` (Standard nein) und
-// melden nach dem Erfolg, dass der Zugang wieder offen ist. Austritt und Vormerken lesen es nicht.
+// melden nach dem Erfolg, dass der Zugang wieder offen ist. Austritt und Vormerken lesen es nicht und melden nichts.
 function mitZugangMeldung<E extends WortOhneZusatz>(
 	d: MitteilungAdminDienste,
 	e: AdminEreignis,
@@ -383,12 +335,11 @@ function mitZugangMeldung<E extends WortOhneZusatz>(
 	});
 }
 
-export const postAustritt = (d: MitteilungAdminDienste, e: AdminEreignis) =>
-	mitRueckzug(d, e, erfasseAustritt);
+export const postAustritt = (d: AdminDienste, e: AdminEreignis) => uebergang(d, e, erfasseAustritt);
 export const postWiedereintritt = (d: MitteilungAdminDienste, e: AdminEreignis) =>
 	mitZugangMeldung(d, e, erfasseWiedereintritt);
-export const postLoeschen = (d: MitteilungAdminDienste, e: AdminEreignis) =>
-	mitRueckzug(d, e, merkeZumLoeschenVor);
+export const postLoeschen = (d: AdminDienste, e: AdminEreignis) =>
+	uebergang(d, e, merkeZumLoeschenVor);
 export const postLoeschenRueckgaengig = (d: MitteilungAdminDienste, e: AdminEreignis) =>
 	mitZugangMeldung(d, e, nimmLoeschungZurueck);
 
@@ -486,8 +437,7 @@ export function postFairgate(d: AdminDienste, e: AdminEreignis): Promise<Respons
 	});
 }
 
-// Mit den Diensten der Mitteilungen: Austritt und Löschung melden den Doppelpartnern, die
-// Profiländerung dem Mitglied (FR-56).
+// Mit den Diensten der Mitteilungen: Die Profiländerung und der Zugang melden dem Mitglied (FR-56).
 export const ADMIN_SCHNITTSTELLEN = {
 	getZugang,
 	postZugangCode,

@@ -85,12 +85,6 @@
 					>Änderungsverlauf</a
 				>
 			{/if}
-			{#if data.darfLesen.cm}
-				<div class="seitenleiste-bereich">Clubmeisterschaft</div>
-				<a href={resolve('/verwaltung/turniere')} aria-current={aktuell('/verwaltung/turniere')}
-					>Turniere</a
-				>
-			{/if}
 			{#if data.darfLesen.rollen}
 				<div class="seitenleiste-bereich">MyTCO</div>
 				<a href={resolve('/verwaltung/rollen')} aria-current={aktuell('/verwaltung/rollen')}

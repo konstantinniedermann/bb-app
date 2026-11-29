@@ -20,8 +20,7 @@ const TEXT: Record<Art, string> = {
 	'loeschung-vorgemerkt': 'zum Löschen vorgemerkt',
 	'loeschung-zurueckgenommen': 'Löschung rückgängig',
 	'auskunft-erstellt': 'Auskunft erstellt',
-	'brief-code-ausgestellt': 'Brief-Code ausgestellt',
-	'cm-anmeldung-geaendert': 'CM-Anmeldung geändert'
+	'brief-code-ausgestellt': 'Brief-Code ausgestellt'
 };
 
 /** Häkchen des Filters «Was», eines je Art der Änderung. */

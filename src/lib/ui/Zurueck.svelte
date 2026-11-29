@@ -4,22 +4,17 @@
 	import { elternVon } from './navigation.ts';
 
 	// Baustein Zurück (UI-Leitbild): «‹ <Titel der Elternseite>», eine Stufe höher in der festen
-	// Ordnung, egal woher man kam. `text` setzt den Namen, wo ihn nur die Seite kennt (z. B. die
-	// CM); `href` und `onclick` nur für Formularschritte («‹ Andere Adresse»).
+	// Ordnung, egal woher man kam. `text` setzt den Namen, wo ihn nur die Seite kennt;
+	// `href` und `onclick` nur für Formularschritte («‹ Andere Adresse»).
 	let { text, href, onclick }: { text?: string; href?: string; onclick?: (e: MouseEvent) => void } =
 		$props();
 
-	const eltern = $derived(
-		elternVon(page.route.id, {
-			angemeldet: page.data.angemeldet !== false,
-			bereichsWurzel: page.data.bereichsWurzel === true
-		})
-	);
+	const eltern = $derived(elternVon(page.route.id, { angemeldet: page.data.angemeldet !== false }));
 	const ziel = $derived(
 		href ??
 			(eltern
 				? // Die Elternseite steht nur als Zeichenkette in der festen Ordnung; ihre Parameter
-					// sind eine Teilmenge der eigenen (z. B. `id` der CM auf der Doppel-Seite).
+					// sind eine Teilmenge der eigenen.
 					resolve(...([eltern.route, page.params] as Parameters<typeof resolve>))
 				: undefined)
 	);

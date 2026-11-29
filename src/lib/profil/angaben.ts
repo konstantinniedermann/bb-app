@@ -6,7 +6,7 @@
 import { rufeAb, woerterAus, type Holen, type Vertrag } from '../abruf.ts';
 import { jsonPost } from '../json-post.ts';
 import type { EigeneAngaben, EigenesFeld } from '../server/profil/angaben.ts';
-import { istKlassierung, type Klassierung } from '../turnier/klassierung.ts';
+import { istKlassierung, type Klassierung } from './klassierung.ts';
 
 export type { EigeneAngaben, EigenesFeld };
 
@@ -153,6 +153,24 @@ export async function speichereAngaben(
 			? (koerper.felder as Partial<Record<EigenesFeld, string>>)
 			: {};
 		return { art, felder, fremd: koerper.fremd === true };
+	}
+	return { art: 'stoerung' };
+}
+
+/** FR-37: Klassierung im Profil ändern. */
+export async function speichereKlassierung(
+	klassierung: Klassierung | '',
+	holen: Holen = fetch
+): Promise<
+	{ art: 'ok' | 'stoerung' } | { art: 'eingabe'; felder: Partial<Record<'klassierung', string>> }
+> {
+	const { art, koerper } = await schicke('/api/profil/klassierung', { klassierung }, holen);
+	if (art === 'ok') return { art };
+	if (art === 'eingabe') {
+		const felder = istObjekt(koerper.felder)
+			? (koerper.felder as Partial<Record<'klassierung', string>>)
+			: {};
+		return { art, felder };
 	}
 	return { art: 'stoerung' };
 }

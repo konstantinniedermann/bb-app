@@ -19,7 +19,6 @@
 
 	const THEMEN: { thema: Thema; name: string }[] = [
 		{ thema: 'anlaesse', name: 'Anlässe' },
-		{ thema: 'cm', name: 'Clubmeisterschaft' },
 		{ thema: 'verein', name: 'Verein' }
 	];
 	const ABGELEHNT =

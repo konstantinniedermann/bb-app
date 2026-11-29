@@ -3,11 +3,11 @@ import { betrifftBauregel, betrifftRechteImporte, pruefeBauregel } from './baure
 
 // Die Meldungstexte mit der Menge der Verwaltungs-Listen, einmal für alle Fälle.
 const LISTEN =
-	'erlaubt sind nur Einträge aus ADMIN_SCHNITTSTELLEN, TURNIER_SCHNITTSTELLEN, CM_ADMIN_SCHNITTSTELLEN, GESPRAECH_ADMIN_SCHNITTSTELLEN, MITTEILUNG_ADMIN_SCHNITTSTELLEN und ANLASS_ADMIN_SCHNITTSTELLEN';
+	'erlaubt sind nur Einträge aus ADMIN_SCHNITTSTELLEN, MITTEILUNG_ADMIN_SCHNITTSTELLEN und ANLASS_ADMIN_SCHNITTSTELLEN';
 const DATEIEN =
-	'erlaubt sind nur dienste.ts, admin/schnittstellen.ts, turnier/schnittstellen.ts, cm/verwaltung-schnittstellen.ts, gespraech/verwaltung-schnittstellen.ts, mitteilung/verwaltung-schnittstellen.ts und anlass/verwaltung-schnittstellen.ts';
+	'erlaubt sind nur dienste.ts, admin/schnittstellen.ts, mitteilung/verwaltung-schnittstellen.ts und anlass/verwaltung-schnittstellen.ts';
 const VERWALTUNG =
-	'liest, schreibt und mitKonto nur in admin/schnittstellen.ts, turnier/schnittstellen.ts, cm/verwaltung-schnittstellen.ts, gespraech/verwaltung-schnittstellen.ts, mitteilung/verwaltung-schnittstellen.ts und anlass/verwaltung-schnittstellen.ts';
+	'liest, schreibt und mitKonto nur in admin/schnittstellen.ts, mitteilung/verwaltung-schnittstellen.ts und anlass/verwaltung-schnittstellen.ts';
 /** Befund der Regel für die Rechteprüfung in einer Datei ausserhalb der Tabelle. */
 const rechteBefund = (pfad: string, name: string) =>
 	`${pfad}: '${name}' aus admin/rechte.ts; ${VERWALTUNG}`;
@@ -121,25 +121,6 @@ describe('Admin-Routen', () => {
 		expect(pruefe(`${gut}\n${dynamisch}`)).toHaveLength(1);
 	});
 
-	it('RR-07: Einträge aus TURNIER_SCHNITTSTELLEN sind erlaubt, andere aus turnier/schnittstellen.ts nicht', () => {
-		const turnierRoute = 'src/routes/api/admin/turniere/+server.ts';
-		const turnierListe: [string, string] = [
-			'src/lib/server/turnier/schnittstellen.ts',
-			'export const TURNIER_SCHNITTSTELLEN = {\n\tgetTurniere\n} satisfies Record<string, unknown>;'
-		];
-		const rumpf = (namen: string) =>
-			[
-				"import { holeAdminDienste } from '../../../../lib/server/dienste.ts';",
-				`import { ${namen} } from '../../../../lib/server/turnier/schnittstellen.ts';`,
-				'export const GET = (e) => getTurniere(holeAdminDienste(), e);'
-			].join('\n');
-		const mit = (inhalt: string) =>
-			pruefeBauregel(new Map([liste, turnierListe, [turnierRoute, inhalt]]));
-		expect(mit(rumpf('getTurniere'))).toEqual([]);
-		expect(mit(rumpf('getTurniere, hilfe'))).toEqual([
-			`${turnierRoute}: Admin-Route nutzt 'hilfe'; ${LISTEN}`
-		]);
-	});
 	it('RR-07: Mitteilungen der Verwaltung nur aus MITTEILUNG_ADMIN_SCHNITTSTELLEN mit ihren Diensten', () => {
 		const mRoute = 'src/routes/api/admin/mitteilungen/+server.ts';
 		const mListe: [string, string] = [
@@ -172,7 +153,7 @@ describe('Admin-Routen', () => {
 			`${mRoute}: Admin-Route importiert '../../../../lib/server/mitteilung/schnittstellen.ts'; ${DATEIEN}`
 		]);
 		// Aus dienste.ts nur die Einstiege der Verwaltung, keiner der Mitglieder (Schritt 07).
-		for (const fremd of ['holeMitteilungDienste', 'holeLoginDienst', 'holeCmDienste']) {
+		for (const fremd of ['holeMitteilungDienste', 'holeLoginDienst', 'holeProfilDienste']) {
 			expect(mit(mitImport(fremd))).toEqual([
 				`${mRoute}: Admin-Route importiert '${fremd}' aus ../../../../lib/server/dienste.ts; erlaubt sind nur holeAdminDienste und holeMitteilungAdminDienste`
 			]);
@@ -319,12 +300,12 @@ describe('Einstiege der Verwaltung ausserhalb von api/admin (Schritt 07)', () =>
 	// Ausserhalb von api/admin eine Erlaubt-Liste: Was nicht genau ein Einstieg der Mitglieder ist,
 	// ist ein Befund (gesperrt im Zweifel).
 	const fremd = (name: string) =>
-		`${pfad}: aus dienste.ts nur Einstiege der Mitglieder, nicht '${name}'; erlaubt sind nur holeLoginDienst, holePasskeyDienst, holeProfilDienste, holeCmDienste, holeMitteilungDienste, holeAnlassDienste`;
+		`${pfad}: aus dienste.ts nur Einstiege der Mitglieder, nicht '${name}'; erlaubt sind nur holeLoginDienst, holePasskeyDienst, holeProfilDienste, holeMitteilungDienste, holeAnlassDienste`;
 	const mit = (zeile: string) => pruefeBauregel(new Map([[pfad, `${gut}\n${zeile}`]]));
 	it('RR-07: ausserhalb von api/admin sind alle sechs Einstiege der Mitglieder erlaubt', () => {
 		expect(
 			mit(
-				"import { holeLoginDienst, holePasskeyDienst as p, holeProfilDienste, holeCmDienste, holeMitteilungDienste, holeAnlassDienste } from '$lib/server/dienste';"
+				"import { holeLoginDienst, holePasskeyDienst as p, holeProfilDienste, holeMitteilungDienste, holeAnlassDienste } from '$lib/server/dienste';"
 			)
 		).toEqual([]);
 	});
@@ -509,9 +490,6 @@ describe('Verwaltung der Anlässe (anlass/verwaltung-schnittstellen.ts)', () => 
 // Die übrigen reinen Verwaltungs-Dateien am Pfad (Schritt 11): je Zeile der Tabelle mit `pfad` ein
 // Fall, wie bei den Anlässen. Admin-Routen nehmen nur Einträge der Liste, andere Routen nichts.
 describe.each([
-	['turnier/schnittstellen.ts', 'TURNIER_SCHNITTSTELLEN', 'getTurniere'],
-	['cm/verwaltung-schnittstellen.ts', 'CM_ADMIN_SCHNITTSTELLEN', 'getAnmeldungen'],
-	['gespraech/verwaltung-schnittstellen.ts', 'GESPRAECH_ADMIN_SCHNITTSTELLEN', 'getGespraeche'],
 	[
 		'mitteilung/verwaltung-schnittstellen.ts',
 		'MITTEILUNG_ADMIN_SCHNITTSTELLEN',
@@ -545,11 +523,11 @@ describe.each([
 		]);
 	});
 	it(`RR-07: ausserhalb von api/admin nutzt keine Route ${datei}`, () => {
-		const pfad = 'src/routes/api/cm/+server.ts';
+		const pfad = 'src/routes/api/profil/+server.ts';
 		const gut = [
-			"import { holeCmDienste } from '../../../lib/server/dienste.ts';",
-			"import { getCmTurniere } from '../../../lib/server/cm/schnittstellen.ts';",
-			'export const GET = (e) => getCmTurniere(holeCmDienste(), e);'
+			"import { holeProfilDienste } from '../../../lib/server/dienste.ts';",
+			"import { getProfil } from '../../../lib/server/profil/schnittstellen.ts';",
+			'export const GET = (e) => getProfil(holeProfilDienste(), e);'
 		].join('\n');
 		expect(mit(pfad, gut)).toEqual([]);
 		const v = `../../../lib/server/${ohneEndung}`;
@@ -640,7 +618,7 @@ describe('Namen in Anführungszeichen', () => {
 			],
 			[
 				"import { 'holeBremsen' as b } from '../../../lib/server/dienste.ts';",
-				`${mitglied}: aus dienste.ts nur Einstiege der Mitglieder, nicht 'holeBremsen'; erlaubt sind nur holeLoginDienst, holePasskeyDienst, holeProfilDienste, holeCmDienste, holeMitteilungDienste, holeAnlassDienste`
+				`${mitglied}: aus dienste.ts nur Einstiege der Mitglieder, nicht 'holeBremsen'; erlaubt sind nur holeLoginDienst, holePasskeyDienst, holeProfilDienste, holeMitteilungDienste, holeAnlassDienste`
 			],
 			[
 				"export { 'postVereinSenden' as p } from '../../../lib/server/mitteilung/verwaltung-schnittstellen.ts';",
@@ -764,15 +742,12 @@ describe('Text in Anführungszeichen verschluckt keinen Import', () => {
 // Mitglieder liefe durch keine 403-Schleife; die Rechteprüfung `liest`/`schreibt` darf darum nur in
 // den Dateien der Tabelle VERWALTUNGS_DATEIEN stehen.
 describe('liest und schreibt nur in den Verwaltungs-Dateien', () => {
-	const mitglied = 'src/lib/server/cm/schnittstellen.ts';
+	const mitglied = 'src/lib/server/profil/schnittstellen.ts';
 	const pruefe = (pfad: string, code: string) => pruefeBauregel(new Map([[pfad, code]]));
 	const befund = rechteBefund;
 
 	it.each([
 		['src/lib/server/admin/schnittstellen.ts', './rechte.ts'],
-		['src/lib/server/turnier/schnittstellen.ts', '../admin/rechte.ts'],
-		['src/lib/server/cm/verwaltung-schnittstellen.ts', '../admin/rechte.ts'],
-		['src/lib/server/gespraech/verwaltung-schnittstellen.ts', '../admin/rechte.ts'],
 		['src/lib/server/mitteilung/verwaltung-schnittstellen.ts', '../admin/rechte.ts'],
 		['src/lib/server/anlass/verwaltung-schnittstellen.ts', '$lib/server/admin/rechte']
 	])('RR-07: %s darf liest und schreibt importieren', (pfad, quelle) => {
@@ -791,7 +766,7 @@ describe('liest und schreibt nur in den Verwaltungs-Dateien', () => {
 		['liest', "import { liest } from './../admin/rechte.ts';"],
 		['liest', "import { liest } from '../admin/rechte.ts?x';"],
 		// Nicht normalisierte Pfade und Pfade ab der Projektwurzel (Review Schritt 12)
-		['liest', "import { liest } from '$lib/server/cm/../admin/rechte';"],
+		['liest', "import { liest } from '$lib/server/profil/../admin/rechte';"],
 		['liest', "import { liest } from '$lib/server/admin/./rechte.ts';"],
 		['liest', "import { liest } from '$lib/../lib/server/admin/rechte.ts';"],
 		['liest', "import { liest } from '/src/lib/server/admin/rechte.ts';"],
@@ -837,10 +812,7 @@ describe('liest und schreibt nur in den Verwaltungs-Dateien', () => {
 			'src/lib/server/mitteilung/typen.ts',
 			"import type { AdminDienste } from '../admin/rechte.ts';"
 		],
-		[
-			'src/lib/server/cm/verwaltung-meldung.ts',
-			"import { type AdminUrheber } from '../admin/rechte.ts';"
-		],
+		['src/lib/server/admin/meldung.ts', "import { type AdminUrheber } from '../admin/rechte.ts';"],
 		['src/lib/server/dienste.ts', "import type { AdminDienste } from './admin/rechte.ts';"],
 		[mitglied, "import { liest } from '../admin/rechte-neu.ts';"],
 		[mitglied, "// import { liest } from '../admin/rechte.ts';"]
@@ -874,7 +846,7 @@ describe('liest und schreibt nur in den Verwaltungs-Dateien', () => {
 	});
 
 	it.each([
-		['src/lib/server/cm/schnittstellen.ts', true],
+		['src/lib/server/profil/schnittstellen.ts', true],
 		['src/lib/server/admin/schnittstellen.ts', true],
 		['src/lib/verwaltung/bereiche.ts', true],
 		['src/hooks.server.ts', true],
@@ -891,7 +863,7 @@ describe('liest und schreibt nur in den Verwaltungs-Dateien', () => {
 // `/*` in einem Text lässt keinen Import verschwinden; ein Zeilenkommentar direkt hinter einem Text
 // ist ein Kommentar (D.8, D.14).
 describe('Kommentare nur ausserhalb von Texten (Schritt 12a)', () => {
-	const mitglied = 'src/lib/server/cm/schnittstellen.ts';
+	const mitglied = 'src/lib/server/profil/schnittstellen.ts';
 	const route = 'src/routes/api/profil/+server.ts';
 	const pruefe = (pfad: string, code: string) => pruefeBauregel(new Map([[pfad, code]]));
 
@@ -953,18 +925,18 @@ describe('Importpfade auch in Routen aufgelöst (Schritt 12a)', () => {
 	const adminModul = `${route}: nur Routen unter src/routes/api/admin/ dürfen lib/server/admin nutzen`;
 
 	it.each([
-		"import { liest } from '$lib/server/cm/../admin/rechte';",
-		"import { x } from '../../../lib/server/cm/../admin/rollen.ts';",
+		"import { liest } from '$lib/server/profil/../admin/rechte';",
+		"import { x } from '../../../lib/server/profil/../admin/rollen.ts';",
 		"import { x } from '$lib/server/./admin/rollen.ts';",
 		"import { x } from '$lib/server//admin/rollen.ts';",
 		"import { x } from '/src/lib/server/x/../admin';",
-		"const m = await import('../../../lib/server/cm/../admin/rollen.ts');"
+		"const m = await import('../../../lib/server/profil/../admin/rollen.ts');"
 	])('RR-07: Mitglieder-Route, lib/server/admin über %s', (code) => {
 		expect(pruefe(route, code)).toEqual([adminModul]);
 	});
 
 	it.each([
-		"import { getAdminAnlaesse } from '$lib/server/cm/../anlass/verwaltung-schnittstellen';",
+		"import { getAdminAnlaesse } from '$lib/server/profil/../anlass/verwaltung-schnittstellen';",
 		"import { getAdminAnlaesse } from '../../../lib/server//anlass/verwaltung-schnittstellen.ts';",
 		"export * from '/src/lib/server/./anlass/verwaltung-schnittstellen.ts';"
 	])('RR-07: Mitglieder-Route, Pfad-Sperre über %s', (code) => {
@@ -975,7 +947,7 @@ describe('Importpfade auch in Routen aufgelöst (Schritt 12a)', () => {
 
 	it.each([
 		[
-			"import { holeAdminDienste } from '$lib/server/cm/../dienste';",
+			"import { holeAdminDienste } from '$lib/server/profil/../dienste';",
 			`${route}: nur Routen unter src/routes/api/admin/ dürfen 'holeAdminDienste' nutzen`
 		],
 		[
@@ -1004,7 +976,7 @@ describe('Importpfade auch in Routen aufgelöst (Schritt 12a)', () => {
 // Schritt 12a, Punkt 4 (N-03): Laden, dessen Ziel die Prüfung nicht liest, ist in Routen und in den
 // Dateien der Rechte-Regel ein Befund; Dateien mit `.mts`/`.cts` gelten wie `.ts`.
 describe('Nicht prüfbares Laden (Schritt 12a)', () => {
-	const mitglied = 'src/lib/server/cm/schnittstellen.ts';
+	const mitglied = 'src/lib/server/profil/schnittstellen.ts';
 	const route = 'src/routes/api/profil/+server.ts';
 	const admin = 'src/routes/api/admin/x/+server.ts';
 	const liste: [string, string] = [
@@ -1029,7 +1001,11 @@ describe('Nicht prüfbares Laden (Schritt 12a)', () => {
 		[mitglied, "const r = require('../admin/rechte.ts');", 'require'],
 		[mitglied, "const r = createRequire(import.meta.url)('../admin/rechte.ts');", 'createRequire'],
 		[mitglied, "const m = import.meta.glob('../admin/*.ts');", 'import.meta.glob'],
-		['src/lib/server/cm/verwaltung-schnittstellen.ts', "const r = require('./x.ts');", 'require']
+		[
+			'src/lib/server/anlass/verwaltung-schnittstellen.ts',
+			"const r = require('./x.ts');",
+			'require'
+		]
 	])('RR-07: %s: %s', (pfad, code, wort) => {
 		expect(pruefe(pfad, code)).toEqual([nicht(pfad, wort)]);
 	});
@@ -1045,7 +1021,7 @@ describe('Nicht prüfbares Laden (Schritt 12a)', () => {
 		]);
 	});
 
-	it.each(['src/lib/server/cm/hilfe.mts', 'src/lib/server/cm/hilfe.cts'])(
+	it.each(['src/lib/server/profil/hilfe.mts', 'src/lib/server/profil/hilfe.cts'])(
 		'RR-07: %s gilt wie .ts',
 		(pfad) => {
 			expect(betrifftRechteImporte(pfad)).toBe(true);
@@ -1059,7 +1035,7 @@ describe('Nicht prüfbares Laden (Schritt 12a)', () => {
 // Schritt 12a, Punkt 5 (N-04): Die Dateien der Tabelle VERWALTUNGS_DATEIEN rufen `liest`, `schreibt`
 // und `mitKonto` nur auf; sie reichen sie nicht weiter, sonst holte eine Mitglieder-Datei sie dort.
 describe('Rechteprüfung nicht weiterreichen (Schritt 12a)', () => {
-	const datei = 'src/lib/server/cm/verwaltung-schnittstellen.ts';
+	const datei = 'src/lib/server/anlass/verwaltung-schnittstellen.ts';
 	const pruefe = (pfad: string, code: string) => pruefeBauregel(new Map([[pfad, code]]));
 	const weiter = (pfad: string, name: string) =>
 		`${pfad}: reicht '${name}' aus admin/rechte.ts weiter; liest, schreibt und mitKonto nur aufrufen, nicht weiterreichen`;
@@ -1104,7 +1080,7 @@ describe('Rechteprüfung nicht weiterreichen (Schritt 12a)', () => {
 // Ausdruck oder im Markup), darf kein Import und kein Weiterreichen verschwinden, das die Fassung bis
 // Schritt 12 sah: Jede Regel prüft beide Lesarten ohne Kommentare. Fälle aus dem Review.
 describe('Zwei Lesarten ohne Kommentare (Korrekturrunde Schritt 12a)', () => {
-	const mitglied = 'src/lib/server/cm/hilfe.ts';
+	const mitglied = 'src/lib/server/profil/hilfe.ts';
 	const pruefe = (pfad: string, code: string) => pruefeBauregel(new Map([[pfad, code]]));
 	const mehr = (quelle: string) => `import {\n\tfremd2, // geht's\n\tliest\n} from '${quelle}';`;
 	const rechte = mehr('../admin/rechte.ts');
@@ -1153,7 +1129,7 @@ describe('Zwei Lesarten ohne Kommentare (Korrekturrunde Schritt 12a)', () => {
 	});
 
 	it('RR-07: Datei der Tabelle: eine Division nach a! verdeckt kein Weiterreichen (H-3)', () => {
-		const datei = 'src/lib/server/cm/verwaltung-schnittstellen.ts';
+		const datei = 'src/lib/server/anlass/verwaltung-schnittstellen.ts';
 		const code = [
 			"import { liest } from '../admin/rechte.ts';",
 			'const r = a! / 2; export const x = liest; const s = 1 / 2;'
@@ -1166,7 +1142,7 @@ describe('Zwei Lesarten ohne Kommentare (Korrekturrunde Schritt 12a)', () => {
 
 // Korrekturrunde Schritt 12a (H-4, H-1, H-2): Was die neuen Regeln der Punkte 4 und 5 nicht melden.
 describe('Keine Fehlalarme der Punkte 4 und 5 (Korrekturrunde Schritt 12a)', () => {
-	const datei = 'src/lib/server/cm/verwaltung-schnittstellen.ts';
+	const datei = 'src/lib/server/anlass/verwaltung-schnittstellen.ts';
 	const pruefe = (pfad: string, code: string) => pruefeBauregel(new Map([[pfad, code]]));
 	const r = "import { liest, schreibt, type AdminDienste } from '../admin/rechte.ts';";
 
@@ -1181,8 +1157,8 @@ describe('Keine Fehlalarme der Punkte 4 und 5 (Korrekturrunde Schritt 12a)', () 
 	});
 
 	it.each([
-		['src/lib/server/cm/schnittstellen.ts', "const r = x.require('a');"],
-		['src/lib/server/cm/schnittstellen.ts', 'declare function require(id: string): unknown;'],
+		['src/lib/server/profil/schnittstellen.ts', "const r = x.require('a');"],
+		['src/lib/server/profil/schnittstellen.ts', 'declare function require(id: string): unknown;'],
 		[
 			'src/routes/api/profil/+server.ts',
 			'const m = meta.glob;\nexport const h = (a) => a.require(1);'
@@ -1199,9 +1175,7 @@ describe('betrifftBauregel', () => {
 		'src/lib/a.remote.ts',
 		'lib/b.remote.js',
 		'src/lib/server/admin/schnittstellen.ts',
-		'src/lib/server/turnier/schnittstellen.ts',
-		'src/lib/server/cm/verwaltung-schnittstellen.ts',
-		'src/lib/server/gespraech/verwaltung-schnittstellen.ts',
+		'src/lib/server/anlass/verwaltung-schnittstellen.ts',
 		'src/lib/server/mitteilung/verwaltung-schnittstellen.ts',
 		'src/lib/server/anlass/verwaltung-schnittstellen.ts'
 	])('prüft %s', (pfad) => {
@@ -1211,6 +1185,6 @@ describe('betrifftBauregel', () => {
 		expect(betrifftBauregel('src/lib/server/status.ts')).toBe(false);
 		expect(betrifftBauregel('src/lib/server/anlass/schnittstellen.ts')).toBe(false);
 		expect(betrifftBauregel('src/lib/server/mitteilung/schnittstellen.ts')).toBe(false);
-		expect(betrifftBauregel('src/lib/server/gespraech/schnittstellen.ts')).toBe(false);
+		expect(betrifftBauregel('src/lib/server/profil/schnittstellen.ts')).toBe(false);
 	});
 });

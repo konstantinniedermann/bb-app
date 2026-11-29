@@ -74,7 +74,7 @@ describe('Anlässe: Ränder der Deutung', () => {
 		expect(
 			await antwort(json(409, { fehler: 'eingabe', felder: { bemerkung: 'Zu lang.' } }))
 		).toEqual(STOERUNG);
-		expect(await antwort(json(409, { fehler: 'voll' }))).toEqual(STOERUNG);
+		expect(await antwort(json(409, { fehler: 'letzter-mytco' }))).toEqual(STOERUNG);
 	});
 
 	test('eingabe nur mit einem der zwei Felder; mit beiden geht antwort vor', async () => {

@@ -8,31 +8,21 @@ import {
 } from '../../../../tests/hilfen/eigene-datenbank.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { ladeAnlassAdmin } from '../anlass/anlaesse.ts';
-import { ladeCmAnsicht } from '../cm/anmeldungen.ts';
-import { ladeGespraech } from '../gespraech/gespraech.ts';
 import type { Db } from '../db/index.ts';
 import {
 	aenderung,
 	anlass,
 	anlassAnmeldung,
-	anmeldung,
-	anmeldungSpieler,
-	kategorie,
 	konto,
 	kontoRolle,
 	mitglied,
-	gespraech,
 	mitteilung,
-	nachricht,
-	partnerAnfrage,
 	passkey,
 	pushAbo,
-	sitzung,
-	turnier
+	sitzung
 } from '../db/schema.ts';
 import { erstelleSitzung } from '../login/sitzung.ts';
 import { ladeVerlauf as ladeMitteilungsverlauf } from '../mitteilung/verlauf.ts';
-import { ladeTurnier } from '../turnier/turniere.ts';
 import { raeumeAuf, type Loeschlauf } from './loeschung.ts';
 import { utcZuZuerich } from '../../anlass/zeit.ts';
 import type { MitgliedStatus } from './mitglieder.ts';
@@ -53,9 +43,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-	await db.execute(
-		sql`truncate ${mitglied}, ${anlass}, ${mitteilung}, ${turnier} restart identity cascade`
-	);
+	await db.execute(sql`truncate ${mitglied}, ${anlass}, ${mitteilung} restart identity cascade`);
 	vi.spyOn(console, 'info').mockImplementation(() => {});
 });
 
@@ -66,7 +54,7 @@ afterEach(() => {
 const TAG = 24 * 60 * 60 * 1000;
 const hash = (kennung: string) => createHash('sha256').update(kennung).digest('hex');
 const NACHNAME = 'Loeschkandidat';
-const UEBERSPRUNGEN = { lief: false, konten: [], verlauf: 0, antworten: 0, gespraeche: 0 };
+const UEBERSPRUNGEN = { lief: false, konten: [], verlauf: 0, antworten: 0 };
 
 /** Ausgetretenes Mitglied mit allen Angaben, Login, Rollen, Passkey und Push-Abo. */
 async function ausgetreten(austrittAm: Date) {
@@ -159,7 +147,7 @@ function nurName(z: Record<string, unknown>, id: number) {
 }
 
 describe('Konto löschen', () => {
-	test('fällige Frist: nur Name und Status bleiben, Konto mit allem weg, CM-Anmeldung bleibt', async () => {
+	test('fällige Frist: nur Name und Status bleiben, Konto mit allem weg', async () => {
 		const austritt = new Date('2026-11-07T08:00:00Z');
 		const m = await ausgetreten(austritt);
 		const partner = await legeMitgliedAn(db);
@@ -173,55 +161,6 @@ describe('Konto löschen', () => {
 		);
 		const vergangen = await anlassAm(new Date(austritt.getTime() - 10 * TAG));
 		await antworte(vergangen, m.mitgliedId, austritt);
-		// CM-Anmeldungen mit Wildcard-Begründung: Einzel allein, Doppel mit Partner.
-		const [t] = await db
-			.insert(turnier)
-			.values({
-				jahr: 2026,
-				name: 'Clubmeisterschaft',
-				anmeldeschluss: '2026-06-30',
-				status: 'geschlossen'
-			})
-			.returning({ id: turnier.id });
-		const [einzel] = await db
-			.insert(kategorie)
-			.values({
-				turnierId: t.id,
-				name: 'Damen A',
-				geschlecht: 'damen',
-				art: 'einzel',
-				klassierungVon: 'R1',
-				klassierungBis: 'R9'
-			})
-			.returning({ id: kategorie.id });
-		const [doppel] = await db
-			.insert(kategorie)
-			.values({
-				turnierId: t.id,
-				name: 'Mixed',
-				geschlecht: 'mixed',
-				art: 'doppel',
-				mindestsumme: 10
-			})
-			.returning({ id: kategorie.id });
-		const melde = async (kategorieId: number, spieler: number[]) => {
-			const [x] = await db
-				.insert(anmeldung)
-				.values({
-					kategorieId,
-					status: 'beantragt',
-					kommentar: 'Wildcard wegen Verletzung',
-					angemeldetAm: austritt,
-					geaendertAm: austritt
-				})
-				.returning({ id: anmeldung.id });
-			await db
-				.insert(anmeldungSpieler)
-				.values(spieler.map((mitgliedId) => ({ anmeldungId: x.id, mitgliedId })));
-			return x.id;
-		};
-		const a = await melde(einzel.id, [m.mitgliedId]);
-		const d = await melde(doppel.id, [m.mitgliedId, partner.mitgliedId]);
 		const jetzt = await frist(m.mitgliedId);
 
 		const ergebnis = await raeumeAuf(db, jetzt);
@@ -230,8 +169,7 @@ describe('Konto löschen', () => {
 			lief: true,
 			konten: [m.mitgliedId],
 			verlauf: 1,
-			antworten: 1,
-			gespraeche: 0
+			antworten: 1
 		});
 		const z = await zeile(m.mitgliedId);
 		expect(z).toEqual(nurName(z, m.mitgliedId));
@@ -249,108 +187,16 @@ describe('Konto löschen', () => {
 			await db.select().from(aenderung).where(eq(aenderung.mitgliedId, m.mitgliedId))
 		).toHaveLength(0);
 		expect(await db.select().from(anlass).where(eq(anlass.id, vergangen))).toHaveLength(1);
-		// Von den Anmeldungen bleibt nur der Name: Kommentare sind weg, auch beim Paar.
-		const [einzelBleibt] = await db.select().from(anmeldung).where(eq(anmeldung.id, a));
-		expect(einzelBleibt).toMatchObject({ status: 'beantragt', kommentar: null });
-		const [doppelBleibt] = await db.select().from(anmeldung).where(eq(anmeldung.id, d));
-		expect(doppelBleibt).toMatchObject({ status: 'beantragt', kommentar: null });
-		expect(
-			await db.select().from(anmeldungSpieler).where(eq(anmeldungSpieler.anmeldungId, a))
-		).toHaveLength(1);
-		expect(
-			await db.select().from(anmeldungSpieler).where(eq(anmeldungSpieler.anmeldungId, d))
-		).toHaveLength(2);
 		// Der Partner bleibt unberührt.
 		expect((await zeile(partner.mitgliedId)).status).toBe('aktiv');
 		expect(await kontoDa(partner.kontoId)).toBe(true);
 	});
 
-	test('FR-04, FR-49: Suchtext und Anfragen der Gelöschten weg, die CM-Seite nennt sie nicht mehr', async () => {
-		const austritt = new Date('2026-11-07T08:00:00Z');
-		const m = await ausgetreten(austritt);
-		const dritter = await legeMitgliedAn(db);
-		await db
-			.update(mitglied)
-			.set({ geschlecht: 'w', jahrgang: 1985, klassierung: 'R6' })
-			.where(eq(mitglied.id, dritter.mitgliedId));
-		// Nach dem Anmeldeschluss bleibt die Anmeldung beim Austritt stehen (der CM-Admin entscheidet).
-		const [t] = await db
-			.insert(turnier)
-			.values({
-				jahr: 2026,
-				name: 'Clubmeisterschaft',
-				anmeldeschluss: '2026-06-30',
-				status: 'geschlossen'
-			})
-			.returning({ id: turnier.id });
-		const [doppel] = await db
-			.insert(kategorie)
-			.values({
-				turnierId: t.id,
-				name: 'Damen Doppel',
-				geschlecht: 'damen',
-				art: 'doppel',
-				mindestsumme: 9
-			})
-			.returning({ id: kategorie.id });
-		const [sucht] = await db
-			.insert(anmeldung)
-			.values({
-				kategorieId: doppel.id,
-				status: 'bestaetigt',
-				suchtext: 'Suche jemanden für abends',
-				angemeldetAm: austritt,
-				geaendertAm: austritt
-			})
-			.returning({ id: anmeldung.id });
-		await db.insert(anmeldungSpieler).values({ anmeldungId: sucht.id, mitgliedId: m.mitgliedId });
-		// Offene Anfragen in beide Richtungen: Sie dürfen die Löschung nicht aufhalten.
-		await db.insert(partnerAnfrage).values([
-			{
-				kategorieId: doppel.id,
-				vonId: m.mitgliedId,
-				anId: dritter.mitgliedId,
-				gestelltAm: austritt
-			},
-			{
-				kategorieId: doppel.id,
-				vonId: dritter.mitgliedId,
-				anId: m.mitgliedId,
-				gestelltAm: austritt
-			}
-		]);
-
-		const ergebnis = await raeumeAuf(db, await frist(m.mitgliedId));
-
-		expect(ergebnis.konten).toEqual([m.mitgliedId]);
-		const [bleibt] = await db.select().from(anmeldung).where(eq(anmeldung.id, sucht.id));
-		expect(bleibt).toMatchObject({ status: 'bestaetigt', suchtext: null, kommentar: null });
-		expect(await db.select().from(partnerAnfrage)).toEqual([]);
-		const a = (await ladeCmAnsicht(db, t.id, dritter.mitgliedId, austritt))!;
-		const d = a.kategorien.find((k) => k.id === doppel.id)!;
-		expect(a.anfragen).toEqual([]);
-		expect(d.meineAnfragen).toEqual([]);
-		// Der Name bleibt wie bei jeder Anmeldung eines vergangenen Turniers, ohne Kommentar.
-		expect(d.suchende).toEqual([
-			{ name: { rufname: null, vorname: 'Erika', nachname: NACHNAME }, kommentar: null }
-		]);
-	});
-
-	test('Review-Fokus 4: Urheber, Ersteller, Absender und Kontaktperson geleert, Ladeseiten laden weiter', async () => {
+	test('Review-Fokus 4: Urheber, Ersteller und Absender geleert, Ladeseiten laden weiter', async () => {
 		const austritt = new Date('2026-11-07T08:00:00Z');
 		const m = await ausgetreten(austritt);
 		const anderer = await legeMitgliedAn(db, { nachname: 'Bleibt', vorname: 'Beat' });
 		const jetzt = await frist(m.mitgliedId);
-		const [t] = await db
-			.insert(turnier)
-			.values({
-				jahr: 2027,
-				name: 'Clubmeisterschaft',
-				anmeldeschluss: '2027-06-30',
-				status: 'vorbereitung',
-				kontaktMitgliedId: m.mitgliedId
-			})
-			.returning({ id: turnier.id });
 		await schreibeVerlauf(
 			db,
 			anderer.mitgliedId,
@@ -385,12 +231,6 @@ describe('Konto löschen', () => {
 			(await db.select().from(anlass).where(eq(anlass.id, anlassId)))[0].erstelltVon
 		).toBeNull();
 		expect((await db.select().from(mitteilung))[0].absenderId).toBeNull();
-		expect(
-			(await db.select().from(turnier).where(eq(turnier.id, t.id)))[0].kontaktMitgliedId
-		).toBeNull();
-		const turnierSeite = await ladeTurnier(db, t.id, jetzt);
-		expect(turnierSeite?.kontakt).toBeNull();
-		expect(JSON.stringify(turnierSeite)).not.toContain(NACHNAME);
 
 		const anlassSeite = await ladeAnlassAdmin(db, anlassId);
 		expect(anlassSeite).not.toBeNull();
@@ -418,8 +258,7 @@ describe('Konto löschen', () => {
 			lief: true,
 			konten: [],
 			verlauf: 0,
-			antworten: 0,
-			gespraeche: 0
+			antworten: 0
 		});
 
 		expect(await zeile(aktiv.mitgliedId)).toEqual(vorher.aktiv);
@@ -502,8 +341,7 @@ describe('Fristen für Verlauf und Anlass-Antworten', () => {
 			lief: true,
 			konten: [],
 			verlauf: 1,
-			antworten: 0,
-			gespraeche: 0
+			antworten: 0
 		});
 
 		const bleibt = await db
@@ -548,8 +386,7 @@ describe('Fristen für Verlauf und Anlass-Antworten', () => {
 			lief: true,
 			konten: [],
 			verlauf: 0,
-			antworten: 1,
-			gespraeche: 0
+			antworten: 1
 		});
 
 		const bleibt = await db
@@ -621,8 +458,7 @@ describe('Review-Fokus 2: zwei Läufe', () => {
 			lief: true,
 			konten: [a.mitgliedId, b.mitgliedId],
 			verlauf: 0,
-			antworten: 0,
-			gespraeche: 0
+			antworten: 0
 		});
 		for (const m of [a, b]) {
 			const z = await zeile(m.mitgliedId);
@@ -632,8 +468,7 @@ describe('Review-Fokus 2: zwei Läufe', () => {
 			lief: true,
 			konten: [],
 			verlauf: 0,
-			antworten: 0,
-			gespraeche: 0
+			antworten: 0
 		});
 	});
 
@@ -656,8 +491,7 @@ describe('Review-Fokus 2: zwei Läufe', () => {
 				lief: true,
 				konten: [],
 				verlauf: 0,
-				antworten: 0,
-				gespraeche: 0
+				antworten: 0
 			});
 		});
 		const z = await zeile(m.mitgliedId);
@@ -684,87 +518,10 @@ describe('Log (SI-05)', () => {
 		expect(console.info).toHaveBeenCalledWith('Löschlauf', {
 			konten: [m.mitgliedId],
 			verlauf: 1,
-			antworten: 0,
-			gespraeche: 0
+			antworten: 0
 		});
 		const text = JSON.stringify(vi.mocked(console.info).mock.calls);
 		expect(text).not.toContain(NACHNAME);
 		expect(text).not.toContain(m.email);
-	});
-});
-
-describe('Gespräche löschen (FR-54)', () => {
-	async function gespraechIn(jahr: number, mitgliedId: number, adminId: number | null = null) {
-		const [t] = await db
-			.insert(turnier)
-			.values({
-				jahr,
-				name: `Turnier ${jahr}`,
-				anmeldeschluss: `${jahr}-06-30`,
-				status: 'geschlossen'
-			})
-			.returning({ id: turnier.id });
-		const gesendetAm = new Date(`${jahr}-05-01T10:00:00Z`);
-		const [g] = await db
-			.insert(gespraech)
-			.values({ turnierId: t.id, mitgliedId, letzteAm: gesendetAm })
-			.returning({ id: gespraech.id });
-		await db.insert(nachricht).values([
-			{ gespraechId: g.id, von: 'mitglied', text: 'Frage', gesendetAm },
-			{ gespraechId: g.id, von: 'leitung', adminMitgliedId: adminId, text: 'Antwort', gesendetAm }
-		]);
-		return g.id;
-	}
-	const anzahl = async (id: number) => ({
-		g: (await db.select().from(gespraech).where(eq(gespraech.id, id))).length,
-		n: (await db.select().from(nachricht).where(eq(nachricht.gespraechId, id))).length
-	});
-
-	test('FR-54: nach dem Turnierjahr (Zürich) weg, davor nicht', async () => {
-		const m = await legeMitgliedAn(db, { nachname: 'Fragerin', vorname: 'Vera' });
-		const id = await gespraechIn(2027, m.mitgliedId);
-
-		const vorher = await raeumeAuf(db, new Date('2027-12-31T22:30:00Z'));
-		expect(vorher.gespraeche).toBe(0);
-		expect(await anzahl(id)).toEqual({ g: 1, n: 2 });
-
-		const nachher = await raeumeAuf(db, new Date('2027-12-31T23:30:00Z'));
-		expect(nachher.gespraeche).toBe(1);
-		expect(await anzahl(id)).toEqual({ g: 0, n: 0 });
-		expect(console.info).toHaveBeenLastCalledWith('Löschlauf', {
-			konten: [],
-			verlauf: 0,
-			antworten: 0,
-			gespraeche: 1
-		});
-	});
-
-	test('FR-54: endgültige Löschung entfernt das Gespräch des Mitglieds, Vormerken nicht', async () => {
-		const m = await vorgemerkt(new Date('2027-03-01T08:00:00Z'));
-		const id = await gespraechIn(2027, m.mitgliedId);
-
-		const davor = await raeumeAuf(db, new Date('2027-03-02T08:00:00Z'));
-		expect(davor.gespraeche).toBe(0);
-		expect(await anzahl(id)).toEqual({ g: 1, n: 2 });
-
-		const lauf = await raeumeAuf(db, await frist(m.mitgliedId));
-		expect(lauf.konten).toEqual([m.mitgliedId]);
-		expect(lauf.gespraeche).toBe(1);
-		expect(await anzahl(id)).toEqual({ g: 0, n: 0 });
-	});
-
-	test('FR-54: Löschung eines antwortenden Admins leert den Verweis, Antwort bleibt', async () => {
-		const admin = await ausgetreten(new Date('2027-01-01T08:00:00Z'));
-		const fragerin = await legeMitgliedAn(db, { nachname: 'Fragerin', vorname: 'Vera' });
-		const id = await gespraechIn(2040, fragerin.mitgliedId, admin.mitgliedId);
-
-		await raeumeAuf(db, await frist(admin.mitgliedId));
-
-		const antwort = (await db.select().from(nachricht).where(eq(nachricht.gespraechId, id))).find(
-			(n) => n.von === 'leitung'
-		);
-		expect(antwort?.adminMitgliedId).toBeNull();
-		const geladen = await ladeGespraech(db, id, new Date('2040-06-01T00:00:00Z'));
-		expect(geladen?.nachrichten.find((n) => n.von === 'leitung')?.admin).toBeNull();
 	});
 });

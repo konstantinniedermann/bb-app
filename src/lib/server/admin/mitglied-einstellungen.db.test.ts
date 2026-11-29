@@ -41,7 +41,7 @@ async function abo(kontoId: number, kennung: string, eingerichtetAm: Date) {
 describe('Einstellungen im Detail (Hilfe bei Problemen)', () => {
 	test('zeigt Themen, gültige Geräte mit Push und Passkeys, ohne Geheimnisse', async () => {
 		const m = await legeMitgliedAn(db);
-		await db.update(konto).set({ themaCm: false }).where(eq(konto.id, m.kontoId));
+		await db.update(konto).set({ themaVerein: false }).where(eq(konto.id, m.kontoId));
 
 		const alt = new Date(jetzt.getTime() - 30 * TAG);
 		const altesGeraet = await erstelleSitzung(db, m.kontoId, alt);
@@ -68,7 +68,7 @@ describe('Einstellungen im Detail (Hilfe bei Problemen)', () => {
 
 		const d = (await ladeMitglied(db, m.mitgliedId, jetzt))!;
 		expect(d.einstellungen).toEqual({
-			themen: ['anlaesse', 'verein'],
+			themen: ['anlaesse'],
 			geraete: [
 				{ angemeldetAm: jetzt, zuletztGenutzt: jetzt, pushSeit: jetzt },
 				{ angemeldetAm: alt, zuletztGenutzt: alt, pushSeit: null }
@@ -89,7 +89,7 @@ describe('Einstellungen im Detail (Hilfe bei Problemen)', () => {
 		const m = await legeMitgliedAn(db);
 		const d = (await ladeMitglied(db, m.mitgliedId, jetzt))!;
 		expect(d.einstellungen).toEqual({
-			themen: ['anlaesse', 'cm', 'verein'],
+			themen: ['anlaesse', 'verein'],
 			geraete: [],
 			passkeys: []
 		});

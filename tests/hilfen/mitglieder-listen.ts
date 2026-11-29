@@ -1,9 +1,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { ANLASS_SCHNITTSTELLEN } from '../../src/lib/server/anlass/schnittstellen.ts';
 import type { AnlassDienste } from '../../src/lib/server/anlass/typen.ts';
-import { CM_SCHNITTSTELLEN } from '../../src/lib/server/cm/schnittstellen.ts';
-import type { CmDienste } from '../../src/lib/server/cm/typen.ts';
-import { GESPRAECH_SCHNITTSTELLEN } from '../../src/lib/server/gespraech/schnittstellen.ts';
 import type { Ereignis } from '../../src/lib/server/http.ts';
 import { PASSKEY_SCHNITTSTELLEN } from '../../src/lib/server/login/passkey-schnittstellen.ts';
 import type { PasskeyDienst } from '../../src/lib/server/login/passkey.ts';
@@ -14,10 +11,8 @@ import type { ProfilDienste } from '../../src/lib/server/profil/typen.ts';
 
 /** Die Dienste, die jede Liste der Mitglieder bekommt; Schlüssel wie in `MITGLIEDER_LISTEN`. */
 export type MitgliederDienste = {
-	cm: CmDienste;
 	anlass: AnlassDienste;
 	profil: ProfilDienste;
-	gespraech: CmDienste;
 	passkey: PasskeyDienst;
 	mitteilung: MitteilungDienste;
 };
@@ -38,10 +33,8 @@ export type MitgliederSchnittstelle<K extends keyof MitgliederDienste> = (
 export const MITGLIEDER_LISTEN: {
 	[K in keyof MitgliederDienste]: Record<string, MitgliederSchnittstelle<K>>;
 } = {
-	cm: CM_SCHNITTSTELLEN,
 	anlass: ANLASS_SCHNITTSTELLEN,
 	profil: PROFIL_SCHNITTSTELLEN,
-	gespraech: GESPRAECH_SCHNITTSTELLEN,
 	passkey: PASSKEY_SCHNITTSTELLEN,
 	mitteilung: MITTEILUNG_SCHNITTSTELLEN
 };

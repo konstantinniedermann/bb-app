@@ -3,7 +3,6 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { MELDUNG, meldeSichAb, meldung } from '../../lib/login/anmelden.ts';
-	import { speichereKlassierung } from '../../lib/cm/api.ts';
 	import { holeSpeicher } from '../../lib/login/mailanfrage.ts';
 	import { leiteUmNachAktion } from '../../lib/login/waechter.ts';
 	import {
@@ -19,6 +18,7 @@
 		ladeAngaben,
 		mitAenderung,
 		speichereAngaben,
+		speichereKlassierung,
 		speichereRufname,
 		type EigeneAngaben,
 		type EigenesFeld
@@ -30,7 +30,7 @@
 		KLASSIERUNGEN,
 		klassierungName,
 		type Klassierung
-	} from '../../lib/turnier/klassierung.ts';
+	} from '../../lib/profil/klassierung.ts';
 	import { feldMeldung } from '../../lib/verwaltung/anzeige.ts';
 	import Name from '../../lib/ui/Name.svelte';
 	import { istKlappeOffen, merkeKlappe } from '../../lib/ui/klappe.ts';
@@ -458,7 +458,6 @@
 							<p class="fehler" id="angabe-fehler-klassierung">{klassierungFehler}</p>
 						{/if}
 					</div>
-					<p class="leise">Gilt für neue Anmeldungen zur Clubmeisterschaft.</p>
 					<div class="leiste">
 						<button type="submit" class="taste-haupt">Klassierung speichern</button>
 						<button type="button" class="taste-neben" onclick={schliesse}>Abbrechen</button>

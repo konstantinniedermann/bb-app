@@ -25,7 +25,6 @@ export async function ladeMitgliedEinstellungen(
 		db
 			.select({
 				themaAnlaesse: konto.themaAnlaesse,
-				themaCm: konto.themaCm,
 				themaVerein: konto.themaVerein
 			})
 			.from(konto)
@@ -56,7 +55,6 @@ export async function ladeMitgliedEinstellungen(
 	]);
 	const themen: Thema[] = [];
 	if (k?.themaAnlaesse) themen.push('anlaesse');
-	if (k?.themaCm) themen.push('cm');
 	if (k?.themaVerein) themen.push('verein');
 	return {
 		themen,

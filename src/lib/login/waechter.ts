@@ -4,8 +4,7 @@
 // ein benannter Fall (E-44, Fälle A bis K in Anhang E.5 von docs/refactoring-analyse.md).
 //
 // Der Kern ist die Tabelle `zielOhneZugang` ohne Browser. Darum zwei dünne Hüllen ohne eigene
-// Entscheidung: eine für die Ladefunktion (`redirect`), eine nach einer Aktion im Baustein (`goto`,
-// im Gespräch das volle Neuladen). Der Wächter fragt die Sitzung nicht selbst; er nimmt das Ergebnis
+// Entscheidung: eine für die Ladefunktion (`redirect`), eine nach einer Aktion im Baustein (`goto`). Der Wächter fragt die Sitzung nicht selbst; er nimmt das Ergebnis
 // des Abrufs, den die Seite ohnehin stellt. So entsteht keine zusätzliche Anfrage.
 import { redirect } from '@sveltejs/kit';
 import { goto } from '$app/navigation';
@@ -101,20 +100,17 @@ export function leiteUmBeimLaden<A extends { art: string }, F extends Zugangsfal
 
 /**
  * Hülle nach einer Aktion im Baustein: wechselt in der App zum Ziel und gibt `true` zurück, wenn
- * das Ergebnis ein Fall des Wächters ist. `ganz-neu` lädt die App mit der Adresse neu statt zu
- * wechseln (Gespräch mit der Turnierleitung, Fall D). Ohne Angabe gilt der Fall der Aktionen der
+ * das Ergebnis ein Fall des Wächters ist. Ohne Angabe gilt der Fall der Aktionen der
  * Mitglieder-App (nur Login, Fall C).
  */
 export async function leiteUmNachAktion(
 	r: { art: string },
-	fall: Zugangsfall = 'ohne-mailcode',
-	weg: 'wechsel' | 'ganz-neu' = 'wechsel'
+	fall: Zugangsfall = 'ohne-mailcode'
 ): Promise<boolean> {
 	const ziel = zielOhneZugang(r.art, fall, LAGE_IM_BROWSER);
 	// #92: Getippte Namen in Filtern und Suche bleiben nicht für die nächste Person im Tab.
 	if (r.art === 'abgemeldet') vergissTabellen();
 	if (ziel === null) return false;
-	if (weg === 'ganz-neu') window.location.assign(ziel);
-	else await goto(resolve(ziel));
+	await goto(resolve(ziel));
 	return true;
 }

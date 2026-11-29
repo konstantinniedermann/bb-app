@@ -8,29 +8,16 @@ import {
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { alleVerwaltung } from '../../../../tests/hilfen/verwaltungs-listen.ts';
 import type { Db } from '../db/index.ts';
-import {
-	aenderung,
-	anlass,
-	anmeldung,
-	anmeldungSpieler,
-	kategorie,
-	mitglied,
-	mitteilung,
-	sitzung,
-	turnier
-} from '../db/schema.ts';
+import { aenderung, anlass, mitglied, mitteilung, sitzung } from '../db/schema.ts';
 import { erstelleBremsen } from '../login/bremse.ts';
 import { erstelleSitzung, pruefeSitzung, type AngemeldetesKonto } from '../login/sitzung.ts';
 import { MITTEILUNG_ADMIN_SCHNITTSTELLEN } from '../mitteilung/verwaltung-schnittstellen.ts';
 import type { MitteilungAdminDienste } from '../mitteilung/typen.ts';
-import { TURNIER_SCHNITTSTELLEN, postKategorien, postTurniere } from '../turnier/schnittstellen.ts';
 import { legeAnlassAn } from '../anlass/anlaesse.ts';
-import { CM_ADMIN_SCHNITTSTELLEN } from '../cm/verwaltung-schnittstellen.ts';
 import {
 	ANLASS_ADMIN_SCHNITTSTELLEN,
 	postAdminAnlaesse
 } from '../anlass/verwaltung-schnittstellen.ts';
-import { legeKategorieAn, legeTurnierAn } from '../turnier/turniere.ts';
 import { ROLLEN, ladeRollen } from './rollen.ts';
 import {
 	ADMIN_SCHNITTSTELLEN,
@@ -133,27 +120,19 @@ const hole = (konto: AngemeldetesKonto, extra: { params?: Record<string, string>
 	ereignis({ method: 'GET', konto, ...extra });
 
 async function zeilen() {
-	const n = async (
-		t: typeof mitglied | typeof anlass | typeof turnier | typeof kategorie | typeof mitteilung
-	) => (await db().select({ n: count() }).from(t))[0].n;
+	const n = async (t: typeof mitglied | typeof anlass | typeof mitteilung) =>
+		(await db().select({ n: count() }).from(t))[0].n;
 	const [aenderungen] = await db().select({ n: count() }).from(aenderung);
 	const [sitzungen] = await db().select({ n: count() }).from(sitzung);
-	const [anmeldungen] = await db().select({ n: count() }).from(anmeldung);
 	const klassierungen = await db()
 		.select({ id: mitglied.id, klassierung: mitglied.klassierung })
 		.from(mitglied);
-	const kategorien = await db()
-		.select({ id: kategorie.id, status: kategorie.status })
-		.from(kategorie);
 	return {
 		mitglied: await n(mitglied),
 		anlass: await n(anlass),
-		turnier: await n(turnier),
 		mitteilung: await n(mitteilung),
-		kategorie: kategorien,
 		aenderung: aenderungen.n,
 		sitzung: sitzungen.n,
-		anmeldung: anmeldungen.n,
 		klassierung: klassierungen
 	};
 }
@@ -161,12 +140,11 @@ async function zeilen() {
 describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 	test('MyTCO-Admin: jede schreibende Schnittstelle ausser Rollen → 403 kein-recht', async () => {
 		const s = baue();
-		// Zuerst angelegt: Mitglied, Anlass, Turnier und Kategorie tragen dieselbe Nummer. So zielt jede
+		// Zuerst angelegt: Mitglied und Anlass tragen dieselbe Nummer. So zielt jede
 		// Schnittstelle auf etwas Bestehendes, und ein Durchlassen fiele an den Zeilen auf.
 		const ziel = await legeMitgliedAn(db());
 		await einloggen(ziel.kontoId);
 		const mitgliederAdmin = await bestaetigt(s, ['mitglieder']);
-		const cm = await bestaetigt(s, ['cm']);
 		const a = await postAdminAnlaesse(
 			s.d,
 			ereignis({
@@ -180,29 +158,8 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 				}
 			})
 		);
-		const t = await postTurniere(
-			s.d,
-			ereignis({
-				konto: cm.konto,
-				body: {
-					jahr: 2071,
-					name: 'Clubmeisterschaft 2071',
-					anmeldeschluss: '2071-05-31',
-					nummern: []
-				}
-			})
-		);
-		const { id: turnierId } = await t.json();
-		const k = await postKategorien(
-			s.d,
-			ereignis({
-				konto: cm.konto,
-				params: { id: String(turnierId) },
-				body: { name: 'Doppel offen', geschlecht: 'offen', art: 'doppel', mindestsumme: 9 }
-			})
-		);
-		expect([a.status, t.status, k.status]).toEqual([201, 201, 201]);
-		const ids = [ziel.mitgliedId, (await a.json()).id, turnierId, (await k.json()).id];
+		expect(a.status).toBe(201);
+		const ids = [ziel.mitgliedId, (await a.json()).id];
 		expect(new Set(ids).size).toBe(1);
 		const id = String(ids[0]);
 
@@ -217,21 +174,11 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			'postAustritt',
 			'postWiedereintritt',
 			'postLoeschen',
-			'postLoeschenRueckgaengig',
-			'postAnmeldungVonHand',
-			'postVerschieben',
-			'postAnmeldungLoeschen',
-			'postDoppelVonHand',
-			'postZusammenlegen',
-			'postPartnerAendern',
-			'postAnfrageAlsPaar',
-			'postAnfrageLoeschen',
-			'postEntscheid',
-			'postKlassierung'
+			'postLoeschenRueckgaengig'
 		]) {
 			expect(namen).toContain(n);
 		}
-		expect(schreibende.length).toBeGreaterThanOrEqual(31);
+		expect(schreibende.length).toBeGreaterThanOrEqual(19);
 		const vorher = await zeilen();
 		for (const [name, fn] of schreibende) {
 			const r = await fn(s.d, ereignis({ konto: mytco.konto, body: {}, params: { id } }));
@@ -318,7 +265,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 		expect(((await r.json()) as { status: string }).status).toBe('aktiv');
 	});
 
-	test('MyTCO-Admin liest Mitglieder, Turniere, Anmeldungen, Verlauf, Mitteilungen → 200', async () => {
+	test('MyTCO-Admin liest Mitglieder, Verlauf, Anlässe, Mitteilungen → 200', async () => {
 		const s = baue();
 		const mytco = await bestaetigt(s, ['mytco']);
 		const ziel = await legeMitgliedAn(db(), { nachname: 'Lesbar' });
@@ -331,64 +278,9 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 				anmeldeschluss: new Date('2027-03-16T22:59:00Z')
 			})
 		);
-		// RR-07: Wildcard-Antrag mit Kommentar; der MyTCO-Admin sieht ihn nur lesend.
-		const t = await legeTurnierAn(db(), {
-			jahr: 2072,
-			name: 'Clubmeisterschaft 2072',
-			anmeldeschluss: '2072-05-31',
-			nummern: []
-		});
-		if (t.ergebnis !== 'ok') throw new Error(t.ergebnis);
-		const k = await legeKategorieAn(db(), t.id, {
-			name: 'Herren R1-R5',
-			geschlecht: 'herren',
-			art: 'einzel',
-			jahrgangVon: null,
-			jahrgangBis: null,
-			klassierungVon: 'R1',
-			klassierungBis: 'R5',
-			mindestsumme: null
-		});
-		if (k.ergebnis !== 'ok') throw new Error(k.ergebnis);
-		const kategorieId = k.id;
-		const dk = await legeKategorieAn(db(), t.id, {
-			name: 'Doppel offen',
-			geschlecht: 'offen',
-			art: 'doppel',
-			jahrgangVon: null,
-			jahrgangBis: null,
-			klassierungVon: null,
-			klassierungBis: null,
-			mindestsumme: 9
-		});
-		if (dk.ergebnis !== 'ok') throw new Error(dk.ergebnis);
-		const [a] = await db()
-			.insert(anmeldung)
-			.values({
-				kategorieId,
-				status: 'beantragt',
-				kommentar: 'Möchte mich messen.',
-				angemeldetAm: start,
-				geaendertAm: start
-			})
-			.returning({ id: anmeldung.id });
-		await db().insert(anmeldungSpieler).values({ anmeldungId: a.id, mitgliedId: ziel.mitgliedId });
 		const antworten = [
 			await getMitglieder(s.d, hole(mytco.konto)),
 			await getMitglied(s.d, hole(mytco.konto, { params: { id: String(ziel.mitgliedId) } })),
-			await TURNIER_SCHNITTSTELLEN.getTurniere(s.d, hole(mytco.konto)),
-			await CM_ADMIN_SCHNITTSTELLEN.getAnmeldungen(
-				s.d,
-				hole(mytco.konto, { params: { id: String(kategorieId) } })
-			),
-			await CM_ADMIN_SCHNITTSTELLEN.getSpieler(
-				s.d,
-				ereignis({
-					method: 'GET',
-					konto: mytco.konto,
-					url: 'http://localhost/api/admin/spieler?suche=Lesbar'
-				})
-			),
 			await getVerlauf(s.d, hole(mytco.konto)),
 			await ADMIN_SCHNITTSTELLEN.getFairgate(s.d, hole(mytco.konto)),
 			await ANLASS_ADMIN_SCHNITTSTELLEN.getAdminAnlaesse(s.d, hole(mytco.konto)),
@@ -397,30 +289,12 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			await MITTEILUNG_ADMIN_SCHNITTSTELLEN.getAnlassMitteilungen(
 				s.d,
 				hole(mytco.konto, { params: { id: anlassId } })
-			),
-			// Das Turnier ist in Vorbereitung: Den Verlauf lesen geht trotzdem.
-			await MITTEILUNG_ADMIN_SCHNITTSTELLEN.getTurnierMitteilungen(
-				s.d,
-				hole(mytco.konto, { params: { id: String(t.id) } })
-			),
-			await CM_ADMIN_SCHNITTSTELLEN.getDoppel(
-				s.d,
-				hole(mytco.konto, { params: { id: String(dk.id) } })
 			)
 		];
 		expect(antworten.map((r) => r.status)).toEqual(Array(antworten.length).fill(200));
-		expect(antworten).toHaveLength(13);
+		expect(antworten).toHaveLength(8);
 		const liste = (await antworten[0].json()) as { id: number }[];
 		expect(liste.map((z) => z.id)).toContain(ziel.mitgliedId);
-		expect(await antworten[3].json()).toEqual([
-			expect.objectContaining({
-				mitgliedId: ziel.mitgliedId,
-				status: 'beantragt',
-				kommentar: 'Möchte mich messen.'
-			})
-		]);
-		const treffer = (await antworten[4].json()) as { mitgliedId: number }[];
-		expect(treffer.map((z) => z.mitgliedId)).toContain(ziel.mitgliedId);
 	});
 
 	test('Unbestätigt: lesbarer Bereich → unbestaetigt vor kein-recht; fremder Bereich → kein-admin', async () => {
@@ -435,9 +309,7 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			['postVereinSenden', mytco, 403, 'unbestaetigt'],
 			['getVereinMitteilungen', mytco, 403, 'unbestaetigt'],
 			['postVereinSenden', cm, 403, 'kein-admin'],
-			['getVereinMitteilungen', cm, 403, 'kein-admin'],
-			['postTurnierSenden', cm, 403, 'unbestaetigt'],
-			['getTurnierMitteilungen', mytco, 403, 'unbestaetigt']
+			['getVereinMitteilungen', cm, 403, 'kein-admin']
 		];
 		const alle = alleVerwaltung();
 		for (const [name, konto, status, fehler] of faelle) {
@@ -447,64 +319,6 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 				ereignis({ method: name.startsWith('get') ? 'GET' : 'POST', body: {}, konto })
 			);
 			expect([name, r.status, await r.json()]).toEqual([name, status, { fehler }]);
-		}
-	});
-
-	// Charakterisierung zu Schritt 11 (docs/refactoring-analyse.md, Anhang D.11): Die Schnittstellen
-	// von Turnier, CM, Gespräch und den Mitteilungen zum Turnier prüfen den Bereich `cm`, gleich, in
-	// welcher Liste sie stehen.
-	test('Bereich cm: an den 29 Schnittstellen von Turnier, CM, Gespräch und Mitteilungen zum Turnier bekommt der Mitglieder-Admin 403 kein-admin, der CM-Admin weder 401 noch 403', async () => {
-		const s = baue();
-		const mitglieder = await bestaetigt(s, ['mitglieder']);
-		const cm = await bestaetigt(s, ['cm']);
-		const namen = [
-			'getTurniere',
-			'postTurniere',
-			'getTurnier',
-			'postTurnier',
-			'postTurnierStatus',
-			'postKategorien',
-			'getKategorie',
-			'postKategorie',
-			'postKategorieAbsagen',
-			'getAnmeldungen',
-			'postAnmeldungVonHand',
-			'postVerschieben',
-			'postAnmeldungLoeschen',
-			'getDoppel',
-			'postDoppelVonHand',
-			'postZusammenlegen',
-			'postPartnerAendern',
-			'postAnfrageAlsPaar',
-			'postAnfrageLoeschen',
-			'postEntscheid',
-			'getSpieler',
-			'postKlassierung',
-			'getGespraeche',
-			'getAdminGespraech',
-			'postAntwort',
-			'postZustand',
-			'getTurnierMitteilungen',
-			'postTurnierVorschau',
-			'postTurnierSenden'
-		];
-		expect(new Set(namen).size).toBe(29);
-		const alle = alleVerwaltung();
-		const mach = (name: string, konto: AngemeldetesKonto) =>
-			ereignis({
-				method: name.startsWith('get') ? 'GET' : 'POST',
-				body: {},
-				params: { id: '999999999' },
-				konto
-			});
-		for (const name of namen) {
-			const fn = alle[name];
-			expect(fn, name).toBeTypeOf('function');
-			const v = await fn(s.d, mach(name, mitglieder.konto));
-			expect([name, v.status, await v.json()]).toEqual([name, 403, { fehler: 'kein-admin' }]);
-			const a = await fn(s.d, mach(name, cm.konto));
-			expect([name, a.status]).not.toContain(401);
-			expect([name, a.status]).not.toContain(403);
 		}
 	});
 

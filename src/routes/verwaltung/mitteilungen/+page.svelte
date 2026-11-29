@@ -29,10 +29,7 @@
 		Allgemeine Mitteilungen an alle aktiven Mitglieder oder an alle mit einer Rolle, per Push oder
 		E-Mail.
 	</p>
-	<p>
-		An einen Teil der Mitglieder geht eine Mitteilung über die Seite eines Anlasses oder, für die
-		Clubmeisterschaft, über die Seite des Turniers.
-	</p>
+	<p>An einen Teil der Mitglieder geht eine Mitteilung über die Seite eines Anlasses.</p>
 </Seiteninfo>
 
 {#if data.darfSchreiben.mitglieder}

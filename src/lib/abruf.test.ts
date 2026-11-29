@@ -79,7 +79,7 @@ describe('Abruf-Baustein: Wort und Status', () => {
 	});
 
 	test('ein Wort der Liste, das der Vertrag nicht nennt, und ein Wort ausserhalb sind Störung', async () => {
-		expect(await ab(json(409, { fehler: 'voll' }), PFLICHT)).toEqual(STOERUNG);
+		expect(await ab(json(409, { fehler: 'geschlossen' }), PFLICHT)).toEqual(STOERUNG);
 		expect(await ab(json(403, { fehler: 'kein-recht' }), PFLICHT)).toEqual(STOERUNG);
 		expect(await ab(ungeprueft(409, { fehler: 'unbekannt' }), PFLICHT)).toEqual(STOERUNG);
 		expect(await ab(ungeprueft(409, {}), PFLICHT)).toEqual(STOERUNG);

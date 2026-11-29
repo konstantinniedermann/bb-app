@@ -53,8 +53,8 @@
 {#if sichtbar}
 	<div class="hinweis">
 		<strong>Mitteilungen aufs Handy?</strong><br />
-		MyTCO meldet dir Neues zu Anlässen, zur Clubmeisterschaft und zum Verein direkt aufs Handy. Was du
-		bekommst, wählst du im Profil.
+		MyTCO meldet dir Neues zu Anlässen und zum Verein direkt aufs Handy. Was du bekommst, wählst du im
+		Profil.
 		<p>
 			<button
 				type="button"

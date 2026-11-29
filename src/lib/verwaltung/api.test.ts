@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { holer, json, ungeprueft } from '../../../tests/hilfen/abruf.ts';
-import { sendeAntwort } from './gespraech-api.ts';
 import { ladeMitglieder, zeigeEinleseVorschau, liesMitgliederEin } from './mitglieder-api.ts';
-import { legeTurnierAn } from './turnier-api.ts';
 import { ladeZugang, vergibRolle } from './zugang-api.ts';
 
 describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 	it('Regel 3: 403 kein-recht und nur-ansehen kommen als eigene Antwort an', async () => {
 		const a = await vergibRolle(1, 'cm', false, holer(json(403, { fehler: 'kein-recht' })).holen);
-		const b = await legeTurnierAn({}, holer(json(403, { fehler: 'nur-ansehen' })).holen);
+		const b = await vergibRolle(1, 'cm', false, holer(json(403, { fehler: 'nur-ansehen' })).holen);
 		expect([a, b]).toEqual([{ art: 'kein-recht' }, { art: 'nur-ansehen' }]);
 	});
 
@@ -38,7 +36,7 @@ describe('Anfragen der Verwaltung an die Admin-Schnittstellen', () => {
 // Ränder, die der gemeinsame Abruf-Baustein genau so erhalten muss (Charakterisierung vor Schritt 13).
 describe('Verwaltung: Ränder der Deutung', () => {
 	const hole = async (r: Response) => ladeZugang(holer(r).holen);
-	const schick = async (r: Response) => legeTurnierAn({}, holer(r).holen);
+	const schick = async (r: Response) => vergibRolle(1, 'cm', false, holer(r).holen);
 	const STOERUNG = { art: 'stoerung' };
 
 	it('401 und 404 genügen als Status, auch ohne Wort', async () => {
@@ -96,23 +94,12 @@ describe('Verwaltung: Ränder der Deutung', () => {
 		expect(text).toEqual(STOERUNG);
 	});
 
-	it('FR-50: 409 inzwischen kommt mit dem Gespräch an, ohne Gespräch Störung; 409 nur-lesen', async () => {
-		const gespraech = { id: 4, nachrichten: [] };
-		const antwort = { text: 'Danke', nachLetzter: 9 };
-		const i = holer(json(409, { fehler: 'inzwischen', gespraech }));
-		expect(await sendeAntwort(4, antwort, i.holen)).toEqual({ art: 'inzwischen', gespraech });
-		expect(i.aufrufe[0].pfad).toBe('/api/admin/gespraeche/4');
-		const ohne = holer(json(409, { fehler: 'inzwischen', gespraech: null }));
-		expect(await sendeAntwort(4, antwort, ohne.holen)).toEqual(STOERUNG);
-		const n = holer(json(409, { fehler: 'nur-lesen' }));
-		expect(await sendeAntwort(4, antwort, n.holen)).toEqual({ art: 'nur-lesen' });
-	});
-
 	it('Wörter mit Zusatz ohne ihren Zusatz sind Störung', async () => {
-		for (const fehler of ['unpassend', 'hat-anmeldungen', 'nicht-moeglich', 'vergeben'])
+		for (const fehler of ['nicht-moeglich', 'vergeben'])
 			expect(await schick(ungeprueft(409, { fehler }))).toEqual(STOERUNG);
-		expect(await schick(ungeprueft(409, { fehler: 'unpassend', anzahl: '2' }))).toEqual(STOERUNG);
+		expect(await schick(ungeprueft(409, { fehler: 'nicht-moeglich', anzahl: '2' }))).toEqual(
+			STOERUNG
+		);
 		expect(await schick(ungeprueft(409, { fehler: 'vergeben', feld: 3 }))).toEqual(STOERUNG);
-		expect(await schick(ungeprueft(409, { fehler: 'warnung', warnungen: {} }))).toEqual(STOERUNG);
 	});
 });

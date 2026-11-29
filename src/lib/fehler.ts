@@ -32,26 +32,6 @@ export const FEHLERWOERTER = [
 	'push-aus',
 	'kein-push',
 	'geschlossen',
-	'voll',
-	'passt-nicht',
-	'keine-wildcard',
-	'schon-angefragt',
-	'anfrage-offen',
-	'hinfaellig',
-	'angaben-fehlen',
-	'schon-angemeldet',
-	'vorbereitung',
-	'nicht-beantragt',
-	'nur-lesen',
-	'inzwischen',
-	'schluss-vorbei',
-	'keine-kategorie',
-	'unzulaessig',
-	'abgesagt',
-	'art-gesperrt',
-	'unpassend',
-	'hat-anmeldungen',
-	'warnung',
 	// 415
 	'format',
 	// 429
@@ -91,26 +71,6 @@ export const STATUS_DES_WORTS = {
 	'push-aus': 409,
 	'kein-push': 409,
 	geschlossen: 409,
-	voll: 409,
-	'passt-nicht': 409,
-	'keine-wildcard': 409,
-	'schon-angefragt': 409,
-	'anfrage-offen': 409,
-	hinfaellig: 409,
-	'angaben-fehlen': 409,
-	'schon-angemeldet': 409,
-	vorbereitung: 409,
-	'nicht-beantragt': 409,
-	'nur-lesen': 409,
-	inzwischen: 409,
-	'schluss-vorbei': 409,
-	'keine-kategorie': 409,
-	unzulaessig: 409,
-	abgesagt: 409,
-	'art-gesperrt': 409,
-	unpassend: 409,
-	'hat-anmeldungen': 409,
-	warnung: 409,
 	format: 415,
 	'zu-viele': 429
 } as const satisfies { readonly [W in Fehlerwort]: FehlerStatus };
@@ -131,14 +91,8 @@ type Zusatz = {
 	vergeben: { feld: string };
 	/** Die Fehler der eingelesenen Datei. */
 	datei: { datei: object };
-	/** Zahl der betroffenen Mitglieder, Kategorien oder Anmeldungen. */
+	/** Zahl der betroffenen Mitglieder. */
 	'nicht-moeglich': { anzahl: number };
-	unpassend: { anzahl: number };
-	'hat-anmeldungen': { anzahl: number };
-	/** Die Warnungen, die die Leitung mit «trotzdem» übergehen kann. */
-	warnung: { warnungen: readonly string[] };
-	/** Das Gespräch, wie es inzwischen steht (`null`, wenn es sich nicht laden lässt). */
-	inzwischen: { gespraech: object | null };
 };
 
 type KoerperZu<W extends Fehlerwort> = {

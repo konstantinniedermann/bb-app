@@ -11,15 +11,6 @@ export const ANLASS_AUSWAHLEN: readonly AnlassAuswahl[] = [
 	'zu-pruefen'
 ];
 
-/** Turnier: alle Mitglieder mit dem Thema CM, oder nach Stand der Anmeldung. */
-export type TurnierAuswahl = 'alle' | 'angemeldet' | 'berechtigt' | 'sucht-partner';
-export const TURNIER_AUSWAHLEN: readonly TurnierAuswahl[] = [
-	'alle',
-	'angemeldet',
-	'berechtigt',
-	'sucht-partner'
-];
-
 /** Verein: alle aktiven Mitglieder mit dem Thema Verein, oder nur die mit einer Rolle. */
 export type VereinAuswahl =
 	'alle' | 'rolle-mytco' | 'rolle-mitglieder' | 'rolle-cm' | 'rolle-lizenz';

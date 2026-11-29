@@ -51,53 +51,16 @@ import {
 	postAdminAnlass,
 	postAdminAnlassLoeschen
 } from './anlass/verwaltung-schnittstellen.ts';
-import {
-	getCmAnsicht,
-	getCmPartner,
-	getCmTurniere,
-	postCmAbmeldung,
-	postCmAnfrage,
-	postCmAnfrageAblehnen,
-	postCmAnfrageAnnehmen,
-	postCmAnfrageZurueck,
-	postCmAngaben,
-	postCmAnmeldung,
-	postCmSuchtext,
-	postCmWildcard
-} from './cm/schnittstellen.ts';
-import {
-	getAnmeldungen,
-	getDoppel,
-	getSpieler,
-	postAnfrageAlsPaar,
-	postAnfrageLoeschen,
-	postAnmeldungLoeschen,
-	postAnmeldungVonHand,
-	postDoppelVonHand,
-	postEntscheid,
-	postKlassierung as postKlassierungVerwaltung,
-	postPartnerAendern,
-	postVerschieben,
-	postZusammenlegen
-} from './cm/verwaltung-schnittstellen.ts';
 import { holeDb } from './db/index.ts';
 import {
 	holeAdminDienste,
 	holeAnlassDienste,
-	holeCmDienste,
 	holeLoginDienst,
 	holeMitteilungAdminDienste,
 	holeMitteilungDienste,
 	holePasskeyDienst,
 	holeProfilDienste
 } from './dienste.ts';
-import { getGespraech, postGelesen, postGespraech } from './gespraech/schnittstellen.ts';
-import {
-	getAdminGespraech,
-	getGespraeche,
-	postAntwort,
-	postZustand
-} from './gespraech/verwaltung-schnittstellen.ts';
 import {
 	getPasskeys,
 	postAnmelden,
@@ -122,12 +85,9 @@ import {
 } from './mitteilung/schnittstellen.ts';
 import {
 	getAnlassMitteilungen,
-	getTurnierMitteilungen,
 	getVereinMitteilungen,
 	postAnlassSenden,
 	postAnlassVorschau,
-	postTurnierSenden,
-	postTurnierVorschau,
 	postVereinSenden,
 	postVereinVorschau
 } from './mitteilung/verwaltung-schnittstellen.ts';
@@ -139,24 +99,11 @@ import {
 	postProfil,
 	postRufname
 } from './profil/schnittstellen.ts';
-import {
-	getKategorie,
-	getTurnier,
-	getTurniere,
-	postKategorie,
-	postKategorieAbsagen,
-	postKategorien,
-	postTurnier,
-	postTurnierStatus,
-	postTurniere
-} from './turnier/schnittstellen.ts';
-
 /** Die Dienste-Einstiege; jede Route bekommt ihre Dienste von genau einem davon. */
 const EINSTIEGE = {
 	admin: holeAdminDienste,
 	mitteilungAdmin: holeMitteilungAdminDienste,
 	anlass: holeAnlassDienste,
-	cm: holeCmDienste,
 	login: holeLoginDienst,
 	passkey: holePasskeyDienst,
 	mitteilung: holeMitteilungDienste,
@@ -172,8 +119,6 @@ const EIGEN = { eigen: ['GET'] } as const;
 
 // Die eine Tabelle: Adresse → Methode → [Schnittstellen-Funktion, Dienste-Einstieg].
 const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGEN> = {
-	'/api/admin/anfragen/[id]/loeschen': { POST: [postAnfrageLoeschen, 'mitteilungAdmin'] },
-	'/api/admin/anfragen/[id]/paar': { POST: [postAnfrageAlsPaar, 'mitteilungAdmin'] },
 	'/api/admin/anlaesse': { GET: [getAdminAnlaesse, 'admin'], POST: [postAdminAnlaesse, 'admin'] },
 	'/api/admin/anlaesse/[id]': { GET: [getAdminAnlass, 'admin'], POST: [postAdminAnlass, 'admin'] },
 	'/api/admin/anlaesse/[id]/loeschen': { POST: [postAdminAnlassLoeschen, 'admin'] },
@@ -182,11 +127,6 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/admin/anlaesse/[id]/mitteilungen/vorschau': {
 		POST: [postAnlassVorschau, 'mitteilungAdmin']
 	},
-	'/api/admin/anmeldungen/[id]': { POST: [postVerschieben, 'mitteilungAdmin'] },
-	'/api/admin/anmeldungen/[id]/entscheid': { POST: [postEntscheid, 'mitteilungAdmin'] },
-	'/api/admin/anmeldungen/[id]/loeschen': { POST: [postAnmeldungLoeschen, 'mitteilungAdmin'] },
-	'/api/admin/anmeldungen/[id]/partner': { POST: [postPartnerAendern, 'mitteilungAdmin'] },
-	'/api/admin/anmeldungen/[id]/zusammenlegen': { POST: [postZusammenlegen, 'mitteilungAdmin'] },
 	'/api/admin/ansicht': { POST: [postAnsicht, 'admin'] },
 	'/api/admin/ansicht/beenden': { POST: [postAnsichtBeenden, 'admin'] },
 	'/api/admin/briefe': { GET: [getBriefe, 'admin'], POST: [postBriefe, 'admin'] },
@@ -194,36 +134,18 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/admin/einlesen/vorschau': { POST: [postEinlesenVorschau, 'admin'] },
 	'/api/admin/fairgate': { GET: [getFairgate, 'admin'] },
 	'/api/admin/fairgate/[id]': { POST: [postFairgate, 'admin'] },
-	'/api/admin/gespraeche/[id]': {
-		GET: [getAdminGespraech, 'mitteilungAdmin'],
-		POST: [postAntwort, 'mitteilungAdmin']
-	},
-	'/api/admin/gespraeche/[id]/zustand': { POST: [postZustand, 'mitteilungAdmin'] },
-	'/api/admin/kategorien/[id]': {
-		GET: [getKategorie, 'admin'],
-		POST: [postKategorie, 'mitteilungAdmin']
-	},
-	'/api/admin/kategorien/[id]/absagen': { POST: [postKategorieAbsagen, 'mitteilungAdmin'] },
-	'/api/admin/kategorien/[id]/anmeldungen': {
-		GET: [getAnmeldungen, 'mitteilungAdmin'],
-		POST: [postAnmeldungVonHand, 'mitteilungAdmin']
-	},
-	'/api/admin/kategorien/[id]/doppel': {
-		GET: [getDoppel, 'mitteilungAdmin'],
-		POST: [postDoppelVonHand, 'mitteilungAdmin']
-	},
 	'/api/admin/mitglieder': { GET: [getMitglieder, 'admin'], POST: [postMitglieder, 'admin'] },
 	'/api/admin/mitglieder/[id]': {
 		GET: [getMitglied, 'admin'],
 		POST: [postMitglied, 'mitteilungAdmin']
 	},
 	'/api/admin/mitglieder/[id]/auskunft': { GET: [getAuskunft, 'admin'] },
-	'/api/admin/mitglieder/[id]/austritt': { POST: [postAustritt, 'mitteilungAdmin'] },
+	'/api/admin/mitglieder/[id]/austritt': { POST: [postAustritt, 'admin'] },
 	'/api/admin/mitglieder/[id]/brief': { POST: [postBriefVerwaltung, 'admin'] },
 	'/api/admin/mitglieder/[id]/loeschen-rueckgaengig': {
 		POST: [postLoeschenRueckgaengig, 'mitteilungAdmin']
 	},
-	'/api/admin/mitglieder/[id]/loeschen': { POST: [postLoeschen, 'mitteilungAdmin'] },
+	'/api/admin/mitglieder/[id]/loeschen': { POST: [postLoeschen, 'admin'] },
 	'/api/admin/mitglieder/[id]/sitzungen': { POST: [postSitzungen, 'admin'] },
 	'/api/admin/mitglieder/[id]/wiedereintritt': { POST: [postWiedereintritt, 'mitteilungAdmin'] },
 	'/api/admin/mitteilungen': { GET: [getVereinMitteilungen, 'mitteilungAdmin'] },
@@ -232,20 +154,6 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/admin/rollen': { GET: [getRollen, 'admin'] },
 	'/api/admin/rollen/entziehen': { POST: [postRolleEntziehen, 'mitteilungAdmin'] },
 	'/api/admin/rollen/vergeben': { POST: [postRolleVergeben, 'mitteilungAdmin'] },
-	'/api/admin/spieler': { GET: [getSpieler, 'mitteilungAdmin'] },
-	'/api/admin/spieler/[id]/klassierung': { POST: [postKlassierungVerwaltung, 'mitteilungAdmin'] },
-	'/api/admin/turniere': { GET: [getTurniere, 'admin'], POST: [postTurniere, 'admin'] },
-	'/api/admin/turniere/[id]': { GET: [getTurnier, 'admin'], POST: [postTurnier, 'admin'] },
-	'/api/admin/turniere/[id]/gespraeche': { GET: [getGespraeche, 'mitteilungAdmin'] },
-	'/api/admin/turniere/[id]/kategorien': { POST: [postKategorien, 'admin'] },
-	'/api/admin/turniere/[id]/mitteilungen': { GET: [getTurnierMitteilungen, 'mitteilungAdmin'] },
-	'/api/admin/turniere/[id]/mitteilungen/senden': {
-		POST: [postTurnierSenden, 'mitteilungAdmin']
-	},
-	'/api/admin/turniere/[id]/mitteilungen/vorschau': {
-		POST: [postTurnierVorschau, 'mitteilungAdmin']
-	},
-	'/api/admin/turniere/[id]/status': { POST: [postTurnierStatus, 'admin'] },
 	'/api/admin/verlauf': { GET: [getVerlauf, 'admin'] },
 	'/api/admin/zugang': { GET: [getZugang, 'admin'], POST: [postZugang, 'admin'] },
 	'/api/admin/zugang/code': { POST: [postZugangCode, 'admin'] },
@@ -258,20 +166,6 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	},
 	'/api/benachrichtigungen/abo': { POST: [postAbo, 'mitteilung'] },
 	'/api/benachrichtigungen/abo/loeschen': { POST: [postAboLoeschen, 'mitteilung'] },
-	'/api/cm': { GET: [getCmTurniere, 'cm'] },
-	'/api/cm/[id]': { GET: [getCmAnsicht, 'cm'] },
-	'/api/cm/[id]/gespraech': { GET: [getGespraech, 'cm'], POST: [postGespraech, 'cm'] },
-	'/api/cm/[id]/gespraech/gelesen': { POST: [postGelesen, 'cm'] },
-	'/api/cm/anfragen/[id]/ablehnen': { POST: [postCmAnfrageAblehnen, 'cm'] },
-	'/api/cm/anfragen/[id]/annehmen': { POST: [postCmAnfrageAnnehmen, 'cm'] },
-	'/api/cm/anfragen/[id]/zurueckziehen': { POST: [postCmAnfrageZurueck, 'cm'] },
-	'/api/cm/angaben': { POST: [postCmAngaben, 'cm'] },
-	'/api/cm/anmeldungen/[id]/abmelden': { POST: [postCmAbmeldung, 'cm'] },
-	'/api/cm/anmeldungen/[id]/suchtext': { POST: [postCmSuchtext, 'cm'] },
-	'/api/cm/kategorien/[id]/anfragen': { POST: [postCmAnfrage, 'cm'] },
-	'/api/cm/kategorien/[id]/anmeldung': { POST: [postCmAnmeldung, 'cm'] },
-	'/api/cm/kategorien/[id]/partner': { GET: [getCmPartner, 'cm'] },
-	'/api/cm/kategorien/[id]/wildcard': { POST: [postCmWildcard, 'cm'] },
 	'/api/kalender/[kennung]': { GET: [getKalender, 'anlass'] },
 	'/api/kontakt': EIGEN,
 	'/api/login/brief': { POST: [postBriefLogin, 'login'] },

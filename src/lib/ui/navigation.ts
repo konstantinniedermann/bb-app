@@ -5,11 +5,11 @@
 export type Uebergang = 'blende' | 'tiefer' | 'zurueck';
 
 /** Bereich einer Seite = ihr Reiter (UI-Leitbild, feste Ordnung). */
-export type Bereich = '/' | '/clubmeisterschaft' | '/profil';
+export type Bereich = '/' | '/profil';
 
-/** Die Reiter in ihrer Reihenfolge: Start · CM · Profil. */
+/** Die Reiter in ihrer Reihenfolge: Start · Profil. */
 export function reiterFuer(): readonly Bereich[] {
-	return ['/', '/clubmeisterschaft', '/profil'];
+	return ['/', '/profil'];
 }
 
 const BEREICH: Record<string, Bereich> = {
@@ -17,11 +17,6 @@ const BEREICH: Record<string, Bereich> = {
 	'/anlass/[id]': '/',
 	'/hilfe': '/',
 	'/datenschutz': '/',
-	'/clubmeisterschaft': '/clubmeisterschaft',
-	'/clubmeisterschaft/[id]': '/clubmeisterschaft',
-	'/clubmeisterschaft/[id]/doppel/[kid]': '/clubmeisterschaft',
-	'/clubmeisterschaft/[id]/kategorie/[kid]': '/clubmeisterschaft',
-	'/clubmeisterschaft/[id]/kontakt': '/clubmeisterschaft',
 	'/profil': '/profil',
 	'/profil/email': '/profil'
 };
@@ -40,12 +35,7 @@ const EBENE: Record<string, number> = {
 	'/datenschutz': 1,
 	'/login/mail': 1,
 	'/profil/email': 1,
-	'/anlass/[id]': 1,
-	'/clubmeisterschaft': 0,
-	'/clubmeisterschaft/[id]': 1,
-	'/clubmeisterschaft/[id]/doppel/[kid]': 2,
-	'/clubmeisterschaft/[id]/kategorie/[kid]': 2,
-	'/clubmeisterschaft/[id]/kontakt': 2
+	'/anlass/[id]': 1
 };
 
 const FUSSZEILE = new Set(['/', '/login', '/login/mail', '/willkommen']);
@@ -61,20 +51,16 @@ export function zeigtReiter(routeId: string | null, angemeldet: boolean): boolea
 	return angemeldet || !AUCH_OHNE_SITZUNG.has(routeId ?? '');
 }
 
-/** Ziel des Zurück-Links; `text: null` heisst, die Seite setzt den Namen (z. B. der CM) selbst. */
+/** Ziel des Zurück-Links; `text: null` heisst, die Seite setzt den Namen selbst. */
 export type Eltern = { route: string; text: string | null };
 
 const START: Eltern = { route: '/', text: 'Start' };
 const ANMELDEN: Eltern = { route: '/login', text: 'Anmelden' };
 
 /**
- * Eine Stufe höher in der festen Ordnung (UI-Leitbild), egal woher man kam. `bereichsWurzel`:
- * Die Seite einer CM ist die oberste des Reiters CM, wenn sie die einzige laufende ist.
+ * Eine Stufe höher in der festen Ordnung (UI-Leitbild), egal woher man kam.
  */
-export function elternVon(
-	routeId: string | null,
-	k: { angemeldet: boolean; bereichsWurzel: boolean }
-): Eltern | null {
+export function elternVon(routeId: string | null, k: { angemeldet: boolean }): Eltern | null {
 	switch (routeId) {
 		case '/anlass/[id]':
 			return START;
@@ -85,12 +71,6 @@ export function elternVon(
 			return ANMELDEN;
 		case '/profil/email':
 			return { route: '/profil', text: 'Profil' };
-		case '/clubmeisterschaft/[id]':
-			return k.bereichsWurzel ? null : { route: '/clubmeisterschaft', text: 'Clubmeisterschaft' };
-		case '/clubmeisterschaft/[id]/doppel/[kid]':
-		case '/clubmeisterschaft/[id]/kategorie/[kid]':
-		case '/clubmeisterschaft/[id]/kontakt':
-			return { route: '/clubmeisterschaft/[id]', text: null };
 		default:
 			return null;
 	}

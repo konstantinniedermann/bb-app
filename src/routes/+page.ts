@@ -1,6 +1,5 @@
 import { error } from '@sveltejs/kit';
 import { holeAnlaesse } from '../lib/anlass/api.ts';
-import { holeCmTurniere } from '../lib/cm/api.ts';
 import { ladeSitzung } from '../lib/login/sitzung.ts';
 import { leiteUmBeimLaden } from '../lib/login/waechter.ts';
 import type { PageLoad } from './$types';
@@ -13,16 +12,14 @@ export const load: PageLoad = async ({ fetch }) => {
 	const r = await ladeSitzung(fetch, 'wurf');
 	leiteUmBeimLaden(r, 'start');
 	if (r.art !== 'ok') error(503, 'Die Anmeldung lässt sich gerade nicht prüfen.');
-	const { vorname, rufname, passkeyHinweis, verwaltung, nachrichtenOffen } = r.daten;
-	// Lassen sich Anlässe oder Turniere nicht laden, bleibt die Startseite trotzdem nutzbar.
-	const [anlaesse, turniere] = await Promise.all([holeAnlaesse(fetch), holeCmTurniere(fetch)]);
+	const { vorname, rufname, passkeyHinweis, verwaltung } = r.daten;
+	// Lassen sich Anlässe nicht laden, bleibt die Startseite trotzdem nutzbar.
+	const anlaesse = await holeAnlaesse(fetch);
 	return {
 		vorname,
 		rufname,
 		passkeyHinweis,
 		verwaltung,
-		nachrichtenOffen,
-		anlaesse: anlaesse.art === 'ok' ? anlaesse.daten : [],
-		turniere: turniere.art === 'ok' ? turniere.daten : []
+		anlaesse: anlaesse.art === 'ok' ? anlaesse.daten : []
 	};
 };

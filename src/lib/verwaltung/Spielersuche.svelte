@@ -1,15 +1,17 @@
 <!--
-	A-ANMELDUNG-06: Suchfeld und Trefferliste der aktiven Mitglieder für das Anmelden von Hand und
-	das Ändern eines Doppelpartners. Gewählt wird ein Treffer als Auswahlfläche; eine neue Suche hebt
+	Suchfeld und Trefferliste der aktiven Mitglieder (etwa zum Vergeben einer Rolle). Gewählt wird ein Treffer als Auswahlfläche; eine neue Suche hebt
 	die Wahl auf (`onwahl(null)`). Für eine leere Suche setzt die Seite die Komponente neu auf
 	(`{#key}`), etwa beim Öffnen ihres Dialogs.
 -->
 <script lang="ts">
-	import Name from '../ui/Name.svelte';
-	import { sucheSpieler, type SpielerTreffer } from './turnier-api.ts';
 	import { fehlerText } from './anzeige.ts';
-	import { trefferText } from './turnier-anzeige.ts';
+	import { ladeMitglieder } from './mitglieder-api.ts';
 	import { leiteUm } from './umleiten.ts';
+
+	type SpielerTreffer = { mitgliedId: number; name: string; mitgliedernummer: string | null };
+
+	/** Höchstens so viele Treffer zeigt die Suche. */
+	const TREFFER = 20;
 
 	type Props = {
 		/** Eindeutiger Vorsatz für die IDs der Felder, wenn ein Dialog zwei Suchen hat. */
@@ -21,7 +23,7 @@
 		legende?: string;
 		/** `mitgliedId` des gewählten Treffers. */
 		gewaehlt: number | null;
-		/** Grund, warum ein Treffer nicht wählbar ist (z. B. «schon angemeldet»), sonst `null`. */
+		/** Grund, warum ein Treffer nicht wählbar ist (z. B. «hat die Rolle schon»), sonst `null`. */
 		gesperrt?: (mitgliedId: number) => string | null;
 		onwahl: (t: SpielerTreffer | null) => void;
 	};
@@ -68,11 +70,15 @@
 	}
 
 	async function suchen(text: string, nr: number) {
-		const a = await sucheSpieler(text);
+		const a = await ladeMitglieder({ suche: text, status: 'aktiv' });
 		if (nr !== abfrage) return;
 		if (await leiteUm(a)) return;
 		if (a.art === 'ok') {
-			treffer = a.daten;
+			treffer = a.daten.slice(0, TREFFER).map((z) => ({
+				mitgliedId: z.id,
+				name: z.name,
+				mitgliedernummer: z.mitgliedernummer
+			}));
 		} else {
 			treffer = null;
 			fehler = fehlerText(a);
@@ -122,11 +128,7 @@
 						disabled={grund !== null}
 						onchange={() => onwahl(t)}
 					/>
-					<span
-						><Name name={t.name} form="nachname-zuerst" /><br /><span class="leise"
-							>{grund ?? trefferText(t)}</span
-						></span
-					>
+					<span>{t.name}<br /><span class="leise">{grund ?? t.mitgliedernummer ?? ''}</span></span>
 				</label>
 			{/each}
 		</fieldset>

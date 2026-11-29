@@ -1,10 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { formatiereBriefCode } from '../../src/lib/server/login/codes.ts';
-import type { KategorieWerte } from '../../src/lib/server/turnier/angaben.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
-import { legeKontoMitBriefCodeAn, schliesseLoginHilfen, setzeTelefon } from './hilfen/login.ts';
-import { legeOffenesTurnierAn, setzeSpielerangaben } from './hilfen/turnier.ts';
-import { sammleKonsolenfehler, wartetAufVorladen } from './hilfen/seite.ts';
+import { legeKontoMitBriefCodeAn, schliesseLoginHilfen } from './hilfen/login.ts';
+import { klappeAuf, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/seite.ts';
 
 // Neue Auslieferung bei offener App (docs/ci-cd-und-release.md, «Alte Versionen auf dem Handy»):
 // SvelteKit vergleicht die Kennung des Builds mit `_app/version.json`, wenn die App wieder in den
@@ -85,18 +83,7 @@ test('nach einer neuen Auslieferung lädt der nächste Link die Seite ganz neu',
 	expect(fehler).toEqual([]);
 });
 
-const MIXED: KategorieWerte = {
-	name: 'Mixed Doppel',
-	geschlecht: 'mixed',
-	art: 'doppel',
-	jahrgangVon: null,
-	jahrgangBis: null,
-	klassierungVon: null,
-	klassierungBis: null,
-	mindestsumme: 9
-};
-
-const reiter = (page: Page, name: 'Start' | 'CM') =>
+const reiter = (page: Page, name: 'Start' | 'Profil') =>
 	page
 		.getByRole('navigation', { name: 'Hauptnavigation' })
 		.getByRole('link', { name, exact: true });
@@ -106,17 +93,7 @@ test('nach einer neuen Auslieferung: zuerst die Rückfrage, goto und Zurück ble
 }) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const {
-		turnierId,
-		kategorieIds: [kategorieId]
-	} = await legeOffenesTurnierAn([MIXED]);
 	const konto = await legeKontoMitBriefCodeAn('Vera');
-	await setzeSpielerangaben(konto.mitgliedId, {
-		geschlecht: 'w',
-		jahrgang: 1990,
-		klassierung: 'R4'
-	});
-	await setzeTelefon(konto.mitgliedId, '000 000 00 71');
 	await startetVomSymbol(page);
 	await page.goto('/login');
 	await page.getByLabel('Code aus dem Brief').fill(formatiereBriefCode(konto.code));
@@ -124,21 +101,26 @@ test('nach einer neuen Auslieferung: zuerst die Rückfrage, goto und Zurück ble
 	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Vera' })).toBeVisible();
 
 	await neueAuslieferung(page);
-	await page.goto(`/clubmeisterschaft/${turnierId}/doppel/${kategorieId}`);
-	const kommentar = page.getByLabel('Kommentar (freiwillig)');
-	await kommentar.fill('Eher am Wochenende.');
+	await page.goto('/profil');
+	await klappeAuf(page, 'Meine Angaben');
+	await page
+		.locator('.kachel', { hasText: 'Telefon' })
+		.getByRole('button', { name: 'Ändern' })
+		.click();
+	const telefon = page.getByLabel('Telefon (freiwillig)');
+	await telefon.fill('000 000 00 71');
 	// Bei offener Tastatur sind die Reiter weg (UI-Leitbild); zuerst die Tastatur schliessen.
-	await kommentar.blur();
+	await telefon.blur();
 	await wartetAufVorladen(page);
 	await setzeMarke(page);
 	await kommtInDenVordergrund(page);
 
 	// Geändertes Formular: Die Rückfrage kommt vor dem Neuladen, «Abbrechen» behält die Eingabe.
-	await reiter(page, 'CM').click();
+	await reiter(page, 'Start').click();
 	const rueckfrage = page.getByRole('dialog', { name: 'Nicht gespeichert – trotzdem verlassen?' });
 	await expect(rueckfrage).toBeVisible();
 	await rueckfrage.getByRole('button', { name: 'Abbrechen' }).click();
-	await expect(kommentar).toHaveValue('Eher am Wochenende.');
+	await expect(telefon).toHaveValue('000 000 00 71');
 	expect(await hatMarke(page)).toBe(true);
 
 	// «Verlassen» wechselt mit `goto`: in der App, ohne Neuladen.
@@ -149,7 +131,7 @@ test('nach einer neuen Auslieferung: zuerst die Rückfrage, goto und Zurück ble
 
 	// Die Zurück-Geste bleibt in der App.
 	await page.goBack();
-	await expect(kommentar).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Profil' })).toBeVisible();
 	expect(await hatMarke(page)).toBe(true);
 
 	// Der nächste angetippte Link lädt die Seite ganz neu.

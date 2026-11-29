@@ -15,7 +15,6 @@ import {
 	schliesseLoginHilfen,
 	setzeRufname
 } from './hilfen/login.ts';
-import { legeTurnierAn } from './hilfen/turnier.ts';
 import { legeOffenenAnlassAn } from './hilfen/anlass.ts';
 import { holeMailCode, mailTexte, warteAufMail } from './hilfen/mail.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
@@ -460,12 +459,11 @@ function postAusDerSeite(page: Page, pfad: string, inhalt: object): Promise<numb
 	);
 }
 
-test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als CM-Admin, kann nicht absenden, beendet die Ansicht', async ({
+test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als Mitglieder-Admin, kann nicht absenden, beendet die Ansicht', async ({
 	page
 }, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const { turnierId, jahr } = await legeTurnierAn();
 	const eigenerName = `Probe${randomUUID().slice(0, 8)}`;
 	const mytco = await legeRollenkontoMitBriefCodeAn('Theo', ['mytco'], eigenerName);
 	const nachname = `Probe${randomUUID().slice(0, 8)}`;
@@ -473,7 +471,7 @@ test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als CM-Admin, ka
 	await oeffneVerwaltung(page, mytco);
 
 	// Regel 7: Der MyTCO-Admin sieht alle Bereiche und dazu die Rollen.
-	await expect(seitenleiste(page).getByRole('link', { name: 'Turniere' })).toBeVisible();
+	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toBeVisible();
 	await expect(seitenleiste(page).getByRole('link', { name: 'Rollen' })).toBeVisible();
 
 	// Regel 2, #96: Rolle CM-Admin auf der Seite «Rollen» an ein erfundenes Mitglied vergeben.
@@ -547,28 +545,16 @@ test('A-ROLLE-01, RR-07: MyTCO-Admin vergibt eine Rolle, schaut als CM-Admin, ka
 	).toBeVisible();
 	await expect(ottoZeile).toHaveCount(0);
 
-	// Ansicht als CM-Admin: zuerst zu den Turnieren, nur die Clubmeisterschaft, Band oben.
-	await schaueAls(page, 'CM-Admin');
-	await expect(page).toHaveURL(/\/verwaltung\/turniere$/);
-	await expect(page.getByRole('heading', { level: 1, name: 'Clubmeisterschaft' })).toBeVisible();
-	await expect(seitenleiste(page).getByRole('link', { name: 'Turniere' })).toBeVisible();
-	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toHaveCount(0);
+	// Ansicht als Mitglieder-Admin: zuerst zu den Mitgliedern, ohne Rollen, Band oben.
+	await schaueAls(page, 'Mitglieder-Admin');
+	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
+	await wartetAufMitgliederliste(page);
+	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toBeVisible();
 	await expect(seitenleiste(page).getByRole('link', { name: 'Rollen' })).toHaveCount(0);
-	await expect(page.getByRole('link', { name: 'Neues Turnier' })).toHaveCount(0);
-
-	// Turnierseite: gesperrt, ohne Taste zum Speichern; der Server weist auch direkt ab.
-	await page.getByRole('link', { name: `Clubmeisterschaft ${jahr}` }).click();
-	await expect(
-		page.getByRole('heading', { level: 1, name: `Clubmeisterschaft ${jahr}` })
-	).toBeVisible();
-	await expect(page.getByLabel('Name', { exact: true })).toBeDisabled();
-	await expect(page.getByRole('button', { name: 'Angaben speichern' })).toHaveCount(0);
-	await expect(page.getByRole('button', { name: 'Anmeldung öffnen' })).toHaveCount(0);
-	await expect(page.getByRole('link', { name: 'Neue Kategorie' })).toHaveCount(0);
-	await pruefeBildschirm(page, info, 'ansicht-cm-turnier');
-	const status = await postAusDerSeite(page, `/api/admin/turniere/${turnierId}/status`, {
-		status: 'offen'
-	});
+	await expect(page.getByRole('link', { name: 'Mitglied anlegen' })).toHaveCount(0);
+	await pruefeBildschirm(page, info, 'ansicht-mitglieder-admin');
+	// Der Server weist auch direkte Anfragen ab.
+	const status = await postAusDerSeite(page, '/api/admin/mitglieder', {});
 	expect(status).toBe(403);
 
 	// Beenden: das Band ist weg, die eigenen Rollen gelten wieder (alle Bereiche, nur lesend).
@@ -673,7 +659,6 @@ test('RR-07, Regel 2: Mitglieder-Admin sieht keine Rollenvergabe', async ({ page
 	await oeffneVerwaltung(page, admin);
 	await expect(seitenleiste(page).getByRole('link', { name: 'Mitglieder' })).toBeVisible();
 	await expect(seitenleiste(page).getByRole('link', { name: 'Rollen' })).toHaveCount(0);
-	await expect(seitenleiste(page).getByRole('link', { name: 'Turniere' })).toHaveCount(0);
 	await expect(page.getByText('Nur ansehen.')).toHaveCount(0);
 
 	// Die Seite Rollen führt zur ersten Seite der Verwaltung.
@@ -710,9 +695,7 @@ test('Einstellungen: Mitglieder-Admin sieht Themen, Geräte mit Push und Passkey
 		'Push auf 1 Gerät'
 	);
 	await klappeAuf(page, 'Einstellungen');
-	await expect(
-		page.getByText('Mitteilungen: Anlässe, Clubmeisterschaft', { exact: true })
-	).toBeVisible();
+	await expect(page.getByText('Mitteilungen: Anlässe', { exact: true })).toBeVisible();
 	const geraete = page.getByRole('region', { name: 'Geräte' });
 	await expect(geraete.getByRole('row')).toHaveCount(3);
 	await expect(geraete.getByRole('cell', { name: /^an seit / })).toHaveCount(1);
@@ -843,7 +826,7 @@ test('PC: Seitenleiste bleibt beim Scrollen stehen', async ({ page }, info) => {
 		e.scrollTop = e.scrollHeight;
 	});
 	expect(await seitenleiste(page).evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
-	await expect(seitenleiste(page).getByRole('link', { name: 'Turniere' })).toBeInViewport();
+	await expect(seitenleiste(page).getByRole('link', { name: 'Rollen' })).toBeInViewport();
 	await expect(seitenleiste(page).getByRole('link', { name: '‹ Zur App' })).toBeInViewport();
 	expect(await page.evaluate(() => window.scrollY)).toBe(seiteY);
 	expect((await kopf.boundingBox())!.y).toBeLessThanOrEqual(1);
@@ -1025,9 +1008,5 @@ test('#93: jede Menüseite der Verwaltung erklärt sich in ihrer Seiteninfo', as
 		await page.evaluate(() => (document.documentElement.style.fontSize = ''));
 	}
 
-	// Die Clubmeisterschaft braucht keine Seiteninfo.
-	await page.goto('/verwaltung/turniere');
-	await expect(page.getByRole('heading', { level: 1, name: 'Clubmeisterschaft' })).toBeVisible();
-	await expect(seiteninfo).toHaveCount(0);
 	expect(fehler).toEqual([]);
 });

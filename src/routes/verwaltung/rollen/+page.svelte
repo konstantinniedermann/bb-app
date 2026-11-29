@@ -130,7 +130,7 @@
 			gewaehlt={wahl?.id ?? null}
 			gesperrt={(id) => (hatRolle(vergabeRolle, id) ? 'hat die Rolle schon' : null)}
 			onwahl={(t) => {
-				wahl = t ? { id: t.mitgliedId, name: `${t.name.nachname}, ${t.name.vorname}` } : null;
+				wahl = t ? { id: t.mitgliedId, name: t.name } : null;
 				vergeben?.verwerfe();
 			}}
 		/>

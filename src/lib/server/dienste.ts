@@ -2,7 +2,7 @@
 // und die Versender. Oberste Schicht: Diese Datei darf jedes Modul importieren, und kein Modul unter
 // src/lib/server/ importiert sie (eslint.config.js); sie holen nur Routen, der Hook und Tests.
 //
-// Exportiert sind genau die acht Einstiege. Bremsen und Versender bleiben privat: Die Bauregel
+// Exportiert sind genau die sieben Einstiege. Bremsen und Versender bleiben privat: Die Bauregel
 // verbietet ausserhalb von api/admin/ nur die Einstiege der Verwaltung, nicht weitere Namen.
 //
 // Alles entsteht träge beim ersten Aufruf und wird erst nach gelungenem Bau gemerkt: Wirft
@@ -12,8 +12,6 @@ import { erstelleHinweis } from './admin/hinweis-mail.ts';
 import type { AdminDienste } from './admin/rechte.ts';
 import { erstelleZugangDienst } from './admin/zugang.ts';
 import type { AnlassDienste } from './anlass/typen.ts';
-import { erstelleBestaetigung } from './cm/mail.ts';
-import type { CmDienste } from './cm/typen.ts';
 import { holeDb } from './db/index.ts';
 import { leseEinstellungen, type Einstellungen } from './einstellungen.ts';
 import { erstelleBremsen, type Bremsen } from './login/bremse.ts';
@@ -22,7 +20,6 @@ import { erstelleLoginDienst, type LoginDienst, type Mailer } from './login/dien
 import { erstelleSmtpMailer, leiteUm } from './login/mail.ts';
 import { erstelleSimpleWebAuthnPruefer } from './login/passkey-pruefer.ts';
 import { erstellePasskeyDienst, type PasskeyDienst } from './login/passkey.ts';
-import { meldeMitgliedern } from './mitteilung/meldung.ts';
 import type { MitteilungAdminDienste, MitteilungDienste } from './mitteilung/typen.ts';
 import { MAILS_GLEICHZEITIG, type PushSender } from './mitteilung/versand.ts';
 import { erstelleWebPush, kontaktFuerPush } from './mitteilung/web-push.ts';
@@ -51,7 +48,7 @@ function baueMailer(transport: string | object, e: Einstellungen): Mailer {
 	return leiteUm(erstelleSmtpMailer(transport, e.mailAbsender), e.mailNurAn);
 }
 
-// Der Versender für einzelne Mails: Codes, Hinweis, Bestätigung der CM-Anmeldung und Meldungen an
+// Der Versender für einzelne Mails: Codes, Hinweis und Meldungen an
 // Einzelne, die Mitglieder auslösen (FR-47). Es sind wenige, ein Pool lohnt nicht.
 function holeMailer(e: Einstellungen): Mailer {
 	mailer ??= baueMailer(e.smtpUrl, e);
@@ -80,7 +77,6 @@ let passkeyDienst: PasskeyDienst | undefined;
 let adminDienste: AdminDienste | undefined;
 let mitteilungAdminDienste: MitteilungAdminDienste | undefined;
 let profilDienste: ProfilDienste | undefined;
-let cmDienste: CmDienste | undefined;
 let mitteilungDienste: MitteilungDienste | undefined;
 let anlassDienste: AnlassDienste | undefined;
 
@@ -165,23 +161,6 @@ export function holeProfilDienste(): ProfilDienste {
 		};
 	}
 	return profilDienste;
-}
-
-// Die Bestätigungsmail läuft ohne Bremsen: Sie zählt nicht gegen die Code-Grenzen (SI-04).
-export function holeCmDienste(): CmDienste {
-	if (!cmDienste) {
-		const e = leseEinstellungen();
-		const m = holeMailer(e);
-		const db = holeDb();
-		// Reihenfolge wie bisher: Versender, Datenbank, Push.
-		const melder = { db, push: holePush(e), mailer: m, adresse: e.adresse };
-		cmDienste = {
-			db,
-			bestaetigung: erstelleBestaetigung({ mailer: m, kontakt: e.kontakt }),
-			melde: (ids, meldung) => meldeMitgliedern(melder, ids, meldung)
-		};
-	}
-	return cmDienste;
 }
 
 export function holeMitteilungDienste(): MitteilungDienste {

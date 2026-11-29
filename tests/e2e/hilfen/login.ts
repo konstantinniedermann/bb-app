@@ -1,6 +1,6 @@
 // Hilfen der Login-Tests im Testprozess: Konten und Mitglieder anlegen und Brief-Codes ausstellen
 // über dieselbe Fachlogik wie der Server (gleicher Schlüssel, gleiche Datenbank). Codes aus diesen
-// Hilfen schicken nie eine Mail. Turnier, Anlass und Mailpit stehen in den Dateien daneben.
+// Hilfen schicken nie eine Mail. Anlass und Mailpit stehen in den Dateien daneben.
 import { createHash, randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { machAdmin } from '../../../src/lib/server/admin/erster-admin.ts';
