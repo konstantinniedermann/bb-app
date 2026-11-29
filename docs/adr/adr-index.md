@@ -20,3 +20,4 @@ die Begründung zu kopieren. Sie hält nur fest, was bei Badibeach anders ist.
 | [ADR-005](adr-005-branch-und-release-modell.md) | Jede Änderung kommt per Pull Request nach `dev`, ein Release ist der Pull Request `dev` → `main` | Entschieden | 2026-11-29 |
 | [ADR-006](adr-006-etappen-statt-codesperre.md) | Code entsteht etappenweise, sobald die Fragen der Etappe beantwortet sind | Entschieden | 2026-11-29 |
 | [ADR-007](adr-007-lizenz-mit.md) | Badibeach-App und MyTCO stehen unter der MIT-Lizenz | Entschieden | 2026-11-29 |
+| [ADR-008](adr-008-hosting-infomaniak-mail-google.md) | Die Badibeach-App läuft auf einem eigenen Server bei Infomaniak und versendet ihre Mails über Google Workspace | Vorgeschlagen | 2026-11-29 |
