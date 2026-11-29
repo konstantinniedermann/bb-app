@@ -79,11 +79,8 @@ describe('Datenschutzerklärung aus der Doku (DS-09)', () => {
 		expect(text).toContain('Geschlecht und Jahrgang ändert nur die Mitgliederverwaltung');
 	});
 
-	it('zeigt den Entwurf-Hinweis und nennt nichts von weggeschnittenen Teilen', () => {
+	it('nennt nichts von weggeschnittenen Teilen und markiert Offenes', () => {
 		const text = JSON.stringify(leseErklaerung(roh));
-		expect(text).toContain(
-			'Entwurf: Diese Datenschutzerklärung ist noch nicht vom Verein geprüft (K-19).'
-		);
 		expect(text).toContain('noch offen (K-19)');
 		expect(text).not.toMatch(
 			/Swiss Tennis|Interclub|Clubmeisterschaft|CM-Admin|Wildcard|Turnierleitung|Brief/

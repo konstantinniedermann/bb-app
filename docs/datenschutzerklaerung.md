@@ -16,8 +16,6 @@ keine nummerierten Listen, keine weitere Trennlinie.
 
 ## Datenschutz in Badibeach
 
-Entwurf: Diese Datenschutzerklärung ist noch nicht vom Verein geprüft (K-19).
-
 Stand: noch offen (K-19)
 
 Badibeach ist die Mitglieder-App des Beachvolleyball-Vereins. Fragen zum Datenschutz an:
