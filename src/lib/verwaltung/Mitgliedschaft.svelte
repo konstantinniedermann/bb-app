@@ -20,7 +20,7 @@
 	import { leiteUm } from './umleiten.ts';
 
 	// Karte «Mitgliedschaft»: Austritt, Wiedereintritt, Löschen und Zurücknehmen (FR-04).
-	// `nurLesen`: Ansicht als … oder App-Admin; dann keine Tasten, der Link zur Auskunft bleibt.
+	// `nurLesen`: Ansicht als …; dann keine Tasten, der Link zur Auskunft bleibt.
 	// `eigene`: die eigene Seite des Admins; Austritt und Löschen erfasst ein anderer (RR-10).
 	let { detail, nurLesen, eigene }: { detail: MitgliedDetail; nurLesen: boolean; eigene: boolean } =
 		$props();
@@ -106,13 +106,13 @@
 				// Die Rückfrage ist zu und die Taste vielleicht weg: der Fokus geht zur Karte.
 				titel?.focus();
 			} else if (a.art === 'veraltet') veraltet = true;
-			else if (a.art === 'letzter-mytco')
-				fehler = 'Das ist der letzte App-Admin. Gib die Rolle zuerst jemand anderem.';
+			else if (a.art === 'letzter-admin')
+				fehler = 'Das ist die letzte Administration. Gib die Rolle zuerst jemand anderem.';
 			else if (a.art === 'eigenes-konto')
 				fehler =
 					aktion === erfasseAustritt
-						? 'Deinen eigenen Austritt erfasst ein anderer Mitglieder-Admin.'
-						: 'Dich selbst merkt ein anderer Mitglieder-Admin zum Löschen vor.';
+						? 'Deinen eigenen Austritt erfasst jemand anderes aus der Administration.'
+						: 'Dich selbst merkt jemand anderes aus der Administration zum Löschen vor.';
 			else if (a.art === 'frist-abgelaufen')
 				fehler = 'Die Frist für den Wiedereintritt ist vorbei. Leg das Mitglied neu an.';
 			else fehler = fehlerText(a);
@@ -157,7 +157,9 @@
 
 	{#if !nurLesen}
 		{#if eigene && status !== 'vorgemerkt'}
-			<p class="leise">Deinen Austritt und dein Löschen erfasst ein anderer Mitglieder-Admin.</p>
+			<p class="leise">
+				Deinen Austritt und dein Löschen erfasst jemand anderes aus der Administration.
+			</p>
 		{:else}
 			{#if loginKommtZurueck}
 				<Benachrichtigen bind:an={benachrichtigen} text={haekchenText} />

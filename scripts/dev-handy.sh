@@ -16,8 +16,8 @@ MAILPIT=http://localhost:59025
 # Name | Bezeichnung in dns-sd | Persona (Rolle) | Mailadresse der Persona
 PERSONAS=(
 	"badibeach-mitglied.local|Badibeach Mitglied|Kurt Erfunden (Mitglied)|kurt.erfunden@example.org"
-	"badibeach-appadmin.local|Badibeach App-Admin|Theo Platzhalter (App-Admin)|theo.platzhalter@example.org"
-	"badibeach-mitgliederadmin.local|Badibeach Mitglieder-Admin|Mona Vorlage (Mitglieder-Admin)|mona.vorlage@example.org"
+	"badibeach-administration.local|Badibeach Administration|Theo Platzhalter (Administration)|theo.platzhalter@example.org"
+	"badibeach-vorstand.local|Badibeach Vorstand|Mona Vorlage (Vorstand)|mona.vorlage@example.org"
 )
 
 ip=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)

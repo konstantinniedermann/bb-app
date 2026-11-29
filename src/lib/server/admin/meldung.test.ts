@@ -12,14 +12,14 @@ describe('Meldungen der Verwaltung (FR-56)', () => {
 	});
 
 	test('Rolle vergeben und entzogen', () => {
-		expect(rolleMeldung('mytco', 'vergeben')).toEqual({
+		expect(rolleMeldung('admin', 'vergeben')).toEqual({
 			titel: 'Badibeach',
-			text: 'Du hast neu die Rolle «App-Admin».',
+			text: 'Du hast neu die Rolle «Administration».',
 			pfad: '/'
 		});
-		expect(rolleMeldung('mitglieder', 'entzogen')).toEqual({
+		expect(rolleMeldung('vorstand', 'entzogen')).toEqual({
 			titel: 'Badibeach',
-			text: 'Deine Rolle «Mitglieder-Admin» wurde entfernt.',
+			text: 'Deine Rolle «Vorstand» wurde entfernt.',
 			pfad: '/'
 		});
 	});

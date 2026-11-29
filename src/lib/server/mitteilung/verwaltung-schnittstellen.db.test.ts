@@ -174,9 +174,9 @@ const schicke = (konto: AngemeldetesKonto, body: unknown, params: Record<string,
 const anzahlEintraege = async () => (await db().select({ n: count() }).from(mitteilung))[0].n;
 
 describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
-	test('FR-42: Mitglieder-Admin sendet, Verlauf zeigt den Eintrag ohne Namen', async () => {
+	test('FR-42: Vorstand sendet, Verlauf zeigt den Eintrag ohne Namen', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder'], {
+		const admin = await bestaetigt(s, ['admin', 'vorstand'], {
 			vorname: 'Adelheid',
 			rufname: 'Ada',
 			nachname: 'Absender'
@@ -238,7 +238,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 
 	test('FR-42: Verein sendet an alle, Link auf die Startseite, Verlauf getrennt', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder'], { vorname: 'Vera', nachname: 'Vorstand' });
+		const admin = await bestaetigt(s, ['vorstand'], { vorname: 'Vera', nachname: 'Vorstand' });
 		const vorher = await postVereinVorschau(
 			s.d,
 			schicke(admin.konto, { ...NACHRICHT, auswahl: 'alle' })
@@ -273,7 +273,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 
 	test('FR-42: unbekannter Anlass 404, falsche Eingabe 400 mit Feldern', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['admin', 'vorstand']);
 		const vorher = await anzahlEintraege();
 		for (const id of ['999999', 'abc']) {
 			for (const [name, fn] of Object.entries({
@@ -320,9 +320,9 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 
 	test('FR-42: ein Konto, dem die Admin-Rolle entzogen wurde, bekommt 403', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['vorstand']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
-		const ehemals = await bestaetigt(s, ['mitglieder']);
+		const ehemals = await bestaetigt(s, ['vorstand']);
 		await db().delete(kontoRolle).where(eq(kontoRolle.kontoId, ehemals.kontoId));
 		const alle = Object.entries(MITTEILUNG_ADMIN_SCHNITTSTELLEN);
 		expect(alle).toHaveLength(6);
@@ -336,9 +336,9 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		expect(s.mails).toEqual([]);
 	});
 
-	test('FR-42: App-Admin liest den Verlauf, Senden 403', async () => {
+	test('BB-RR-05: Administration ohne Vorstand: liest nur den Verlauf eines Anlasses, sendet nichts', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['admin', 'vorstand']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
 		const params = { id: String(id) };
 		await mitAntwort(id, 'kommt');
@@ -350,36 +350,44 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 				)
 			).status
 		).toBe(201);
-		const mytco = await bestaetigt(s, ['mytco']);
-		const anlass = await getAnlassMitteilungen(s.d, hole(mytco.konto, params));
+		const administration = await bestaetigt(s, ['admin']);
+		const verein = await getVereinMitteilungen(s.d, hole(administration.konto));
+		expect([verein.status, await verein.json()]).toEqual([403, { fehler: 'kein-admin' }]);
+		// Die Mitteilungen zu Anlässen ruhen mit den Anlässen im Bereich Mitglieder (Etappe 5).
+		const anlass = await getAnlassMitteilungen(s.d, hole(administration.konto, params));
 		expect(anlass.status).toBe(200);
-		expect((await anlass.json()).verlauf).toHaveLength(1);
-		expect((await getVereinMitteilungen(s.d, hole(mytco.konto))).status).toBe(200);
 
 		const vorher = await anzahlEintraege();
 		const gesendet = s.mails.length;
 		const body = { ...NACHRICHT, auswahl: 'alle' };
 		for (const [name, r] of [
-			['postAnlassVorschau', await postAnlassVorschau(s.d, schicke(mytco.konto, body, params))],
-			['postAnlassSenden', await postAnlassSenden(s.d, schicke(mytco.konto, body, params))],
-			['postVereinVorschau', await postVereinVorschau(s.d, schicke(mytco.konto, body))],
-			['postVereinSenden', await postVereinSenden(s.d, schicke(mytco.konto, body))]
+			[
+				'postAnlassVorschau',
+				await postAnlassVorschau(s.d, schicke(administration.konto, body, params))
+			],
+			[
+				'postAnlassSenden',
+				await postAnlassSenden(s.d, schicke(administration.konto, body, params))
+			],
+			['postVereinVorschau', await postVereinVorschau(s.d, schicke(administration.konto, body))],
+			['postVereinSenden', await postVereinSenden(s.d, schicke(administration.konto, body))]
 		] as const) {
-			expect([name, r.status, await r.json()]).toEqual([name, 403, { fehler: 'kein-recht' }]);
+			expect([name, r.status, await r.json()]).toEqual([name, 403, { fehler: 'kein-admin' }]);
 		}
 		expect(await anzahlEintraege()).toBe(vorher);
 		expect(s.mails).toHaveLength(gesendet);
 	});
 
-	test('FR-42: Ansicht als … senden 403 nur-ansehen', async () => {
+	test('BB-RR-07, FR-42: Administration als Vorstand liest die Mitteilungen, senden 403 nur-ansehen', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['vorstand']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
-		// Der App-Admin sieht Badibeach als Mitglieder-Admin; seine Sitzung trägt die Ansicht.
-		const mytco = await bestaetigt(s, ['mytco']);
-		await setzeAnsicht(db(), mytco.konto.sitzungHash, 'mitglieder');
-		const inAnsicht = (await pruefeSitzung(db(), mytco.konto.kennung, JETZT))!.konto;
-		expect(inAnsicht.ansicht).toBe('mitglieder');
+		// Die Administration sieht Badibeach als Vorstand; ihre Sitzung trägt die Ansicht.
+		const administration = await bestaetigt(s, ['admin']);
+		await setzeAnsicht(db(), administration.konto.sitzungHash, 'vorstand');
+		const inAnsicht = (await pruefeSitzung(db(), administration.konto.kennung, JETZT))!.konto;
+		expect(inAnsicht.ansicht).toBe('vorstand');
+		expect((await getVereinMitteilungen(s.d, hole(inAnsicht))).status).toBe(200);
 		const vorher = await anzahlEintraege();
 		const body = { ...NACHRICHT, auswahl: 'alle' };
 		const params = { id: String(id) };
@@ -394,7 +402,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 			`/api/admin/anlaesse/${id}/mitteilungen/senden`,
 			'/api/admin/mitteilungen/senden'
 		]) {
-			const r = riegel('POST', pfad, 'mitglieder');
+			const r = riegel('POST', pfad, 'vorstand');
 			expect([pfad, r?.status, await r?.json()]).toEqual([pfad, 403, { fehler: 'nur-ansehen' }]);
 		}
 		expect(await anzahlEintraege()).toBe(vorher);
@@ -403,7 +411,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 
 	test('FR-45: Senden löscht Einträge älter als 365 Tage, jüngere bleiben', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['admin', 'vorstand']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
 		const { id: anderer } = await neuerAnlass(admin.mitgliedId);
 		await db().delete(mitteilung);
@@ -454,7 +462,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 
 	test('FR-45: Verlauf zeigt nur das letzte Jahr, auch ohne Senden', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['admin', 'vorstand']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
 		const spaeter = new Date(JETZT.getTime() + 400 * TAG);
 		const eintrag = (titel: string, alter: number) => ({
@@ -481,7 +489,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 
 	test('FR-43: Vorschau liefert Namen nach Nachname', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['admin', 'vorstand']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
 		const zwahlen = await mitAntwort(id, 'kommt', { vorname: 'Anna', nachname: 'Zwahlen' });
 		await mitAntwort(id, 'kommt', { vorname: 'Bernhard', rufname: 'Beat', nachname: 'Abt' });
@@ -525,7 +533,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 				throw new Error(`SMTP lehnt ${n.an} ab`);
 			}
 		});
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['admin', 'vorstand']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
 		const m = await mitAntwort(id, 'kommt');
 		await abo(m.kontoId);
@@ -544,17 +552,17 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 const name = (vorname: string, nachname: string) => ({ rufname: null, vorname, nachname });
 
 describe('Schnittstellen für Mitteilungen an Rollen (Verwaltung)', () => {
-	test('Verein an Rolle: Vorschau enthält eigenes App-Admin-Mitglied, nicht ein eigenes ohne Rolle', async () => {
+	test('Verein an Rolle: Vorschau enthält eigenes Administration-Mitglied, nicht ein eigenes ohne Rolle', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['vorstand']);
 		const mitRolle = await legeMitgliedAn(db(), {
 			vorname: 'Rita',
 			nachname: 'Rollentraeger',
-			rollen: ['mytco']
+			rollen: ['admin']
 		});
 		const ohneRolle = await legeMitgliedAn(db(), { vorname: 'Otto', nachname: 'Ohnerolle' });
 		const titel = `An Badibeach ${randomUUID().slice(0, 8)}`;
-		const body = { ...NACHRICHT, titel, auswahl: 'rolle-mytco' };
+		const body = { ...NACHRICHT, titel, auswahl: 'rolle-admin' };
 		const r = await postVereinVorschau(s.d, schicke(admin.konto, body));
 		expect(r.status).toBe(200);
 		const v = await r.json();
@@ -575,13 +583,13 @@ describe('Schnittstellen für Mitteilungen an Rollen (Verwaltung)', () => {
 		const verlauf = await (await getVereinMitteilungen(s.d, hole(admin.konto))).json();
 		// Frühere Tests dieser Datei haben Einträge mit späterem Datum hinterlassen: nach Titel suchen.
 		expect(verlauf.verlauf.filter((e: { titel: string }) => e.titel === titel)).toEqual([
-			expect.objectContaining({ auswahl: 'rolle-mytco' })
+			expect.objectContaining({ auswahl: 'rolle-admin' })
 		]);
 	});
 
 	test('Verein: unbekannte Auswahl rolle-xyz → 400 Feld auswahl', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['mitglieder']);
+		const admin = await bestaetigt(s, ['vorstand']);
 		const vorher = await anzahlEintraege();
 		for (const [art, fn] of Object.entries({ postVereinVorschau, postVereinSenden })) {
 			const r = await fn(s.d, schicke(admin.konto, { ...NACHRICHT, auswahl: 'rolle-xyz' }));

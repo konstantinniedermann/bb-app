@@ -18,7 +18,7 @@ const KOPF = 'mitgliedernummer;vorname;nachname;strasse;plz;ort;email';
 let urheber: { art: 'admin'; mitgliedId: number };
 
 beforeAll(async () => {
-	const admin = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+	const admin = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 	urheber = { art: 'admin', mitgliedId: admin.mitgliedId };
 });
 

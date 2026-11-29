@@ -7,9 +7,9 @@ export const SITZUNG_COOKIE = 'badibeach_sitzung';
 export const SITZUNG_GUELTIG_MS = 365 * 24 * 60 * 60 * 1000;
 export const VERLAENGERN_NACH_MS = 24 * 60 * 60 * 1000;
 
-// «Ansicht als …»: Der App-Admin sieht Badibeach wie jemand mit genau dieser Rolle (oder ohne
+// «Ansicht als …»: Die Administration sieht Badibeach wie jemand mit genau dieser Rolle (oder ohne
 // Admin-Rolle, `mitglied`). Liste wie die Prüfung `sitzung_ansicht_rolle_check`.
-export const ANSICHT_ROLLEN = ['mitglied', 'mitglieder'] as const;
+export const ANSICHT_ROLLEN = ['mitglied', 'vorstand'] as const;
 export type AnsichtRolle = (typeof ANSICHT_ROLLEN)[number];
 
 export type AngemeldetesKonto = {
@@ -20,7 +20,7 @@ export type AngemeldetesKonto = {
 	passkeyHinweis: boolean;
 	// Hash der Sitzungskennung; ordnet Zugangs-Daten (SI-08) dieser Sitzung zu.
 	sitzungHash: string;
-	// «Ansicht als …»; nur gesetzt, solange das Konto die Rolle `mytco` hat.
+	// «Ansicht als …»; nur gesetzt, solange das Konto die Rolle `admin` hat.
 	ansicht: AnsichtRolle | null;
 };
 
@@ -88,8 +88,8 @@ export async function pruefeSitzung(
 			kontoVersion: konto.sitzungsversion,
 			gesperrt: konto.gesperrt,
 			status: mitglied.status,
-			// Ohne Rolle `mytco` gilt eine gespeicherte Ansicht nicht mehr: Der Entzug wirkt sofort.
-			ansicht: sql<AnsichtRolle | null>`case when exists (select 1 from ${kontoRolle} where ${kontoRolle.kontoId} = ${konto.id} and ${kontoRolle.rolle} = 'mytco') then ${sitzung.ansichtRolle} end`
+			// Ohne Rolle `admin` gilt eine gespeicherte Ansicht nicht mehr: Der Entzug wirkt sofort.
+			ansicht: sql<AnsichtRolle | null>`case when exists (select 1 from ${kontoRolle} where ${kontoRolle.kontoId} = ${konto.id} and ${kontoRolle.rolle} = 'admin') then ${sitzung.ansichtRolle} end`
 		})
 		.from(sitzung)
 		.innerJoin(konto, eq(konto.id, sitzung.kontoId))

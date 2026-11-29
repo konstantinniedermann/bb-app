@@ -15,16 +15,16 @@ export { PRUEFKONTEN };
 export type Punkt = 'zeitgeber' | 'admin';
 export type Befund = { punkt: Punkt; ok: boolean; text: string };
 
-/** Mehrfach ausführbar: Paul als Spieler, Pia zusätzlich mit der Rolle Mitglieder-Admin. */
+/** Mehrfach ausführbar: Paul als Spieler, Pia zusätzlich mit der Rolle Vorstand. */
 export async function legePruefkontenAn(db: Db, jetzt: Date): Promise<void> {
 	const [, piaKonto] = await legeErfundeneMitgliederAn(db, PRUEFKONTEN);
 	const rollen = await ladeRollen(db, piaKonto);
-	if (rollen.includes('mitglieder')) return;
+	if (rollen.includes('vorstand')) return;
 	const r = await setzeRollen(
 		db,
 		{ art: 'automatisch' },
 		piaKonto,
-		[...rollen, 'mitglieder'],
+		[...rollen, 'vorstand'],
 		rollen,
 		jetzt
 	);
@@ -43,7 +43,7 @@ export async function pruefeServer(
 		.innerJoin(konto, eq(konto.id, kontoRolle.kontoId))
 		.innerJoin(mitglied, eq(mitglied.id, konto.mitgliedId))
 		.where(
-			and(eq(kontoRolle.rolle, 'mytco'), eq(konto.gesperrt, false), eq(mitglied.status, 'aktiv'))
+			and(eq(kontoRolle.rolle, 'admin'), eq(konto.gesperrt, false), eq(mitglied.status, 'aktiv'))
 		);
 
 	return [
@@ -55,7 +55,7 @@ export async function pruefeServer(
 		{
 			punkt: 'admin',
 			ok: admins > 0,
-			text: admins > 0 ? 'App-Admin festgelegt' : 'kein aktiver App-Admin'
+			text: admins > 0 ? 'Administration festgelegt' : 'keine aktive Administration'
 		}
 	];
 }

@@ -18,7 +18,7 @@ export type Speichern =
 	| {
 			art: 'eingabe';
 			felder: Partial<Record<EigenesFeld, string>>;
-			/** Die Prüfung scheitert an einem Feld, das nur der Mitglieder-Admin ändert (Altdaten). */
+			/** Die Prüfung scheitert an einem Feld, das nur die Administration ändert (Altdaten). */
 			fremd: boolean;
 	  };
 
@@ -45,7 +45,7 @@ export function codeEingabeFehler(codeAlt: string, codeNeu: string): string | nu
 	return codeAlt.trim() === '' || codeNeu.trim() === '' ? MELDUNG_PROFIL.codesFehlen : null;
 }
 
-/** Meldung, wenn Altdaten in einem Feld des Mitglieder-Admins das Speichern verhindern. */
+/** Meldung, wenn Altdaten in einem Feld der Administration das Speichern verhindern. */
 export function fremdMeldung(kontakt: string | null): string {
 	const satz = 'Deine Angaben lassen sich gerade nicht speichern.';
 	return kontakt ? `${satz} Bitte melde dich bei ${kontakt}.` : `${satz} Frag beim Verein nach.`;
@@ -138,7 +138,7 @@ export async function ladeKontakt(holen: Holen = fetch): Promise<string | null> 
 	return typeof k?.kontakt === 'string' ? k.kontakt : null;
 }
 
-/** `vorher`: die Angaben, wie die Seite sie geladen hat; sonst `veraltet` (zweiter Tab, Mitglieder-Admin). */
+/** `vorher`: die Angaben, wie die Seite sie geladen hat; sonst `veraltet` (zweiter Tab, Administration). */
 export async function speichereAngaben(
 	neu: Partial<Record<EigenesFeld, string>>,
 	vorher: EigeneAngaben,

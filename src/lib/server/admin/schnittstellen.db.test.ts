@@ -96,7 +96,7 @@ async function einloggen(kontoId: number): Promise<AngemeldetesKonto> {
 
 async function bestaetigterAdmin(
 	s: ReturnType<typeof baue>,
-	rollen: string[] = ['mytco', 'mitglieder']
+	rollen: string[] = ['admin', 'vorstand']
 ) {
 	const m = await legeMitgliedAn(db, { rollen });
 	const konto = await einloggen(m.kontoId);
@@ -133,7 +133,7 @@ describe('Admin-Schnittstellen', () => {
 		const s = baue();
 		const normal = await einloggen((await legeMitgliedAn(db)).kontoId);
 		const unbestaetigt = await einloggen(
-			(await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] })).kontoId
+			(await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] })).kontoId
 		);
 		const geschuetzt = Object.entries(ADMIN_SCHNITTSTELLEN).filter(
 			([name]) =>
@@ -165,10 +165,10 @@ describe('Admin-Schnittstellen', () => {
 	test('RR-07: ein Konto, dem die Admin-Rolle entzogen wurde, bekommt an Admin-Endpunkten 403 kein-admin', async () => {
 		const s = baue();
 		// War Admin; Admin wird entzogen: die bestätigte Sitzung verliert die Admin-Endpunkte sofort.
-		const ehemals = await bestaetigterAdmin(s, ['mitglieder']);
+		const ehemals = await bestaetigterAdmin(s, ['admin']);
 		await db
 			.delete(kontoRolle)
-			.where(and(eq(kontoRolle.kontoId, ehemals.kontoId), eq(kontoRolle.rolle, 'mitglieder')));
+			.where(and(eq(kontoRolle.kontoId, ehemals.kontoId), eq(kontoRolle.rolle, 'admin')));
 		const geschuetzt = Object.entries(ADMIN_SCHNITTSTELLEN).filter(
 			([name]) =>
 				!['getZugang', 'postZugang', 'postZugangCode', 'postAnsichtBeenden'].includes(name)
@@ -194,16 +194,16 @@ describe('Admin-Schnittstellen', () => {
 		const s = baue();
 		const status = async (konto: AngemeldetesKonto) =>
 			(await getZugang(s.d, ereignis({ method: 'GET', konto }))).json();
-		const nurMitglieder = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+		const nurMitglieder = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 		expect(await status(await einloggen(nurMitglieder.kontoId))).toEqual({
 			bestaetigt: false,
-			rollen: ['mitglieder']
+			rollen: ['vorstand']
 		});
-		const beide = await bestaetigterAdmin(s, ['mitglieder', 'mytco']);
+		const beide = await bestaetigterAdmin(s, ['admin', 'vorstand']);
 		expect(await status(beide.konto)).toEqual({
 			bestaetigt: true,
 			mitgliedId: beide.mitgliedId,
-			rollen: ['mytco', 'mitglieder']
+			rollen: ['admin', 'vorstand']
 		});
 		const ohneRolle = await einloggen((await legeMitgliedAn(db)).kontoId);
 		const r = await getZugang(s.d, ereignis({ method: 'GET', konto: ohneRolle }));
@@ -224,7 +224,7 @@ describe('Admin-Schnittstellen', () => {
 				(urheber, koerper) => ok(urheber.mitgliedId, koerper)
 			);
 
-		const admin = await bestaetigterAdmin(s, ['mitglieder']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const r = await lesen(admin.konto);
 		expect([r.status, await r.json()]).toEqual([200, { mitgliedId: admin.mitgliedId }]);
 		const a = await aendern(admin.konto);
@@ -235,17 +235,14 @@ describe('Admin-Schnittstellen', () => {
 		const t = await aendern(admin.konto, 'text/plain');
 		expect([t.status, await t.json()]).toEqual([415, { fehler: 'format' }]);
 
-		// Regel 3: Der App-Admin liest den Bereich Mitglieder, schreiben darf er dort nicht.
-		const mytco = await bestaetigterAdmin(s, ['mytco']);
-		const l = await lesen(mytco.konto);
-		expect([l.status, await l.json()]).toEqual([200, { mitgliedId: mytco.mitgliedId }]);
-		const w = await aendern(mytco.konto);
-		expect([w.status, await w.json()]).toEqual([403, { fehler: 'kein-recht' }]);
+		// BB-RR-05: Der Vorstand liest und schreibt den Bereich Mitglieder nicht.
+		const vorstand = await bestaetigterAdmin(s, ['vorstand']);
+		for (const r of [await lesen(vorstand.konto), await aendern(vorstand.konto)]) {
+			expect([r.status, await r.json()]).toEqual([403, { fehler: 'kein-admin' }]);
+		}
 
 		const normal = await einloggen((await legeMitgliedAn(db)).kontoId);
-		const unbestaetigt = await einloggen(
-			(await legeMitgliedAn(db, { rollen: ['mitglieder'] })).kontoId
-		);
+		const unbestaetigt = await einloggen((await legeMitgliedAn(db, { rollen: ['admin'] })).kontoId);
 		const faelle: [AngemeldetesKonto | undefined, number, string][] = [
 			[undefined, 401, 'abgemeldet'],
 			[normal, 403, 'kein-admin'],
@@ -287,10 +284,10 @@ describe('Admin-Schnittstellen', () => {
 
 	test('SI-08: Zugang: Status, Code anfordern, bestätigen, falscher Code', async () => {
 		const s = baue();
-		const m = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const m = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(m.kontoId);
 		const status = async () => (await getZugang(s.d, ereignis({ method: 'GET', konto }))).json();
-		expect(await status()).toEqual({ bestaetigt: false, rollen: ['mytco', 'mitglieder'] });
+		expect(await status()).toEqual({ bestaetigt: false, rollen: ['admin', 'vorstand'] });
 
 		const normal = await einloggen((await legeMitgliedAn(db)).kontoId);
 		expect((await getZugang(s.d, ereignis({ method: 'GET', konto: normal }))).status).toBe(403);
@@ -313,13 +310,13 @@ describe('Admin-Schnittstellen', () => {
 		expect(await status()).toEqual({
 			bestaetigt: true,
 			mitgliedId: m.mitgliedId,
-			rollen: ['mytco', 'mitglieder']
+			rollen: ['admin', 'vorstand']
 		});
 	});
 
 	test('SI-08: zu viele Code-Anforderungen → 429 zu-viele', async () => {
 		const s = baue();
-		const m = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const m = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const konto = await einloggen(m.kontoId);
 		const stati: number[] = [];
 		for (let i = 0; i < 4; i++) {
@@ -662,21 +659,21 @@ describe('Admin-Schnittstellen', () => {
 			postRolleEntziehen(s.d, ereignis({ body, konto: admin.konto }));
 		const m = ziel.mitgliedId;
 
-		expect(await (await vergib({ mitgliedId: m, rolle: 'mitglieder' })).json()).toEqual({});
-		expect((await vergib({ mitgliedId: m, rolle: 'mytco' })).status).toBe(200);
-		expect((await entzieh({ mitgliedId: m, rolle: 'mitglieder' })).status).toBe(200);
-		// Die alte Rolle admin gibt es nicht mehr; Nummern ausserhalb des Wertebereichs sind keine.
+		expect(await (await vergib({ mitgliedId: m, rolle: 'vorstand' })).json()).toEqual({});
+		expect((await vergib({ mitgliedId: m, rolle: 'admin' })).status).toBe(200);
+		expect((await entzieh({ mitgliedId: m, rolle: 'vorstand' })).status).toBe(200);
+		// Die Rollen der tco-app (mytco, cm, lizenz) gibt es nicht; Nummern ausserhalb des Wertebereichs sind keine.
 		for (const fn of [vergib, entzieh]) {
 			for (const schlecht of [
-				{ mitgliedId: m, rolle: 'admin' },
+				{ mitgliedId: m, rolle: 'mytco' },
 				{ mitgliedId: m, rolle: 'cm' },
 				{ mitgliedId: m, rolle: 'lizenz' },
-				{ mitgliedId: m, rolle: ['mitglieder'] },
+				{ mitgliedId: m, rolle: ['vorstand'] },
 				{ mitgliedId: m },
-				{ mitgliedId: String(m), rolle: 'mitglieder' },
-				{ mitgliedId: 0, rolle: 'mitglieder' },
-				{ mitgliedId: 2147483648, rolle: 'mitglieder' },
-				{ rolle: 'mitglieder' }
+				{ mitgliedId: String(m), rolle: 'vorstand' },
+				{ mitgliedId: 0, rolle: 'vorstand' },
+				{ mitgliedId: 2147483648, rolle: 'vorstand' },
+				{ rolle: 'vorstand' }
 			]) {
 				const r = await fn(schlecht);
 				expect([JSON.stringify(schlecht), r.status, await r.json()]).toEqual([
@@ -685,7 +682,7 @@ describe('Admin-Schnittstellen', () => {
 					{ fehler: 'eingabe' }
 				]);
 			}
-			const weg = await fn({ mitgliedId: 999999999, rolle: 'mitglieder' });
+			const weg = await fn({ mitgliedId: 999999999, rolle: 'vorstand' });
 			expect([weg.status, await weg.json()]).toEqual([404, { fehler: 'nicht-gefunden' }]);
 		}
 
@@ -693,11 +690,11 @@ describe('Admin-Schnittstellen', () => {
 			s.d,
 			ereignis({ method: 'GET', params: { id: String(m) }, konto: admin.konto })
 		);
-		expect(((await detail.json()) as { rollen: string[] }).rollen).toEqual(['mytco']);
+		expect(((await detail.json()) as { rollen: string[] }).rollen).toEqual(['admin']);
 	});
 
 	// FR-56: Meldung bei Rolle, Wiedereintritt und Rücknahme der Löschung (Standard nein).
-	const mytcoMail = (an: string, text: string) => ({
+	const badibeachMail = (an: string, text: string) => ({
 		an,
 		betreff: 'Badibeach',
 		text: `${text}\n\n${ADRESSE}/`
@@ -705,8 +702,8 @@ describe('Admin-Schnittstellen', () => {
 	const schlechteTypen = ['ja', 1, null];
 
 	for (const [art, text] of [
-		['vergeben', 'Du hast neu die Rolle «Mitglieder-Admin».'],
-		['entziehen', 'Deine Rolle «Mitglieder-Admin» wurde entfernt.']
+		['vergeben', 'Du hast neu die Rolle «Vorstand».'],
+		['entziehen', 'Deine Rolle «Vorstand» wurde entfernt.']
 	] as const) {
 		const fn = art === 'vergeben' ? postRolleVergeben : postRolleEntziehen;
 		const gegenteil = art === 'vergeben' ? postRolleEntziehen : postRolleVergeben;
@@ -716,14 +713,14 @@ describe('Admin-Schnittstellen', () => {
 			);
 		const body = (mitgliedId: number, extra: object = {}) => ({
 			mitgliedId,
-			rolle: 'mitglieder',
+			rolle: 'vorstand',
 			...extra
 		});
 
 		test(`FR-56: Rolle ${art} meldet nur mit benachrichtigen`, async () => {
 			const s = baue();
 			const admin = await bestaetigterAdmin(s);
-			const ziel = await legeMitgliedAn(db, { rollen: art === 'vergeben' ? [] : ['mitglieder'] });
+			const ziel = await legeMitgliedAn(db, { rollen: art === 'vergeben' ? [] : ['vorstand'] });
 			const rufe = (f: typeof fn, extra?: object) =>
 				f(s.d, ereignis({ body: body(ziel.mitgliedId, extra), konto: admin.konto }));
 			// Ohne Angabe und mit false: wirkt, meldet nichts.
@@ -740,13 +737,13 @@ describe('Admin-Schnittstellen', () => {
 				ereignis({ body: body(ziel.mitgliedId, { benachrichtigen: true }), konto: admin.konto })
 			);
 			expect(r.status).toBe(200);
-			await vi.waitFor(() => expect(s2.mails).toEqual([mytcoMail(ziel.email, text)]));
+			await vi.waitFor(() => expect(s2.mails).toEqual([badibeachMail(ziel.email, text)]));
 		});
 
 		test(`FR-56: Rolle ${art} mit falschem Typ → 400, nichts geändert; an sich selbst keine Meldung`, async () => {
 			const s = baue();
 			const admin = await bestaetigterAdmin(s);
-			const ziel = await legeMitgliedAn(db, { rollen: art === 'vergeben' ? [] : ['mitglieder'] });
+			const ziel = await legeMitgliedAn(db, { rollen: art === 'vergeben' ? [] : ['vorstand'] });
 			const vorher = await rolleAuf(ziel.kontoId);
 			for (const benachrichtigen of schlechteTypen) {
 				const r = await fn(
@@ -768,7 +765,7 @@ describe('Admin-Schnittstellen', () => {
 			// Die Rolle mitglieder ist zugleich die Rolle zum Anlegen: für den Rest des Tests zurückgeben.
 			await db
 				.insert(kontoRolle)
-				.values({ kontoId: admin.kontoId, rolle: 'mitglieder' })
+				.values({ kontoId: admin.kontoId, rolle: 'vorstand' })
 				.onConflictDoNothing();
 			await nurDieseMeldung(s, admin.konto, (await angelegt(s, admin.konto)).id);
 		});
@@ -780,7 +777,7 @@ describe('Admin-Schnittstellen', () => {
 	] as const) {
 		test(`FR-56: ${name} meldet den offenen Zugang nur mit benachrichtigen`, async () => {
 			const s = baue();
-			const admin = await bestaetigterAdmin(s, ['mitglieder']);
+			const admin = await bestaetigterAdmin(s, ['admin']);
 			const ziel = await legeMitgliedAn(db);
 			const params = { id: String(ziel.mitgliedId) };
 			const aufruf = (dienste: typeof s.d, body: unknown) =>
@@ -813,7 +810,7 @@ describe('Admin-Schnittstellen', () => {
 			expect(await status()).toBe('aktiv');
 			await vi.waitFor(() =>
 				expect(s2.mails).toEqual([
-					mytcoMail(ziel.email, 'Dein Zugang zu Badibeach ist wieder offen.')
+					badibeachMail(ziel.email, 'Dein Zugang zu Badibeach ist wieder offen.')
 				])
 			);
 		});
@@ -957,7 +954,7 @@ describe('Admin-Schnittstellen', () => {
 	});
 
 	test('RR-07: GET /api/sitzung meldet verwaltung: true mit Rolle admin, ohne mitgliedId und sitzungHash', async () => {
-		const admin = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const admin = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const normal = await legeMitgliedAn(db);
 		const ra = await getSitzung(ereignis({ konto: await einloggen(admin.kontoId) }), db);
 		const rn = await getSitzung(ereignis({ konto: await einloggen(normal.kontoId) }), db);
@@ -972,12 +969,12 @@ describe('Admin-Schnittstellen', () => {
 		expect((await getSitzung(ereignis(), db)).status).toBe(401);
 	});
 
-	test('RR-07: Startseite zeigt die Verwaltung auch für den Mitglieder-Admin', async () => {
-		const mitgliederAdmin = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
+	test('RR-07: Startseite zeigt die Verwaltung auch für den Vorstand', async () => {
+		const nurVorstand = await legeMitgliedAn(db, { rollen: ['vorstand'] });
 		const ohneRolle = await legeMitgliedAn(db);
 		const sitzung = async (kontoId: number) =>
 			(await getSitzung(ereignis({ konto: await einloggen(kontoId) }), db)).json();
-		expect(await sitzung(mitgliederAdmin.kontoId)).toMatchObject({ verwaltung: true });
+		expect(await sitzung(nurVorstand.kontoId)).toMatchObject({ verwaltung: true });
 		expect(await sitzung(ohneRolle.kontoId)).toMatchObject({ verwaltung: false });
 	});
 
@@ -1020,7 +1017,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 
 	test('Austritt: 200, zweiter Aufruf 409 veraltet; unbekannte ID und ungültige ID 404', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['mitglieder']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const ziel = await legeMitgliedAn(db);
 		const id = String(ziel.mitgliedId);
 		const ok = await post(postAustritt, s, admin.konto, id);
@@ -1040,7 +1037,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 
 	test('Ablauf: Wiedereintritt, Löschung vormerken und zurücknehmen; falscher Zustand 409', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['mitglieder']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const ziel = await legeMitgliedAn(db);
 		const id = String(ziel.mitgliedId);
 		const status = async () => (await ladeMitglied(db, ziel.mitgliedId, start))!.status;
@@ -1066,7 +1063,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 
 	test('RR-10: eigener Austritt und eigenes Vormerken → 409 eigenes-konto, nichts geändert', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['mitglieder']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const id = String(admin.mitgliedId);
 		for (const fn of [postAustritt, postLoeschen]) {
 			const r = await post(fn, s, admin.konto, id);
@@ -1081,7 +1078,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 
 	test('Wiedereintritt nach der Frist → 409 frist-abgelaufen', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['mitglieder']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const ziel = await legeMitgliedAn(db, { status: 'ausgetreten' });
 		await db
 			.update(mitglied)
@@ -1093,7 +1090,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 
 	test('ohne JSON → Formatfehler; in der Ansicht als … → 403 nur-ansehen', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['mytco', 'mitglieder']);
+		const admin = await bestaetigterAdmin(s, ['admin', 'vorstand']);
 		const ziel = await legeMitgliedAn(db);
 		const id = String(ziel.mitgliedId);
 		for (const fn of [postAustritt, postWiedereintritt, postLoeschen, postLoeschenRueckgaengig]) {
@@ -1103,8 +1100,8 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 			);
 			expect([r.status, await r.json()]).toEqual([415, { fehler: 'format' }]);
 		}
-		await setzeAnsicht(db, admin.konto.sitzungHash, 'mitglieder');
-		const inAnsicht: AngemeldetesKonto = { ...admin.konto, ansicht: 'mitglieder' };
+		await setzeAnsicht(db, admin.konto.sitzungHash, 'vorstand');
+		const inAnsicht: AngemeldetesKonto = { ...admin.konto, ansicht: 'vorstand' };
 		for (const fn of [postAustritt, postWiedereintritt, postLoeschen, postLoeschenRueckgaengig]) {
 			const r = await post(fn, s, inAnsicht, id);
 			expect([r.status, await r.json()]).toEqual([403, { fehler: 'nur-ansehen' }]);
@@ -1120,9 +1117,9 @@ describe('Einlesen', () => {
 		return `S${id};Sina;Schnittstelle;Erfundenweg 1;4600;Olten;schnitt-${id}@example.org`;
 	};
 
-	test('A-MITGLIED-07: Vorschau und Übernahme durch den Mitglieder-Admin', async () => {
+	test('A-MITGLIED-07: Vorschau und Übernahme durch die Administration', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['mitglieder']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const text = `${KOPF}\n${zeile()}\n${zeile()}\n`;
 		const v = await postEinlesenVorschau(s.d, ereignis({ body: { text }, konto: admin.konto }));
 		expect(v.status).toBe(200);
@@ -1148,7 +1145,7 @@ describe('Einlesen', () => {
 
 	test('A-MITGLIED-07: Fehler der Datei → 400 mit Grund, ohne Inhalt der Datei', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['mitglieder']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const text = 'vorname;iban\nSina;CH00\n';
 		for (const fn of [postEinlesenVorschau, postEinlesen]) {
 			const r = await fn(s.d, ereignis({ body: { text, erwartet: 1 }, konto: admin.konto }));
@@ -1164,7 +1161,7 @@ describe('Einlesen', () => {
 
 	test('SI-10: Text fehlt oder ist keine Zeichenkette, erwartet keine ganze Zahl → 400', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['mitglieder']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		for (const body of [{}, { text: 5 }, { text: ['a'] }]) {
 			const r = await postEinlesenVorschau(s.d, ereignis({ body, konto: admin.konto }));
 			expect([r.status, await r.json()]).toEqual([400, { fehler: 'eingabe' }]);

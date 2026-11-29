@@ -152,7 +152,7 @@ describe('Änderungsverlauf', () => {
 			db,
 			m.mitgliedId,
 			admin,
-			[{ aktion: 'rolle-vergeben', detail: 'mitglieder' }],
+			[{ aktion: 'rolle-vergeben', detail: 'vorstand' }],
 			new Date('2026-09-30T22:30:00Z')
 		);
 		await schreibeVerlauf(
@@ -166,7 +166,7 @@ describe('Änderungsverlauf', () => {
 			db,
 			m.mitgliedId,
 			admin,
-			[{ aktion: 'rolle-entzogen', detail: 'mitglieder' }],
+			[{ aktion: 'rolle-entzogen', detail: 'vorstand' }],
 			new Date('2026-11-01T11:00:00Z')
 		);
 
@@ -178,7 +178,7 @@ describe('Änderungsverlauf', () => {
 		});
 		expect(oktober.map((z) => z.aktion)).toEqual(['feld-geaendert', 'rolle-vergeben']);
 
-		const automatisch = await ladeVerlauf(db, { name: nachname, wer: 'mytco', grenze: 100 });
+		const automatisch = await ladeVerlauf(db, { name: nachname, wer: 'badi', grenze: 100 });
 		expect(automatisch.map((z) => z.urheber)).toEqual(['Badibeach']);
 		const wortlich = await ladeVerlauf(db, { name: nachname, wer: '50%', grenze: 100 });
 		expect(wortlich).toHaveLength(3);

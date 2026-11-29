@@ -25,8 +25,14 @@ type Ziel =
 	| { art: 'verein' }
 	| { art: 'anlass'; anlass: NonNullable<Awaited<ReturnType<typeof ladeAnlassKopf>>> };
 
-/** Spec A1: Mitteilungen sendet der Mitglieder-Admin. */
-const bereich: Bereich = 'mitglieder';
+/**
+ * Mitteilungen sendet nur der Vorstand (Bereich `mitteilungen`). Den Verlauf eines Anlasses liest
+ * auch die Administration, der die ruhende Seite der Anlässe gehört (Bereich `mitglieder`), bis
+ * Etappe 5 die Anlässe neu ordnet.
+ */
+const bereichLesen = (art: Ziel['art']): Bereich =>
+	art === 'verein' ? 'mitteilungen' : 'mitglieder';
+const bereichSenden: Bereich = 'mitteilungen';
 
 const bezug = (z: Ziel): Bezug =>
 	z.art === 'anlass' ? { art: 'anlass', anlassId: z.anlass.id } : { art: 'verein' };
@@ -50,7 +56,7 @@ const vorlagen = (z: Ziel) => (z.art === 'anlass' ? vorlagenAnlass(z.anlass) : [
 
 function verlauf(art: Ziel['art']): AdminHandler {
 	return (d, e) =>
-		liest(d, e, bereich, () =>
+		liest(d, e, bereichLesen(art), () =>
 			mitZiel(d, e, art, async (z) =>
 				antwort(200, {
 					vorlagen: vorlagen(z),
@@ -96,7 +102,7 @@ function empfaengerFuer(
 /** Prüft die Angaben (400 mit einem Satz je Feld) und sucht die Empfänger nach der Auswahl. */
 function mitEmpfaengern(art: Ziel['art'], fn: (v: Versand) => Promise<Response>): AdminHandler {
 	return (d, e) =>
-		schreibt(d, e, bereich, (urheber, koerper) =>
+		schreibt(d, e, bereichSenden, (urheber, koerper) =>
 			mitZiel(d, e, art, async (ziel) => {
 				const p = pruefe(ziel, koerper);
 				if (!p.ok) {

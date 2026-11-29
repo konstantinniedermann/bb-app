@@ -57,7 +57,7 @@ dev: voraussetzungen-env db ## Entwicklungsserver starten (mit Datenbank, Einste
 dev-handy: voraussetzungen-env db ## Entwicklungsserver fürs iPhone im selben WLAN mit einem festen Namen je Rolle (Kurt, Theo, Mona) (macOS, nur im eigenen WLAN; Login per Code, ohne Passkey)
 	./scripts/dev-handy.sh
 
-seed: voraussetzungen voraussetzungen-env db ## Lokale Datenbank migrieren und Testbestand anlegen (mehrfach ausführbar): 5 Personas (Login mit Code per E-Mail über Mailpit), rund 200 erfundene Mitglieder, eine Beispiel-GV und ein Clubabend, Personen: Erika (App-Admin und Mitglieder-Admin), Kurt (Mitglied), Hanna Muster (Mitglied), Mona Vorlage (nur Mitglieder-Admin) und Theo Platzhalter (nur App-Admin) (Einstellungen aus .env)
+seed: voraussetzungen voraussetzungen-env db ## Lokale Datenbank migrieren und Testbestand anlegen (mehrfach ausführbar): 5 Personas (Login mit Code per E-Mail über Mailpit), rund 200 erfundene Mitglieder, eine Beispiel-GV und ein Clubabend, Personen: Erika (Administration und Vorstand), Kurt (Mitglied), Hanna Muster (Mitglied), Mona Vorlage (nur Vorstand) und Theo Platzhalter (nur Administration) (Einstellungen aus .env)
 	node --env-file=.env scripts/migrate.ts
 	node --env-file=.env scripts/seed-lokal.ts
 

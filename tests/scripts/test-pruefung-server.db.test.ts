@@ -42,7 +42,7 @@ const befund = (befunde: Befund[], punkt: Befund['punkt']) =>
 	befunde.find((b) => b.punkt === punkt);
 
 describe('legePruefkontenAn', () => {
-	test('legt Spieler und Mitglieder-Admin an, beim zweiten Lauf nichts doppelt', async () => {
+	test('legt Spieler und Vorstand an, beim zweiten Lauf nichts doppelt', async () => {
 		await legePruefkontenAn(e.db, JETZT);
 		await legePruefkontenAn(e.db, new Date(JETZT.getTime() + STUNDE));
 
@@ -51,7 +51,7 @@ describe('legePruefkontenAn', () => {
 
 		const pia = konten.find((k) => k.email === 'pia.pruefung@example.org')!;
 		const paul = konten.find((k) => k.email === 'paul.pruefung@example.org')!;
-		expect(await ladeRollen(e.db, pia.kontoId)).toEqual(['mitglieder']);
+		expect(await ladeRollen(e.db, pia.kontoId)).toEqual(['vorstand']);
 		expect(await ladeRollen(e.db, paul.kontoId)).toEqual([]);
 		const verlauf = await e.db
 			.select()
@@ -63,33 +63,33 @@ describe('legePruefkontenAn', () => {
 
 describe('pruefeServer', () => {
 	beforeEach(async () => {
-		await e.db.delete(kontoRolle).where(eq(kontoRolle.rolle, 'mytco'));
+		await e.db.delete(kontoRolle).where(eq(kontoRolle.rolle, 'admin'));
 	});
 
-	async function legeMytcoAdminAn() {
-		await legeMitgliedAn(e.db, { rollen: ['mytco'] });
+	async function legeAdministrationAn() {
+		await legeMitgliedAn(e.db, { rollen: ['admin'] });
 	}
 
-	test('alles ok: Zeitgeber an, App-Admin da', async () => {
-		await legeMytcoAdminAn();
+	test('alles ok: Zeitgeber an, Administration da', async () => {
+		await legeAdministrationAn();
 		const befunde = await pruefeServer(e.db, TEST_ENV);
 		expect(befunde.map((b) => b.punkt).sort()).toEqual(['admin', 'zeitgeber']);
 		expect(befunde.every((b) => b.ok)).toBe(true);
 	});
 
 	test('Zeitgeber aus: rot', async () => {
-		await legeMytcoAdminAn();
+		await legeAdministrationAn();
 		expect(
 			befund(await pruefeServer(e.db, { ...TEST_ENV, ZEITGEBER: 'aus' }), 'zeitgeber')?.ok
 		).toBe(false);
 	});
 
-	test('ohne App-Admin: rot', async () => {
+	test('ohne Administration: rot', async () => {
 		expect(befund(await pruefeServer(e.db, TEST_ENV), 'admin')?.ok).toBe(false);
 	});
 
 	test('die Zeilen enthalten nur feste Texte, keine Adresse', async () => {
-		await legeMytcoAdminAn();
+		await legeAdministrationAn();
 		const zeilen = (await pruefeServer(e.db, TEST_ENV)).map(zeile);
 		for (const z of zeilen) {
 			expect(z).toMatch(/^pruefung: (zeitgeber|admin) (ok|rot) /);

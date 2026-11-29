@@ -125,7 +125,7 @@ export async function ladeVerlauf(
 			enthaelt(filter.wer)
 		);
 		bedingungen.push(
-			'mytco'.includes(filter.wer.toLowerCase())
+			'badibeach'.includes(filter.wer.toLowerCase())
 				? or(name, eq(aenderung.urheberArt, 'automatisch'))
 				: name
 		);

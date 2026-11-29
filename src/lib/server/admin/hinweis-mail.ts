@@ -18,7 +18,7 @@ export type HinweisAbh = { mailer: Mailer; kontakt: string; bremsen: Bremsen };
 // Wirft nie. Die Mail zählt gegen die Grenzen der Empfänger-Adresse (SI-04), wird von ihnen aber
 // nie blockiert: Sonst merkte die Person eine Übernahme nicht, wenn Login-Codes die Grenze
 // ausgeschöpft haben (SI-09). Eine Flut bleibt begrenzt, weil nur eine bestätigte
-// Adress-Änderung durch einen Mitglieder-Admin den Hinweis auslöst.
+// Adress-Änderung durch die Administration den Hinweis auslöst.
 export function erstelleHinweis(abh: HinweisAbh): (an: string) => Promise<void> {
 	const { mailer, kontakt, bremsen } = abh;
 	return async (an) => {

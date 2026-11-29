@@ -24,7 +24,9 @@ afterAll(async () => {
 });
 
 const jetzt = new Date('2026-11-04T12:00:00Z');
-const MYTCO_UND_MITGLIEDER = ['mitglieder', 'mytco'];
+// Die erste Administration bekommt nur `admin` (FR-01); vorhandene Rollen bleiben.
+const NUR_ADMIN = ['admin'];
+const ADMIN_UND_VORSTAND = ['admin', 'vorstand'];
 
 function angaben(teil: Record<string, string> = {}) {
 	const eindeutig = randomUUID().replaceAll('-', '').slice(0, 8);
@@ -47,7 +49,7 @@ async function legeBestehendesAn(roh: ReturnType<typeof angaben>) {
 }
 
 describe('Erster Admin', () => {
-	test('A-ROLLE-02: legeAdminFest legt Mitglied an, der erste Admin bekommt mytco und mitglieder, Urheber automatisch', async () => {
+	test('BB-FR-01, A-ROLLE-02: legeAdminFest legt Mitglied an, die erste Administration bekommt nur admin, Urheber automatisch', async () => {
 		const roh = angaben();
 		expect(await legeAdminFest(db, roh, jetzt)).toEqual({ ergebnis: 'angelegt' });
 		const [z] = await db
@@ -55,12 +57,11 @@ describe('Erster Admin', () => {
 			.from(mitglied)
 			.innerJoin(konto, eq(konto.mitgliedId, mitglied.id))
 			.where(eq(mitglied.email, roh.email));
-		expect((await ladeRollen(db, z.kontoId)).sort()).toEqual(['mitglieder', 'mytco']);
+		expect(await ladeRollen(db, z.kontoId)).toEqual(NUR_ADMIN);
 		const verlauf = await db.select().from(aenderung).where(eq(aenderung.mitgliedId, z.mitgliedId));
 		expect(verlauf.map((v) => [v.aktion, v.detail, v.urheberMitgliedId]).sort()).toEqual([
 			['angelegt', null, null],
-			['rolle-vergeben', 'mitglieder', null],
-			['rolle-vergeben', 'mytco', null]
+			['rolle-vergeben', 'admin', null]
 		]);
 	});
 
@@ -70,7 +71,7 @@ describe('Erster Admin', () => {
 
 		const erst = await legeAdminFest(db, { ...b, vorname: 'Anders' }, jetzt);
 		expect(erst).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(NUR_ADMIN);
 
 		const nochmal = await legeAdminFest(db, { ...b, email: b.email.toUpperCase() }, jetzt);
 		expect(nochmal).toEqual({ ergebnis: 'schon-admin' });
@@ -87,7 +88,7 @@ describe('Erster Admin', () => {
 			jetzt
 		);
 		expect(r).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(NUR_ADMIN);
 		const zeilen = await db.select().from(mitglied).where(eq(mitglied.email, b.email));
 		expect(zeilen).toHaveLength(1);
 	});
@@ -101,7 +102,7 @@ describe('Erster Admin', () => {
 			jetzt
 		);
 		expect(r).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(NUR_ADMIN);
 	});
 
 	test('legeAdminFest: gleiche E-Mail, Nummer in der Datenbank leer → Rolle', async () => {
@@ -112,7 +113,7 @@ describe('Erster Admin', () => {
 			.returning({ id: mitglied.id });
 		const [k] = await db.insert(konto).values({ mitgliedId: m.id }).returning({ id: konto.id });
 		expect(await legeAdminFest(db, b, jetzt)).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, k.id)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, k.id)).sort()).toEqual(NUR_ADMIN);
 	});
 
 	const WIDERSPRUCH = {
@@ -165,34 +166,34 @@ describe('Erster Admin', () => {
 		const [m] = await db.insert(mitglied).values(b).returning({ id: mitglied.id });
 		expect(await legeAdminFest(db, b, jetzt)).toEqual({ ergebnis: 'rolle-vergeben' });
 		const [k] = await db.select({ id: konto.id }).from(konto).where(eq(konto.mitgliedId, m.id));
-		expect((await ladeRollen(db, k.id)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, k.id)).sort()).toEqual(NUR_ADMIN);
 	});
 
-	test('legeAdminFest: behält vorhandene Rollen beim Vergeben von mytco und mitglieder', async () => {
+	test('legeAdminFest: behält vorhandene Rollen beim Vergeben von admin', async () => {
 		const b = angaben();
 		const { kontoId } = await legeBestehendesAn(b);
-		await db.insert(kontoRolle).values({ kontoId, rolle: 'mitglieder' });
+		await db.insert(kontoRolle).values({ kontoId, rolle: 'vorstand' });
 		expect(await legeAdminFest(db, b, jetzt)).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(['mitglieder', 'mytco']);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(['admin', 'vorstand']);
 	});
 
-	test('legeAdminFest: besteht er schon mit mytco, gibt es schon-admin und nichts ändert sich', async () => {
+	test('legeAdminFest: besteht er schon mit administration, gibt es schon-admin und nichts ändert sich', async () => {
 		const b = angaben();
 		const { mitgliedId, kontoId } = await legeBestehendesAn(b);
-		await db.insert(kontoRolle).values({ kontoId, rolle: 'mytco' });
+		await db.insert(kontoRolle).values({ kontoId, rolle: 'admin' });
 		expect(await legeAdminFest(db, b, jetzt)).toEqual({ ergebnis: 'schon-admin' });
-		expect(await ladeRollen(db, kontoId)).toEqual(['mytco']);
+		expect(await ladeRollen(db, kontoId)).toEqual(['admin']);
 		expect(await db.select().from(aenderung).where(eq(aenderung.mitgliedId, mitgliedId))).toEqual(
 			[]
 		);
 	});
 
-	test('legeAdminFest: nur mitglieder genügt nicht, mytco kommt dazu', async () => {
+	test('legeAdminFest: nur vorstand genügt nicht, admin kommt dazu', async () => {
 		const b = angaben();
 		const { kontoId } = await legeBestehendesAn(b);
-		await db.insert(kontoRolle).values({ kontoId, rolle: 'mitglieder' });
+		await db.insert(kontoRolle).values({ kontoId, rolle: 'vorstand' });
 		expect(await legeAdminFest(db, b, jetzt)).toEqual({ ergebnis: 'rolle-vergeben' });
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(ADMIN_UND_VORSTAND);
 	});
 
 	test('legeAdminFest: fehlende Pflichtangaben → fehler, nichts angelegt', async () => {
@@ -205,13 +206,13 @@ describe('Erster Admin', () => {
 		expect(await db.select().from(mitglied)).toHaveLength(vorher.length);
 	});
 
-	test('machAdmin: gibt mytco und mitglieder, zweiter Aufruf ändert nichts', async () => {
+	test('BB-FR-01: machAdmin gibt nur admin, zweiter Aufruf ändert nichts', async () => {
 		const { mitgliedId, kontoId } = await legeBestehendesAn(angaben());
 		await machAdmin(db, kontoId, jetzt);
 		await machAdmin(db, kontoId, jetzt);
-		expect((await ladeRollen(db, kontoId)).sort()).toEqual(MYTCO_UND_MITGLIEDER);
+		expect((await ladeRollen(db, kontoId)).sort()).toEqual(NUR_ADMIN);
 		const verlauf = await db.select().from(aenderung).where(eq(aenderung.mitgliedId, mitgliedId));
-		expect(verlauf).toHaveLength(2);
+		expect(verlauf).toHaveLength(1);
 	});
 
 	test('K-18.4: machAdmin: veraltet oder nicht-gefunden → Fehler mit klarer Meldung, das Skript bricht ab', async () => {
@@ -225,7 +226,7 @@ describe('Erster Admin', () => {
 		let lauf: Promise<void> | undefined;
 		await db.transaction(async (tx) => {
 			await sperreRollen(tx);
-			await tx.insert(kontoRolle).values({ kontoId, rolle: 'mitglieder' });
+			await tx.insert(kontoRolle).values({ kontoId, rolle: 'vorstand' });
 			lauf = machAdmin(db, kontoId, jetzt);
 			lauf.catch(() => {});
 			await vi.waitFor(
@@ -241,6 +242,6 @@ describe('Erster Admin', () => {
 		await expect(lauf).rejects.toThrow(
 			`machAdmin: Rollen von Konto ${kontoId} inzwischen geändert, keine Rolle vergeben`
 		);
-		expect(await ladeRollen(db, kontoId)).toEqual(['mitglieder']);
+		expect(await ladeRollen(db, kontoId)).toEqual(['vorstand']);
 	});
 });

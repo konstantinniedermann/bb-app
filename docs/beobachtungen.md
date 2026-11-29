@@ -24,6 +24,72 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — E2E «Administration vergibt eine Rolle» scheiterte in der CI einmal am Dialog «Vorstand vergeben»
+
+**Thema:** Tests
+
+**Fundort:** `tests/e2e/verwaltung.test.ts` (Test «A-ROLLE-01, BB-RR-07: Administration vergibt eine
+Rolle …», Schritt «Mitglied suchen»), Seite *Rollen*.
+
+**Beobachtung:** Im PR zu #9 lief der Test auf dem PC in der CI in den Zeitablauf: Die Liste
+*Vorstand* war aufgeklappt, der Dialog nach dem Klick auf «Vorstand vergeben» aber nicht offen. Beim
+erneuten Lauf des Jobs und in drei lokalen Läufen grün. Die Logik ist unverändert aus der tco-app
+(früher «Mitglieder-Admin vergeben»).
+
+**Ursprung:** #9, CI-Lauf des PR.
+
+**Einschätzung:** Vermutlich ein Wettlauf zwischen Klick und Aufbau der Seite bei voller
+gemeinsamer Testdatenbank (29 Inhaber in der Liste). Beobachten; tritt er wieder auf, im Test vor
+dem Klick auf einen geladenen Zustand warten oder den Klick wiederholen, bis der Dialog offen ist.
+
+### 2026-11-29 — DS-05 im Datenschutzkonzept passt nicht mehr zur Vorschau des Vorstands
+
+**Thema:** Datenschutz
+
+**Fundort:** `docs/datenschutz.md` (DS-05), `docs/rollen-und-rechte.md` («Wer darf was»).
+
+**Beobachtung:** DS-05 erlaubt in der Vorschau einer Mitteilung nur Namen, die der Absender ohnehin
+sehen darf, und begründet das mit dem Mitglieder-Admin der tco-app. Seit #9 schreibt der Vorstand die
+Mitteilungen und sieht in der Vorschau die Namen der Empfänger, ohne Zugang zum Bereich
+*Mitglieder*; der Projektleiter hat das so entschieden (29.11.2026).
+
+**Ursprung:** #9, Befund des merge-reviewer.
+
+**Einschätzung:** Bei der Überarbeitung von Datenschutzkonzept und -erklärung (vor *Test beim
+Vorstand*, K-19) DS-05 auf den Vorstand umschreiben; beide Dateien nennen noch App-Admin und
+Mitglieder-Admin.
+
+### 2026-11-29 — Die Seite Mitteilungen verweist den Vorstand auf die Seite eines Anlasses, die er nicht öffnen kann
+
+**Thema:** Verwaltung
+
+**Fundort:** `src/routes/verwaltung/mitteilungen/+page.svelte` (Seiteninfo), Seite eines Anlasses.
+
+**Beobachtung:** Die Seiteninfo sagt «An einen Teil der Mitglieder geht eine Mitteilung über die
+Seite eines Anlasses». Die Anlässe ruhen bei der Administration (Bereich *Mitglieder*); ein Konto,
+das nur Vorstand ist, sieht sie nicht. Über die Schnittstelle dürfte es Mitteilungen zu einem Anlass
+senden, hat aber keine Seite dafür.
+
+**Ursprung:** #9, Code-Review.
+
+**Einschätzung:** Mit Etappe 5 (Anlässe, Turniere) klären, wem die Anlässe gehören; dann Seiteninfo
+und Zugang anpassen.
+
+### 2026-11-29 — Die Prüfung der Testnummern liest bei den Anforderungen die Spalte «Etappe» statt «Status»
+
+**Thema:** Prüfskripte
+
+**Fundort:** `scripts/pruefungen/test-ids.ts` (`umgesetzteIds`), `docs/anforderungen/anforderungen.md`.
+
+**Beobachtung:** `umgesetzteIds` nimmt die letzte Zelle einer Zeile als Status. In den Tabellen der
+Anforderungen ist die letzte Spalte aber «Etappe» (Status steht davor). Eine Anforderung mit Status
+`umgesetzt` wird darum nie als fällig erkannt; fehlt ihr `BB-A-…`-Beleg, schlägt die Prüfung nicht an.
+
+**Ursprung:** #9, beim Setzen von A-ROLLE-03 und -04 auf `umgesetzt` (Belege sind vorhanden).
+
+**Einschätzung:** Status über die Spaltenüberschrift suchen statt über die Position; mit Test.
+Gleiche Funktion vermutlich in der tco-app.
+
 ### 2026-11-29 — Der Hauptknopf weicht vom Teaser ab: Limette mit Petrol-Rand
 
 **Thema:** Design

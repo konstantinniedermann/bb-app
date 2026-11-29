@@ -176,7 +176,7 @@
 {#if mitteilungen === null}
 	<p class="fehler" role="alert">{MELDUNG.stoerung}</p>
 {:else}
-	{#if !nurLesen}
+	{#if data.darfSchreiben.mitteilungen}
 		<Mitteilungsformular
 			bezug={{ art: 'anlass', anlassId: detail.id }}
 			vorlagen={mitteilungen.vorlagen}

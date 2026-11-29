@@ -214,7 +214,7 @@ describe('Layout der Verwaltung', () => {
 	});
 
 	test('ohne Bestätigung zu «Verwaltung öffnen»; dort bleibt die Seite', async () => {
-		const offen = zugang({ bestaetigt: false, rollen: ['mytco'] });
+		const offen = zugang({ bestaetigt: false, rollen: ['admin'] });
 		expect(await lauf(offen, '/verwaltung/mitglieder')).toEqual({
 			umleitung: '/verwaltung/bestaetigen'
 		});
@@ -222,13 +222,13 @@ describe('Layout der Verwaltung', () => {
 			umleitung: '/verwaltung/bestaetigen'
 		});
 		expect(await lauf(offen, '/verwaltung/bestaetigen')).toMatchObject({
-			daten: { rollen: ['mytco'], fairgateAnzahl: null }
+			daten: { rollen: ['admin'], fairgateAnzahl: null }
 		});
 	});
 
 	test('schon bestätigt auf «Verwaltung öffnen»: zum Startziel der Rollen', async () => {
 		expect(
-			await lauf(zugang({ bestaetigt: true, rollen: ['mytco'] }), '/verwaltung/bestaetigen')
+			await lauf(zugang({ bestaetigt: true, rollen: ['admin'] }), '/verwaltung/bestaetigen')
 		).toEqual({ umleitung: '/verwaltung/mitglieder' });
 		expect(await lauf(zugang({ bestaetigt: true, rollen: [] }), '/verwaltung/bestaetigen')).toEqual(
 			{ umleitung: '/' }
@@ -240,13 +240,13 @@ describe('Layout der Verwaltung', () => {
 			umleitung: '/'
 		});
 		expect(
-			await lauf(zugang({ bestaetigt: true, rollen: ['mitglieder'] }), '/verwaltung/rollen')
-		).toEqual({ umleitung: '/verwaltung/mitglieder' });
+			await lauf(zugang({ bestaetigt: true, rollen: ['vorstand'] }), '/verwaltung/rollen')
+		).toEqual({ umleitung: '/verwaltung/mitteilungen' });
 		expect(
 			await lauf(
-				zugang({ bestaetigt: true, rollen: ['mitglieder'] }),
+				zugang({ bestaetigt: true, rollen: ['admin'] }),
 				'/verwaltung/mitglieder/neu',
-				'mitglieder'
+				'vorstand'
 			)
 		).toEqual({ umleitung: '/verwaltung/mitglieder' });
 	});
@@ -254,16 +254,16 @@ describe('Layout der Verwaltung', () => {
 	test('bestätigt im eigenen Bereich: Rechte und Zahl für Fairgate', async () => {
 		expect(
 			await lauf(
-				zugang({ bestaetigt: true, mitgliedId: 4, rollen: ['mytco'] }),
+				zugang({ bestaetigt: true, mitgliedId: 4, rollen: ['admin'] }),
 				'/verwaltung/mitglieder'
 			)
 		).toEqual({
 			daten: {
 				eigeneMitgliedId: 4,
 				fairgateAnzahl: 2,
-				rollen: ['mytco'],
-				darfLesen: { mitglieder: true, rollen: true },
-				darfSchreiben: { mitglieder: false, rollen: true }
+				rollen: ['admin'],
+				darfLesen: { mitglieder: true, mitteilungen: false, rollen: true },
+				darfSchreiben: { mitglieder: true, mitteilungen: false, rollen: true }
 			}
 		});
 	});
@@ -273,7 +273,8 @@ describe('Layout der Verwaltung', () => {
 			ergebnis(() =>
 				verwaltungEinstieg(ereignis(stelle(STOERUNG).holen, { eltern: { rollen: r } }))
 			);
-		expect(await einstieg(['mitglieder'])).toEqual({ umleitung: '/verwaltung/mitglieder' });
+		expect(await einstieg(['admin'])).toEqual({ umleitung: '/verwaltung/mitglieder' });
+		expect(await einstieg(['vorstand'])).toEqual({ umleitung: '/verwaltung/mitteilungen' });
 		expect(await einstieg([])).toEqual({ umleitung: '/' });
 	});
 });
@@ -353,8 +354,8 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 
 	test('das Wurzel-Layout zeigt das Band nur mit Sitzung und laufender Ansicht', async () => {
 		const band = (a: Antwort) => ergebnis(() => wurzel(ereignis(stelle(a).holen, { pfad: '/' })));
-		expect(await band({ status: 200, koerper: { ...SITZUNG, ansicht: 'mitglieder' } })).toEqual({
-			daten: { ansicht: 'mitglieder' }
+		expect(await band({ status: 200, koerper: { ...SITZUNG, ansicht: 'vorstand' } })).toEqual({
+			daten: { ansicht: 'vorstand' }
 		});
 		expect(await band({ status: 200, koerper: SITZUNG })).toEqual({
 			daten: { ansicht: null }
@@ -382,8 +383,8 @@ describe('Mitglieder-App: Prüfung der Sitzung (Fall G)', () => {
 			return { ...r, liestAdresse: gelesen > 0 };
 		};
 		const ohne = { daten: { ansicht: null } };
-		expect(await lauf({ status: 200, koerper: { ...SITZUNG, ansicht: 'mitglieder' } })).toEqual({
-			daten: { ansicht: 'mitglieder' },
+		expect(await lauf({ status: 200, koerper: { ...SITZUNG, ansicht: 'vorstand' } })).toEqual({
+			daten: { ansicht: 'vorstand' },
 			liestAdresse: true
 		});
 		expect(await lauf({ status: 200, koerper: SITZUNG })).toEqual({ ...ohne, liestAdresse: false });

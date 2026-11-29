@@ -2,17 +2,18 @@
 // Server, darum auch im Browser nutzbar; durchgesetzt wird an den Schnittstellen.
 import type { VerwaltungsRolle } from '../server/admin/rollen.ts';
 
-export type Bereich = 'mitglieder' | 'rollen';
+export type Bereich = 'mitglieder' | 'mitteilungen' | 'rollen';
 export type Art = 'lesen' | 'schreiben';
 
-// Der App-Admin liest alles und schreibt nur die Rollen (Regel 3); keine Rolle vertritt eine
-// andere (Regel 4).
+// Matrix «Wer darf was» (docs/rollen-und-rechte.md): Jede Rolle liest und schreibt nur ihre
+// Bereiche; keine vertritt eine andere. Eine neue Rolle bekommt hier ihre Zeilen.
 export const BEREICHE: Record<
 	Bereich,
 	{ lesen: readonly VerwaltungsRolle[]; schreiben: readonly VerwaltungsRolle[] }
 > = {
-	mitglieder: { lesen: ['mitglieder', 'mytco'], schreiben: ['mitglieder'] },
-	rollen: { lesen: ['mytco'], schreiben: ['mytco'] }
+	mitglieder: { lesen: ['admin'], schreiben: ['admin'] },
+	mitteilungen: { lesen: ['vorstand'], schreiben: ['vorstand'] },
+	rollen: { lesen: ['admin'], schreiben: ['admin'] }
 };
 
 /** RR-01: Die Rechte addieren sich; eine der Rollen genügt. */

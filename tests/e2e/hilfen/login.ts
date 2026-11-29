@@ -5,7 +5,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
-import { machAdmin } from '../../../src/lib/server/admin/erster-admin.ts';
 import { setzeRollen, type Rolle } from '../../../src/lib/server/admin/rollen.ts';
 import { konto, mitglied, pushAbo, sitzung } from '../../../src/lib/server/db/schema.ts';
 import {
@@ -21,11 +20,9 @@ export async function legeKontoAn(vorname: string, nachname?: string) {
 	return legeMitgliedAn(hole().db, { vorname, nachname });
 }
 
-/** Erfundenes Mitglied mit Konto und den Rollen des ersten Admins, App-Admin und Mitglieder-Admin. */
+/** Erfundenes Mitglied mit Konto und beiden Rollen, Administration und Vorstand (alle Bereiche). */
 export async function legeAdminAn(vorname: string) {
-	const konto = await legeKontoAn(vorname);
-	await machAdmin(hole().db, konto.kontoId, new Date());
-	return konto;
+	return legeRollenkontoAn(vorname, ['admin', 'vorstand']);
 }
 
 /** Erfundenes Mitglied mit Konto und genau diesen Rollen (Code-Bestätigung fehlt noch). */

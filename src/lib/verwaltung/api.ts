@@ -24,7 +24,7 @@ export type Antwort<T> =
 	| { art: 'nicht-gefunden' }
 	| { art: 'eingabe'; felder: Partial<Record<AlleFelder, string>> }
 	| { art: 'vergeben'; feld: Feld }
-	| { art: 'letzter-mytco' }
+	| { art: 'letzter-admin' }
 	| { art: 'eigenes-konto' }
 	| { art: 'veraltet' }
 	| { art: 'frist-abgelaufen' }
@@ -47,7 +47,7 @@ const WOERTER: Record<Wort, true> = {
 	'nicht-gefunden': true,
 	eingabe: true,
 	vergeben: true,
-	'letzter-mytco': true,
+	'letzter-admin': true,
 	'eigenes-konto': true,
 	veraltet: true,
 	'frist-abgelaufen': true,

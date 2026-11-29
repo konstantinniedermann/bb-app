@@ -154,7 +154,7 @@ describe('SI-17: MAIL_NUR_AN leitet jede Mail über jeden Einstieg um', () => {
 	});
 
 	test('Verwaltung: der Code zum Bestätigen der Sitzung (ohne Pool)', async () => {
-		const a = await neuesMitglied(['mytco']);
+		const a = await neuesMitglied(['admin']);
 		const neu = await weg([a.email], async () => {
 			expect((await rufe(zugangCode, { body: {}, konto: a.konto })).status).toBe(202);
 		});
@@ -162,7 +162,7 @@ describe('SI-17: MAIL_NUR_AN leitet jede Mail über jeden Einstieg um', () => {
 	});
 
 	test('Verwaltung: der Hinweis an die alte Adresse (SI-09, ohne Pool)', async () => {
-		const admin = await bestaetigterAdmin(['mitglieder']);
+		const admin = await bestaetigterAdmin(['admin']);
 		const m = await neuesMitglied();
 		const params = { id: String(m.mitgliedId) };
 		const geladen = await rufe(mitgliedLesen, { method: 'GET', params, konto: admin.konto });
@@ -185,7 +185,7 @@ describe('SI-17: MAIL_NUR_AN leitet jede Mail über jeden Einstieg um', () => {
 	});
 
 	test('Mitteilungs-Verwaltung: die Mitteilung an den Verein (FR-44, mit Pool)', async () => {
-		const admin = await bestaetigterAdmin(['mitglieder']);
+		const admin = await bestaetigterAdmin(['vorstand']);
 		const m = await neuesMitglied();
 		const body = {
 			titel: 'Platzsperre',
@@ -200,7 +200,7 @@ describe('SI-17: MAIL_NUR_AN leitet jede Mail über jeden Einstieg um', () => {
 	});
 
 	test('Mitteilungs-Verwaltung: die Meldung ans Mitglied, von der Verwaltung ausgelöst (FR-56, mit Pool)', async () => {
-		const admin = await bestaetigterAdmin(['mitglieder']);
+		const admin = await bestaetigterAdmin(['admin']);
 		const m = await neuesMitglied();
 		const params = { id: String(m.mitgliedId) };
 		const geladen = await rufe(mitgliedLesen, { method: 'GET', params, konto: admin.konto });

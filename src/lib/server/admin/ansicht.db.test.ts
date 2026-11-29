@@ -102,18 +102,18 @@ async function verlaufVon(mitgliedId: number) {
 }
 
 describe('Ansicht als … (Server)', () => {
-	test('App-Admin schaltet Ansicht Mitglieder-Admin ein: getZugang zeigt rollen [mitglieder]', async () => {
-		const a = await angemeldet(['mytco', 'mitglieder'], true);
-		const r = await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' });
+	test('Administration schaltet Ansicht Vorstand ein: getZugang zeigt rollen [vorstand]', async () => {
+		const a = await angemeldet(['admin', 'vorstand'], true);
+		const r = await schalteEin(a.s.d, a.konto, { rolle: 'vorstand' });
 		expect([r.status, await r.json()]).toEqual([200, {}]);
 		expect(r.headers.get('cache-control')).toBe('no-store');
 		const konto = (await lade(a.kennung))!;
-		expect(konto.ansicht).toBe('mitglieder');
+		expect(konto.ansicht).toBe('vorstand');
 		const z = await getZugang(a.s.d, ereignis({ method: 'GET', konto }));
 		expect(await z.json()).toEqual({
 			bestaetigt: true,
 			mitgliedId: a.mitgliedId,
-			rollen: ['mitglieder']
+			rollen: ['vorstand']
 		});
 		// Nichts wird geändert, darum kein Eintrag im Änderungsverlauf.
 		expect(await verlaufVon(a.mitgliedId)).toEqual([]);
@@ -123,27 +123,27 @@ describe('Ansicht als … (Server)', () => {
 		expect(await verlaufVon(a.mitgliedId)).toEqual([]);
 	});
 
-	test('Mitglieder-Admin ohne mytco: postAnsicht → 403 kein-admin', async () => {
-		const a = await angemeldet(['mitglieder'], true);
-		const r = await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' });
+	test('Vorstand ohne admin: postAnsicht → 403 kein-admin', async () => {
+		const a = await angemeldet(['vorstand'], true);
+		const r = await schalteEin(a.s.d, a.konto, { rolle: 'vorstand' });
 		expect([r.status, await r.json()]).toEqual([403, { fehler: 'kein-admin' }]);
 		const normal = await angemeldet([], false);
-		const n = await schalteEin(normal.s.d, normal.konto, { rolle: 'mitglieder' });
+		const n = await schalteEin(normal.s.d, normal.konto, { rolle: 'vorstand' });
 		expect([n.status, await n.json()]).toEqual([403, { fehler: 'kein-admin' }]);
 		expect((await lade(a.kennung))!.ansicht).toBeNull();
-		const ohne = await postAnsicht(a.s.d, ereignis({ body: { rolle: 'mitglieder' } }));
+		const ohne = await postAnsicht(a.s.d, ereignis({ body: { rolle: 'vorstand' } }));
 		expect([ohne.status, await ohne.json()]).toEqual([401, { fehler: 'abgemeldet' }]);
 	});
 
 	test('unbestätigt: postAnsicht → 403 unbestaetigt', async () => {
-		const a = await angemeldet(['mytco'], false);
+		const a = await angemeldet(['admin'], false);
 		const r = await schalteEin(a.s.d, a.konto, { rolle: 'mitglied' });
 		expect([r.status, await r.json()]).toEqual([403, { fehler: 'unbestaetigt' }]);
 		expect((await lade(a.kennung))!.ansicht).toBeNull();
 	});
 
 	test('Ansicht Mitglied: getSitzung verwaltung false, ansicht mitglied', async () => {
-		const a = await angemeldet(['mytco'], true);
+		const a = await angemeldet(['admin'], true);
 		const vorher = await getSitzung(ereignis({ method: 'GET', konto: a.konto }), db);
 		expect(await vorher.json()).toEqual({
 			vorname: 'Test',
@@ -166,19 +166,19 @@ describe('Ansicht als … (Server)', () => {
 		expect([z.status, await z.json()]).toEqual([403, { fehler: 'kein-admin' }]);
 	});
 
-	test('mytco entzogen: Ansicht gilt nicht mehr, echte Rollen zurück', async () => {
-		const a = await angemeldet(['mytco', 'mitglieder'], true);
-		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' })).status).toBe(200);
+	test('admin entzogen: Ansicht gilt nicht mehr, echte Rollen zurück', async () => {
+		const a = await angemeldet(['admin', 'vorstand'], true);
+		expect((await schalteEin(a.s.d, a.konto, { rolle: 'vorstand' })).status).toBe(200);
 		await db
 			.delete(kontoRolle)
-			.where(and(eq(kontoRolle.kontoId, a.kontoId), eq(kontoRolle.rolle, 'mytco')));
+			.where(and(eq(kontoRolle.kontoId, a.kontoId), eq(kontoRolle.rolle, 'admin')));
 		const konto = (await lade(a.kennung))!;
 		expect(konto.ansicht).toBeNull();
 		const z = await getZugang(a.s.d, ereignis({ method: 'GET', konto }));
 		expect(await z.json()).toEqual({
 			bestaetigt: true,
 			mitgliedId: a.mitgliedId,
-			rollen: ['mitglieder']
+			rollen: ['vorstand']
 		});
 		const e = ereignis({ url: 'http://localhost/api/profil', body: {}, konto });
 		expect(await wieHook(e, async () => new Response(null, { status: 204 }))).toMatchObject({
@@ -187,7 +187,7 @@ describe('Ansicht als … (Server)', () => {
 	});
 
 	test('in der Ansicht scheitert eine Anmeldung zum Anlass mit 403 nur-ansehen und ändert nichts', async () => {
-		const a = await angemeldet(['mytco'], true);
+		const a = await angemeldet(['admin'], true);
 		const anlassId = await legeAnlassAn(db, a.mitgliedId, {
 			titel: 'GV Erfunden',
 			beginn: new Date('2027-03-19T18:30:00Z'),
@@ -219,8 +219,8 @@ describe('Ansicht als … (Server)', () => {
 	});
 
 	test('Logout beendet die Ansicht', async () => {
-		const a = await angemeldet(['mytco'], true);
-		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' })).status).toBe(200);
+		const a = await angemeldet(['admin'], true);
+		expect((await schalteEin(a.s.d, a.konto, { rolle: 'vorstand' })).status).toBe(200);
 		const konto = (await lade(a.kennung))!;
 		const login = erstelleLoginDienst({
 			db,
@@ -237,17 +237,17 @@ describe('Ansicht als … (Server)', () => {
 	});
 
 	test('eine zweite Sitzung desselben Kontos sieht keine Ansicht', async () => {
-		const a = await angemeldet(['mytco'], true);
+		const a = await angemeldet(['admin'], true);
 		const zweite = await erstelleSitzung(db, a.kontoId, start);
-		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' })).status).toBe(200);
-		expect((await lade(a.kennung))!.ansicht).toBe('mitglieder');
+		expect((await schalteEin(a.s.d, a.konto, { rolle: 'vorstand' })).status).toBe(200);
+		expect((await lade(a.kennung))!.ansicht).toBe('vorstand');
 		expect((await lade(zweite))!.ansicht).toBeNull();
 	});
 
 	test('ungültige Rolle → 400 eingabe', async () => {
-		const a = await angemeldet(['mytco'], true);
+		const a = await angemeldet(['admin'], true);
 		for (const body of [
-			{ rolle: 'mytco' },
+			{ rolle: 'admin' },
 			{ rolle: 'cm' },
 			{ rolle: 'lizenz' },
 			{ rolle: 'admin' },
@@ -261,7 +261,7 @@ describe('Ansicht als … (Server)', () => {
 		expect((await lade(a.kennung))!.ansicht).toBeNull();
 		const text = await postAnsicht(
 			a.s.d,
-			ereignis({ body: { rolle: 'mitglieder' }, contentType: 'text/plain', konto: a.konto })
+			ereignis({ body: { rolle: 'vorstand' }, contentType: 'text/plain', konto: a.konto })
 		);
 		expect([text.status, await text.json()]).toEqual([415, { fehler: 'format' }]);
 		const textEnde = await postAnsichtBeenden(
@@ -273,8 +273,8 @@ describe('Ansicht als … (Server)', () => {
 
 	// Zweite Schicht: Auch ohne den Riegel im Hook schreibt keine Schnittstelle in der Ansicht.
 	test('in der Ansicht mitglieder scheitert postMitglieder direkt mit 403 nur-ansehen, die DB bleibt gleich', async () => {
-		const a = await angemeldet(['mytco'], true);
-		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' })).status).toBe(200);
+		const a = await angemeldet(['admin'], true);
+		expect((await schalteEin(a.s.d, a.konto, { rolle: 'vorstand' })).status).toBe(200);
 		const konto = (await lade(a.kennung))!;
 		const email = `neu-${crypto.randomUUID()}@example.org`;
 		const r = await postMitglieder(
@@ -297,38 +297,38 @@ describe('Ansicht als … (Server)', () => {
 	});
 
 	test('in der Ansicht scheitern Rolle vergeben und entziehen direkt mit 403 nur-ansehen (#96)', async () => {
-		const a = await angemeldet(['mytco'], true);
-		const ziel = await legeMitgliedAn(db, { rollen: ['mitglieder'] });
-		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' })).status).toBe(200);
+		const a = await angemeldet(['admin'], true);
+		const ziel = await legeMitgliedAn(db, { rollen: ['vorstand'] });
+		expect((await schalteEin(a.s.d, a.konto, { rolle: 'vorstand' })).status).toBe(200);
 		const konto = (await lade(a.kennung))!;
 		const vergeben = await postRolleVergeben(
 			a.s.d,
-			ereignis({ konto, body: { mitgliedId: ziel.mitgliedId, rolle: 'mytco' } })
+			ereignis({ konto, body: { mitgliedId: ziel.mitgliedId, rolle: 'admin' } })
 		);
 		const entziehen = await postRolleEntziehen(
 			a.s.d,
-			ereignis({ konto, body: { mitgliedId: ziel.mitgliedId, rolle: 'mitglieder' } })
+			ereignis({ konto, body: { mitgliedId: ziel.mitgliedId, rolle: 'vorstand' } })
 		);
 		for (const r of [vergeben, entziehen]) {
 			expect([r.status, await r.json()]).toEqual([403, { fehler: 'nur-ansehen' }]);
 		}
-		expect(await ladeRollen(db, ziel.kontoId)).toEqual(['mitglieder']);
+		expect(await ladeRollen(db, ziel.kontoId)).toEqual(['vorstand']);
 		expect(await verlaufVon(ziel.mitgliedId)).toEqual([]);
 	});
 
-	test('mytco entzogen und wieder vergeben: die alte Ansicht lebt nicht wieder auf', async () => {
-		// Ein zweiter App-Admin, damit der Entzug nicht an der Untergrenze scheitert.
-		const anderer = await legeMitgliedAn(db, { rollen: ['mytco'] });
-		const a = await angemeldet(['mytco', 'mitglieder'], true);
+	test('admin entzogen und wieder vergeben: die alte Ansicht lebt nicht wieder auf', async () => {
+		// Eine zweite Administration, damit der Entzug nicht an der Untergrenze scheitert.
+		const anderer = await legeMitgliedAn(db, { rollen: ['admin'] });
+		const a = await angemeldet(['admin', 'vorstand'], true);
 		const zweite = await erstelleSitzung(db, a.kontoId, start);
-		expect((await schalteEin(a.s.d, a.konto, { rolle: 'mitglieder' })).status).toBe(200);
+		expect((await schalteEin(a.s.d, a.konto, { rolle: 'vorstand' })).status).toBe(200);
 		await db
 			.update(sitzung)
 			.set({ ansichtRolle: 'mitglied' })
 			.where(eq(sitzung.kontoId, a.kontoId));
 		const urheber = { art: 'admin' as const, mitgliedId: anderer.mitgliedId };
-		expect(await entziehRolle(db, urheber, a.mitgliedId, 'mytco', start)).toBe('ok');
-		expect(await vergibRolle(db, urheber, a.mitgliedId, 'mytco', start)).toBe('ok');
+		expect(await entziehRolle(db, urheber, a.mitgliedId, 'admin', start)).toBe('ok');
+		expect(await vergibRolle(db, urheber, a.mitgliedId, 'admin', start)).toBe('ok');
 		expect((await lade(a.kennung))!.ansicht).toBeNull();
 		expect((await lade(zweite))!.ansicht).toBeNull();
 	});

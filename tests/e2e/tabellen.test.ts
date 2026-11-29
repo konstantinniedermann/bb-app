@@ -67,7 +67,7 @@ test('#92: Mitglieder sortieren und filtern im Spaltentitel, Text nie in der Adr
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Sortieren und Filtern im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoAn('Tabea', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tabea', ['admin']);
 	await legeDreiAn(nachname);
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
@@ -112,7 +112,7 @@ test('#92: Mitgliederliste behält die Ansicht über Zurück, Pfad und Neuladen'
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Filter im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoAn('Tino', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tino', ['admin']);
 	await legeDreiAn(nachname);
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
@@ -150,7 +150,7 @@ test('#92: Filter ohne Treffer und Zurücksetzen; kaputte Adresse wird ignoriert
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Filter im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Tilda', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tilda', ['admin']);
 	await oeffneVerwaltung(page, admin, '/verwaltung/mitglieder?sort=xyz&konto=foo&jahrgang=abc..');
 	await wartetAufMitgliederliste(page);
 	await expect(page.getByRole('button', { name: 'Filter zurücksetzen' })).toBeHidden();
@@ -170,7 +170,7 @@ test('#92: Breite ziehen mit Tastatur und Maus, die Liste scrollt in ihrer Box z
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Breiten gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Theo', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Theo', ['admin']);
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
@@ -221,7 +221,7 @@ test('#92: bei 200 % Schrift bleibt der Spaltentitel bedienbar, die Seite scroll
 }, info) => {
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: das PC-Layout braucht 60rem Breite
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Tess', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tess', ['admin']);
 	await page.setViewportSize({ width: 2400, height: 1200 });
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
@@ -243,7 +243,7 @@ test('#92: bei 200 % Schrift bleibt der Spaltentitel bedienbar, die Seite scroll
 test('#92: auf dem Handy bleibt die Mitgliederliste wie bisher', async ({ page }, info) => {
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: am PC gelten die Tests oben
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Tamara', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tamara', ['admin']);
 	await oeffneVerwaltung(page, admin);
 	await wartetAufMitgliederliste(page);
 	await expect(page.getByLabel('Status')).toBeVisible();
@@ -261,7 +261,7 @@ test('#92: Jahrgang filtert erst bei ganzer Zahl, der Aufklapper liegt unter sei
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Filter im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoAn('Tobias', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Tobias', ['admin']);
 	const alt = await legeKontoAn('Alma', nachname);
 	await setzeJahrgang(alt.mitgliedId, 1960);
 	const mitte = await legeKontoAn('Mia', nachname);
@@ -302,9 +302,9 @@ test('#92: Verlauf filtert auf dem Server und behält die Ansicht', async ({ pag
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: Filter im Titel gibt es erst ab 60rem
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoAn('Tanja', ['mitglieder']);
-	// Die Rolle setzt Badibeach automatisch: ein Eintrag «Rolle Mitglieder-Admin vergeben» von Badibeach.
-	await legeRollenkontoAn('Vera', ['mitglieder'], nachname);
+	const admin = await legeRollenkontoAn('Tanja', ['admin']);
+	// Die Rolle setzt Badibeach automatisch: ein Eintrag «Rolle Vorstand vergeben» von Badibeach.
+	await legeRollenkontoAn('Vera', ['vorstand'], nachname);
 	await oeffneVerwaltung(page, admin, '/verwaltung/verlauf');
 	await expect(page.getByRole('heading', { level: 1, name: 'Änderungsverlauf' })).toBeVisible();
 
@@ -357,7 +357,7 @@ test('#92: nach Zurück steht die Liste an derselben Stelle', async ({ page }, i
 	test.skip(info.project.name !== 'desktop', 'nur PC'); // skip: die Box scrollt erst ab 60rem für sich
 	const fehler = sammleKonsolenfehler(page);
 	const nachname = zufall();
-	const admin = await legeRollenkontoAn('Timo', ['mitglieder']);
+	const admin = await legeRollenkontoAn('Timo', ['admin']);
 	for (let i = 10; i < 40; i++) await legeKontoAn(`Person${i}`, nachname);
 	await page.setViewportSize({ width: 1280, height: 600 });
 	await oeffneVerwaltung(page, admin);

@@ -46,7 +46,7 @@ async function vollesMitglied() {
 	const m = await legeMitgliedAn(db, {
 		vorname: 'Erika',
 		nachname: 'Beispiel',
-		rollen: ['mitglieder']
+		rollen: ['vorstand']
 	});
 	await db
 		.update(mitglied)
@@ -69,7 +69,7 @@ async function vollesMitglied() {
 	const kennung = await erstelleSitzung(db, m.kontoId, jetzt);
 	await db
 		.update(sitzung)
-		.set({ adminBestaetigtAm: jetzt, ansichtRolle: 'mitglieder' })
+		.set({ adminBestaetigtAm: jetzt, ansichtRolle: 'vorstand' })
 		.where(eq(sitzung.kennungHash, hash(kennung)));
 	await db.insert(pushAbo).values({
 		endpunkt: `https://push.example.org/GEHEIM-ENDPUNKT-${randomUUID()}`,
@@ -155,7 +155,7 @@ describe('ladeAuskunft (DS-07)', () => {
 			jahrgang: 1990,
 			lizenznummer: 'L-123'
 		});
-		expect(a!.rollen).toEqual(['mitglieder']);
+		expect(a!.rollen).toEqual(['vorstand']);
 		expect(a!.klassierung).toBe('R4');
 		expect(a!.fairgateOffenSeit).toEqual(new Date('2026-10-01T08:00:00Z'));
 		expect(a!.themen).toEqual(['anlaesse']);
@@ -165,7 +165,7 @@ describe('ladeAuskunft (DS-07)', () => {
 					erstelltAm: jetzt,
 					zuletztGenutzt: jetzt,
 					verwaltungBestaetigtAm: jetzt,
-					ansicht: 'mitglieder'
+					ansicht: 'vorstand'
 				}
 			],
 			passkeys: [
@@ -287,7 +287,7 @@ describe('getAuskunft', () => {
 		const leser = await legeMitgliedAn(db, {
 			vorname: 'Lea',
 			nachname: 'Leserich',
-			rollen: ['mytco']
+			rollen: ['admin']
 		});
 		const kennung = await erstelleSitzung(db, leser.kontoId, jetzt);
 		const k = (await pruefeSitzung(db, kennung, jetzt))!.konto;

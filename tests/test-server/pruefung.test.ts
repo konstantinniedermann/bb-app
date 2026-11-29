@@ -60,6 +60,7 @@ test('Prüflauf SI-08: Verwaltung öffnet mit Code per Mail', async ({ page }, i
 		.getByLabel('Code aus der Mail')
 		.fill(await holeTestMailCode(page.request, PIA.email, vorher));
 	await page.getByRole('button', { name: 'Bestätigen' }).click();
-	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
+	// Pia ist Vorstand: Die Verwaltung beginnt bei den Mitteilungen (BB-RR-05).
+	await expect(page).toHaveURL(/\/verwaltung\/mitteilungen$/);
 	await info.attach('verwaltung', { body: await page.screenshot(), contentType: 'image/png' });
 });

@@ -10,11 +10,11 @@ export type AdminFestgelegt =
 	| { ergebnis: 'angelegt' | 'rolle-vergeben' | 'schon-admin' }
 	| { ergebnis: 'fehler'; fehler: Partial<Record<Feld, string>> };
 
-// Der erste Admin ist App-Admin und Mitglieder-Admin, bis die Rollen nach K-18.4 verteilt
-// sind; danach nimmt der App-Admin sie von Hand auseinander.
-const ERSTER_ADMIN: readonly Rolle[] = ['mytco', 'mitglieder'];
+// FR-01: Die erste Administration bekommt nur die Rolle Administration; den Vorstand vergibt sie
+// danach selbst auf der Seite «Rollen».
+const ERSTER_ADMIN: readonly Rolle[] = ['admin'];
 
-/** Gibt dem Konto die Rollen des ersten Admins und behält die übrigen. Urheber: automatisch. */
+/** Gibt dem Konto die Rolle der ersten Administration und behält die übrigen. Urheber: automatisch. */
 export async function machAdmin(db: Db, kontoId: number, jetzt: Date): Promise<void> {
 	const rollen = await ladeRollen(db, kontoId);
 	const fehlend = ERSTER_ADMIN.filter((r) => !rollen.includes(r));
@@ -27,7 +27,7 @@ export async function machAdmin(db: Db, kontoId: number, jetzt: Date): Promise<v
 		rollen,
 		jetzt
 	);
-	// Das Skript bricht ab statt still weiterzulaufen. `letzter-mytco` kann nicht kommen: nichts wird entzogen.
+	// Das Skript bricht ab statt still weiterzulaufen. `letzter-admin` kann nicht kommen: nichts wird entzogen.
 	if (r === 'nicht-gefunden') {
 		throw new Error(`machAdmin: Konto ${kontoId} nicht gefunden, keine Rolle vergeben`);
 	}
@@ -86,9 +86,9 @@ async function kontoVon(db: Db, mitgliedId: number): Promise<number> {
 }
 
 /**
- * Serverbefehl für den ersten Admin: legt das Mitglied an und gibt ihm die Rollen App-Admin und
- * Mitglieder-Admin. Gibt es das Mitglied schon (Nummer oder E-Mail), bekommt es nur die Rollen;
- * ist es schon App-Admin, ändert sich nichts. Prüfung wie beim Anlegen durch einen Admin, die
+ * Serverbefehl für die erste Administration: legt das Mitglied an und gibt ihm die Rolle
+ * Administration (FR-01). Gibt es das Mitglied schon (Nummer oder E-Mail), bekommt es nur die Rolle;
+ * ist es schon Administration, ändert sich nichts. Prüfung wie beim Anlegen durch einen Admin, die
  * Mitgliedernummer ist Pflicht.
  */
 export async function legeAdminFest(
@@ -112,7 +112,7 @@ export async function legeAdminFest(
 	}
 	if (vorhanden !== null) {
 		const kontoId = await kontoVon(db, vorhanden);
-		if ((await ladeRollen(db, kontoId)).includes('mytco')) return { ergebnis: 'schon-admin' };
+		if ((await ladeRollen(db, kontoId)).includes('admin')) return { ergebnis: 'schon-admin' };
 		await machAdmin(db, kontoId, jetzt);
 		return { ergebnis: 'rolle-vergeben' };
 	}

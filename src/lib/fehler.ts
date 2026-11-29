@@ -24,7 +24,7 @@ export const FEHLERWOERTER = [
 	// 409
 	'vergeben',
 	'veraltet',
-	'letzter-mytco',
+	'letzter-admin',
 	'eigenes-konto',
 	'frist-abgelaufen',
 	'nicht-moeglich',
@@ -62,7 +62,7 @@ export const STATUS_DES_WORTS = {
 	'nicht-gefunden': 404,
 	vergeben: 409,
 	veraltet: 409,
-	'letzter-mytco': 409,
+	'letzter-admin': 409,
 	'eigenes-konto': 409,
 	'frist-abgelaufen': 409,
 	'nicht-moeglich': 409,

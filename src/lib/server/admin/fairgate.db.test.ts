@@ -82,7 +82,7 @@ describe('Liste Für Fairgate', () => {
 
 	test('A-KONTO-02: Admin-Änderung erzeugt keinen Eintrag', async () => {
 		const { mitgliedId } = await neuesMitglied();
-		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		const vorher = (await ladeEigeneAngaben(db, mitgliedId))!;
 		const r = await aendereAngaben(
 			db,
@@ -121,7 +121,7 @@ describe('Liste Für Fairgate', () => {
 
 	test('A-KONTO-02: Abhaken entfernt den Eintrag und schreibt Verlauf', async () => {
 		const { mitgliedId } = await neuesMitglied();
-		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		await selbst(mitgliedId, { telefon: '000 123 45 67' }, t1);
 		const urheber = { art: 'admin', mitgliedId: adminId } as const;
 		expect(await markiereUebertragen(db, urheber, mitgliedId, t1, t2)).toBe('ok');
@@ -136,7 +136,7 @@ describe('Liste Für Fairgate', () => {
 	});
 
 	test('A-KONTO-02: unbekanntes Mitglied ist nicht offen', async () => {
-		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		expect(
 			await markiereUebertragen(db, { art: 'admin', mitgliedId: adminId }, 2_000_000_000, t1, t1)
 		).toBe('nicht-offen');
@@ -144,7 +144,7 @@ describe('Liste Für Fairgate', () => {
 
 	test('A-KONTO-02: nach dem Abhaken zeigt eine neue Änderung nur die neuen Felder', async () => {
 		const { mitgliedId } = await neuesMitglied();
-		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		await selbst(mitgliedId, { telefon: '000 123 45 67' }, t1);
 		await markiereUebertragen(db, { art: 'admin', mitgliedId: adminId }, mitgliedId, t1, t2);
 		await selbst(mitgliedId, { ort: 'Aarau' }, t3);
@@ -164,7 +164,7 @@ describe('Liste Für Fairgate', () => {
 
 	test('A-KONTO-02: Abhaken nach neuerer Änderung des Mitglieds ist veraltet und lässt die Zeile stehen', async () => {
 		const { mitgliedId } = await neuesMitglied();
-		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['mytco', 'mitglieder'] });
+		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
 		await selbst(mitgliedId, { telefon: '000 123 45 67' }, t1);
 		await selbst(mitgliedId, { ort: 'Aarau' }, t3);
 		const urheber = { art: 'admin', mitgliedId: adminId } as const;
