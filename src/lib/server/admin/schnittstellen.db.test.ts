@@ -165,10 +165,10 @@ describe('Admin-Schnittstellen', () => {
 	test('RR-07: ein Konto, dem die Admin-Rolle entzogen wurde, bekommt an Admin-Endpunkten 403 kein-admin', async () => {
 		const s = baue();
 		// War Admin; Admin wird entzogen: die bestätigte Sitzung verliert die Admin-Endpunkte sofort.
-		const ehemals = await bestaetigterAdmin(s, ['vorstand']);
+		const ehemals = await bestaetigterAdmin(s, ['admin']);
 		await db
 			.delete(kontoRolle)
-			.where(and(eq(kontoRolle.kontoId, ehemals.kontoId), eq(kontoRolle.rolle, 'vorstand')));
+			.where(and(eq(kontoRolle.kontoId, ehemals.kontoId), eq(kontoRolle.rolle, 'admin')));
 		const geschuetzt = Object.entries(ADMIN_SCHNITTSTELLEN).filter(
 			([name]) =>
 				!['getZugang', 'postZugang', 'postZugangCode', 'postAnsichtBeenden'].includes(name)
@@ -224,7 +224,7 @@ describe('Admin-Schnittstellen', () => {
 				(urheber, koerper) => ok(urheber.mitgliedId, koerper)
 			);
 
-		const admin = await bestaetigterAdmin(s, ['vorstand']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const r = await lesen(admin.konto);
 		expect([r.status, await r.json()]).toEqual([200, { mitgliedId: admin.mitgliedId }]);
 		const a = await aendern(admin.konto);
@@ -235,17 +235,14 @@ describe('Admin-Schnittstellen', () => {
 		const t = await aendern(admin.konto, 'text/plain');
 		expect([t.status, await t.json()]).toEqual([415, { fehler: 'format' }]);
 
-		// Regel 3: Die Administration liest den Bereich Mitglieder, schreiben darf sie dort nicht.
-		const administration = await bestaetigterAdmin(s, ['admin']);
-		const l = await lesen(administration.konto);
-		expect([l.status, await l.json()]).toEqual([200, { mitgliedId: administration.mitgliedId }]);
-		const w = await aendern(administration.konto);
-		expect([w.status, await w.json()]).toEqual([403, { fehler: 'kein-recht' }]);
+		// BB-RR-05: Der Vorstand liest und schreibt den Bereich Mitglieder nicht.
+		const vorstand = await bestaetigterAdmin(s, ['vorstand']);
+		for (const r of [await lesen(vorstand.konto), await aendern(vorstand.konto)]) {
+			expect([r.status, await r.json()]).toEqual([403, { fehler: 'kein-admin' }]);
+		}
 
 		const normal = await einloggen((await legeMitgliedAn(db)).kontoId);
-		const unbestaetigt = await einloggen(
-			(await legeMitgliedAn(db, { rollen: ['vorstand'] })).kontoId
-		);
+		const unbestaetigt = await einloggen((await legeMitgliedAn(db, { rollen: ['admin'] })).kontoId);
 		const faelle: [AngemeldetesKonto | undefined, number, string][] = [
 			[undefined, 401, 'abgemeldet'],
 			[normal, 403, 'kein-admin'],
@@ -780,7 +777,7 @@ describe('Admin-Schnittstellen', () => {
 	] as const) {
 		test(`FR-56: ${name} meldet den offenen Zugang nur mit benachrichtigen`, async () => {
 			const s = baue();
-			const admin = await bestaetigterAdmin(s, ['vorstand']);
+			const admin = await bestaetigterAdmin(s, ['admin']);
 			const ziel = await legeMitgliedAn(db);
 			const params = { id: String(ziel.mitgliedId) };
 			const aufruf = (dienste: typeof s.d, body: unknown) =>
@@ -1020,7 +1017,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 
 	test('Austritt: 200, zweiter Aufruf 409 veraltet; unbekannte ID und ungültige ID 404', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['vorstand']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const ziel = await legeMitgliedAn(db);
 		const id = String(ziel.mitgliedId);
 		const ok = await post(postAustritt, s, admin.konto, id);
@@ -1040,7 +1037,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 
 	test('Ablauf: Wiedereintritt, Löschung vormerken und zurücknehmen; falscher Zustand 409', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['vorstand']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const ziel = await legeMitgliedAn(db);
 		const id = String(ziel.mitgliedId);
 		const status = async () => (await ladeMitglied(db, ziel.mitgliedId, start))!.status;
@@ -1066,7 +1063,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 
 	test('RR-10: eigener Austritt und eigenes Vormerken → 409 eigenes-konto, nichts geändert', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['vorstand']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const id = String(admin.mitgliedId);
 		for (const fn of [postAustritt, postLoeschen]) {
 			const r = await post(fn, s, admin.konto, id);
@@ -1081,7 +1078,7 @@ describe('Mitgliedschaft: Austritt, Wiedereintritt, Löschung', () => {
 
 	test('Wiedereintritt nach der Frist → 409 frist-abgelaufen', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['vorstand']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const ziel = await legeMitgliedAn(db, { status: 'ausgetreten' });
 		await db
 			.update(mitglied)
@@ -1122,7 +1119,7 @@ describe('Einlesen', () => {
 
 	test('A-MITGLIED-07: Vorschau und Übernahme durch den Vorstand', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['vorstand']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const text = `${KOPF}\n${zeile()}\n${zeile()}\n`;
 		const v = await postEinlesenVorschau(s.d, ereignis({ body: { text }, konto: admin.konto }));
 		expect(v.status).toBe(200);
@@ -1148,7 +1145,7 @@ describe('Einlesen', () => {
 
 	test('A-MITGLIED-07: Fehler der Datei → 400 mit Grund, ohne Inhalt der Datei', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['vorstand']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		const text = 'vorname;iban\nSina;CH00\n';
 		for (const fn of [postEinlesenVorschau, postEinlesen]) {
 			const r = await fn(s.d, ereignis({ body: { text, erwartet: 1 }, konto: admin.konto }));
@@ -1164,7 +1161,7 @@ describe('Einlesen', () => {
 
 	test('SI-10: Text fehlt oder ist keine Zeichenkette, erwartet keine ganze Zahl → 400', async () => {
 		const s = baue();
-		const admin = await bestaetigterAdmin(s, ['vorstand']);
+		const admin = await bestaetigterAdmin(s, ['admin']);
 		for (const body of [{}, { text: 5 }, { text: ['a'] }]) {
 			const r = await postEinlesenVorschau(s.d, ereignis({ body, konto: admin.konto }));
 			expect([r.status, await r.json()]).toEqual([400, { fehler: 'eingabe' }]);

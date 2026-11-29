@@ -20,7 +20,7 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	// Regel 3: Die Administration sieht Beschreibung und Vorlage, einlesen kann nur der Vorstand.
+	// Ohne Schreibrecht (Ansicht als …) bleiben Beschreibung und Vorlage, die Dateiwahl fehlt.
 	const darfEinlesen = $derived(data.darfSchreiben.mitglieder);
 
 	// DS-06: Der Text der Datei lebt nur in diesem Zustand, bis zur Übernahme oder zur nächsten Wahl.

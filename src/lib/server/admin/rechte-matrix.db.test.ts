@@ -60,17 +60,6 @@ afterEach(() => {
 
 const start = new Date('2026-11-02T12:00:00Z');
 
-// Schreibende Schnittstellen, die die Administration benutzen darf: Rollen vergeben, die eigene
-// Bestätigung der Verwaltung (SI-08) und die «Ansicht als …» seiner Sitzung.
-const ERLAUBT_FUER_ADMIN: readonly string[] = [
-	'postRolleVergeben',
-	'postRolleEntziehen',
-	'postZugang',
-	'postZugangCode',
-	'postAnsicht',
-	'postAnsichtBeenden'
-];
-
 function baue() {
 	const post: { text: string }[] = [];
 	const zugang = erstelleZugangDienst({
@@ -133,18 +122,91 @@ async function zeilen() {
 	};
 }
 
-describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
-	test('Administration: jede schreibende Schnittstelle ausser Rollen → 403 kein-recht', async () => {
+describe('Rechte je Bereich (Matrix «Wer darf was» von Badibeach)', () => {
+	test('BB-RR-05: Administration: jede Schnittstelle der Mitteilungen an den Verein → 403 kein-admin, nichts geändert', async () => {
 		const s = baue();
-		// Zuerst angelegt: Mitglied und Anlass tragen dieselbe Nummer. So zielt jede
-		// Schnittstelle auf etwas Bestehendes, und ein Durchlassen fiele an den Zeilen auf.
+		const ziel = await legeMitgliedAn(db());
+		const administration = await bestaetigt(s, ['admin']);
+		const anlassId = String(
+			await legeAnlassAn(db(), ziel.mitgliedId, {
+				titel: 'GV Erfunden',
+				beginn: new Date('2027-03-19T18:30:00Z'),
+				ort: 'Clubhaus',
+				einladung: '',
+				anmeldeschluss: new Date('2027-03-16T22:59:00Z')
+			})
+		);
+		const body = { titel: 'Erfunden', text: 'Text', auswahl: 'alle', weg: 'push' };
+		const vorher = await zeilen();
+		// Die Mitteilungen zu Anlässen ruhen mit den Anlässen im Bereich Mitglieder (Etappe 5).
+		const eintraege = Object.entries(MITTEILUNG_ADMIN_SCHNITTSTELLEN).filter(([name]) =>
+			name.includes('Verein')
+		);
+		expect(eintraege).toHaveLength(3);
+		for (const [name, fn] of eintraege) {
+			const lesend = name.startsWith('get');
+			const r = await fn(
+				s.d,
+				ereignis({
+					method: lesend ? 'GET' : 'POST',
+					konto: administration.konto,
+					body: lesend ? undefined : body,
+					params: { id: anlassId }
+				})
+			);
+			expect([name, r.status, await r.json()]).toEqual([name, 403, { fehler: 'kein-admin' }]);
+		}
+		expect(await zeilen()).toEqual(vorher);
+		expect(s.d.push).not.toHaveBeenCalled();
+		expect(s.d.mailer).not.toHaveBeenCalled();
+	});
+
+	test('BB-RR-05: Vorstand: jede Schnittstelle der Mitglieder und Rollen → 403 kein-admin, nichts geändert', async () => {
+		const s = baue();
 		const ziel = await legeMitgliedAn(db());
 		await einloggen(ziel.kontoId);
-		const mitgliederAdmin = await bestaetigt(s, ['vorstand']);
-		const a = await postAdminAnlaesse(
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		// Zugang und «Ansicht als …» prüfen selbst (rechte.ts); alles andere läuft über Bereiche.
+		const selbst = [
+			'getZugang',
+			'postZugang',
+			'postZugangCode',
+			'postAnsicht',
+			'postAnsichtBeenden'
+		];
+		const eintraege = Object.entries({
+			...ADMIN_SCHNITTSTELLEN,
+			...ANLASS_ADMIN_SCHNITTSTELLEN,
+			...MITTEILUNG_ADMIN_SCHNITTSTELLEN
+		}).filter(([name]) => !selbst.includes(name) && !name.includes('Verein'));
+		expect(eintraege.length).toBeGreaterThanOrEqual(27);
+		const id = String(ziel.mitgliedId);
+		const vorher = await zeilen();
+		for (const [name, fn] of eintraege) {
+			const lesend = name.startsWith('get');
+			const r = await fn(
+				s.d,
+				ereignis({
+					method: lesend ? 'GET' : 'POST',
+					konto: vorstand.konto,
+					body: lesend ? undefined : { mitgliedId: ziel.mitgliedId, rolle: 'admin' },
+					params: { id }
+				})
+			);
+			expect([name, r.status, await r.json()]).toEqual([name, 403, { fehler: 'kein-admin' }]);
+		}
+		expect(await zeilen()).toEqual(vorher);
+		expect(await ladeRollen(db(), ziel.kontoId)).toEqual([]);
+		expect(s.d.hinweis).not.toHaveBeenCalled();
+	});
+
+	test('BB-RR-05: Administration schreibt im Bereich Mitglieder und vergibt Rollen', async () => {
+		const s = baue();
+		const administration = await bestaetigt(s, ['admin']);
+		const anlass = await postAdminAnlaesse(
 			s.d,
 			ereignis({
-				konto: mitgliederAdmin.konto,
+				konto: administration.konto,
 				body: {
 					titel: 'GV Erfunden',
 					beginn: '2027-03-19T19:30',
@@ -154,74 +216,13 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 				}
 			})
 		);
-		expect(a.status).toBe(201);
-		const ids = [ziel.mitgliedId, (await a.json()).id];
-		expect(new Set(ids).size).toBe(1);
-		const id = String(ids[0]);
-
-		const administration = await bestaetigt(s, ['admin']);
-		// Alle Listen der Verwaltung (`tests/hilfen/verwaltungs-listen.ts`). Schreibend ist alles, was
-		// nicht liest: Auch ein künftiges delete… oder put… fällt hier auf.
-		const schreibende = Object.entries(alleVerwaltung()).filter(
-			([name]) => !name.startsWith('get') && !ERLAUBT_FUER_ADMIN.includes(name)
-		);
-		const namen = schreibende.map(([name]) => name);
-		for (const n of [
-			'postAustritt',
-			'postWiedereintritt',
-			'postLoeschen',
-			'postLoeschenRueckgaengig'
-		]) {
-			expect(namen).toContain(n);
-		}
-		expect(schreibende.length).toBeGreaterThanOrEqual(17);
-		const vorher = await zeilen();
-		for (const [name, fn] of schreibende) {
-			const r = await fn(s.d, ereignis({ konto: administration.konto, body: {}, params: { id } }));
-			expect([name, r.status, await r.json()]).toEqual([name, 403, { fehler: 'kein-recht' }]);
-		}
-		expect(await zeilen()).toEqual(vorher);
-		expect(s.d.hinweis).not.toHaveBeenCalled();
-		expect(s.d.push).not.toHaveBeenCalled();
-		expect(s.d.mailer).not.toHaveBeenCalled();
-	});
-
-	test('Administration: Rolle vergeben und entziehen bleibt erlaubt', async () => {
-		const s = baue();
-		const administration = await bestaetigt(s, ['admin']);
+		expect(anlass.status).toBe(201);
 		const ziel = await legeMitgliedAn(db());
 		const body = { mitgliedId: ziel.mitgliedId, rolle: 'vorstand' };
 		for (const fn of [postRolleVergeben, postRolleEntziehen]) {
 			const r = await fn(s.d, ereignis({ konto: administration.konto, body }));
 			expect([r.status, await r.json()]).toEqual([200, {}]);
 		}
-	});
-
-	test('Vorstand: Rolle vergeben und entziehen → 403 kein-admin, nichts geändert', async () => {
-		const s = baue();
-		// Gelöscht, damit die Rolle nicht in der Übersicht von «getRollen» landet (eigene Datenbank).
-		const ziel = await legeMitgliedAn(db(), { status: 'geloescht', rollen: ['vorstand'] });
-		for (const rollen of [['vorstand']] as const) {
-			const k = await bestaetigt(s, [...rollen]);
-			const vergeben = await postRolleVergeben(
-				s.d,
-				ereignis({ konto: k.konto, body: { mitgliedId: ziel.mitgliedId, rolle: 'admin' } })
-			);
-			const entziehen = await postRolleEntziehen(
-				s.d,
-				ereignis({ konto: k.konto, body: { mitgliedId: ziel.mitgliedId, rolle: 'vorstand' } })
-			);
-			for (const r of [vergeben, entziehen]) {
-				expect([rollen[0], r.status, await r.json()]).toEqual([
-					rollen[0],
-					403,
-					{ fehler: 'kein-admin' }
-				]);
-			}
-			const liste = await getRollen(s.d, hole(k.konto));
-			expect([liste.status, await liste.json()]).toEqual([403, { fehler: 'kein-admin' }]);
-		}
-		expect(await ladeRollen(db(), ziel.kontoId)).toEqual(['vorstand']);
 	});
 
 	test('Administration liest die Auskunft → 200', async () => {
@@ -236,19 +237,10 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 		expect(((await r.json()) as { status: string }).status).toBe('aktiv');
 	});
 
-	test('Administration liest Mitglieder, Verlauf, Anlässe, Mitteilungen → 200', async () => {
+	test('BB-RR-05: Administration liest Mitglieder, Verlauf, Für ClubDesk, Anlässe, Rollen → 200', async () => {
 		const s = baue();
 		const administration = await bestaetigt(s, ['admin']);
 		const ziel = await legeMitgliedAn(db(), { nachname: 'Lesbar' });
-		const anlassId = String(
-			await legeAnlassAn(db(), ziel.mitgliedId, {
-				titel: 'GV Erfunden',
-				beginn: new Date('2027-03-19T18:30:00Z'),
-				ort: 'Clubhaus',
-				einladung: '',
-				anmeldeschluss: new Date('2027-03-16T22:59:00Z')
-			})
-		);
 		const antworten = [
 			await getMitglieder(s.d, hole(administration.konto)),
 			await getMitglied(
@@ -257,37 +249,42 @@ describe('Rechte je Bereich (Regeln 2, 3, 4, 7)', () => {
 			),
 			await getVerlauf(s.d, hole(administration.konto)),
 			await ADMIN_SCHNITTSTELLEN.getFairgate(s.d, hole(administration.konto)),
+			await ADMIN_SCHNITTSTELLEN.getEinladungen(s.d, hole(administration.konto)),
 			await ANLASS_ADMIN_SCHNITTSTELLEN.getAdminAnlaesse(s.d, hole(administration.konto)),
-			await getRollen(s.d, hole(administration.konto)),
-			await MITTEILUNG_ADMIN_SCHNITTSTELLEN.getVereinMitteilungen(s.d, hole(administration.konto)),
-			await MITTEILUNG_ADMIN_SCHNITTSTELLEN.getAnlassMitteilungen(
-				s.d,
-				hole(administration.konto, { params: { id: anlassId } })
-			)
+			await getRollen(s.d, hole(administration.konto))
 		];
 		expect(antworten.map((r) => r.status)).toEqual(Array(antworten.length).fill(200));
-		expect(antworten).toHaveLength(8);
 		const liste = (await antworten[0].json()) as { id: number }[];
 		expect(liste.map((z) => z.id)).toContain(ziel.mitgliedId);
 	});
 
-	test('Unbestätigt: lesbarer Bereich → unbestaetigt vor kein-recht; fremder Bereich → kein-admin', async () => {
+	test('BB-RR-05: Vorstand liest die Mitteilungen an den Verein → 200', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		const r = await MITTEILUNG_ADMIN_SCHNITTSTELLEN.getVereinMitteilungen(
+			s.d,
+			hole(vorstand.konto)
+		);
+		expect(r.status).toBe(200);
+	});
+
+	test('BB-RR-06: Unbestätigt: eigener Bereich → unbestaetigt; fremder Bereich → kein-admin', async () => {
 		const s = baue();
 		const administration = await einloggen(
 			(await legeMitgliedAn(db(), { rollen: ['admin'] })).kontoId
 		);
-		const mitglieder = await einloggen(
+		const vorstand = await einloggen(
 			(await legeMitgliedAn(db(), { rollen: ['vorstand'] })).kontoId
 		);
 		const faelle: [string, AngemeldetesKonto, number, string][] = [
 			['postMitglieder', administration, 403, 'unbestaetigt'],
 			['getRollen', administration, 403, 'unbestaetigt'],
-			['postMitglieder', mitglieder, 403, 'unbestaetigt'],
-			['getRollen', mitglieder, 403, 'kein-admin'],
-			['postVereinSenden', administration, 403, 'unbestaetigt'],
-			['getVereinMitteilungen', administration, 403, 'unbestaetigt'],
-			['postVereinSenden', mitglieder, 403, 'unbestaetigt'],
-			['getVereinMitteilungen', mitglieder, 403, 'unbestaetigt']
+			['postVereinSenden', administration, 403, 'kein-admin'],
+			['getVereinMitteilungen', administration, 403, 'kein-admin'],
+			['postMitglieder', vorstand, 403, 'kein-admin'],
+			['getRollen', vorstand, 403, 'kein-admin'],
+			['postVereinSenden', vorstand, 403, 'unbestaetigt'],
+			['getVereinMitteilungen', vorstand, 403, 'unbestaetigt']
 		];
 		const alle = alleVerwaltung();
 		for (const [name, konto, status, fehler] of faelle) {

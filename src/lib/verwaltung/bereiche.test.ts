@@ -2,21 +2,22 @@ import { describe, expect, test } from 'vitest';
 import type { VerwaltungsRolle } from '../server/admin/rollen.ts';
 import { BEREICHE, darf, type Bereich } from './bereiche.ts';
 
-// Matrix der Spec «Rollen schärfen», Abschnitt Rechte: [lesen, schreiben] je Rolle und Bereich.
+// Matrix aus docs/rollen-und-rechte.md («Wer darf was»): [lesen, schreiben] je Rolle und Bereich.
 const MATRIX: Record<VerwaltungsRolle, Record<Bereich, [boolean, boolean]>> = {
-	admin: { mitglieder: [true, false], rollen: [true, true] },
-	vorstand: { mitglieder: [true, true], rollen: [false, false] }
+	admin: { mitglieder: [true, true], mitteilungen: [false, false], rollen: [true, true] },
+	vorstand: { mitglieder: [false, false], mitteilungen: [true, true], rollen: [false, false] }
 };
 
 describe('Bereiche der Verwaltung', () => {
-	test('RR-07: BEREICHE nennt genau die Rollen der Spec', () => {
+	test('BB-RR-05: BEREICHE nennt genau die Rollen der Matrix', () => {
 		expect(BEREICHE).toEqual({
-			mitglieder: { lesen: ['admin', 'vorstand'], schreiben: ['vorstand'] },
+			mitglieder: { lesen: ['admin'], schreiben: ['admin'] },
+			mitteilungen: { lesen: ['vorstand'], schreiben: ['vorstand'] },
 			rollen: { lesen: ['admin'], schreiben: ['admin'] }
 		});
 	});
 
-	test('RR-07: jede Rolle allein liest und schreibt nach der Matrix', () => {
+	test('BB-RR-05: jede Rolle allein liest und schreibt nach der Matrix', () => {
 		for (const [rolle, bereiche] of Object.entries(MATRIX)) {
 			for (const [bereich, [lesen, schreiben]] of Object.entries(bereiche)) {
 				const r = [rolle as VerwaltungsRolle];
@@ -31,18 +32,10 @@ describe('Bereiche der Verwaltung', () => {
 		}
 	});
 
-	test('RR-07: einzelne Fälle der Spec', () => {
-		expect(darf(['admin'], 'mitglieder', 'schreiben')).toBe(false);
-		expect(darf(['admin'], 'rollen', 'schreiben')).toBe(true);
-		expect(darf(['vorstand'], 'rollen', 'lesen')).toBe(false);
-		expect(darf([], 'mitglieder', 'lesen')).toBe(false);
-	});
-
-	test('RR-01: Rechte addieren sich; ohne Rolle nichts', () => {
-		expect(darf(['admin', 'vorstand'], 'mitglieder', 'schreiben')).toBe(true);
-		expect(darf(['admin', 'vorstand'], 'rollen', 'schreiben')).toBe(true);
-		expect(darf(['vorstand'], 'rollen', 'lesen')).toBe(false);
+	test('BB-RR-01: Rechte addieren sich; ohne Rolle nichts', () => {
 		for (const b of Object.keys(BEREICHE) as Bereich[]) {
+			expect(darf(['admin', 'vorstand'], b, 'lesen')).toBe(true);
+			expect(darf(['admin', 'vorstand'], b, 'schreiben')).toBe(true);
 			expect(darf([], b, 'lesen')).toBe(false);
 			expect(darf([], b, 'schreiben')).toBe(false);
 		}

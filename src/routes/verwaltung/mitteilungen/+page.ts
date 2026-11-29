@@ -3,8 +3,8 @@ import { leiteUmBeimLaden } from '../../../lib/login/waechter.ts';
 import { ladeMitteilungen } from '../../../lib/verwaltung/mitteilung-api.ts';
 import type { PageLoad } from './$types';
 
-// Läuft nur im Browser (ssr = false). Mitteilungen an den ganzen Verein (FR-42): Verlauf für
-// Mitglieder- und Administration, das Formular nur für den Vorstand.
+// Läuft nur im Browser (ssr = false). Mitteilungen an den ganzen Verein (FR-42): Verlauf und
+// Formular für den Vorstand (Bereich «mitteilungen»).
 export const load: PageLoad = async ({ fetch }) => {
 	const a = await ladeMitteilungen({ art: 'verein' }, fetch);
 	if (a.art === 'ok') return { verlauf: a.daten.verlauf };

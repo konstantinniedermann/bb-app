@@ -73,15 +73,18 @@
 				<a href={resolve('/verwaltung/anlaesse')} aria-current={aktuell('/verwaltung/anlaesse')}
 					>Anlässe</a
 				>
-				<a
-					href={resolve('/verwaltung/mitteilungen')}
-					aria-current={aktuell('/verwaltung/mitteilungen')}>Mitteilungen</a
-				>
 				<a href={resolve('/verwaltung/fairgate')} aria-current={aktuell('/verwaltung/fairgate')}
 					>Für Fairgate{data.fairgateAnzahl === null ? '' : ` (${data.fairgateAnzahl})`}</a
 				>
 				<a href={resolve('/verwaltung/verlauf')} aria-current={aktuell('/verwaltung/verlauf')}
 					>Änderungsverlauf</a
+				>
+			{/if}
+			{#if data.darfLesen.mitteilungen}
+				<div class="seitenleiste-bereich">Vorstand</div>
+				<a
+					href={resolve('/verwaltung/mitteilungen')}
+					aria-current={aktuell('/verwaltung/mitteilungen')}>Mitteilungen</a
 				>
 			{/if}
 			{#if data.darfLesen.rollen}
@@ -97,7 +100,7 @@
 	<main class="inhalt" bind:this={inhalt}>
 		{#if schreibtHier}
 			<div class="hinweis">
-				<p><strong>Nur ansehen.</strong> Ändern kann hier nur der {schreibtHier}.</p>
+				<p><strong>Nur ansehen.</strong> Ändern kann hier nur die Rolle {schreibtHier}.</p>
 			</div>
 		{/if}
 		{@render children()}

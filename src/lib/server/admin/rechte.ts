@@ -41,7 +41,7 @@ export async function mitKonto(
 // RR-07, RR-09: bestätigte Sitzung mit einer Rolle, die den Bereich so nutzen darf. Reihenfolge:
 // Wer den Bereich nicht einmal lesen darf, bekommt `kein-admin` (der Code für «dieser Bereich ist
 // dir nicht offen»), nicht die Aufforderung zum Bestätigen. Wer ihn nur lesen darf und schreiben
-// will, bekommt nach der Bestätigung `kein-recht` (Regel 3: die Administration liest).
+// will, bekommt nach der Bestätigung `kein-recht` (heute keine Rolle von Badibeach, BEREICHE).
 // In der «Ansicht als …» speichert keine Schnittstelle, auch ohne den Riegel im Hook (zweite Schicht);
 // lesende Aufrufe wie die Auskunft (DS-07) schreiben trotzdem ihren Verlaufseintrag.
 async function mitRolle(

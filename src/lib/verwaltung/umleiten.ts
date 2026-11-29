@@ -13,7 +13,7 @@ export async function leiteUm(a: Antwort<unknown>): Promise<boolean> {
 	return leiteUmNachAktion(a, 'verwaltung');
 }
 
-const BEREICHE_IN_REIHE: readonly Bereich[] = ['mitglieder', 'rollen'];
+const BEREICHE_IN_REIHE: readonly Bereich[] = ['mitglieder', 'mitteilungen', 'rollen'];
 
 // Seiten unter /verwaltung je Bereich (erster Pfadteil nach /verwaltung).
 const SEITEN: Record<string, Bereich> = {
@@ -23,7 +23,7 @@ const SEITEN: Record<string, Bereich> = {
 	anlaesse: 'mitglieder',
 	fairgate: 'mitglieder',
 	verlauf: 'mitglieder',
-	mitteilungen: 'mitglieder',
+	mitteilungen: 'mitteilungen',
 	rollen: 'rollen'
 };
 
@@ -49,11 +49,16 @@ export function rechte(rollen: readonly VerwaltungsRolle[], ansicht: boolean): R
 }
 
 /**
- * Erste Seite der Verwaltung: App- und Vorstandsmitglieder beginnen bei den Mitgliedern. Wer keinen
- * lesbaren Bereich hat, geht zur Startseite der App (sonst liefe die Umleitung im Kreis).
+ * Erste Seite der Verwaltung: die Administration beginnt bei den Mitgliedern, der Vorstand bei den
+ * Mitteilungen. Wer keinen lesbaren Bereich hat, geht zur Startseite der App (sonst liefe die
+ * Umleitung im Kreis).
  */
 export const startziel = (rollen: readonly VerwaltungsRolle[]) =>
-	darf(rollen, 'mitglieder', 'lesen') ? ('/verwaltung/mitglieder' as const) : ('/' as const);
+	darf(rollen, 'mitglieder', 'lesen')
+		? ('/verwaltung/mitglieder' as const)
+		: darf(rollen, 'mitteilungen', 'lesen')
+			? ('/verwaltung/mitteilungen' as const)
+			: ('/' as const);
 
 /**
  * Wohin eine Seite umleitet, oder `null`, wenn sie bleibt: Ausserhalb der lesbaren Bereiche zur

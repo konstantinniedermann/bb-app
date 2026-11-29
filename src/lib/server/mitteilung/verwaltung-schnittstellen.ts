@@ -25,8 +25,11 @@ type Ziel =
 	| { art: 'verein' }
 	| { art: 'anlass'; anlass: NonNullable<Awaited<ReturnType<typeof ladeAnlassKopf>>> };
 
-/** Spec A1: Mitteilungen sendet der Vorstand. */
-const bereich: Bereich = 'mitglieder';
+/**
+ * Mitteilungen an den Verein sendet der Vorstand (Bereich `mitteilungen`). Die Mitteilungen zu
+ * einem Anlass ruhen mit den Anlässen im Bereich `mitglieder`, bis Etappe 5 sie neu ordnet.
+ */
+const bereich = (art: Ziel['art']): Bereich => (art === 'verein' ? 'mitteilungen' : 'mitglieder');
 
 const bezug = (z: Ziel): Bezug =>
 	z.art === 'anlass' ? { art: 'anlass', anlassId: z.anlass.id } : { art: 'verein' };
@@ -50,7 +53,7 @@ const vorlagen = (z: Ziel) => (z.art === 'anlass' ? vorlagenAnlass(z.anlass) : [
 
 function verlauf(art: Ziel['art']): AdminHandler {
 	return (d, e) =>
-		liest(d, e, bereich, () =>
+		liest(d, e, bereich(art), () =>
 			mitZiel(d, e, art, async (z) =>
 				antwort(200, {
 					vorlagen: vorlagen(z),
@@ -96,7 +99,7 @@ function empfaengerFuer(
 /** Prüft die Angaben (400 mit einem Satz je Feld) und sucht die Empfänger nach der Auswahl. */
 function mitEmpfaengern(art: Ziel['art'], fn: (v: Versand) => Promise<Response>): AdminHandler {
 	return (d, e) =>
-		schreibt(d, e, bereich, (urheber, koerper) =>
+		schreibt(d, e, bereich(art), (urheber, koerper) =>
 			mitZiel(d, e, art, async (ziel) => {
 				const p = pruefe(ziel, koerper);
 				if (!p.ok) {

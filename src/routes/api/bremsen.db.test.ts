@@ -136,8 +136,8 @@ describe('Bremsen über alle Dienste-Einstiege', () => {
 	});
 
 	test('SI-09: der Hinweis an die alte Adresse zählt zur Adress-Grenze von Login und Profil', async () => {
-		// Ein bestätigter Vorstand ändert die Adresse eines Mitglieds: Hinweis an die alte.
-		const admin = await mitglied(['vorstand']);
+		// Eine bestätigte Administration ändert die Adresse eines Mitglieds: Hinweis an die alte.
+		const admin = await mitglied(['admin']);
 		expect((await rufe(zugangCode, { body: {}, konto: admin.konto })).status).toBe(202);
 		await vi.waitFor(() => expect(mailsAn(admin.email)).toHaveLength(1), WARTEN);
 		const code = mailsAn(admin.email)[0].text.slice(0, 6);

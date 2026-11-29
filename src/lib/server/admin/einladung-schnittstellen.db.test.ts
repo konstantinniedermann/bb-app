@@ -58,7 +58,7 @@ async function bestaetigt(
 describe('Schnittstellen der Einladung', () => {
 	test('BB-FR-15: Administration lädt ein (200, Zahlen)', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['vorstand']);
+		const admin = await bestaetigt(s, ['admin']);
 		const a = await legeMitgliedAn(db);
 		const b = await legeMitgliedAn(db, { status: 'ausgetreten' });
 		const r = await postEinladungen(
@@ -75,7 +75,7 @@ describe('Schnittstellen der Einladung', () => {
 
 	test('BB-FR-15: leere, zu lange oder ungültige ids → eingabe', async () => {
 		const s = baue();
-		const admin = await bestaetigt(s, ['vorstand']);
+		const admin = await bestaetigt(s, ['admin']);
 		const zuViele = Array.from({ length: 1001 }, (_, i) => i + 1);
 		for (const ids of [[], zuViele, ['1'], [1.5], [0], [-3], null, 'x', [Number.MAX_VALUE]]) {
 			const r = await postEinladungen(s.d, ereignis({ konto: admin, body: { ids } }));
@@ -88,12 +88,15 @@ describe('Schnittstellen der Einladung', () => {
 		expect(s.d.mailer).not.toHaveBeenCalled();
 	});
 
-	test('BB-FR-15: nur lesende Rolle → kein-recht, keine Mail', async () => {
+	test('BB-FR-15, BB-RR-05: Vorstand → kein-admin, keine Mail', async () => {
 		const s = baue();
-		const leser = await bestaetigt(s, ['admin']);
+		const vorstand = await bestaetigt(s, ['vorstand']);
 		const a = await legeMitgliedAn(db);
-		const r = await postEinladungen(s.d, ereignis({ konto: leser, body: { ids: [a.mitgliedId] } }));
-		expect([r.status, await r.json()]).toEqual([403, { fehler: 'kein-recht' }]);
+		const r = await postEinladungen(
+			s.d,
+			ereignis({ konto: vorstand, body: { ids: [a.mitgliedId] } })
+		);
+		expect([r.status, await r.json()]).toEqual([403, { fehler: 'kein-admin' }]);
 		expect(s.d.mailer).not.toHaveBeenCalled();
 	});
 

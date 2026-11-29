@@ -241,10 +241,10 @@ describe('Layout der Verwaltung', () => {
 		});
 		expect(
 			await lauf(zugang({ bestaetigt: true, rollen: ['vorstand'] }), '/verwaltung/rollen')
-		).toEqual({ umleitung: '/verwaltung/mitglieder' });
+		).toEqual({ umleitung: '/verwaltung/mitteilungen' });
 		expect(
 			await lauf(
-				zugang({ bestaetigt: true, rollen: ['vorstand'] }),
+				zugang({ bestaetigt: true, rollen: ['admin'] }),
 				'/verwaltung/mitglieder/neu',
 				'vorstand'
 			)
@@ -262,8 +262,8 @@ describe('Layout der Verwaltung', () => {
 				eigeneMitgliedId: 4,
 				fairgateAnzahl: 2,
 				rollen: ['admin'],
-				darfLesen: { mitglieder: true, rollen: true },
-				darfSchreiben: { mitglieder: false, rollen: true }
+				darfLesen: { mitglieder: true, mitteilungen: false, rollen: true },
+				darfSchreiben: { mitglieder: true, mitteilungen: false, rollen: true }
 			}
 		});
 	});
@@ -273,7 +273,8 @@ describe('Layout der Verwaltung', () => {
 			ergebnis(() =>
 				verwaltungEinstieg(ereignis(stelle(STOERUNG).holen, { eltern: { rollen: r } }))
 			);
-		expect(await einstieg(['vorstand'])).toEqual({ umleitung: '/verwaltung/mitglieder' });
+		expect(await einstieg(['admin'])).toEqual({ umleitung: '/verwaltung/mitglieder' });
+		expect(await einstieg(['vorstand'])).toEqual({ umleitung: '/verwaltung/mitteilungen' });
 		expect(await einstieg([])).toEqual({ umleitung: '/' });
 	});
 });

@@ -162,7 +162,7 @@ describe('SI-17: MAIL_NUR_AN leitet jede Mail über jeden Einstieg um', () => {
 	});
 
 	test('Verwaltung: der Hinweis an die alte Adresse (SI-09, ohne Pool)', async () => {
-		const admin = await bestaetigterAdmin(['vorstand']);
+		const admin = await bestaetigterAdmin(['admin']);
 		const m = await neuesMitglied();
 		const params = { id: String(m.mitgliedId) };
 		const geladen = await rufe(mitgliedLesen, { method: 'GET', params, konto: admin.konto });
@@ -200,7 +200,7 @@ describe('SI-17: MAIL_NUR_AN leitet jede Mail über jeden Einstieg um', () => {
 	});
 
 	test('Mitteilungs-Verwaltung: die Meldung ans Mitglied, von der Verwaltung ausgelöst (FR-56, mit Pool)', async () => {
-		const admin = await bestaetigterAdmin(['vorstand']);
+		const admin = await bestaetigterAdmin(['admin']);
 		const m = await neuesMitglied();
 		const params = { id: String(m.mitgliedId) };
 		const geladen = await rufe(mitgliedLesen, { method: 'GET', params, konto: admin.konto });

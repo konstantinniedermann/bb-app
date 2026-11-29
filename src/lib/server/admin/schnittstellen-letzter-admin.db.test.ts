@@ -7,6 +7,7 @@ import {
 } from '../../../../tests/hilfen/eigene-datenbank.ts';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { kontoRolle } from '../db/schema.ts';
+import { istAdministration } from './rollen.ts';
 import { erstelleBremsen } from '../login/bremse.ts';
 import { erstelleSitzung, pruefeSitzung } from '../login/sitzung.ts';
 import type { MitteilungAdminDienste } from '../mitteilung/typen.ts';
@@ -65,7 +66,7 @@ async function bestaetigteAdministration(rollen: string[] = ['admin', 'vorstand'
 }
 
 describe('Admin-Schnittstelle Rollen, eigene Datenbank', () => {
-	test('RR-03: die letzte Administration kann sich admin nicht entziehen → 409 letzter-admin', async () => {
+	test('BB-RR-02, RR-03: die letzte Administration kann sich admin nicht entziehen → 409 letzter-admin', async () => {
 		const { d, admin, konto } = await bestaetigteAdministration();
 		const r = await postRolleEntziehen(
 			d,
@@ -94,21 +95,22 @@ describe('Admin-Schnittstelle Rollen, eigene Datenbank', () => {
 		expect(await r.json()).toEqual({ fehler: 'kein-admin' });
 	});
 
-	test('RR-03: Austritt und Vormerken des letzten Administrationen → 409 letzter-admin', async () => {
-		const { admin } = await bestaetigteAdministration();
-		// RR-10: Den Austritt erfasst jemand anderes aus der Administration (zählt nicht als Administration).
-		const { d, konto } = await bestaetigteAdministration(['vorstand']);
-		// Die Tests davor haben weitere Administrationen angelegt; dieser soll der einzige sein.
+	test('BB-RR-02: die letzte Administration tritt nicht aus: selbst → eigenes-konto, Vorstand → kein-admin', async () => {
+		const { d: dAdmin, admin, konto: eigenes } = await bestaetigteAdministration(['admin']);
+		const { d, konto: vorstand } = await bestaetigteAdministration(['vorstand']);
+		// Die Tests davor haben weitere Administrationen angelegt; diese soll die einzige sein.
 		await eigene!.db
 			.delete(kontoRolle)
 			.where(and(eq(kontoRolle.rolle, 'admin'), ne(kontoRolle.kontoId, admin.kontoId)));
+		// Austritt und Löschen erfasst nur die Administration (BB-RR-05), sich selbst nie (RR-10):
+		// Die Untergrenze in `mitgliedschaft.ts` ist damit über die Schnittstelle nicht erreichbar.
 		for (const fn of [postAustritt, postLoeschen]) {
-			const r = await fn(
-				d,
-				ereignis({ body: {}, params: { id: String(admin.mitgliedId) }, konto })
-			);
-			expect(r.status).toBe(409);
-			expect(await r.json()).toEqual({ fehler: 'letzter-admin' });
+			const params = { id: String(admin.mitgliedId) };
+			const selbst = await fn(dAdmin, ereignis({ body: {}, params, konto: eigenes }));
+			expect([selbst.status, await selbst.json()]).toEqual([409, { fehler: 'eigenes-konto' }]);
+			const fremd = await fn(d, ereignis({ body: {}, params, konto: vorstand }));
+			expect([fremd.status, await fremd.json()]).toEqual([403, { fehler: 'kein-admin' }]);
 		}
+		expect(await istAdministration(eigene!.db, admin.kontoId)).toBe(true);
 	});
 });

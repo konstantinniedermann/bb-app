@@ -20,7 +20,7 @@
 	import { leiteUm } from './umleiten.ts';
 
 	// Karte «Mitgliedschaft»: Austritt, Wiedereintritt, Löschen und Zurücknehmen (FR-04).
-	// `nurLesen`: Ansicht als … oder Administration; dann keine Tasten, der Link zur Auskunft bleibt.
+	// `nurLesen`: Ansicht als …; dann keine Tasten, der Link zur Auskunft bleibt.
 	// `eigene`: die eigene Seite des Admins; Austritt und Löschen erfasst ein anderer (RR-10).
 	let { detail, nurLesen, eigene }: { detail: MitgliedDetail; nurLesen: boolean; eigene: boolean } =
 		$props();

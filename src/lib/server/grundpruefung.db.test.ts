@@ -172,7 +172,7 @@ const OHNE_ROLLE_ANDERS: Record<string, [number, unknown]> = {
  * Gewollt: Der Zugang wird erst bestätigt (SI-08), die Ansicht lässt sich immer beenden.
  */
 const UNBESTAETIGT_ANDERS: Record<string, [number, unknown]> = {
-	'admin.getZugang': [200, { bestaetigt: false, rollen: ['admin'] }],
+	'admin.getZugang': [200, { bestaetigt: false, rollen: ['admin', 'vorstand'] }],
 	'admin.postZugangCode': [202, {}],
 	'admin.postZugang': [400, { fehler: 'falsch' }],
 	'admin.postAnsichtBeenden': [200, {}]
@@ -226,7 +226,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 			return { konto: (await pruefeSitzung(db, kennung, start))!.konto, cookie: kennung };
 		};
 		const ohneRolle = await konto();
-		const unbestaetigt = await konto(['admin']);
+		const unbestaetigt = await konto(['admin', 'vorstand']);
 		for (const [name, fn] of liste) {
 			const ohne = await fn(anfrage(name));
 			expect(await antwortVon(name, ohne)).toEqual([name, 401, { fehler: 'abgemeldet' }]);
