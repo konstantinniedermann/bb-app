@@ -88,29 +88,6 @@ die Option `bis` nutzt `migration-rollen.db.test.ts`; beide sind oben gestrichen
 `src/lib/ui/Umschalter.svelte` (ohne Importeur; das Leitbild behält ihn bewusst) und die Klassen
 `.karte-kopf`, `.karte-teil` in `karten.css`.
 
-### 2026-11-29 — Mit Screenshots schlägt ein Test der Mitgliedschaft auf dem iPhone fehl
-
-**Thema:** Tests
-
-**Fundort:** `tests/e2e/mitgliedschaft.test.ts` (RR-08, Wiedereintritt mit Admin-Rolle),
-Hilfe `bild` dort und in `tests/e2e/einlesen.test.ts`
-
-**Beobachtung:** Mit `SCREENSHOTS=…` meldet WebKit bei der ganzseitigen Aufnahme «Refused to apply
-a stylesheet … Content Security Policy». Der Test prüft danach «keine Konsolenfehler» und wird rot.
-`einlesen.test.ts` und neu `einladungen.test.ts` filtern diese Meldung im Screenshot-Modus
-(`ohneScreenshotStil`); `mitgliedschaft.test.ts` nicht. Ohne `SCREENSHOTS` ist alles grün.
-
-**Ursprung:** Issue #8, voller E2E-Lauf mit Screenshots für den PR.
-
-**Einschätzung:** Den Filter als gemeinsame Hilfe nach `tests/e2e/hilfen/seite.ts` ziehen und in
-allen Tests mit Screenshots nutzen; klein, aber eigener Schritt.
-
-**Verifiziert:** 29.11.2026 gegen `dev` @ `1022cae` — belegt, mit zwei falschen Prämissen:
-`mitgliedschaft.test.ts` filtert im Test «FR-04, A-MITGLIED-03» schon selbst, ungefiltert ist nur
-«RR-08: Wiedereintritt …»; und dort ist die Aufnahme nicht ganzseitig. Eine gemeinsame Hilfe gibt es
-schon: `tests/e2e/hilfen/seite.ts` → `SCREENSHOT_STIL`, `screenshotLaeuft` (wirkt nur während
-`pruefeBildschirm`). Offen ist nur, `bild` darüber laufen zu lassen.
-
 ### 2026-11-29 — Einladungen vor dem echten Versand nachschärfen
 
 **Thema:** Verwaltung

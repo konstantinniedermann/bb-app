@@ -1,4 +1,3 @@
-import { mkdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -9,13 +8,17 @@ import {
 	schliesseLoginHilfen
 } from './hilfen/login.ts';
 import { mailTexte, warteAufMail } from './hilfen/mail.ts';
-import { pruefeBildschirm, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/seite.ts';
+import {
+	nimmBildAuf,
+	pruefeBildschirm,
+	sammleKonsolenfehler,
+	wartetAufVorladen
+} from './hilfen/seite.ts';
 
 // BB-FR-15: Seite «Einladungen». Die Liste zeigt die ganze gemeinsame Test-Datenbank; jeder Test
 // arbeitet mit eigenen, zufälligen Nachnamen. Bestätigung der Verwaltung direkt in der Datenbank.
 
 const BETREFF = 'Die Badibeach-App ist da';
-const BILDER = process.env.SCREENSHOTS;
 
 test.afterAll(async () => {
 	await schliesseLoginHilfen();
@@ -36,16 +39,6 @@ async function oeffneEinladungen(page: Page, konto: Konto) {
 const zufall = () => `Einl${randomUUID().slice(0, 8)}`;
 const waehle = (page: Page, k: Konto, nachname: string) =>
 	page.getByRole('checkbox', { name: `Auswählen: ${nachname}, ${k.vorname}` }).check();
-
-// Wie in einlesen.test.ts: Die ganzseitige Aufnahme löst in WebKit eine CSP-Meldung zum Stylesheet aus.
-const ohneScreenshotStil = (fehler: string[]) =>
-	BILDER ? fehler.filter((f) => !f.startsWith('Refused to apply a stylesheet')) : fehler;
-
-async function bild(page: Page, projekt: string, name: string) {
-	if (!BILDER) return;
-	mkdirSync(BILDER, { recursive: true });
-	await page.screenshot({ path: `${BILDER}/${name}-${projekt}.png`, fullPage: true });
-}
 
 test('BB-FR-15: Administration lädt zwei gewählte Mitglieder ein, die Mail kommt an', async ({
 	page
@@ -76,8 +69,8 @@ test('BB-FR-15: Administration lädt zwei gewählte Mitglieder ein, die Mail kom
 	const zeile = page.getByRole('row').filter({ hasText: `${nachname}, Anna` });
 	await expect(zeile).toContainText('eingeladen am');
 	await pruefeBildschirm(page, info, 'einladungen-nach-versand');
-	await bild(page, info.project.name, 'einladungen');
-	expect(ohneScreenshotStil(fehler)).toEqual([]);
+	await nimmBildAuf(page, info.project.name, 'einladungen', true);
+	expect(fehler).toEqual([]);
 });
 
 test('BB-FR-15: erneute Einladung fragt nach', async ({ page }) => {
