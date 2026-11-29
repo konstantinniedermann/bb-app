@@ -22,9 +22,9 @@ und der Server folgen. Betriebserfahrung gibt es noch keine.
 
 | Badibeach braucht | In MyTCO | Passt? |
 |-------------------|----------|--------|
-| Persönlicher Zugang (A-MITGLIED-01) | Login per Einmal-Code, Start per Brief, danach Code per E-Mail; freiwilliger Passkey (B) | Weitgehend. Ohne Brief, falls K-06 alle E-Mail-Adressen bestätigt (V) |
-| Mitglieder verwalten, Austritt (A-MITGLIED-02, -03) | Mitgliederverwaltung, Einlesen per CSV, Austritt, Löschen mit Bedenkzeit, Auskunft, Löschfristen (B) | Weitgehend; hängt an K-05 (V) |
-| Rollen Mitglied, Vorstand, Administration (A-ROLLE-01 bis -04) | Rollen mit Rechteprüfung im Server, *Ansicht als …* (B) | Prinzip ja, Rollen anders (K-14) |
+| Persönlicher Zugang (A-MITGLIED-01) | Login per Einmal-Code, Start per Brief, danach Code per E-Mail; freiwilliger Passkey (B) | Weitgehend. Ohne Brief, weil der Verein alle E-Mail-Adressen kennt (K-06) |
+| Mitglieder verwalten, Austritt (A-MITGLIED-02, -03) | Mitgliederverwaltung, Einlesen per CSV, Austritt, Löschen mit Bedenkzeit, Auskunft, Löschfristen (B) | Teilweise. Die Hauptliste wird ClubDesk (K-05.1, K-14.2); gebraucht wird vor allem das Einlesen per CSV, kaum die eigene Pflege (`Annahme K-14.2`, siehe [ClubDesk](#clubdesk)) |
+| Rollen Mitglied, Vorstand, Administration (A-ROLLE-01 bis -04) | Rollen mit Rechteprüfung im Server, *Ansicht als …* (B) | Prinzip ja; drei Rollen, dazu Lesezugang für Passivmitglieder (K-05.3, K-14.4) |
 | Profil (A-PROFIL-01 bis -06) | Eigene Angaben ändern, Rufname (B) | Teilweise. Level, Präferenzen und Verfügbarkeit sind neu |
 | Informationen des Vorstands, Push (A-INFO-01 bis -06, N-APP-02) | Mitteilungen per Push und E-Mail an den Verein und zu Anlässen (B) | Weitgehend. Übersicht vergangener Mitteilungen und Hervorheben prüfen (V) |
 | Open Court, Anmeldung mit Plätzen (A-OPENCOURT-01 bis -05) | Anlässe mit An- und Abmeldung, Kalenderdatei (B; dort selbst noch ein Vorschlag an den TCO-Vorstand) | Teilweise. Begrenzung und Mindestzahl neu (V) |
@@ -32,12 +32,35 @@ und der Server folgen. Betriebserfahrung gibt es noch keine.
 | Spielpartner für Turniere (A-SUCHE-08) | Auswahl eines bekannten Doppelpartners per Namenssuche in der CM (B) | Nein. Jemand Unbekannten mit passendem Niveau finden ist neu |
 | Feldreservation und -freigabe (A-FELD-01 bis -10) | — | Neu |
 | Aushilfe, spontanes Spielen, Gruppen (A-SUCHE-01 bis -07, -09) | — | Neu |
-| Kontakt unter Mitgliedern (A-SUCHE-03, A-PROFIL-06) | Gespräch mit der Turnierleitung: Nachrichten in der App mit Antwort (B) | Ansatz für Nachrichten in der App, falls K-13 sie verlangt (V) |
-| Austausch unter Mitgliedern (A-AUSTAUSCH-01 bis -04) | — | Neu |
+| Kontakt unter Mitgliedern (A-SUCHE-03, A-PROFIL-06) | Gespräch mit der Turnierleitung: Nachrichten in der App mit Antwort (B) | Nicht gebraucht: K-13 verlangt keine Nachrichten in der App, nur freigegebene Kontaktdaten im Profil |
+| Austausch unter Mitgliedern (A-AUSTAUSCH-01 bis -04) | — | Neu, falls K-12.1 ihn verlangt; laut K-12.2 schreibt nur der Vorstand |
 | Helfereinsätze (A-FELD-09) | — | Neu, falls K-04 sie in die App holt |
 
 Etwa die Hälfte der Grundlagen gäbe es schon (S). Die Kernfunktionen von Badibeach sind aber neu:
 Felder, Spielersuche und Austausch.
+
+### ClubDesk
+
+Der Verein führt in den nächsten Wochen die Vereinssoftware ClubDesk ein (K-05.1), und die
+Mitglieder sollen nur an einem Ort gepflegt werden (K-14.2). Aus dem Verein kann niemand sagen,
+welche Schnittstellen ClubDesk hat; der Stand unten stammt von der Website des Anbieters
+(clubdesk.ch, gelesen am 29.11.2026). **B** heisst dort belegt, **V** heisst: auf den gelesenen
+Seiten nicht gefunden. Die Hilfe-Seiten von ClubDesk liessen sich nicht auswerten.
+
+| Thema | ClubDesk | Für die App |
+|-------|----------|-------------|
+| Mitglieder | Mitgliederverwaltung; Import per Assistent aus CSV oder Excel, Export jederzeit vollständig, auch gefilterte Listen nach Excel (B, [Funktionen](https://www.clubdesk.ch/de/funktionen), [Import](https://www.clubdesk.ch/de/mitgliederverwaltung/mitgliederdaten-importieren)) | ClubDesk ist die Hauptliste, die App liest sie ein |
+| Schnittstelle | Keine öffentlich dokumentierte API, keine Webhooks (V). Ein Vergleichsportal nennt eine API ohne Details; eine Meldung auf der Startseite nennt einen Datenaustausch mit nuLiga und dem DTB, es gibt also Anbindungen für Partner (B, [Startseite](https://www.clubdesk.ch/de/startseite)) | Bis eine Schnittstelle belegt ist, gilt `Annahme K-14.2`: Abgleich per CSV-Export, von Hand angestossen. Klären kann das nur der Anbieter |
+| Login für fremde Apps | Kein Single Sign-on oder OAuth gefunden (V) | Die App braucht ihr eigenes Login (Code per E-Mail, K-06) |
+| Kalender, Anlässe | Vereinskalender mit Serienterminen, An- und Abmeldung mit Frist, Abo per iCal (B, [Vereinskalender](https://www.clubdesk.ch/de/vereinskalender)); Teilnehmerlimit und Warteliste nicht gefunden (V) | Überschneidung mit Open Court und Clubturnieren; prüfen, sobald K-01 die erste Etappe festlegt |
+| Reservation von Plätzen | Nicht gefunden (V); Doppelbelegungen sollen nur über den Kalender sichtbar werden | Die Feldreservation bleibt Sache der App oder des Formulars (K-02.1) |
+| Mitglieder-App, Push | Mobile Webseiten für Mitglieder, keine eigene App und keine Push-Mitteilungen gefunden (V) | Push (N-APP-02) bleibt Sache der App |
+| Hosting, Datenschutz | Rechenzentrum in der Schweiz, DSG und DSGVO, Vertrag zur Auftragsbearbeitung bei der Kontoeröffnung (B, [Datenschutz](https://www.clubdesk.ch/de/vorteile/datensicherheit-und-datenschutz-verein)) | Die App hält eine Kopie der Mitgliederdaten; Löschfristen und Abgleich beim Austritt (A-MITGLIED-03) müssen dazu passen |
+| Kosten | Für 101 bis 250 Mitglieder CHF 240 pro Jahr, für 251 bis 500 CHF 432 (B, [Preise](https://www.clubdesk.ch/de/preise)) | Kosten des Vereins, nicht der App (N-KOSTEN-01) |
+
+Damit verschiebt sich das Gewicht: Die eigene Mitgliederverwaltung von MyTCO zählt weniger,
+das Einlesen aus einer fremden Hauptliste mehr. Was ClubDesk nicht abdeckt (Felder,
+Spielersuche, Push), bleibt der Kern der App.
 
 ## Optionen
 
@@ -61,9 +84,10 @@ Was die Wahl entscheidet:
 | Frage | Was sie verschiebt |
 |-------|--------------------|
 | K-01 (erste Etappe, Termin) | Ein naher Termin spricht für A |
-| K-05, K-06, K-07 (Mitgliederliste, E-Mail, Minderjährige) | Je ähnlicher dem Ablauf von MyTCO, desto mehr trägt B oder C |
-| K-08, K-09, K-10 (Store, Budget, Domain und Mail) | Ein knappes Budget spricht für C, eine Store-App betrifft beide gleich |
-| K-11 (Zustimmung zu geteiltem Code oder Server) | Ein Nein schliesst C aus |
+| K-05, K-06, K-07 (Mitgliederliste, E-Mail, Minderjährige) | Je ähnlicher dem Ablauf von MyTCO, desto mehr trägt B oder C. K-05 und K-06 sind beantwortet: Login wie MyTCO ohne Brief; die Mitglieder kommen aus ClubDesk. Offen ist K-07 |
+| ClubDesk (K-05.1, K-14.2) | Die Mitgliederverwaltung von MyTCO bringt weniger; ein Einlesen aus ClubDesk braucht es bei jeder Option |
+| K-08, K-09, K-10 (Store, Budget, Domain und Mail) | Ein knappes Budget spricht für C, eine Store-App betrifft beide gleich. K-08 und K-10 sind beantwortet: Web-App, eigene Adresse und Mailversand über badibeach.ch. Offen ist K-09.1 |
+| K-11 (Zustimmung zu geteiltem Code oder Server) | Ein Nein schliesst C aus. Der Vorstand wünscht zuerst eine Liste mit Pro und Kontra, auch für den Fall, dass MyTCO eingestellt wird |
 | Bei TCO: Budget und Hosting ([Abklärungen der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/abklaerungen.md), dort K-03, K-09, K-10) und die Zustimmung des TCO-Vorstands zu C | Ein Nein des TCO schliesst C aus; ein geklärtes Hosting bei TCO macht C günstiger |
 
 ## Konsequenzen

@@ -30,7 +30,7 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-TURNIER-01 | Der Vorstand schreibt Clubturniere aus und veröffentlicht sie | DOK 2 | offen | K-14 |
+| A-TURNIER-01 | Der Vorstand schreibt Clubturniere aus und veröffentlicht sie; zuständig ist das Ressort Events oder Turniere | DOK 2, K-14.1 | erfasst | |
 | A-TURNIER-02 | Mitglieder melden sich zu einem Clubturnier an und ab | DOK 2 | offen | K-15 |
 | A-TURNIER-03 | Übersicht der angemeldeten Spielerinnen und Spieler | DOK 2 | erfasst | |
 | A-TURNIER-04 | Angaben zu Datum, Zeit, Spielmodus und Teilnahmebedingungen | DOK 2 | erfasst | |
@@ -41,7 +41,7 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-OPENCOURT-01 | Open-Court-Termine werden veröffentlicht | DOK 2 | offen | K-14, K-16 |
+| A-OPENCOURT-01 | Open-Court-Termine werden veröffentlicht, vom Ressort Events oder Turniere | DOK 2, K-14.1 | offen | K-16 |
 | A-OPENCOURT-02 | Interessierte Mitglieder melden sich an | DOK 2 | offen | K-16 |
 | A-OPENCOURT-03 | Übersicht über die angemeldeten Teilnehmenden | DOK 2 | erfasst | |
 | A-OPENCOURT-04 | Anzeige der Mindestzahl der Teilnehmenden | DOK 2 | offen | K-16 |
@@ -51,16 +51,17 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-FELD-01 | Übersicht über die verfügbaren Spielfelder und Reservationen | DOK 3 | offen | K-03 |
-| A-FELD-02 | Reservationen erfassen und verwalten | DOK 3 | offen | K-02, K-14 |
+| A-FELD-01 | Übersicht über die verfügbaren Spielfelder und Reservationen | DOK 3 | offen | K-03.2 |
+| A-FELD-02 | Reservationen erfassen und verwalten | DOK 3 | offen | K-02.1, K-14.3 |
 | A-FELD-03 | Anzeige, welche Mitglieder ein Feld reserviert haben | DOK 3 | erfasst | |
-| A-FELD-04 | Übersicht über die Belegung der Felder an den jeweiligen Abenden | DOK 3 | offen | K-03 |
+| A-FELD-04 | Übersicht über die Belegung der Felder an den jeweiligen Abenden | DOK 3 | offen | K-03.2 |
 | A-FELD-05 | Ein reserviertes Feld lässt sich freigeben, wenn es nicht genutzt wird | DOK 3 | offen | K-17 |
 | A-FELD-06 | Freigegebene Felder sind für andere Mitglieder sichtbar | DOK 3 | erfasst | |
-| A-FELD-07 | Andere Mitglieder übernehmen ein freigegebenes Feld | DOK 3 | offen | K-17 |
-| A-FELD-08 | Anzeige der aktuell verfügbaren Felder | DOK 3 | offen | K-03 |
+| A-FELD-07 | Andere Mitglieder übernehmen ein freigegebenes Feld; dafür schulden sie keinen Helfereinsatz | DOK 3, K-04.3 | offen | K-17 |
+| A-FELD-08 | Anzeige der aktuell verfügbaren Felder | DOK 3 | offen | K-03.2 |
 | A-FELD-09 | Pro reservierendem Spieler ist ein Helfereinsatz zu leisten; heute im Helfer:inneneinsatzplan | Web | offen | K-04 |
-| A-FELD-10 | Turniere und Vereinsaktivitäten belegen Felder ganz oder teilweise | Web | offen | K-03 |
+| A-FELD-10 | Turniere und Vereinsaktivitäten, auch Anlässe Dritter (z. B. das Kantiturnier), belegen Felder ganz oder teilweise; die Sperrtage werden von Hand eingetragen | Web, K-03.3 | offen | K-03.3 |
+| A-FELD-11 | Eine Reservation gilt für ein Feld an einem festen Wochentag und in einem festen Zeitfenster, die ganze Saison | K-03.1 | erfasst | |
 
 ### SUCHE — Spielerinnen- und Spielersuche
 
@@ -68,7 +69,7 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 |----|-------------|--------|--------|----------|
 | A-SUCHE-01 | Kurzfristig eine Aushilfe für einen Spielabend suchen: Suchanfrage mit Datum und Uhrzeit | DOK 4.1 | erfasst | |
 | A-SUCHE-02 | In der Suchanfrage das gewünschte Spielniveau angeben | DOK 4.1, 4.3 | offen | K-18 |
-| A-SUCHE-03 | Andere Mitglieder melden sich als Aushilfe | DOK 4.1 | offen | K-13 |
+| A-SUCHE-03 | Andere Mitglieder melden sich als Aushilfe, über Telefon oder E-Mail aus dem Profil; ein Chat in der App ist nicht verlangt | DOK 4.1, K-13 | erfasst | |
 | A-SUCHE-04 | Mitglieder mit dem gesuchten Niveau erhalten eine Nachricht | DOK 4.1 | offen | K-18 |
 | A-SUCHE-05 | Spontan Mitspielende für einen Abend suchen | DOK 4.2 | erfasst | |
 | A-SUCHE-06 | Eine eigene Spielgruppe erstellen; anderen Gruppen beitreten | DOK 4, 4.2 | erfasst | |
@@ -85,16 +86,19 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 | A-PROFIL-03 | Profilangabe Spielniveau / Level | DOK 4.4 | offen | K-18 |
 | A-PROFIL-04 | Profilangabe Spielpräferenzen (freiwillig) | DOK 4.4 | erfasst | |
 | A-PROFIL-05 | Profilangabe Verfügbarkeit (freiwillig) | DOK 4.4 | erfasst | |
-| A-PROFIL-06 | Profilangabe Kontaktmöglichkeit | DOK 4.4 | offen | K-13 |
+| A-PROFIL-06 | Profilangabe Kontaktmöglichkeit: Telefon und E-Mail, für andere sichtbar nur, wenn das Mitglied sie freigibt | DOK 4.4, K-13 | erfasst | |
 
 ### AUSTAUSCH — Austausch unter Mitgliedern
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-AUSTAUSCH-01 | Mitglieder teilen Informationen und Neuigkeiten und veröffentlichen Beiträge | DOK 5.1 | offen | K-12 |
-| A-AUSTAUSCH-02 | Austausch und Diskussionen unter den Mitgliedern | DOK 5.1, 5.2 | offen | K-12 |
-| A-AUSTAUSCH-03 | Fragen stellen und Informationen weitergeben | DOK 5.1 | offen | K-12 |
+| A-AUSTAUSCH-01 | Mitglieder teilen Informationen und Neuigkeiten und veröffentlichen Beiträge | DOK 5.1 | offen | K-12.1 |
+| A-AUSTAUSCH-02 | Austausch und Diskussionen unter den Mitgliedern | DOK 5.1, 5.2 | offen | K-12.1 |
+| A-AUSTAUSCH-03 | Fragen stellen und Informationen weitergeben | DOK 5.1 | offen | K-12.1 |
 | A-AUSTAUSCH-04 | Zentraler Ort für vereinsinterne Mitteilungen | DOK 1, 5.1 | erfasst | |
+
+Laut K-12.2 schreibt nur der Vorstand. Das widerspricht A-AUSTAUSCH-01 bis -03 aus dem
+Anforderungsdokument; sie bleiben offen, bis K-12.1 mit der Befragung der Mitglieder geklärt ist.
 
 ### INFO — Informationen des Vorstands
 
@@ -111,27 +115,31 @@ verändert; Vorschlag in den [Abklärungen](../abklaerungen.md#zurückgestellt))
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-ROLLE-01 | Rolle *Mitglied*: liest Informationen und Beiträge, tauscht sich aus, meldet sich zu Turnieren an, nutzt Feldreservation und Spielersuche | DOK 5.2, 6 | offen | K-05 |
-| A-ROLLE-02 | Rolle *Vorstand*: veröffentlicht offizielle Mitteilungen, verwaltet Vereinsaktivitäten | DOK 5.2, 6 | offen | K-14 |
-| A-ROLLE-03 | Rolle *Administration*: Benutzerkonten, Profile, Berechtigungen, grundlegende Einstellungen | DOK 6 | offen | K-14 |
+| A-ROLLE-01 | Rolle *Mitglied*: liest Informationen und Beiträge, tauscht sich aus, meldet sich zu Turnieren an, nutzt Feldreservation und Spielersuche. Passivmitglieder lesen nur | DOK 5.2, 6, K-05.3 | erfasst | |
+| A-ROLLE-02 | Rolle *Vorstand*: veröffentlicht offizielle Mitteilungen, verwaltet Vereinsaktivitäten; die Ressorts teilen sich die Aufgaben, ohne eigene Rechte | DOK 5.2, 6, K-14.1, K-14.4 | erfasst | |
+| A-ROLLE-03 | Rolle *Administration*: Benutzerkonten, Profile, Berechtigungen, grundlegende Einstellungen; wahrgenommen vom Co-Präsidium bzw. Aktuariat | DOK 6, K-14.2 | erfasst | |
 | A-ROLLE-04 | Inhalte und Berechtigungen werden über definierte Rollen verwaltet | DOK 5.2 | erfasst | |
 
 ### MITGLIED — Mitglieder und Zugang
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
-| A-MITGLIED-01 | Jedes Mitglied hat einen eigenen, persönlichen Zugang zur App | DOK 7, PL | offen | K-06, K-07 |
-| A-MITGLIED-02 | Der Vorstand verwaltet die Mitglieder der App einfach (Konten anlegen und pflegen) | DOK 7 | offen | K-05 |
-| A-MITGLIED-03 | Mitglieder werden beim Vereinsaustritt aus der App entfernt | DOK 7 | offen | K-05 |
+| A-MITGLIED-01 | Jedes Mitglied hat einen eigenen, persönlichen Zugang zur App; Login mit Code an die E-Mail-Adresse, die der Verein kennt | DOK 7, PL, K-06 | offen | K-07 |
+| A-MITGLIED-02 | Der Vorstand verwaltet die Mitglieder der App einfach (Konten anlegen und pflegen) | DOK 7, K-05 | erfasst | |
+| A-MITGLIED-03 | Mitglieder werden beim Vereinsaustritt aus der App entfernt | DOK 7, K-05 | erfasst | |
+| A-MITGLIED-04 | Mitglieder werden nur an einem Ort gepflegt, künftig in ClubDesk; die App übernimmt sie von dort | K-05.1, K-14.2 | erfasst | |
+
+`Annahme K-14.2:` Die App übernimmt die Mitglieder per CSV-Export aus ClubDesk, solange keine
+Schnittstelle belegt ist ([ADR-003](../adr/adr-003-verhaeltnis-zur-tco-app.md#clubdesk)).
 
 ## Nicht-funktionale Anforderungen
 
 | ID | Anforderung | Quelle | Status | Hängt an |
 |----|-------------|--------|--------|----------|
 | N-BEDIENUNG-01 | Benutzerfreundliche und übersichtliche Gestaltung | DOK 7 | erfasst | |
-| N-APP-01 | Nutzung auf Smartphones mit iOS und Android | DOK 7 | offen | K-08 |
+| N-APP-01 | Nutzung auf Smartphones mit iOS und Android; eine installierbare Web-App genügt, ein Eintrag in den Stores ist nicht nötig | DOK 7, K-08 | erfasst | |
 | N-APP-02 | Push-Benachrichtigungen bei relevanten Ereignissen | DOK 7 | erfasst | |
 | N-DATENSCHUTZ-01 | Datenschutz und Schutz persönlicher Mitgliederdaten | DOK 7 | offen | K-07, K-19 |
 | N-VERWALTUNG-01 | Einfache Verwaltung durch den Vorstand | DOK 7 | erfasst | |
-| N-KOSTEN-01 | Laufende Kosten im Rahmen, den der Verein festlegt | PL | offen | K-09 |
+| N-KOSTEN-01 | Laufende Kosten im Rahmen, den der Verein festlegt; frei gibt sie das Ressort Finanzen | PL, K-09.2 | offen | K-09.1 |
 | N-BETRIEB-01 | Entwicklung und Betrieb ehrenamtlich; die App lässt sich an eine Nachfolge übergeben | PL | erfasst | |
