@@ -7,8 +7,8 @@ import type { Mailer } from '../login/dienst.ts';
 import type { PushSender } from './versand.ts';
 
 /**
- * Die Rechte prüft die Verwaltung (`liest`/`schreibt`): Verein im Bereich `mitteilungen` (Vorstand),
- * Anlass ruhend im Bereich `mitglieder` (Administration). `push: null` heisst: kein VAPID, Push ist aus.
+ * Die Rechte prüft die Verwaltung (`liest`/`schreibt`): Senden und der Verlauf an den Verein im
+ * Bereich `mitteilungen` (Vorstand); den Verlauf eines Anlasses liest auch `mitglieder` (ruhend). `push: null` heisst: kein VAPID, Push ist aus.
  * `adresse`: Adresse von Badibeach für die Links; `kontakt`: wen Mitglieder bei Fragen anschreiben
  * (Einladung, BB-FR-15).
  */

@@ -114,8 +114,9 @@ Beim Nachziehen einer Korrektur aus MyTCO sind diese Stellen von Hand zu prüfen
 - **Rollen (#9):** Werte `admin` und `vorstand` statt `mytco` und `mitglieder`; Fehlerwort
   `letzter-admin` statt `letzter-mytco`; `istAdministration`, `waereLetzteAdministration` statt
   `istMytcoAdmin`, `waereLetzterMytco`; Empfängergruppen `rolle-admin`, `rolle-vorstand`. Bereich
-  `mitteilungen` neu: Die Mitteilungen an den Verein prüfen ihn, die zu Anlässen weiter
-  `mitglieder` (`bereich(art)` in `src/lib/server/mitteilung/verwaltung-schnittstellen.ts`). Der
+  `mitteilungen` neu: Senden und der Verlauf an den Verein prüfen ihn, der Verlauf eines Anlasses
+  weiter `mitglieder` (`bereichLesen`, `bereichSenden` in
+  `src/lib/server/mitteilung/verwaltung-schnittstellen.ts`). Der
   Verlauf nennt alte Rollen der tco-app nicht mehr (`VERLAUF_ROLLEN` ohne `admin: 'Admin'`), der
   Filter «Wer» findet automatische Einträge unter «Badibeach».
 - **Navigation:** `reiterFuer()` hat keinen Parameter mehr (er unterschied die Reiter von

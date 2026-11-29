@@ -342,7 +342,7 @@ test('FR-43: Eingabe während der Vorschau verwirft die späte Antwort, Senden b
 	expect(fehler).toEqual([]);
 });
 
-test('BB-RR-05: Administration ohne Vorstand sieht die Mitteilungen an den Verein nicht, die zum Anlass schon', async ({
+test('BB-RR-05: Administration ohne Vorstand sieht die Mitteilungen an den Verein nicht, am Anlass nur den Verlauf', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
@@ -354,11 +354,12 @@ test('BB-RR-05: Administration ohne Vorstand sieht die Mitteilungen an den Verei
 	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Mitglieder' })).toBeVisible();
 
-	// Die Mitteilungen zu Anlässen ruhen mit den Anlässen bei der Administration (Etappe 5).
+	// Den Verlauf eines Anlasses liest die Administration (ruht mit den Anlässen, Etappe 5); senden
+	// darf nur der Vorstand.
 	await oeffneAnlass(page, titel);
 	await expect(page.getByRole('heading', { level: 2, name: 'Mitteilungen' })).toBeVisible();
 	await expect(page.getByText('Noch keine Mitteilungen verschickt.')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Neue Mitteilung' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Neue Mitteilung' })).toHaveCount(0);
 	await pruefeBildschirm(page, info, 'administration-anlass-mitteilungen');
 	expect(fehler).toEqual([]);
 });
@@ -409,7 +410,7 @@ test('FR-42: Vorlage am Anlass nennt nach «Angaben speichern» den neuen Anmeld
 }) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	const admin = await legeRollenkontoAn('Mona', ['admin']);
+	const admin = await legeRollenkontoAn('Mona', ['admin', 'vorstand']);
 	const titel = `GV ${randomUUID().slice(0, 8)}`;
 	const anlassId = await legeOffenenAnlassAn(admin.mitgliedId, titel);
 	await oeffneVerwaltungDirekt(page, admin, `/verwaltung/anlaesse/${anlassId}`, titel);

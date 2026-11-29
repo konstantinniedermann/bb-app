@@ -59,8 +59,9 @@ dort dazu (Projektleiter, 29.11.2026).
 | Rollen vergeben, *Ansicht als …* | — | — | — | ✓ |
 
 Wer *Vorstand* und *Administration* ist, hat beide Spalten. Die Administration sieht die
-Mitteilungen in der Verwaltung nur, wenn sie auch *Vorstand* ist. Die Mitteilungen zu Anlässen ruhen
-mit den Anlässen (Etappe 5) bei der Administration.
+Mitteilungen in der Verwaltung nur, wenn sie auch *Vorstand* ist. Auf der Seite eines Anlasses, die
+mit den Anlässen (Etappe 5) ruht und der Administration gehört, liest sie den Verlauf der
+Mitteilungen; senden darf auch dort nur der Vorstand.
 
 Durchgesetzt wird die Tabelle über die Bereiche der Verwaltung (`src/lib/verwaltung/bereiche.ts`):
 *Mitglieder*, *Mitteilungen*, *Rollen*, je mit den Rollen, die lesen und schreiben. Eine weitere

@@ -123,7 +123,7 @@ async function zeilen() {
 }
 
 describe('Rechte je Bereich (Matrix «Wer darf was» von Badibeach)', () => {
-	test('BB-RR-05: Administration: jede Schnittstelle der Mitteilungen an den Verein → 403 kein-admin, nichts geändert', async () => {
+	test('BB-RR-05: Administration: Mitteilungen senden und den Verlauf an den Verein lesen → 403 kein-admin, nichts geändert', async () => {
 		const s = baue();
 		const ziel = await legeMitgliedAn(db());
 		const administration = await bestaetigt(s, ['admin']);
@@ -138,11 +138,11 @@ describe('Rechte je Bereich (Matrix «Wer darf was» von Badibeach)', () => {
 		);
 		const body = { titel: 'Erfunden', text: 'Text', auswahl: 'alle', weg: 'push' };
 		const vorher = await zeilen();
-		// Die Mitteilungen zu Anlässen ruhen mit den Anlässen im Bereich Mitglieder (Etappe 5).
-		const eintraege = Object.entries(MITTEILUNG_ADMIN_SCHNITTSTELLEN).filter(([name]) =>
-			name.includes('Verein')
+		// Nur den Verlauf eines Anlasses liest die Administration (ruht mit den Anlässen, Etappe 5).
+		const eintraege = Object.entries(MITTEILUNG_ADMIN_SCHNITTSTELLEN).filter(
+			([name]) => name !== 'getAnlassMitteilungen'
 		);
-		expect(eintraege).toHaveLength(3);
+		expect(eintraege).toHaveLength(5);
 		for (const [name, fn] of eintraege) {
 			const lesend = name.startsWith('get');
 			const r = await fn(
@@ -178,8 +178,12 @@ describe('Rechte je Bereich (Matrix «Wer darf was» von Badibeach)', () => {
 			...ADMIN_SCHNITTSTELLEN,
 			...ANLASS_ADMIN_SCHNITTSTELLEN,
 			...MITTEILUNG_ADMIN_SCHNITTSTELLEN
-		}).filter(([name]) => !selbst.includes(name) && !name.includes('Verein'));
-		expect(eintraege.length).toBeGreaterThanOrEqual(27);
+		}).filter(
+			([name]) =>
+				!selbst.includes(name) &&
+				!(name in MITTEILUNG_ADMIN_SCHNITTSTELLEN && name !== 'getAnlassMitteilungen')
+		);
+		expect(eintraege.length).toBeGreaterThanOrEqual(25);
 		const id = String(ziel.mitgliedId);
 		const vorher = await zeilen();
 		for (const [name, fn] of eintraege) {

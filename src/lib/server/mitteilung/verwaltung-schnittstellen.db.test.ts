@@ -336,7 +336,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		expect(s.mails).toEqual([]);
 	});
 
-	test('BB-RR-05: Administration ohne Vorstand: Mitteilungen an den Verein 403 kein-admin, zu Anlässen erlaubt', async () => {
+	test('BB-RR-05: Administration ohne Vorstand: liest nur den Verlauf eines Anlasses, sendet nichts', async () => {
 		const s = baue();
 		const admin = await bestaetigt(s, ['admin', 'vorstand']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
@@ -361,6 +361,14 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		const gesendet = s.mails.length;
 		const body = { ...NACHRICHT, auswahl: 'alle' };
 		for (const [name, r] of [
+			[
+				'postAnlassVorschau',
+				await postAnlassVorschau(s.d, schicke(administration.konto, body, params))
+			],
+			[
+				'postAnlassSenden',
+				await postAnlassSenden(s.d, schicke(administration.konto, body, params))
+			],
 			['postVereinVorschau', await postVereinVorschau(s.d, schicke(administration.konto, body))],
 			['postVereinSenden', await postVereinSenden(s.d, schicke(administration.konto, body))]
 		] as const) {
