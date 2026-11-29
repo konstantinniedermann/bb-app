@@ -95,6 +95,11 @@ legt sie als Anhang des Laufs ab (höchstens 30 Tage); der PR verlinkt den Lauf.
 findet nicht statt: Screenshots belegen, dass etwas so aussieht, sie blockieren keine gewollte
 Design-Änderung.
 
+Zusätzliche Bilder für den Vergleich im PR entstehen nur lokal mit
+`SCREENSHOTS=<Ordner> make e2e`; ein Test nimmt sie mit `nimmBildAuf` aus
+`tests/e2e/hilfen/seite.ts` auf, nie mit einem eigenen `page.screenshot`. Die Hilfe sorgt dafür,
+dass die Meldung von WebKit zum Screenshot-Stylesheet nicht als Konsolenfehler zählt.
+
 ## Checkliste vor dem Release
 
 Badibeach hat noch kein nummeriertes Release und keine Test-Umgebung; die Checkliste gilt ab dem
