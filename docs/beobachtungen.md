@@ -249,34 +249,6 @@ laufen gelassen war er grün.
 **Einschätzung:** Vermutlich die gemeinsame E2E-Datenbank. Beobachten; tritt es wieder auf,
 in der tco-app nachsehen, ob es dort bekannt ist.
 
-### 2026-11-29 — Nach den Schnitten ist toter Code geblieben
-
-**Thema:** Übernahme aus MyTCO
-
-**Fundort:** `src/lib/design/karten.css`, `src/lib/design/verlauf.css` (Stile für Interclub und
-CM); `tagText` in `anzeige.ts` und `formatiereDatum` in `datum.ts` (ohne Aufrufer ausser
-Tests); Option `bis` bzw. `migriereBis` in `tests/hilfen/eigene-datenbank.ts` (ohne Aufrufer);
-Parameter `trotzdem` im `Aktionsdialog` (immer `false`); Zweige für `HISTORIE` in
-`scripts/pruefungen/annahmen.ts` (seit `docs/` nicht mehr geprüft wird); Sonderfall
-`docs/ui-mockups/` in `scripts/pruefungen/gruener-stand.ts`; Kommentarverweise auf das nicht
-kopierte `docs/ci-cd-und-release.md` (`playwright.config.ts`, `vite.config.ts`,
-`tests/e2e/neue-version.test.ts`, `betrieb/README.md`, `scripts/ci/osv_malware_gate.py`)
-
-**Beobachtung:** Nach dem Wegschneiden von Interclub, CM, Turnier, Gespräch und Brief hat
-dieser Code keinen Nutzer mehr; die Kommentarverweise zeigen auf ein Dokument der tco-app, das
-hier fehlt.
-
-**Ursprung:** Issue #7, Kopie der tco-app.
-
-**Einschätzung:** Stehen lassen, bis die Datei ohnehin umgebaut wird (nah am Original bleibt
-das Nachziehen einfach), oder gesammelt in einem Schritt aufräumen.
-
-**Ergänzung (#11, Review):** Dazu das Fehlerwort `veraltet` in `Ergebnis` und `VERTRAG` von
-`src/lib/profil/angaben.ts` (keine Profil-Schnittstelle liefert es mehr) und veraltete Kommentare
-und Skip-Gründe in `tests/e2e/profil.test.ts` (Kopf nennt A-KONTO-02, Skip verweist auf Für
-Fairgate), `tests/e2e/verwaltung.test.ts` (Skip des Fairgate-Tests nennt das Profil am Handy) und
-ein Grabstein-Kommentar in `tests/e2e/bewegung.test.ts`.
-
 ### 2026-11-29 — Die Suche beim Vergeben von Rollen lädt die ganze Mitgliederliste
 
 **Thema:** Verwaltung

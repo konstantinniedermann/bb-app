@@ -194,8 +194,12 @@ describe('Profil: Ränder der Deutung', () => {
 		expect(await rufname(json(409, { fehler: 'veraltet' }))).toEqual(STOERUNG);
 	});
 
+	it('veraltet kennt das Profil nicht (keine Profil-Schnittstelle liefert es): Störung', async () => {
+		expect(await wechsel(json(409, { fehler: 'veraltet' }))).toEqual({ art: 'stoerung' });
+	});
+
 	it('ein Wort gilt nur mit seinem Status; JSON null bei 400 ist Störung', async () => {
-		expect(await wechsel(json(400, { fehler: 'veraltet' }))).toEqual({ art: 'stoerung' });
+		expect(await wechsel(json(400, { fehler: 'zu-viele' }))).toEqual({ art: 'stoerung' });
 		expect(await wechsel(json(409, { fehler: 'gleich' }))).toEqual({ art: 'stoerung' });
 		expect(await wechsel(json(409, { fehler: 'eingabe' }))).toEqual({ art: 'stoerung' });
 		expect(await wechsel(ungeprueft(400, null))).toEqual({ art: 'stoerung' });

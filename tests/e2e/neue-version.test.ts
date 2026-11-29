@@ -3,7 +3,8 @@ import { startetVomSymbol } from './hilfen/geraet.ts';
 import { legeKontoAn, schliesseLoginHilfen, meldeMitSitzungAn } from './hilfen/login.ts';
 import { klappeAuf, sammleKonsolenfehler, wartetAufVorladen } from './hilfen/seite.ts';
 
-// Neue Auslieferung bei offener App (docs/ci-cd-und-release.md, «Alte Versionen auf dem Handy»):
+// Neue Auslieferung bei offener App (docs/ci-cd-und-release.md der tco-app, «Alte Versionen auf
+// dem Handy»):
 // SvelteKit vergleicht die Kennung des Builds mit `_app/version.json`, wenn die App wieder in den
 // Vordergrund kommt. Weicht sie ab, lädt der nächste angetippte Link die Seite einmal ganz neu;
 // `goto`, die Zurück-Geste und ein Link weg von einem geänderten Formular (zuerst die Rückfrage)

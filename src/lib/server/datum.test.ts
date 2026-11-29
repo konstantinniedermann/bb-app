@@ -1,20 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import {
-	beginnDesTagesInZuerich,
-	formatiereDatum,
-	heuteInZuerich,
-	jahrInZuerich,
-	plusTage
-} from './datum.ts';
+import { beginnDesTagesInZuerich, heuteInZuerich, jahrInZuerich, plusTage } from './datum.ts';
 
 describe('Datum in Schweizer Zeit', () => {
 	it('FR-37: Jahr am Jahreswechsel: 31.12. 23:30 UTC ist in Zürich schon das neue Jahr', () => {
 		expect(jahrInZuerich(new Date('2026-12-31T23:30:00Z'))).toBe(2027);
 		expect(jahrInZuerich(new Date('2026-12-31T22:30:00Z'))).toBe(2026);
-	});
-
-	it('A-LOGIN-01: Datum in Schweizer Zeit', () => {
-		expect(formatiereDatum(new Date('2027-01-31T23:30:00Z'))).toBe('01.02.2027');
 	});
 
 	it('heute in Zürich: 22:30 UTC im Sommer ist schon der nächste Tag', () => {

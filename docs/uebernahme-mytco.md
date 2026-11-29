@@ -151,3 +151,7 @@ Nicht kopiert oder in #7 weggeschnitten, alles B:
   `versionsnotizen.sh`, Job `release`), solange es kein nummeriertes Release gibt.
 - `tests/e2e/mockups.test.ts` (prüfte nur die Klickentwürfe der tco-app).
 - Konten, die ein Elternteil führt (K-07).
+- Reste dieser Schnitte, die zuerst mitkamen: `verlauf.css` (Verlauf der Mitteilungen und
+  Sprechblase, ohne Nutzer), die Stile für Ergebnisse, Partien und Rangliste des Interclubs in `karten.css`,
+  `formatiereDatum` in `src/lib/server/datum.ts`, der Parameter `trotzdem` des `Aktionsdialog`
+  und das Fehlerwort `veraltet` im Profil.

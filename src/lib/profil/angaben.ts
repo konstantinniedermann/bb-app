@@ -8,8 +8,7 @@ import type { ProfilAngaben } from '../server/profil/angaben.ts';
 
 export type { ProfilAngaben };
 
-export type Ergebnis =
-	'ok' | 'veraltet' | 'eingabe' | 'gleich' | 'zu-viele' | 'falsch' | 'stoerung';
+export type Ergebnis = 'ok' | 'eingabe' | 'gleich' | 'zu-viele' | 'falsch' | 'stoerung';
 
 export const MELDUNG_PROFIL = {
 	gleich: 'Das ist schon deine Adresse.',
@@ -44,7 +43,6 @@ function istObjekt(x: unknown): x is Record<string, unknown> {
 type Wort = Exclude<Ergebnis, 'ok' | 'stoerung'>;
 const VERTRAG: Vertrag<Wort> = {
 	woerter: woerterAus<Wort>({
-		veraltet: true,
 		eingabe: true,
 		gleich: true,
 		falsch: true,
