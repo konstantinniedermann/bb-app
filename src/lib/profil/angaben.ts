@@ -1,29 +1,17 @@
-// Eigene Angaben im Profil (A-KONTO-01, A-KONTO-02): Anfragen an `/api/profil…` und die
-// Meldungen dazu (UI-06). Läuft nur im Browser, darum aus src/lib/server nur Typen.
-// Annahme K-19.1: Telefon, Lizenznummer und E-Mail ändert das Mitglied selbst.
-// Annahme K-19.2: die Adresse (Strasse, PLZ, Ort) ebenso.
+// Eigene Angaben im Profil (A-KONTO-01, BB-A-PROFIL-01): Anfragen an `/api/profil…` und die
+// Meldungen dazu (UI-06). Läuft nur im Browser, darum aus src/lib/server nur Typen. Selbst ändert
+// das Mitglied nur Rufname und E-Mail (#11).
 
 import { rufeAb, woerterAus, type Holen, type Vertrag } from '../abruf.ts';
 import { jsonPost } from '../json-post.ts';
-import type { EigeneAngaben, EigenesFeld } from '../server/profil/angaben.ts';
-import { istKlassierung, type Klassierung } from './klassierung.ts';
+import type { ProfilAngaben } from '../server/profil/angaben.ts';
 
-export type { EigeneAngaben, EigenesFeld };
+export type { ProfilAngaben };
 
 export type Ergebnis =
 	'ok' | 'veraltet' | 'eingabe' | 'gleich' | 'zu-viele' | 'falsch' | 'stoerung';
 
-export type Speichern =
-	| { art: 'ok' | 'veraltet' | 'stoerung' }
-	| {
-			art: 'eingabe';
-			felder: Partial<Record<EigenesFeld, string>>;
-			/** Die Prüfung scheitert an einem Feld, das nur die Administration ändert (Altdaten). */
-			fremd: boolean;
-	  };
-
 export const MELDUNG_PROFIL = {
-	veraltet: 'Deine Angaben wurden inzwischen geändert. Hier ist der neue Stand.',
 	gleich: 'Das ist schon deine Adresse.',
 	emailUngueltig: 'Das ist keine gültige E-Mail-Adresse. Prüf die Schreibweise.',
 	codesFalsch:
@@ -43,29 +31,6 @@ export function emailEingabeFehler(email: string): string | null {
 
 export function codeEingabeFehler(codeAlt: string, codeNeu: string): string | null {
 	return codeAlt.trim() === '' || codeNeu.trim() === '' ? MELDUNG_PROFIL.codesFehlen : null;
-}
-
-/** Meldung, wenn Altdaten in einem Feld der Administration das Speichern verhindern. */
-export function fremdMeldung(kontakt: string | null): string {
-	const satz = 'Deine Angaben lassen sich gerade nicht speichern.';
-	return kontakt ? `${satz} Bitte melde dich bei ${kontakt}.` : `${satz} Frag beim Verein nach.`;
-}
-
-/**
- * Stand nach erfolgreichem Speichern, falls er sich nicht neu laden lässt: wie der Server
- * getrimmt, leeres Telefon bzw. leere Lizenznummer als `null`.
- */
-export function mitAenderung(
-	angaben: EigeneAngaben,
-	neu: Partial<Record<EigenesFeld, string>>
-): EigeneAngaben {
-	const stand = { ...angaben };
-	for (const [feld, roh] of Object.entries(neu) as [EigenesFeld, string][]) {
-		const wert = roh.trim();
-		if (feld === 'telefon' || feld === 'lizenznummer') stand[feld] = wert === '' ? null : wert;
-		else stand[feld] = wert;
-	}
-	return stand;
 }
 
 function istObjekt(x: unknown): x is Record<string, unknown> {
@@ -109,26 +74,20 @@ async function lade(pfad: string, holen: Holen): Promise<Record<string, unknown>
 	return istObjekt(r.daten) ? r.daten : {};
 }
 
-/**
- * Angaben des angemeldeten Mitglieds, seine Klassierung (FR-37) und sein Rufname: beide gehören
- * nicht zu den Angaben der Verwaltung und kommen darum extra; `null` bei Störung oder ohne Sitzung.
- */
-export async function ladeProfil(holen: Holen = fetch): Promise<{
-	angaben: EigeneAngaben;
-	klassierung: Klassierung | null;
-	rufname: string | null;
-} | null> {
+/** Angaben und Rufname des angemeldeten Mitglieds; `null` bei Störung oder ohne Sitzung. */
+export async function ladeProfil(
+	holen: Holen = fetch
+): Promise<{ angaben: ProfilAngaben; rufname: string | null } | null> {
 	const k = await lade('/api/profil', holen);
 	if (k === null || !istObjekt(k.angaben)) return null;
 	return {
-		angaben: k.angaben as EigeneAngaben,
-		klassierung: istKlassierung(k.klassierung) ? k.klassierung : null,
+		angaben: k.angaben as ProfilAngaben,
 		rufname: typeof k.rufname === 'string' ? k.rufname : null
 	};
 }
 
 /** Angaben des angemeldeten Mitglieds; `null` bei Störung oder ohne Sitzung. */
-export async function ladeAngaben(holen: Holen = fetch): Promise<EigeneAngaben | null> {
+export async function ladeAngaben(holen: Holen = fetch): Promise<ProfilAngaben | null> {
 	return (await ladeProfil(holen))?.angaben ?? null;
 }
 
@@ -136,41 +95,6 @@ export async function ladeAngaben(holen: Holen = fetch): Promise<EigeneAngaben |
 export async function ladeKontakt(holen: Holen = fetch): Promise<string | null> {
 	const k = await lade('/api/kontakt', holen);
 	return typeof k?.kontakt === 'string' ? k.kontakt : null;
-}
-
-/** `vorher`: die Angaben, wie die Seite sie geladen hat; sonst `veraltet` (zweiter Tab, Administration). */
-export async function speichereAngaben(
-	neu: Partial<Record<EigenesFeld, string>>,
-	vorher: EigeneAngaben,
-	holen: Holen = fetch
-): Promise<Speichern> {
-	const { art, koerper } = await schicke('/api/profil', { angaben: neu, vorher }, holen);
-	if (art === 'ok' || art === 'veraltet') return { art };
-	if (art === 'eingabe') {
-		const felder = istObjekt(koerper.felder)
-			? (koerper.felder as Partial<Record<EigenesFeld, string>>)
-			: {};
-		return { art, felder, fremd: koerper.fremd === true };
-	}
-	return { art: 'stoerung' };
-}
-
-/** FR-37: Klassierung im Profil ändern. */
-export async function speichereKlassierung(
-	klassierung: Klassierung | '',
-	holen: Holen = fetch
-): Promise<
-	{ art: 'ok' | 'stoerung' } | { art: 'eingabe'; felder: Partial<Record<'klassierung', string>> }
-> {
-	const { art, koerper } = await schicke('/api/profil/klassierung', { klassierung }, holen);
-	if (art === 'ok') return { art };
-	if (art === 'eingabe') {
-		const felder = istObjekt(koerper.felder)
-			? (koerper.felder as Partial<Record<'klassierung', string>>)
-			: {};
-		return { art, felder };
-	}
-	return { art: 'stoerung' };
 }
 
 /** Schickt je einen Code an die bisherige und die neue Adresse. */

@@ -24,6 +24,53 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-29 — Datenschutz-Texte versprechen noch Selbständerungen und Themen, die das Profil nicht mehr hat
+
+**Thema:** Datenschutz
+
+**Fundort:** `docs/datenschutzerklaerung.md` (Abschnitte zu Benachrichtigungen und eigenen Angaben;
+die App zeigt die Datei unter «Datenschutz»), `docs/datenschutz.md`.
+
+**Beobachtung:** Beide sagen noch, das Mitglied ändere Telefon, Adresse, Lizenznummer und Klassierung
+selbst und stelle Mitteilungen je Thema (Anlässe, Verein) ab. Seit #11 ändert es nur E-Mail und
+Rufname, und es gibt nur das Thema *Mitteilungen des Vorstands*.
+
+**Ursprung:** #11, Review (`merge-reviewer` und Code-Review).
+
+**Einschätzung:** Die Texte sind ein ruhender Entwurf aus der tco-app und werden mit K-19 (Etappe
+*Test beim Vorstand*) angepasst; dabei diese Sätze mitnehmen.
+
+### 2026-11-29 — Mitteilungen zu Anlässen lassen sich senden, aber nicht mehr abbestellen
+
+**Thema:** Mitteilungen
+
+**Fundort:** `src/lib/push/Benachrichtigungen.svelte` (nur Thema `verein`),
+`src/lib/server/mitteilung/empfaenger.ts` (Empfänger eines Anlasses nach `thema_anlaesse`).
+
+**Beobachtung:** Seit #11 zeigt das Profil das Thema *Anlässe* nicht mehr; es bleibt für alle Konten
+an. Die ruhende Seite *Anlässe* der Verwaltung kann trotzdem Mitteilungen zu einem Anlass senden:
+Sie gingen an alle, und niemand könnte sie abbestellen.
+
+**Ursprung:** #11, Review (`merge-reviewer`).
+
+**Einschätzung:** Trifft niemanden, solange es keine Test-Umgebung gibt und die Anlässe ruhen. Mit der
+Etappe der Anlässe das Thema wieder anzeigen oder den Versand bis dahin sperren.
+
+### 2026-11-29 — Der Einheitstest «pruefen.sh: alles sicher» lief einmal in die 5 Sekunden
+
+**Thema:** Tests
+
+**Fundort:** `tests/betrieb/server.test.ts`, Test «alles sicher: jede Massnahme ok, letzte Zeile ok,
+Exit 0».
+
+**Beobachtung:** In einem Lauf von `make check-schnell` scheiterte der Test am Zeitablauf von 5000 ms
+(Vorgabe von Vitest). Einzeln und im nächsten ganzen Lauf grün; die Änderung betraf den Test nicht.
+
+**Ursprung:** #11, lokaler Lauf.
+
+**Einschätzung:** Vermutlich Last durch parallele Testdateien. Tritt es wieder auf, dem Test eine
+eigene Zeitgrenze geben.
+
 ### 2026-11-29 — E2E «Administration vergibt eine Rolle» scheiterte in der CI einmal am Dialog «Vorstand vergeben»
 
 **Thema:** Tests

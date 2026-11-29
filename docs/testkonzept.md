@@ -128,6 +128,8 @@ letzten berührt. Ein iPhone hat der Projektleiter; Android prüft eine externe 
 - [ ] iPhone **und** Android: Badibeach lässt sich auf den Startbildschirm legen und startet von
   dort
 - [ ] Login mit Einmal-Code klappt; nach Neustart des Handys weiterhin eingeloggt
+- [ ] Push auf diesem Gerät einschalten: eine Mitteilung des Vorstands kommt als Push; nach dem
+  Abmelden keine mehr (BB-FR-13; braucht HTTPS, darum erst mit der Test-Umgebung)
 - [ ] Schriftzug und Farben entsprechen dem [UI-Leitbild](ui-leitbild.md)
 
 #### iPhone-Runde (Safari, App vom Startbildschirm)

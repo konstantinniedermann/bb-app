@@ -8,11 +8,10 @@ import { erstelleBremsen } from '../login/bremse.ts';
 import { erstelleSitzung, pruefeSitzung } from '../login/sitzung.ts';
 import { erstelleEmailWechselDienst } from './email-wechsel.ts';
 import {
+	PROFIL_SCHNITTSTELLEN,
 	getProfil,
 	postEmail,
 	postEmailBestaetigen,
-	postKlassierung,
-	postProfil,
 	postRufname
 } from './schnittstellen.ts';
 import type { ProfilDienste } from './typen.ts';
@@ -63,10 +62,8 @@ async function lea() {
 
 const schnittstellen = [
 	['getProfil', getProfil, 'GET'],
-	['postProfil', postProfil, 'POST'],
 	['postEmail', postEmail, 'POST'],
 	['postEmailBestaetigen', postEmailBestaetigen, 'POST'],
-	['postKlassierung', postKlassierung, 'POST'],
 	['postRufname', postRufname, 'POST']
 ] as const;
 
@@ -92,74 +89,29 @@ describe('Profil-Schnittstellen', () => {
 		}
 	});
 
-	test('A-KONTO-01: getProfil liefert die eigenen Angaben', async () => {
+	test('BB-A-PROFIL-01: getProfil liefert nur E-Mail, Name, Mitgliedernummer und Rufname', async () => {
 		const { d } = baue();
 		const l = await lea();
 		const r = await getProfil(d, ereignis({ method: 'GET', konto: l.konto }));
 		expect(r.status).toBe(200);
-		const { angaben } = await r.json();
-		expect(angaben.vorname).toBe('Lea');
-		expect(angaben.email).toBe(l.email);
+		const body = await r.json();
+		expect(Object.keys(body).sort()).toEqual(['angaben', 'rufname']);
+		expect(Object.keys(body.angaben).sort()).toEqual([
+			'email',
+			'mitgliedernummer',
+			'nachname',
+			'vorname'
+		]);
+		expect(body.angaben.vorname).toBe('Lea');
+		expect(body.angaben.email).toBe(l.email);
 	});
 
-	test('A-KONTO-01: postProfil speichert; dasselbe vorher zum zweiten Mal gibt 409', async () => {
-		const { d } = baue();
-		const l = await lea();
-		const { angaben: vorher } = await (
-			await getProfil(d, ereignis({ method: 'GET', konto: l.konto }))
-		).json();
-		const sende = () =>
-			postProfil(
-				d,
-				ereignis({ body: { angaben: { telefon: '000 123 45 67' }, vorher }, konto: l.konto })
-			);
-		const erste = await sende();
-		expect([erste.status, await erste.json()]).toEqual([200, { geaendert: ['telefon'] }]);
-		const zweite = await sende();
-		expect([zweite.status, await zweite.json()]).toEqual([409, { fehler: 'veraltet' }]);
-	});
-
-	test('A-KONTO-01: postProfil meldet ungültige eigene Felder mit 400 und nur deren Namen', async () => {
-		const { d } = baue();
-		const l = await lea();
-		const { angaben: vorher } = await (
-			await getProfil(d, ereignis({ method: 'GET', konto: l.konto }))
-		).json();
-		const r = await postProfil(
-			d,
-			ereignis({ body: { angaben: { plz: 'abc' }, vorher }, konto: l.konto })
-		);
-		expect(r.status).toBe(400);
-		const inhalt = await r.json();
-		expect(inhalt.fehler).toBe('eingabe');
-		expect(Object.keys(inhalt.felder)).toEqual(['plz']);
-		expect(inhalt.fremd).toBeUndefined();
-	});
-
-	test('A-KONTO-01: postProfil ohne gültiges vorher oder angaben gibt 400', async () => {
-		const { d } = baue();
-		const l = await lea();
-		for (const body of [{}, { angaben: { telefon: '1' } }, { angaben: 'x', vorher: {} }]) {
-			const r = await postProfil(d, ereignis({ body, konto: l.konto }));
-			expect([r.status, (await r.json()).fehler]).toEqual([400, 'eingabe']);
-		}
-	});
-
-	test('A-KONTO-01: scheitert die Prüfung nur an Altdaten fremder Felder, meldet postProfil fremd', async () => {
-		const { d } = baue();
-		const l = await lea();
-		// Altdaten: leerer Vorname, den das Mitglied selbst nicht ändern darf.
-		await db.update(mitglied).set({ vorname: ' ' }).where(eq(mitglied.id, l.mitgliedId));
-		const { angaben: vorher } = await (
-			await getProfil(d, ereignis({ method: 'GET', konto: l.konto }))
-		).json();
-		const r = await postProfil(
-			d,
-			ereignis({ body: { angaben: { telefon: '000 123 45 67' }, vorher }, konto: l.konto })
-		);
-		expect([r.status, await r.json()]).toEqual([
-			400,
-			{ fehler: 'eingabe', felder: {}, fremd: true }
+	test('BB-A-PROFIL-01: das Profil ändert weder Telefon, Adresse, Lizenznummer noch Klassierung', () => {
+		expect(Object.keys(PROFIL_SCHNITTSTELLEN).sort()).toEqual([
+			'getProfil',
+			'postEmail',
+			'postEmailBestaetigen',
+			'postRufname'
 		]);
 	});
 
@@ -222,25 +174,6 @@ describe('Profil-Schnittstellen', () => {
 			.from(mitglied)
 			.where(eq(mitglied.id, l.mitgliedId));
 		expect(zeile.email).toBe(neu);
-	});
-
-	test('FR-37: Klassierung im Profil speichern, ungültiger Wert ergibt Feldfehler', async () => {
-		const { d } = baue();
-		const l = await lea();
-		const ok = await postKlassierung(d, ereignis({ body: { klassierung: 'R4' }, konto: l.konto }));
-		expect([ok.status, await ok.json()]).toEqual([200, {}]);
-		const profil = await (await getProfil(d, ereignis({ method: 'GET', konto: l.konto }))).json();
-		expect(profil.klassierung).toBe('R4');
-		expect(profil.angaben).not.toHaveProperty('klassierung');
-		const schlecht = await postKlassierung(
-			d,
-			ereignis({ body: { klassierung: 'R10' }, konto: l.konto })
-		);
-		expect(schlecht.status).toBe(400);
-		expect(await schlecht.json()).toEqual({
-			fehler: 'eingabe',
-			felder: { klassierung: 'Bitte deine Klassierung wählen.' }
-		});
 	});
 
 	test('Rufname im Profil speichern, GET liefert ihn, zu lang ergibt Feldfehler', async () => {

@@ -102,13 +102,13 @@ test('nach einer neuen Auslieferung: zuerst die Rückfrage, goto und Zurück ble
 	await page.goto('/profil');
 	await klappeAuf(page, 'Meine Angaben');
 	await page
-		.locator('.kachel', { hasText: 'Telefon' })
+		.locator('.kachel', { hasText: 'Rufname' })
 		.getByRole('button', { name: 'Ändern' })
 		.click();
-	const telefon = page.getByLabel('Telefon (freiwillig)');
-	await telefon.fill('000 000 00 71');
+	const rufname = page.getByLabel('Rufname (freiwillig)');
+	await rufname.fill('Vera2');
 	// Bei offener Tastatur sind die Reiter weg (UI-Leitbild); zuerst die Tastatur schliessen.
-	await telefon.blur();
+	await rufname.blur();
 	await wartetAufVorladen(page);
 	await setzeMarke(page);
 	await kommtInDenVordergrund(page);
@@ -118,7 +118,7 @@ test('nach einer neuen Auslieferung: zuerst die Rückfrage, goto und Zurück ble
 	const rueckfrage = page.getByRole('dialog', { name: 'Nicht gespeichert – trotzdem verlassen?' });
 	await expect(rueckfrage).toBeVisible();
 	await rueckfrage.getByRole('button', { name: 'Abbrechen' }).click();
-	await expect(telefon).toHaveValue('000 000 00 71');
+	await expect(rufname).toHaveValue('Vera2');
 	expect(await hatMarke(page)).toBe(true);
 
 	// «Verlassen» wechselt mit `goto`: in der App, ohne Neuladen.

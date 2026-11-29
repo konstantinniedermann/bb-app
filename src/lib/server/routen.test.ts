@@ -89,8 +89,6 @@ import {
 	getProfil,
 	postEmail,
 	postEmailBestaetigen,
-	postKlassierung as postKlassierungProfil,
-	postProfil,
 	postRufname
 } from './profil/schnittstellen.ts';
 /** Die Dienste-Einstiege; jede Route bekommt ihre Dienste von genau einem davon. */
@@ -174,10 +172,9 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/passkey/einrichten/optionen': { POST: [postEinrichtenOptionen, 'passkey'] },
 	'/api/passkey/entfernen': { POST: [postEntfernen, 'passkey'] },
 	'/api/passkey/hinweis': { POST: [postHinweis, 'passkey'] },
-	'/api/profil': { GET: [getProfil, 'profil'], POST: [postProfil, 'profil'] },
+	'/api/profil': { GET: [getProfil, 'profil'] },
 	'/api/profil/email': { POST: [postEmail, 'profil'] },
 	'/api/profil/email/bestaetigen': { POST: [postEmailBestaetigen, 'profil'] },
-	'/api/profil/klassierung': { POST: [postKlassierungProfil, 'profil'] },
 	'/api/profil/rufname': { POST: [postRufname, 'profil'] },
 	'/api/sitzung': { GET: [getSitzung, 'db'] },
 	'/api/status': EIGEN

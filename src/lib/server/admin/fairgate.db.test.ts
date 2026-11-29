@@ -3,9 +3,10 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { legeMitgliedAn } from '../../../../tests/hilfen/mitglieder.ts';
 import { erstelleDb } from '../db/index.ts';
 import { aenderung, mitglied } from '../db/schema.ts';
-import { aendereEigeneAngaben, ladeEigeneAngaben } from '../profil/angaben.ts';
+import { FAIRGATE_FELDER } from '../profil/angaben.ts';
+import type { Feld } from './angaben.ts';
 import { listeFuerFairgate, markiereUebertragen } from './fairgate.ts';
-import { aendereAngaben } from './mitglieder.ts';
+import { aendereAngaben, angabenAusZeile } from './mitglieder.ts';
 import { schreibeVerlauf } from './verlauf.ts';
 
 const db = erstelleDb(process.env.DATABASE_URL!);
@@ -27,10 +28,25 @@ async function neuesMitglied() {
 	return { mitgliedId, kontoId };
 }
 
-async function selbst(mitgliedId: number, neu: Record<string, string>, jetzt: Date) {
-	const vorher = (await ladeEigeneAngaben(db, mitgliedId))!;
-	const r = await aendereEigeneAngaben(db, mitgliedId, neu, vorher, jetzt);
-	expect(r.ergebnis).toBe('ok');
+// Seit #11 ändert das Mitglied Telefon und Adresse nicht mehr selbst; die Liste ruht bis #12. Die
+// Hilfe schreibt Felder, Markierung und Verlauf so, wie es die Selbständerung der tco-app tat.
+type Selbst = Partial<Record<'telefon' | 'strasse' | 'plz' | 'ort' | 'lizenznummer', string>>;
+async function selbst(mitgliedId: number, neu: Selbst, jetzt: Date) {
+	const felder = Object.keys(neu) as Feld[];
+	const fuerFairgate = felder.some((f) => FAIRGATE_FELDER.includes(f));
+	await db.transaction(async (tx) => {
+		await tx
+			.update(mitglied)
+			.set(fuerFairgate ? { ...neu, fairgateOffenSeit: jetzt } : neu)
+			.where(eq(mitglied.id, mitgliedId));
+		await schreibeVerlauf(
+			tx,
+			mitgliedId,
+			{ art: 'mitglied', mitgliedId },
+			felder.map((detail) => ({ aktion: 'feld-geaendert' as const, detail })),
+			jetzt
+		);
+	});
 }
 
 // Der E-Mail-Wechsel schreibt Adresse, Markierung und Verlauf wie diese Hilfe.
@@ -83,7 +99,8 @@ describe('Liste Für Fairgate', () => {
 	test('A-KONTO-02: Admin-Änderung erzeugt keinen Eintrag', async () => {
 		const { mitgliedId } = await neuesMitglied();
 		const { mitgliedId: adminId } = await legeMitgliedAn(db, { rollen: ['admin', 'vorstand'] });
-		const vorher = (await ladeEigeneAngaben(db, mitgliedId))!;
+		const [z] = await db.select().from(mitglied).where(eq(mitglied.id, mitgliedId));
+		const vorher = angabenAusZeile(z);
 		const r = await aendereAngaben(
 			db,
 			{ art: 'admin', mitgliedId: adminId },
