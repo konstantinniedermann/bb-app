@@ -17,3 +17,4 @@ die Begründung zu kopieren. Sie hält nur fest, was bei Badibeach anders ist.
 | [ADR-002](adr-002-erst-klaeren-dann-bauen.md) | Code entsteht erst, wenn die Fragen der Priorität 1 beantwortet sind und ADR-003 entschieden ist | Entschieden | 2026-11-16 |
 | [ADR-003](adr-003-verhaeltnis-zur-tco-app.md) | Verhältnis zur tco-app: Kopie, gemeinsamer Kern oder eine App für zwei Vereine | Offen | 2026-11-16 |
 | [ADR-004](adr-004-technik-wie-tco-app.md) | Die Badibeach-App nutzt dieselbe Technik wie MyTCO | Vorgeschlagen | 2026-11-16 |
+| [ADR-005](adr-005-branch-und-release-modell.md) | Jede Änderung kommt per Pull Request nach `dev`, ein Release ist der Pull Request `dev` → `main` | Entschieden | 2026-11-25 |

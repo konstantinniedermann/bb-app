@@ -51,7 +51,10 @@ oder ein Schritt im Wrap-up fehlt.
 **Ursprung:** Review der Initialisierung.
 
 **Einschätzung:** Ein kleiner Pre-Push-Hook mit einer Namensliste aus `intern/` wäre der robuste
-Weg; bis dahin hängt es an der Disziplin beim Push.
+Weg; bis dahin hängt es an der Disziplin beim Push. Nachtrag 2026-11-29: Seit
+[ADR-005](adr/adr-005-branch-und-release-modell.md) pusht Claude ohne Rückfrage auf seinen
+Branch, auch Korrekturen nach einem Review. Die Prüfung steht im Skill `bb-branching` (Schritt 3)
+vor jedem Push; ein Hook würde sie von der Disziplin unabhängig machen.
 
 ### 2026-11-25 — Ob Vereinslogo und Teaser-Video ins öffentliche Repo dürfen, ist nicht entschieden
 

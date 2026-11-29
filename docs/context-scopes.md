@@ -9,4 +9,4 @@ Welche Pfade bei welcher Aufgabe geladen werden. Solange es keinen Code gibt, is
 | Anforderungen klären, Antworten einarbeiten | `docs/anforderungen/`, `docs/abklaerungen.md`, `docs/glossar.md` | `docs/adr/` (ausser die ADR, auf die eine Frage verweist) |
 | Architektur, Übernahme aus MyTCO | `docs/adr/`, `docs/anforderungen/anforderungen.md`, `docs/abklaerungen.md`; aus der tco-app nur `README.md`, `docs/adr/` und `docs/abklaerungen.md` | `intern/` |
 | Teaser-Video ändern oder neu erzeugen | `docs/praesentation/`, `intern/teaser/` (Logo, fertiges Video) | `docs/adr/` |
-| Arbeitsweise | `CLAUDE.md`, `docs/beobachtungen.md`, `docs/context-scopes.md` | `docs/anforderungen/` |
+| Arbeitsweise, Branches und Release | `CLAUDE.md`, `.claude/skills/`, `docs/adr/adr-005-branch-und-release-modell.md`, `docs/beobachtungen.md`, `docs/context-scopes.md` | `docs/anforderungen/` |

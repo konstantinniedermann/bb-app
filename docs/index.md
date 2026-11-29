@@ -24,5 +24,6 @@ Was hier verlinkt ist, existiert. Code gibt es noch keinen
 
 | Dokument | Inhalt |
 |----------|--------|
+| [Branch- und Release-Modell](adr/adr-005-branch-und-release-modell.md) | Worktree pro Änderung, Claude eröffnet den Pull Request nach `dev` und mergt auf Ok im Chat, Release `dev` → `main`; Ablauf im Skill `bb-branching` |
 | [Context-Scopes](context-scopes.md) | Welche Pfade bei welcher Aufgabe relevant sind |
 | [Beobachtungen](beobachtungen.md) | Posteingang für Befunde ausserhalb des Scopes |
