@@ -23,7 +23,7 @@ describe('zielOhneZugang: die Tabelle', () => {
 		['abgemeldet', 'start', BEIDES, '/login/mail'],
 		['kein-admin', 'start', OHNE, null],
 		['unbestaetigt', 'start', OHNE, null],
-		// Profil, Anlass, CM-Seiten: Mail-Code, sonst Login; nie die Einstiegsseite (Fall F).
+		// Profil und Anlass: Mail-Code, sonst Login; nie die Einstiegsseite (Fall F).
 		['abgemeldet', 'mitglied', OHNE, '/login'],
 		['abgemeldet', 'mitglied', MAIL, '/login/mail'],
 		['abgemeldet', 'mitglied', EINSTIEG, '/login'],

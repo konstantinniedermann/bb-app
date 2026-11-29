@@ -9,7 +9,7 @@
 	margin-top: var(--abstand-1);
 }
 
-/* Sprechblase (Gespräch mit der Turnierleitung, nur Mitglieder-App) */
+/* Sprechblase (Verlauf von Nachrichten) */
 .verlauf {
 	list-style: none;
 	margin: 0 0 var(--abstand-4);
