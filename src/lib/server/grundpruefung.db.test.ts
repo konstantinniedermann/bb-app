@@ -190,9 +190,9 @@ const OHNE_BEIDES_ANDERS: Record<string, [number, unknown]> = {};
 describe('Grundprüfung der Schnittstellen', () => {
 	// Hier nur Zählung und Ausnahmen. Dass keine Route an den Listen vorbei eine Funktion ruft,
 	// sichert der dritte Test in `routen.test.ts`.
-	test('die Listen der Mitglieder haben 21 Einträge, und jede Ausnahme gehört zu einem', () => {
+	test('die Listen der Mitglieder haben 19 Einträge, und jede Ausnahme gehört zu einem', () => {
 		const namen = mitgliederDienste().map(([name]) => name);
-		expect(namen).toHaveLength(21);
+		expect(namen).toHaveLength(19);
 		// Jede Ausnahme gehört zu einem Eintrag; eine veraltete Ausnahme fällt so auf.
 		for (const name of Object.keys(OHNE_SITZUNG_ANDERS)) expect(namen).toContain(name);
 	});
@@ -247,7 +247,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 		const kennung = await erstelleSitzung(db, m.kontoId, start);
 		const konto = (await pruefeSitzung(db, kennung, start))!.konto;
 		const geprueft = mitgliederDienste().filter(([name]) => schreibend(name));
-		expect(geprueft).toHaveLength(15);
+		expect(geprueft).toHaveLength(13);
 		for (const [name, fn] of geprueft) {
 			const r = await fn(
 				anfrage(name, { body: 'kein JSON', contentType: 'text/plain', konto, cookie: kennung })
@@ -286,7 +286,7 @@ describe('Grundprüfung der Schnittstellen', () => {
 		const geprueft = [...mitgliederDienste(), ...verwaltungsDienste().liste].filter(([name]) =>
 			schreibend(name)
 		);
-		expect(geprueft).toHaveLength(15 + 24);
+		expect(geprueft).toHaveLength(13 + 24);
 		for (const name of Object.keys(OHNE_BEIDES_ANDERS)) {
 			expect(geprueft.map(([n]) => n)).toContain(name);
 		}

@@ -64,16 +64,16 @@ async function schliesseTastatur(page: Page): Promise<void> {
 	await expect(page.locator('html')).not.toHaveAttribute('data-tastatur');
 }
 
-/** Öffnet im Profil «Telefon» zum Ändern; das Feld hat danach den Fokus. */
-async function oeffneTelefon(page: Page) {
+/** Öffnet im Profil «Rufname» zum Ändern; das Feld hat danach den Fokus. */
+async function oeffneRufname(page: Page) {
 	await reiter(page, 'Profil').click();
 	await expect(page).toHaveURL(/\/profil$/);
 	await klappeAuf(page, 'Meine Angaben');
 	await page
-		.locator('.kachel', { hasText: 'Telefon' })
+		.locator('.kachel', { hasText: 'Rufname' })
 		.getByRole('button', { name: 'Ändern' })
 		.click();
-	const feld = page.getByLabel('Telefon (freiwillig)');
+	const feld = page.getByLabel('Rufname (freiwillig)');
 	await expect(feld).toBeFocused();
 	return feld;
 }
@@ -95,10 +95,10 @@ test('Schriftzug bei offener Tastatur schliesst nur die Tastatur', async ({ page
 	test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Die Tastatur des Handys gibt es nur per Finger, am PC bleibt das Feld ohne data-tastatur
 	const konto = await legeKontoAn('Tilda');
 	await meldeAn(page, konto);
-	const feld = await oeffneTelefon(page);
+	const feld = await oeffneRufname(page);
 	// Geändert: Ginge der Tipp als Link durch, stünde die Rückfrage sofort da (beforeNavigate
 	// läuft noch im Klick), nicht erst nach dem Laden der Startseite.
-	await feld.fill('000 555 02 34');
+	await feld.fill('Tildi');
 	await expect(page.locator('html')).toHaveAttribute('data-tastatur');
 
 	await tippeWappen(page, true);
@@ -107,7 +107,7 @@ test('Schriftzug bei offener Tastatur schliesst nur die Tastatur', async ({ page
 	await expect(page.locator('html')).not.toHaveAttribute('data-tastatur');
 	await expect(reiter(page, 'Start')).toBeVisible();
 	await expect(page).toHaveURL(/\/profil$/);
-	await expect(feld).toHaveValue('000 555 02 34');
+	await expect(feld).toHaveValue('Tildi');
 
 	// Erst der nächste Tipp führt weiter, hier zur Rückfrage.
 	await tippeWappen(page, true);
@@ -123,8 +123,8 @@ test('Rückfrage bei Ungespeichertem: Abbrechen bleibt, Verlassen geht weiter', 
 	const finger = info.project.name !== 'desktop';
 	const konto = await legeKontoAn('Ursina');
 	await meldeAn(page, konto);
-	const feld = await oeffneTelefon(page);
-	await feld.fill('000 555 01 23');
+	const feld = await oeffneRufname(page);
+	await feld.fill('Ursi');
 	await schliesseTastatur(page);
 
 	await tippeWappen(page, finger);
@@ -133,7 +133,7 @@ test('Rückfrage bei Ungespeichertem: Abbrechen bleibt, Verlassen geht weiter', 
 	await rueckfrage(page).getByRole('button', { name: 'Abbrechen' }).click();
 	await expect(rueckfrage(page)).toBeHidden();
 	await expect(page).toHaveURL(/\/profil$/);
-	await expect(feld).toHaveValue('000 555 01 23');
+	await expect(feld).toHaveValue('Ursi');
 	await expect(reiter(page, 'Profil')).toHaveAttribute('aria-current', 'page');
 
 	// Auch der Reiter fragt; «Verlassen» führt zum Ziel.
@@ -151,9 +151,9 @@ test('Keine Rückfrage nach dem Zurücksetzen und nach dem Speichern', async ({ 
 	await meldeAn(page, konto);
 
 	// Getippt und wieder zurückgesetzt: weicht nicht vom geladenen Stand ab.
-	const feld = await oeffneTelefon(page);
+	const feld = await oeffneRufname(page);
 	const vorher = await feld.inputValue();
-	await feld.fill('000 555 04 56');
+	await feld.fill('Vrene');
 	await feld.fill(vorher);
 	await schliesseTastatur(page);
 	await tippeWappen(page, finger);
@@ -161,10 +161,11 @@ test('Keine Rückfrage nach dem Zurücksetzen und nach dem Speichern', async ({ 
 	await expect(rueckfrage(page)).toBeHidden();
 
 	// Gespeichert: nichts mehr ungespeichert.
-	const neu = await oeffneTelefon(page);
-	await neu.fill('000 555 07 89');
-	await page.getByRole('button', { name: 'Telefon speichern' }).click();
-	await expect(page.locator('.kachel', { hasText: 'Telefon' })).toContainText('000 555 07 89');
+	const neu = await oeffneRufname(page);
+	// Der Rufname gleicht dem Vornamen, damit der Gruss «Hoi Vreni» bleibt.
+	await neu.fill('Vreni');
+	await page.getByRole('button', { name: 'Rufname speichern' }).click();
+	await expect(page.locator('.kachel', { hasText: 'Rufname' })).toContainText('Vreni');
 	await tippeWappen(page, finger);
 	await expect(page.getByRole('heading', { level: 1, name: 'Hoi Vreni' })).toBeVisible();
 	await expect(rueckfrage(page)).toBeHidden();

@@ -77,12 +77,12 @@
 	</ol>
 </details>
 
-<!-- Annahme K-19.1 (Telefon, Lizenznummer, E-Mail) und K-19.2 (Adresse): das Mitglied ändert sie selbst. -->
+<!-- Selbst ändert das Mitglied nur E-Mail und Rufname (BB-A-PROFIL-01); Name und Nummer pflegt der Verein. -->
 <details class="karte klappe" id="eigene-angaben" open={anker === 'eigene-angaben'}>
 	<summary class="klappe-titel">Eigene Angaben ändern</summary>
 	<p>
-		E-Mail, Telefon, Adresse und Lizenznummer änderst du selbst: unter Profil › Meine Angaben bei
-		der Angabe auf «Ändern» tippen.
+		Deine E-Mail und deinen Rufnamen änderst du selbst: unter Profil › Meine Angaben bei der Angabe
+		auf «Ändern» tippen.
 	</p>
 	<p>Deine E-Mail ist zugleich dein Login. Darum braucht eine neue E-Mail zwei Codes:</p>
 	<ol>
@@ -91,8 +91,8 @@
 		<li>Tippe beide Codes ein. Sie gelten 15 Minuten.</li>
 	</ol>
 	<p class="leise">
-		Kommst du nicht mehr an die bisherige Adresse, oder stimmen Name oder Jahrgang nicht? Dann
-		ändert die Mitgliederverwaltung es für dich. Wende dich an den Kontakt unten.
+		Kommst du nicht mehr an die bisherige Adresse, oder stimmt dein Name nicht? Dann ändert es der
+		Verein für dich. Wende dich an den Kontakt unten.
 	</p>
 </details>
 

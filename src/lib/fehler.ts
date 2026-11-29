@@ -81,8 +81,6 @@ export type Feldmeldungen = { readonly [feld: string]: string | undefined };
  * genannten Wörter tragen eine; was sie enthält, braucht die Oberfläche für ihre Meldung.
  */
 type Zusatz = {
-	/** `fremd`: Die Prüfung scheitert an einem Feld, das das Mitglied nicht selbst ändert (Profil). */
-	eingabe: { fremd?: true };
 	/** Welches Feld schon vergeben ist; den Satz schreibt die Seite. */
 	vergeben: { feld: string };
 	/** Die Fehler der eingelesenen Datei. */

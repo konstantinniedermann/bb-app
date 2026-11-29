@@ -21,7 +21,6 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	return {
 		passkeys,
 		angaben: profil?.angaben ?? null,
-		klassierung: profil?.klassierung ?? null,
 		rufname: profil?.rufname ?? null,
 		kontakt,
 		emailGeaendert

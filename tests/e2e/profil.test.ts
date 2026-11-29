@@ -35,50 +35,27 @@ async function oeffneProfil(page: Page) {
 	await expect(page).toHaveURL(/\/profil$/);
 	await klappeAuf(page, 'Meine Angaben');
 	await expect(page.getByText('zugleich dein Login')).toBeVisible();
-	await expect(
-		page.getByText('Name, Jahrgang und Nummer ändert die Mitgliederverwaltung.')
-	).toBeVisible();
+	await expect(page.getByText('Name und Mitgliedernummer pflegt der Verein.')).toBeVisible();
 }
 
 /** Die Kachel einer Angabe im Aufklappbereich «Meine Angaben» (Text und «Ändern»). */
 const kachel = (page: Page, titel: string) =>
 	page.locator('.kachel').filter({ has: page.getByText(titel, { exact: true }) });
 
-test('A-KONTO-01, A-KONTO-02: Mitglied ändert Telefon und Adresse im Profil', async ({
+test('BB-A-PROFIL-01, BB-A-PROFIL-02: das Profil zeigt nur, was Badibeach führt', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
-	await meldeAn(page, 'Lina');
+	await meldeAn(page, 'Ronja');
 	await oeffneProfil(page);
-	await expect(kachel(page, 'Telefon')).toContainText('nicht angegeben');
-
-	// Annahme K-19.1: Telefon ändert das Mitglied selbst.
-	await kachel(page, 'Telefon').getByRole('button', { name: 'Ändern' }).click();
-	const telefon = page.getByLabel('Telefon (freiwillig)');
-	await expect(telefon).toBeFocused();
-	await telefon.fill('+41 00 000 00 07');
-	await page.getByRole('button', { name: 'Telefon speichern' }).click();
-	await expect(kachel(page, 'Telefon')).toContainText('+41 00 000 00 07');
-
-	// Annahme K-19.2: die Adresse ebenso; nur eine Angabe ist offen, mit einer Haupttaste (UI-04).
-	await kachel(page, 'Adresse').getByRole('button', { name: 'Ändern' }).click();
-	await expect(page.getByLabel('Strasse und Nr.')).toHaveValue('Erfundenweg 1');
-	await page.getByLabel('Strasse und Nr.').fill('Probeweg 9');
-	await page.getByLabel('PLZ').fill('4632');
-	await page.getByLabel('Ort').fill('Trimbach');
-	await expect(
-		page.getByText('Der Verein trägt die neue Adresse auch in seiner Mitgliederliste nach.')
-	).toBeVisible();
-	await pruefeBildschirm(page, info, 'profil-adresse');
-	await page.getByRole('button', { name: 'Adresse speichern' }).click();
-	await expect(kachel(page, 'Adresse')).toContainText('Probeweg 9, 4632 Trimbach');
-	await expect(page.getByRole('button', { name: 'Adresse speichern' })).toHaveCount(0);
-	await pruefeBildschirm(page, info, 'profil');
-
-	// Die Änderung gilt sofort und steht nach dem Neuladen noch da.
-	await page.reload();
-	await expect(kachel(page, 'Telefon')).toContainText('+41 00 000 00 07');
-	await expect(kachel(page, 'Adresse')).toContainText('Probeweg 9, 4632 Trimbach');
+	await expect(kachel(page, 'E-Mail')).toBeVisible();
+	await expect(kachel(page, 'Rufname')).toContainText('nicht angegeben');
+	for (const weg of ['Telefon', 'Adresse', 'Lizenznummer', 'Klassierung']) {
+		await expect(page.getByText(weg, { exact: true })).toHaveCount(0);
+	}
+	await expect(page.getByText(/Jahrgang/)).toHaveCount(0);
+	await expect(page.locator('p').filter({ hasText: /^Ronja/ })).toBeVisible();
+	await pruefeBildschirm(page, info, 'profil-angaben');
 	expect(fehler).toEqual([]);
 });
 

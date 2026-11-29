@@ -294,7 +294,7 @@ test.describe('mit Konto (Teil 2)', () => {
 		expect(fehler).toEqual([]);
 	});
 
-	test('Profil: Telefon speichern nach abgelaufener Anmeldung bleibt und meldet die Störung (Fall I)', async ({
+	test('Profil: Rufname speichern nach abgelaufener Anmeldung bleibt und meldet die Störung (Fall I)', async ({
 		page
 	}) => {
 		const fehler = sammleKonsolenfehler(page);
@@ -306,16 +306,16 @@ test.describe('mit Konto (Teil 2)', () => {
 			.click();
 		await expect(page).toHaveURL(/\/profil$/);
 		await klappeAuf(page, 'Meine Angaben');
-		// Die innerste Fläche mit der Angabe «Telefon» trägt ihre Taste «Ändern».
+		// Die innerste Fläche mit der Angabe «Rufname» trägt ihre Taste «Ändern».
 		await page
 			.locator('div')
-			.filter({ has: page.getByText('Telefon', { exact: true }) })
+			.filter({ has: page.getByText('Rufname', { exact: true }) })
 			.last()
 			.getByRole('button', { name: 'Ändern' })
 			.click();
-		await page.getByLabel('Telefon (freiwillig)').fill('+41 00 000 00 09');
+		await page.getByLabel('Rufname (freiwillig)').fill('Wilti');
 		await meldungLaeuftAb(page);
-		await page.getByRole('button', { name: 'Telefon speichern' }).click();
+		await page.getByRole('button', { name: 'Rufname speichern' }).click();
 		await expect(page.getByRole('alert').filter({ hasText: MELDUNG.stoerung })).toBeVisible();
 		await expect(page).toHaveURL(/\/profil$/);
 		expect(fehler).toEqual([]);
