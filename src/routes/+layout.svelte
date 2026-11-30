@@ -9,7 +9,6 @@
 	import '../lib/design/uebergaenge.css';
 	import '../lib/design/pc-layout.css';
 	import '../lib/design/druck.css';
-	import '../lib/design/verlauf.css';
 	import { onMount } from 'svelte';
 	import { afterNavigate, beforeNavigate, goto, onNavigate, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';

@@ -25,8 +25,7 @@
 		ohneHaupttaste?: boolean;
 		/** Häkchen «Mitglied benachrichtigen»: Standard beim Öffnen und wahlweise eigener Text. */
 		benachrichtigen?: { standard: boolean; text?: string };
-		/** `trotzdem` ist immer `false`: Kein Aufrufer nutzt es mehr (nur die Signatur bleibt). */
-		aktion: (trotzdem: boolean, benachrichtigen: boolean) => Promise<Antwort<unknown>>;
+		aktion: (benachrichtigen: boolean) => Promise<Antwort<unknown>>;
 		erfolg: string;
 		/**
 		 * Zweite Entscheidung vor der Haupttaste, mit eigenem Satz bei Erfolg; gesperrt wie die
@@ -80,7 +79,7 @@
 	}
 
 	async function ausfuehren(
-		los: (trotzdem: boolean, benachrichtigen: boolean) => Promise<Antwort<unknown>>,
+		los: (benachrichtigen: boolean) => Promise<Antwort<unknown>>,
 		satzBeiErfolg: string
 	) {
 		if (laeuft || !bereit) return;
@@ -89,7 +88,7 @@
 		// Wirft etwas (z. B. das Neuladen in `onfertig`), bleibt die Haupttaste nicht gesperrt.
 		try {
 			const nr = stand;
-			const a = await los(false, haekchen);
+			const a = await los(haekchen);
 			if (await leiteUm(a)) {
 				dialog?.close();
 				return;

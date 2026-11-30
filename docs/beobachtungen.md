@@ -55,39 +55,6 @@ trägt noch Fragenummern der tco-app, die mit Fragen von Badibeach zusammenfiele
 Entscheidung über die Schreibweise; zurück, wenn das Datenschutzkonzept auf Badibeach angepasst ist
 (K-19).
 
-### 2026-11-29 — Nach den Schnitten ist toter Code geblieben
-
-**Thema:** Übernahme aus MyTCO
-
-**Fundort:** `src/lib/design/karten.css`, `src/lib/design/verlauf.css` (Stile für Interclub und
-Gespräch); `formatiereDatum` in `datum.ts` (ohne Aufrufer ausser Tests);
-Parameter `trotzdem` im `Aktionsdialog` (immer `false`); Zweige für `HISTORIE` in
-`scripts/pruefungen/annahmen.ts` (seit `docs/` nicht mehr geprüft wird); Sonderfall
-`docs/ui-mockups/` in `scripts/pruefungen/gruener-stand.ts`; Kommentarverweise auf das nicht
-kopierte `docs/ci-cd-und-release.md` (`playwright.config.ts`, `vite.config.ts`,
-`tests/e2e/neue-version.test.ts`, `betrieb/README.md`, `scripts/ci/osv_malware_gate.py`)
-
-**Beobachtung:** Nach dem Wegschneiden von Interclub, CM, Turnier, Gespräch und Brief hat
-dieser Code keinen Nutzer mehr; die Kommentarverweise zeigen auf ein Dokument der tco-app, das
-hier fehlt.
-
-**Ursprung:** Issue #7, Kopie der tco-app.
-
-**Einschätzung:** Stehen lassen, bis die Datei ohnehin umgebaut wird (nah am Original bleibt
-das Nachziehen einfach), oder gesammelt in einem Schritt aufräumen.
-
-**Ergänzung (#11, Review):** Dazu das Fehlerwort `veraltet` in `Ergebnis` und `VERTRAG` von
-`src/lib/profil/angaben.ts` (keine Profil-Schnittstelle liefert es mehr) und veraltete Kommentare
-und Skip-Gründe in `tests/e2e/profil.test.ts` (Kopf nennt A-KONTO-02, Skip verweist auf Für
-Fairgate), `tests/e2e/verwaltung.test.ts` (Skip des Fairgate-Tests nennt das Profil am Handy) und
-ein Grabstein-Kommentar in `tests/e2e/bewegung.test.ts`.
-
-**Verifiziert:** 29.11.2026 gegen `dev` @ `1022cae` — belegt bis auf zwei Posten: `tagText`
-(`src/lib/verwaltung/anzeige.ts`) hat Aufrufer (`verwaltung/fairgate`, `verwaltung/einladungen`),
-die Option `bis` nutzt `migration-rollen.db.test.ts`; beide sind oben gestrichen. Dazu kommen
-`src/lib/ui/Umschalter.svelte` (ohne Importeur; das Leitbild behält ihn bewusst) und die Klassen
-`.karte-kopf`, `.karte-teil` in `karten.css`.
-
 ### 2026-11-29 — Einladungen vor dem echten Versand nachschärfen
 
 **Thema:** Verwaltung

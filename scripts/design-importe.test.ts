@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 // `@import` in CSS-Dateien. Kommentare und Texte zählen nicht. Nicht erfasst: `import.meta.glob`,
 // ein berechneter Pfad, `<link>` im Markup, `@import` im `<style>`-Block eines Bausteins (solche
 // Blöcke verbietet die Bauregel der Oberfläche, geprüft wird das nicht) und Lesen per
-// `readFileSync`; die vier Mockups unter docs/ui-mockups/ und das Leitbild bleiben Handarbeit.
+// `readFileSync`; das Leitbild bleibt Handarbeit.
 
 const DESIGN = 'src/lib/design/';
 const LAYOUT = 'src/routes/+layout.svelte';
@@ -21,7 +21,7 @@ const LAYOUT = 'src/routes/+layout.svelte';
 /**
  * Die Design-Dateien in der Reihenfolge ihrer Importe im Wurzel-Layout; spätere Regeln übersteuern
  * frühere. Für die Prüfung steht die Liste nur hier. Eine neue Datei kommt hier und im Layout an
- * ihre Stelle, dazu von Hand in den Kopf von grundlagen.css, die Mockups und das Leitbild.
+ * ihre Stelle, dazu von Hand in den Kopf von grundlagen.css und ins Leitbild.
  */
 const REIHENFOLGE = [
 	'tokens.css',
@@ -33,8 +33,7 @@ const REIHENFOLGE = [
 	'anleitung.css',
 	'uebergaenge.css',
 	'pc-layout.css',
-	'druck.css',
-	'verlauf.css'
+	'druck.css'
 ];
 
 const ENDUNGEN = /\.(?:svelte|ts|js|mts|cts|mjs|cjs|css)$/;
@@ -267,7 +266,7 @@ describe('Importe der Design-Dateien', () => {
 				`${DESIGN}grundlagen.css`,
 				"@import 'rahmen.css';\n.x {\n}\n"
 			],
-			['ein @import mit url()', `${DESIGN}verlauf.css`, '@import url("./druck.css") print;\n']
+			['ein @import mit url()', `${DESIGN}druck.css`, '@import url("./karten.css") print;\n']
 		])('meldet %s', (_fall, pfad, inhalt) => {
 			const befunde = pruefeDesignImporte(gestellt({ [pfad]: inhalt }));
 			expect(befunde).toHaveLength(1);
@@ -308,8 +307,8 @@ describe('Importe der Design-Dateien', () => {
 		});
 
 		it('meldet einen Eintrag der Liste ohne Datei', () => {
-			expect(pruefeDesignImporte(gestellt({ [`${DESIGN}verlauf.css`]: null }))).toEqual([
-				`${DESIGN}verlauf.css: steht in der Liste, die Datei fehlt`
+			expect(pruefeDesignImporte(gestellt({ [`${DESIGN}druck.css`]: null }))).toEqual([
+				`${DESIGN}druck.css: steht in der Liste, die Datei fehlt`
 			]);
 		});
 

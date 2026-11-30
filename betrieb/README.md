@@ -1,6 +1,8 @@
 # Betrieb auf dem Server
 
-Kurznotiz für den Betrieb. Das Konzept der Auslieferung steht in `docs/ci-cd-und-release.md`.
+Kurznotiz für den Betrieb. Das Konzept der Auslieferung steht in
+[`docs/ci-cd-und-release.md` der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/ci-cd-und-release.md);
+Badibeach hat noch keine Auslieferung ([ADR-005](../docs/adr/adr-005-branch-und-release-modell.md)).
 
 ## Aufbau unter `/opt/badibeach` (`BB_BASIS`)
 
