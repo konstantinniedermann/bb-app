@@ -44,6 +44,13 @@ oder eine Store-App nötig ist, und kann die Reihenfolge der Etappen ändern.
 
 Verworfen und in keiner Etappe: A-AUSTAUSCH-01 bis -03 (nur der Vorstand schreibt, K-12.2).
 
+**Vorstand auf Test vor K-19** (Entscheid Projektleiter, 30.11.2026): Abweichend von der Annahme
+zu K-19 testen Vorstandsmitglieder auf Test schon jetzt als sie selbst, mit echtem Namen und
+ihrer Adresse `@badibeach.ch`. Nur an diese Domain gehen auf Test echte Mails, über Google
+Workspace ([Datenschutzkonzept](datenschutz.md#test-beim-vorstand),
+[ADR-008](adr/adr-008-hosting-infomaniak-mail-google.md)). Alle übrigen Mitglieder kommen erst
+nach K-19 auf die App.
+
 ## Fundament: Issues
 
 Im Milestone *Fundament*. #7 kopiert die tco-app; #8 bis #13 passen je einen Baustein des

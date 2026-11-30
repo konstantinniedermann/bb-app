@@ -158,11 +158,30 @@ Angefragten); sie gehen einzeln an die Beteiligten, wie es die Ausnahme in DS-05
   spätestens beim nächsten Start der App.
 - **Markierung für Fairgate offen:** sobald der Mitglieder-Admin die Angaben als übertragen abhakt; das
   Abhaken steht im Änderungsverlauf.
+- **Test beim Vorstand:** Namen und Adressen der Tester auf Test beim Neuaufsetzen von Test
+  ([Test beim Vorstand](#test-beim-vorstand)).
 - **Testgruppe:** Mail-Adressen der Testpersonen auf Test beim Neuaufsetzen von Test nach dem
   Probelauf; Liste der Testpersonen nach dem letzten Lauf; Formularantworten nach der Auswertung des jeweiligen Laufs; Spalten zur
   Testgruppe in der Fragen-Tabelle bei der Übernahme in die Liste ([Testgruppe](#testgruppe)).
 
 ## Testgruppe
+
+### Test beim Vorstand
+
+In der Etappe *Test beim Vorstand* ([Roadmap](roadmap.md)) testen Vorstandsmitglieder die App
+auf Test als sie selbst (Entscheid Projektleiter, 30.11.2026):
+
+- **Daten auf Test:** echter Name und die Adresse des Vereins (`@badibeach.ch`) der Tester, mit
+  ihrem Einverständnis; weitere Angaben nur, soweit die App sie verlangt. Gelöscht beim
+  Neuaufsetzen von Test; während des Tests wird Test nicht neu aufgesetzt.
+- **Mails:** Nur Adressen `@badibeach.ch` bekommen echte Mails, über Google Workspace (DS-01,
+  Ausnahme). Alle anderen fängt der Mail-Fänger hinter dem Test-Passwort ab
+  ([Betrieb](../betrieb/README.md#mails-auf-test)).
+- **Wer die Daten sieht:** wie im Betrieb nach Rolle, dazu wer sich als erfundene Administration
+  (Erika Beispiel) anmeldet. Das Test-Passwort bekommen darum nur die Tester und der Betrieb.
+- **Screenshots** fürs Repo und für Issues nur mit erfundenen Konten.
+
+Der folgende Probelauf mit Personas stammt aus MyTCO und ist für Badibeach noch nicht angepasst.
 
 Vor dem Briefversand spielt eine Testgruppe die ganze App in einem Probelauf auf Test durch,
 mit erfundenen Personas ([Testgruppe](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/testgruppe.md)).
@@ -237,14 +256,14 @@ Verbindlich für ADRs, Code und Tests, insbesondere
 
 | ID | Vorgabe |
 |----|---------|
-| DS-01 | Server, Datenbank, Backups und E-Mail-Versand in der Schweiz oder in der EU/EWR (Art. 16 nDSG) |
-| DS-02 | Hoster und E-Mail-Dienst mit Auftragsbearbeitungsvertrag oder passenden AGB (Infomaniak: [ADR-003](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/adr/adr-003-hosting-infomaniak-vps.md); Metanet: kein Vertrag (K-09.7), darum kein Versand über ein Postfach dort, Entscheid Projektleiter; Scaleway: DPA vorhanden, [Kosten](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/kosten.md)) |
+| DS-01 | Server, Datenbank, Backups und E-Mail-Versand in der Schweiz oder in der EU/EWR (Art. 16 nDSG). Ausnahme: Mailversand über Google Workspace des Vereins (Google LLC, USA, zertifiziert nach dem Swiss-US Data Privacy Framework, vom Bundesrat als angemessen anerkannt), auf Test schon jetzt, auf Live mit dem Entscheid von [ADR-008](adr/adr-008-hosting-infomaniak-mail-google.md) (Entscheid Projektleiter, 30.11.2026) |
+| DS-02 | Hoster und E-Mail-Dienst mit Auftragsbearbeitungsvertrag oder passenden AGB (Google Workspace: Cloud Data Processing Addendum, [ADR-008](adr/adr-008-hosting-infomaniak-mail-google.md); Infomaniak: [ADR-003](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/adr/adr-003-hosting-infomaniak-vps.md); Metanet: kein Vertrag (K-09.7), darum kein Versand über ein Postfach dort, Entscheid Projektleiter; Scaleway: DPA vorhanden, [Kosten](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/kosten.md)) |
 | DS-03 | Kein Tracking, keine Werbung, keine Inhalte von fremden Servern (CDN, Google Fonts); nur technisch nötige Cookies, deshalb kein Cookie-Banner. Im Browser liegen nur Login, E-Mail-Wechsel, der weggeklickte Push-Hinweis und in der Verwaltung die Spaltenbreiten der Listen (keine Personendaten) |
 | DS-04 | Nur Felder aus [Welche Daten](#welche-daten); Exporte nur mit den Feldern, die Swiss Tennis braucht |
 | DS-05 | Push-Nachrichten und Sammel-E-Mails ohne Daten anderer Mitglieder („Neues Resultat in Ihrer Gruppe“). Ausnahme: Einzelmeldungen zum Doppel an die Beteiligten nennen den anderen Spieler (Partner, Anfragender oder Angefragter), nie dessen Telefon oder E-Mail und nie den Namen des CM-Admins (die Rolle «Der CM-Admin» darf stehen). E-Mails gehen je Empfänger einzeln, nie mehrere Adressen in einem Empfängerfeld. Bei Mitteilungen (FR-42) weist das Formular darauf hin; die Vorschau zeigt dem Mitglieder-Admin nur Namen, die er schon sehen darf |
 | DS-06 | Löschfristen aus [Löschen](#löschen) sind umgesetzt; Logs ohne Inhalte (keine Einmal-Codes, Kontaktdaten, Resultate); IP-Adressen höchstens 24 Stunden, auch in Logs |
 | DS-07 | Der Mitglieder-Admin kann die Daten eines Mitglieds als druckbare Auskunft ausgeben und das Mitglied löschen (umgesetzt, Etappe 3 von #43) |
-| DS-08 | Entwicklung und Tests nur mit erfundenen Personendaten; öffentliche Daten ohne Personennamen (z. B. Interclub-Resultate der Teams von Swiss Tennis) dürfen 1:1 verwendet werden; in Beispiel-Einzelpartien sind Namen und Personennummern der Spieler erfunden; Begegnungsnummer, Position, Klassierung und Rangliste-Nummer bleiben echt, obwohl sie über Swiss Tennis zur echten Person führen (dort öffentlich, Entscheid Projektleiter). Auf Test, hinter dem Test-Passwort, stehen die echten Interclub-Daten von Swiss Tennis, wie auf mytennis.ch öffentlich (Entscheid Projektleiter, 22.11.2026). Screenshots fürs Repo und für Issues zeigen davon nur Teams, Endstände und Tabellen, nie Einzelpartien mit Namen. Ausnahme Probelauf der [Testgruppe](#testgruppe): Die erfundene Persona trägt die echte Mail-Adresse der Testperson, mit ihrem Einverständnis; gelöscht beim Neuaufsetzen von Test nach dem Lauf (Entscheid Projektleiter, 23.11.2026) |
+| DS-08 | Entwicklung und Tests nur mit erfundenen Personendaten; öffentliche Daten ohne Personennamen (z. B. Interclub-Resultate der Teams von Swiss Tennis) dürfen 1:1 verwendet werden; in Beispiel-Einzelpartien sind Namen und Personennummern der Spieler erfunden; Begegnungsnummer, Position, Klassierung und Rangliste-Nummer bleiben echt, obwohl sie über Swiss Tennis zur echten Person führen (dort öffentlich, Entscheid Projektleiter). Auf Test, hinter dem Test-Passwort, stehen die echten Interclub-Daten von Swiss Tennis, wie auf mytennis.ch öffentlich (Entscheid Projektleiter, 22.11.2026). Screenshots fürs Repo und für Issues zeigen davon nur Teams, Endstände und Tabellen, nie Einzelpartien mit Namen. Ausnahme Probelauf der [Testgruppe](#testgruppe): Die erfundene Persona trägt die echte Mail-Adresse der Testperson, mit ihrem Einverständnis; gelöscht beim Neuaufsetzen von Test nach dem Lauf (Entscheid Projektleiter, 23.11.2026). Ausnahme [Test beim Vorstand](#test-beim-vorstand): Vorstandsmitglieder testen mit echtem Namen und ihrer Adresse `@badibeach.ch` (Entscheid Projektleiter, 30.11.2026) |
 | DS-09 | Die Datenschutzerklärung ist in MyTCO auch ohne Login erreichbar |
 | DS-10 | Datensicherheit (verschlüsselte Verbindung, Einmal-Codes nur als Hash, Zugriff nach Rolle) regelt das [Sicherheitskonzept](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/sicherheitskonzept.md) |
 
@@ -262,6 +281,7 @@ neuen Dienst gibt oder länger aufbewahrt: dieses Konzept und die
 [Abklärungen](https://github.com/konstantinniedermann/tco-app/blob/45086c3/docs/abklaerungen.md) eintragen. Jedes Issue prüft das im Abschnitt *Datenschutz*
 der Issue-Vorlage.
 
+- 30.11.2026: Test beim Vorstand (Entscheid Projektleiter): Vorstandsmitglieder testen auf Test mit echtem Namen und ihrer Adresse `@badibeach.ch`; nur an diese Domain gehen auf Test echte Mails, über Google Workspace. DS-01 mit Ausnahme Google, DS-02 nennt Google, DS-08 mit Ausnahme.
 - 24.11.2026: Zusagen präzisiert (Entscheid Projektleiter, Beobachtungs-Auswertung): Interclub ab der Saison 2021 mit früheren Spielern, ein Spielbericht wird einmal übernommen und auf Hinweis von Hand nachgeführt; gefolgte Teams im Profil nur, solange sie in der neusten Saison spielen; die Verwaltung speichert die Spaltenbreiten ihrer Listen im Browser. Die Auskunft (DS-07) nennt bei gefolgten Teams jetzt auch «seit wann».
 - 24.11.2026: Neue Zwecke «Empfänger von Mitteilungen zur CM auswählen» (über Anmeldung und Spielberechtigung: Geschlecht, Jahrgang, Klassierung) für den CM-Admin und «Empfänger von Mitteilungen an eine Rolle» (Rollen) für den Mitglieder-Admin; der Verlauf der Mitteilungen zur CM nennt den Namen der Kategorie, keine Empfängernamen, und ist sichtbar für die CM-Admins, lesend für den MyTCO-Admin (#95, #97).
 - 23.11.2026: Testgruppe läuft als Probelauf auf Test statt auf Live; DS-08 mit Ausnahme für die Mail-Adresse der Testpersonen (Entscheid Projektleiter, #40).
