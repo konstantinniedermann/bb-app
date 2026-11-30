@@ -38,7 +38,7 @@
 </script>
 
 <svelte:head>
-	<title>Verwaltung – Badibeach</title>
+	<title>Verwaltung – myBadibeach</title>
 </svelte:head>
 
 <div class="verwaltung">
@@ -48,10 +48,10 @@
 				<a
 					class="kopf-start"
 					href={resolve(startziel(data.rollen))}
-					aria-label="Badibeach, zur Startseite"
+					aria-label="myBadibeach, zur Startseite"
 					onclick={schliesstNurTastatur}
 				>
-					<span class="kopf-wappen">Badibeach</span>
+					<span class="kopf-wappen">myBadibeach</span>
 				</a>
 				<span class="kopf-zusatz">Verwaltung</span>
 				<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}>
@@ -97,7 +97,7 @@
 				</a>
 			{/if}
 			{#if data.darfLesen.rollen}
-				<div class="seitenleiste-bereich">Badibeach</div>
+				<div class="seitenleiste-bereich">myBadibeach</div>
 				<a href={resolve('/verwaltung/rollen')} aria-current={aktuell('/verwaltung/rollen')}>
 					Rollen
 				</a>

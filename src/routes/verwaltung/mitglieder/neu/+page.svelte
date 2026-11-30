@@ -36,7 +36,7 @@
 </script>
 
 <svelte:head>
-	<title>Mitglied anlegen – Badibeach</title>
+	<title>Mitglied anlegen – myBadibeach</title>
 </svelte:head>
 
 <Seitenkopf

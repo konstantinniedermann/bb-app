@@ -39,7 +39,7 @@
 </script>
 
 <svelte:head>
-	<title>Auskunft – Badibeach</title>
+	<title>Auskunft – myBadibeach</title>
 </svelte:head>
 
 <div class="leiste nicht-drucken">
@@ -57,11 +57,11 @@
 
 <article class="druckseite">
 	<div class="druckseite-kopf">
-		<strong class="druckseite-wappen">Badibeach</strong>
+		<strong class="druckseite-wappen">myBadibeach</strong>
 	</div>
 	<h1>Auskunft über die Daten von {titel}</h1>
 	<p>
-		Das speichert Badibeach zu dir, Stand {datumZeitText(a.erstelltAm)}. Erstellt von der
+		Das speichert myBadibeach zu dir, Stand {datumZeitText(a.erstelltAm)}. Erstellt von der
 		Mitgliederverwaltung.
 	</p>
 
@@ -234,7 +234,7 @@
 		</div>
 	{/if}
 	<p class="leise">
-		Ohne alte und neue Werte. Wer was sieht und wie lange Badibeach Daten aufbewahrt, steht in der
-		Datenschutzerklärung in Badibeach.
+		Ohne alte und neue Werte. Wer was sieht und wie lange myBadibeach Daten aufbewahrt, steht in der
+		Datenschutzerklärung in myBadibeach.
 	</p>
 </article>

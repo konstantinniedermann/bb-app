@@ -158,7 +158,7 @@ test.describe('am PC', () => {
 			reiter(page, name).evaluate((a) => getComputedStyle(a).backgroundColor);
 		expect(await hintergrund('Profil')).not.toBe(await hintergrund('Start'));
 		// Die Gruppe «Schriftzug + Titel» schneidet nichts ab: Fokusrahmen und Tippfläche des Schriftzugs bleiben
-		await page.getByRole('link', { name: 'Badibeach, zur Startseite' }).focus();
+		await page.getByRole('link', { name: 'myBadibeach, zur Startseite' }).focus();
 		expect(
 			await page
 				.locator('.kopf-marke')

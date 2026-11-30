@@ -38,6 +38,7 @@ Abtretung und bringt unter MIT keinen zusätzlichen Schutz.
   fest (auf `dev` seit 29.11.2026, auf `main` mit dem nächsten Release).
 - Die Lizenz gilt für den Code und die eigene Doku, **nicht für Material des Vereins**: in diesem
   Repo die [Abschrift des Anforderungsdokuments](../anforderungen/2026-11-16-anforderungsdokument.md),
+  das Emblem aus dem Vereinslogo in den App-Symbolen unter `static/` ([K-20.2](../abklaerungen.md#beantwortet)),
   in der tco-app Wappen und Anforderungsdokument. Daran hält der Projektleiter keine Rechte; die
   READMEs beider Repos sagen das.
 - Der Name des Projektleiters in der Lizenzdatei ist die einzige benannte Ausnahme von der Regel, dass

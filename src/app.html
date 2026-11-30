@@ -11,9 +11,11 @@
 		<meta name="text-scale" content="scale" />
 		<!-- Farbe = --farbe-marke (HTML kennt keine Tokens) -->
 		<meta name="theme-color" content="#062628" />
-		<!-- App-Symbol: Platzhalter «BB», kein Vereinslogo (UI-Leitbild, Herkunft) -->
+		<!-- App-Symbol: Emblem aus dem Vereinslogo (UI-Leitbild, Schriftzug und App-Symbol) -->
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
+		<!-- Name unter dem Symbol auf dem iPhone-Startbildschirm; sonst nimmt iOS den Seitentitel -->
+		<meta name="apple-mobile-web-app-title" content="myBadibeach" />
 		<!-- Manifest: ohne es öffnet der Startbildschirm-Eintrag nur ein Lesezeichen statt der eigenständigen App -->
 		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
 		%sveltekit.head%

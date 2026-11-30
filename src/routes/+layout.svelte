@@ -203,10 +203,10 @@ späteres Neuladen abbrechen würde. `goto` und die Zurück-Geste bleiben in der
 					<a
 						class="kopf-start"
 						href={resolve('/')}
-						aria-label="Badibeach, zur Startseite"
+						aria-label="myBadibeach, zur Startseite"
 						onclick={schliesstNurTastatur}
 					>
-						<span class="kopf-wappen">Badibeach</span>
+						<span class="kopf-wappen">myBadibeach</span>
 					</a>
 					<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}>
 						{kopftitel}

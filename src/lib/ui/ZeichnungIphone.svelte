@@ -9,7 +9,7 @@
 
 <div class="anleitung-film" aria-hidden="true">
 	<div class={['anleitung-bild', { aktiv: aktiv === 0 }]}>
-		<div class="anleitung-kopf">Badibeach</div>
+		<div class="anleitung-kopf">myBadibeach</div>
 		<div class="anleitung-zeile"></div>
 		<div class="anleitung-zeile kurz"></div>
 		<div class="anleitung-zeile"></div>
@@ -21,7 +21,7 @@
 		<i class="anleitung-tipp anleitung-tipp-ios-1"></i>
 	</div>
 	<div class={['anleitung-bild', { aktiv: aktiv === 1 }]}>
-		<div class="anleitung-kopf">Badibeach</div>
+		<div class="anleitung-kopf">myBadibeach</div>
 		<div class="anleitung-zeile"></div>
 		<div class="anleitung-zeile kurz"></div>
 		<div class="anleitung-menue unten anleitung-rein-unten">
@@ -43,7 +43,7 @@
 		<i class="anleitung-tipp anleitung-tipp-ios-2"></i>
 	</div>
 	<div class={['anleitung-bild', { aktiv: aktiv === 2 }]}>
-		<div class="anleitung-kopf">Badibeach</div>
+		<div class="anleitung-kopf">myBadibeach</div>
 		<div class="anleitung-blatt anleitung-rein-blatt">
 			<div class="anleitung-eintrag anleitung-blatt-titel">badibeach.example.org</div>
 			<div class="anleitung-scrollt">
@@ -62,7 +62,7 @@
 				<span class="anleitung-rund"></span><span>Hinzufügen</span>
 			</div>
 			<div class="anleitung-app">
-				<img class="anleitung-symbol-app" src={symbol} alt="" /><strong>Badibeach</strong>
+				<img class="anleitung-symbol-app" src={symbol} alt="" /><strong>myBadibeach</strong>
 			</div>
 			<div class="anleitung-schalter"><span>Als Web-App öffnen</span><i></i></div>
 		</div>
@@ -71,7 +71,7 @@
 	<div class={['anleitung-bild', { aktiv: aktiv === 4 }]}>
 		<div class="anleitung-home">
 			<span></span>
-			<figure class="anleitung-rein-symbol"><img src={symbol} alt="" />Badibeach</figure>
+			<figure class="anleitung-rein-symbol"><img src={symbol} alt="" />myBadibeach</figure>
 			<span></span><span></span><span></span><span></span><span></span><span></span>
 			<span class="anleitung-erledigt">✓ Fertig</span>
 		</div>

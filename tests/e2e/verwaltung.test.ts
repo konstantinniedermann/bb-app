@@ -339,7 +339,7 @@ test('A-MITGLIED-02: zwei Admins am selben Mitglied – die zweite Änderung üb
 	await page.goto('/verwaltung/mitglieder/2147483000');
 	await expect(page.getByRole('heading', { level: 1, name: 'Nicht gefunden' })).toBeVisible();
 	await expect(page.getByText('Dieses Mitglied gibt es nicht.')).toBeVisible();
-	await expect(page.getByRole('banner')).toContainText('Badibeach');
+	await expect(page.getByRole('banner')).toContainText('myBadibeach');
 	await pruefeBildschirm(page, info, 'fehlerseite-verwaltung-404');
 	await page.getByRole('link', { name: '‹ Zur Verwaltung' }).click();
 	await expect(page).toHaveURL(/\/verwaltung\/mitglieder$/);
@@ -409,7 +409,7 @@ test('UI-06: Verwaltung nicht erreichbar – Fehlerseite mit Rahmen, Meldung in 
 		page.getByRole('heading', { level: 1, name: 'Gerade nicht erreichbar' })
 	).toBeVisible();
 	await expect(page.getByText('Die Verwaltung lässt sich gerade nicht öffnen.')).toBeVisible();
-	await expect(page.getByRole('banner')).toContainText('Badibeach');
+	await expect(page.getByRole('banner')).toContainText('myBadibeach');
 	await expect(page.getByRole('main')).toHaveCount(1);
 	await pruefeBildschirm(page, info, 'fehlerseite-verwaltung-503');
 

@@ -77,7 +77,7 @@ test('FR-04, A-MITGLIED-03: Austritt, Wiedereintritt, Vormerken, Rückgängig un
 	await nimmBildAuf(page, projekt, 'rueckfrage-austritt');
 	await frageAustritt.getByRole('button', { name: 'Austritt erfassen' }).click();
 	await expect(karte.getByText('ausgetreten', { exact: true })).toBeVisible();
-	await expect(karte).toContainText('Ohne Wiedereintritt löscht Badibeach die Daten am');
+	await expect(karte).toContainText('Ohne Wiedereintritt löscht myBadibeach die Daten am');
 	await pruefeBildschirm(page, info, 'mitgliedschaft-ausgetreten');
 	await nimmBildAuf(karte, projekt, 'karte-ausgetreten');
 
@@ -191,7 +191,7 @@ test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rol
 	const haekchen = karte.getByRole('checkbox', {
 		name: 'Mitglied über den Wiedereintritt benachrichtigen'
 	});
-	const offen = 'Dein Zugang zu Badibeach ist wieder offen.';
+	const offen = 'Dein Zugang zu myBadibeach ist wieder offen.';
 
 	// Mit Admin-Rolle: Rückfrage; Abbrechen ändert nichts, Weiter erfasst den Wiedereintritt.
 	// FR-56: Das Häkchen in der Karte ist leer; Vera bekommt keine Meldung (geprüft bei Otto).
@@ -222,11 +222,11 @@ test('RR-08: Wiedereintritt eines Mitglieds mit Admin-Rolle fragt nach, ohne Rol
 	await expect(karte).toContainText(aktiv);
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(haekchen).toHaveCount(0);
-	await warteAufMail(ohneRolle.email, 'Badibeach', offen);
+	await warteAufMail(ohneRolle.email, 'myBadibeach', offen);
 	expect(
-		(await mailTexte(ohneRolle.email, 'Badibeach')).filter((t) => t.includes(offen))
+		(await mailTexte(ohneRolle.email, 'myBadibeach')).filter((t) => t.includes(offen))
 	).toHaveLength(1);
-	expect((await mailTexte(mitRolle.email, 'Badibeach')).filter((t) => t.includes(offen))).toEqual(
+	expect((await mailTexte(mitRolle.email, 'myBadibeach')).filter((t) => t.includes(offen))).toEqual(
 		[]
 	);
 

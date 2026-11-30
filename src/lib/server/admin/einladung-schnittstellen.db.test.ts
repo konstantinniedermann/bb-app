@@ -69,7 +69,7 @@ describe('Schnittstellen der Einladung', () => {
 		expect(s.d.mailer).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(s.d.mailer).mock.calls[0][0]).toMatchObject({
 			an: a.email,
-			betreff: 'Die Badibeach-App ist da'
+			betreff: 'myBadibeach ist da'
 		});
 	});
 

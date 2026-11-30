@@ -22,7 +22,7 @@
 		{ thema: 'verein', name: 'Mitteilungen des Vorstands' }
 	];
 	const ABGELEHNT =
-		'Ohne deine Erlaubnis schickt Badibeach keine Push-Mitteilungen. Erlauben kannst du sie in den Einstellungen des Browsers.';
+		'Ohne deine Erlaubnis schickt myBadibeach keine Push-Mitteilungen. Erlauben kannst du sie in den Einstellungen des Browsers.';
 
 	const moeglich = pushMoeglich({ navigator, window });
 	let laedt = $state(true);
@@ -100,8 +100,8 @@
 				<p class="leise">Push ist hier nicht eingerichtet. Mitteilungen kommen per E-Mail.</p>
 			{:else if moeglich === 'iphone-startbildschirm'}
 				<p>
-					Push geht auf dem iPhone nur, wenn Badibeach auf dem Startbildschirm liegt.
-					<a href={resolve('/hilfe#startbildschirm-iphone')}>So legst du Badibeach dorthin</a>
+					Push geht auf dem iPhone nur, wenn myBadibeach auf dem Startbildschirm liegt.
+					<a href={resolve('/hilfe#startbildschirm-iphone')}>So legst du myBadibeach dorthin</a>
 				</p>
 			{:else if moeglich === 'nein'}
 				<p class="leise">Dieser Browser kann keine Push-Mitteilungen empfangen.</p>

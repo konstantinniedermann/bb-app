@@ -318,7 +318,7 @@ test('#92: Verlauf filtert auf dem Server und behält die Ansicht', async ({ pag
 	await pruefeBildschirm(page, info, 'verlauf-filter-offen');
 	await page.keyboard.press('Escape');
 	await expect(zeilen(page, nachname)).toHaveCount(1);
-	await expect(zeilen(page, nachname)).toContainText('Badibeach');
+	await expect(zeilen(page, nachname)).toContainText('myBadibeach');
 	await expect(status(page)).toHaveText('1 Treffer');
 	await expect(page).toHaveURL(/was=rolle-vergeben/);
 	expect(page.url()).not.toContain(nachname);

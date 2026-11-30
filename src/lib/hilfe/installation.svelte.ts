@@ -1,5 +1,5 @@
 // Install-Angebot von Chrome auf Android (A-HILFE-02). Chrome meldet es früh mit dem Ereignis
-// `beforeinstallprompt`; Badibeach hält es zurück und zeigt stattdessen die Taste «Badibeach installieren».
+// `beforeinstallprompt`; myBadibeach hält es zurück und zeigt stattdessen die Taste «myBadibeach installieren».
 // Der Dialog lässt sich pro Angebot nur einmal öffnen.
 
 type Angebot = Event & {

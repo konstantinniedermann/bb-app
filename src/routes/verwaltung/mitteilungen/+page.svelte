@@ -18,7 +18,7 @@
 </script>
 
 <svelte:head>
-	<title>Mitteilungen – Badibeach</title>
+	<title>Mitteilungen – myBadibeach</title>
 </svelte:head>
 
 <Seitenkopf>

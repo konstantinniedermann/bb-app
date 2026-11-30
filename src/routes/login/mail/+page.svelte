@@ -78,7 +78,7 @@
 </script>
 
 <svelte:head>
-	<title>Code per E-Mail – Badibeach</title>
+	<title>Code per E-Mail – myBadibeach</title>
 </svelte:head>
 
 <Zurueck />

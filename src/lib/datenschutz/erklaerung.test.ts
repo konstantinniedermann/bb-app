@@ -57,7 +57,7 @@ describe('Datenschutzerklärung aus der Doku (DS-09)', () => {
 
 	it('liest die echte Erklärung ohne Markdown-Reste', () => {
 		const e = leseErklaerung(roh);
-		expect(e.titel).toBe('Datenschutz in Badibeach');
+		expect(e.titel).toBe('Datenschutz in myBadibeach');
 		const text = JSON.stringify(e);
 		expect(text).toContain('Kein Tracking:');
 		// JSON schreibt einen Zeilenumbruch als \n.

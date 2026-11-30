@@ -17,8 +17,8 @@ Dokument. Jede Festlegung nennt die Stelle im Code, die sie umsetzt:
 |-----|-------------|
 | Werte (Farben, Schrift, Abstände, Formen, Bewegung) | `src/lib/design/tokens.css` |
 | Grundstil und Bausteine | `src/lib/design/grundlagen.css`, `rahmen.css`, `bedienelemente.css`, `karten.css`, `verwaltung.css`, `anleitung.css`, `uebergaenge.css`, `pc-layout.css`, `druck.css` (Reihenfolge wie in `src/routes/+layout.svelte`, nach `tokens.css`; `scripts/design-importe.test.ts` prüft, dass nur das Wurzel-Layout sie vollständig und in dieser Reihenfolge importiert; dieses Leitbild führt die Reihenfolge von Hand nach) |
-| App-Symbol, Platzhalter «BB» (Farben fest in der Datei; die PNG-Symbole sind aus `favicon.svg` gerendert) | `static/favicon.svg`, `static/*.png` |
-| Manifest (Name, Farben fest in der Datei; `theme_color` und `background_color` stimmen von Hand mit `--farbe-marke` und `--farbe-hintergrund` überein) | `static/manifest.webmanifest` |
+| App-Symbol, Emblem aus dem Vereinslogo (Farben und Emblem fest in der Datei; die PNG-Symbole sind aus `favicon.svg` gerendert) | `static/favicon.svg`, `static/*.png` |
+| Manifest (Name «myBadibeach», Farben fest in der Datei; `theme_color` und `background_color` stimmen von Hand mit `--farbe-marke` und `--farbe-hintergrund` überein) | `static/manifest.webmanifest` |
 | Farbe der Browserleiste, Systemschrift-Einstellung, sichere Abstände zu Statusleiste und Notch über `env(safe-area-inset-*)` (`viewport-fit=cover`; nie `apple-mobile-web-app-status-bar-style` `black-translucent`, das schaltet den Schutz vor dem Schleier von iOS ab) | `src/app.html` |
 | Kopfleiste, Fusszeile, Seitenaufbau mit Rollbereich, Seitenwechsel, Scrollposition | `src/routes/+layout.svelte` |
 | Welcher Übergang, welcher Reiter aktiv, wo die Fusszeile steht | `src/lib/ui/navigation.ts` |
@@ -56,9 +56,9 @@ Schriftzug und App-Symbol:
   `#f2f4ef`, `#e7ebe4` und `#dde3dc`, die Akzente Gelb `#f2c230`, Rot `#e8705f` und Blau
   `#6fb3e8`. Wo eine Teaser-Farbe ihre Rolle nicht mit WCAG AA erfüllt, steht eine abgeleitete
   Stufe; die Spalte *Herkunft* unter [Farben](#farben) nennt sie. Blau hat noch keine Rolle.
-- **Kein Vereinslogo:** Das Logo von badibeach.ch ist für das öffentliche Repo nicht freigegeben
-  ([K-20.2](abklaerungen.md)). An seiner Stelle steht der Name als
-  [Schriftzug](#schriftzug-und-app-symbol); das App-Symbol ist ein Platzhalter.
+- **Logo nur als App-Symbol:** Das Logo von badibeach.ch ist für das öffentliche Repo freigegeben
+  ([K-20.2](abklaerungen.md#beantwortet)). Sein Emblem ist das
+  [App-Symbol](#schriftzug-und-app-symbol); in der App steht der Name als Schriftzug.
 - **Schrift:** Der Teaser nutzt PT Sans; Badibeach nimmt wie MyTCO die Systemschrift (siehe
   [Schrift](#schrift-und-systemschriftgrösse)).
 
@@ -95,20 +95,34 @@ Projektleiter bestätigt), und Balken und Kreise, die man auf heller Fläche seh
 Fest eingebrannt (HTML und Bilder kennen keine Tokens), bei Änderung von Hand nachziehen:
 `--farbe-marke` in `src/app.html` (`theme-color`), `static/manifest.webmanifest` (`theme_color`)
 und `static/favicon.svg`; `--farbe-hintergrund` im Manifest (`background_color`);
-`--farbe-marke-hell` in `static/favicon.svg`. Die PNG-Symbole werden aus `static/favicon.svg`
+`static/favicon.svg` trägt das Emblem in seiner eigenen Farbe (Limette des Logos, `#d9ff2b`). Die PNG-Symbole werden aus `static/favicon.svg`
 neu gerendert (Playwright-Screenshot in der Grösse der Datei).
 
 ## Schriftzug und App-Symbol
 
-- **Schriftzug:** Wo ein Logo stünde, steht der Name «Badibeach» als Text in der Systemschrift
+- **Name:** Die App heisst «myBadibeach»: unter dem Symbol auf dem Startbildschirm (Manifest
+  `name` und `short_name`, auf dem iPhone `apple-mobile-web-app-title` in `src/app.html`), im
+  Schriftzug, in den Seitentiteln (`… – myBadibeach`), in Mails und Push-Mitteilungen. Wo der
+  Verein gemeint ist, bleibt es «Badibeach» (z. B. «Vorstand Badibeach», «die App von Badibeach»).
+  Ausnahme bis zur Etappe *Turniere und Open Court* ([Roadmap](roadmap.md)): Die Seiten und Texte
+  zu Anlässen nennen noch «Badibeach», weil Code späterer Etappen bis dahin unverändert bleibt
+  ([Beobachtungen](beobachtungen.md)).
+  In Überschriften steht der Name in `.app-name` und wird nicht getrennt (`hyphens: manual`):
+  «my-Badibeach» am Zeilenende liest sich nicht als Name. Passt er gar nicht auf eine Zeile,
+  bricht ihn `overflow-wrap` trotzdem um.
+- **Schriftzug:** In der App steht der Name «myBadibeach» als Text in der Systemschrift
   (`--schrift-text`), fett, in `--farbe-marke-hell` auf `--farbe-marke`, leicht enger gesetzt
   (`letter-spacing: -0.02em`). In der Kopfleiste (`.kopf-wappen` im Link `.kopf-start`) mit
   Zeilenhöhe 1.8, damit die Kopfleiste ihre Höhe behält; auf der Druckseite als Kästchen
-  (`.druckseite-wappen`), auf Papier in Petrol ohne Kästchen. Kein Bild, kein Logo.
-- **App-Symbol:** Platzhalter, das Monogramm «BB» in Limette (`--farbe-marke-hell`) auf Petrol
-  (`--farbe-marke`), randlos quadratisch: `static/favicon.svg` und daraus `icon-192.png`,
-  `icon-512.png`, `apple-touch-icon.png`. Wird ersetzt, sobald der Verein ein Logo für die App
-  freigibt.
+  (`.druckseite-wappen`), auf Papier in Petrol ohne Kästchen. Kein Bild: Das Logo ist nur das
+  App-Symbol.
+- **App-Symbol:** das runde Emblem aus dem Vereinslogo (ohne den Schriftzug «badibeach») in seiner
+  eigenen Limette auf Petrol (`--farbe-marke`), randlos quadratisch, das Emblem auf 68 % der Kante,
+  damit die abgerundeten Ecken von iOS und Android nichts abschneiden. Quelle ist das Logo von
+  badibeach.ch in voller Auflösung (4938 × 1082 px); das Emblem steht als eingebettetes Bild in
+  `static/favicon.svg`, daraus sind `icon-192.png`, `icon-512.png` und `apple-touch-icon.png`
+  gerendert. Wer das Symbol schon auf dem Startbildschirm hat, sieht das neue erst, wenn er die
+  App dort entfernt und neu hinzufügt.
 
 ## Schrift und Systemschriftgrösse
 
@@ -192,9 +206,9 @@ Komponenten entstehen erst, wenn ein Bildschirm sie braucht, und verwenden diese
 
 | Baustein | Klasse | Regel |
 |----------|--------|-------|
-| Kopfleiste | `.kopf` | Petrol, Schriftzug «Badibeach» ([Schriftzug](#schriftzug-und-app-symbol); in `.kopf-marke`, der eingeblendete Titel steht darin hinter dem Schriftzug und wird gekürzt, nie umgebrochen); in der App ab `60rem` zusätzlich die Reiter in der Mitte (siehe [Layout und Navigation](#layout-und-navigation)), dort am PC eine einzige Zeile in Petrol; in der Verwaltung steht sie am PC zuoberst in der Spalte der Seitenleiste; blendet den Seitentitel ein, sobald das `<h1>` der Seite unter der Kopfleiste verschwindet (`.kopf-titel`); reicht auf dem Handy unter die Statusleiste (Abstand `env(safe-area-inset-top)`), damit Schriftzug und Titel unter Uhr und Akku frei bleiben, und steht fest oben (in der App scrollt nur der Rollbereich darunter, in der Verwaltung ist sie `sticky`, auch auf dem Handy), damit kein Inhalt unter Uhr und Akku durchläuft; seitlich mindestens der sichere Bereich (Querformat, Notch). Der Schriftzug ist ein Link zur Startseite (`.kopf-start`, zugänglicher Name «Badibeach, zur Startseite»: er beginnt mit dem sichtbaren Text, WCAG 2.5.3): in der App zu Start, in der Verwaltung zu deren erster Seite. Die Kopfleiste sieht aus wie ohne Link (nicht unterstrichen); die Tippfläche reicht unsichtbar über den Schriftzug hinaus auf `--tippflaeche` (UI-03). Bei offener Tastatur schliesst der Tipp nur die Tastatur ([Eingabe mit Tastatur](#eingabe-mit-tastatur)), bei ungespeicherten Änderungen kommt zuerst die Rückfrage ([Ungespeicherte Änderungen](#ungespeicherte-änderungen)) |
+| Kopfleiste | `.kopf` | Petrol, Schriftzug «myBadibeach» ([Schriftzug](#schriftzug-und-app-symbol); in `.kopf-marke`, der eingeblendete Titel steht darin hinter dem Schriftzug und wird gekürzt, nie umgebrochen); in der App ab `60rem` zusätzlich die Reiter in der Mitte (siehe [Layout und Navigation](#layout-und-navigation)), dort am PC eine einzige Zeile in Petrol; in der Verwaltung steht sie am PC zuoberst in der Spalte der Seitenleiste; blendet den Seitentitel ein, sobald das `<h1>` der Seite unter der Kopfleiste verschwindet (`.kopf-titel`); reicht auf dem Handy unter die Statusleiste (Abstand `env(safe-area-inset-top)`), damit Schriftzug und Titel unter Uhr und Akku frei bleiben, und steht fest oben (in der App scrollt nur der Rollbereich darunter, in der Verwaltung ist sie `sticky`, auch auf dem Handy), damit kein Inhalt unter Uhr und Akku durchläuft; seitlich mindestens der sichere Bereich (Querformat, Notch). Der Schriftzug ist ein Link zur Startseite (`.kopf-start`, zugänglicher Name «myBadibeach, zur Startseite»: er beginnt mit dem sichtbaren Text, WCAG 2.5.3): in der App zu Start, in der Verwaltung zu deren erster Seite. Die Kopfleiste sieht aus wie ohne Link (nicht unterstrichen); die Tippfläche reicht unsichtbar über den Schriftzug hinaus auf `--tippflaeche` (UI-03). Bei offener Tastatur schliesst der Tipp nur die Tastatur ([Eingabe mit Tastatur](#eingabe-mit-tastatur)), bei ungespeicherten Änderungen kommt zuerst die Rückfrage ([Ungespeicherte Änderungen](#ungespeicherte-änderungen)) |
 | Titel in der Kopfleiste | `.kopf-titel` | der Seitentitel in der Kopfleiste (Text des `<h1>` ohne Plaketten `.plakette`), nach dem Schriftzug und einem dünnen Trenner in `--farbe-marke-hell`, in `--groesse-text`; einzeilig, zu lang endet mit „…"; sichtbar mit `data-sichtbar`, sonst durchsichtig; immer `aria-hidden="true"`, denn das `<h1>` steht auf der Seite; Bewegung unter [Bewegung und Bedienung](#bewegung-und-bedienung) |
-| Zusatz in der Kopfleiste | `.kopf-zusatz` | „Verwaltung" neben dem Schriftzug in der Kopfleiste der Verwaltung; unter `60rem` blendet er aus, solange der Titel sichtbar ist, und der Titel steht an seinem Platz (oben „Badibeach Verwaltung", gescrollt „Badibeach │ Mitglieder"); am PC bleibt er immer stehen, in der schmalen Spalte der Seitenleiste unter dem Schriftzug, und der Titel kommt nicht in die Kopfleiste |
+| Zusatz in der Kopfleiste | `.kopf-zusatz` | „Verwaltung" neben dem Schriftzug in der Kopfleiste der Verwaltung; unter `60rem` blendet er aus, solange der Titel sichtbar ist, und der Titel steht an seinem Platz (oben „myBadibeach Verwaltung", gescrollt „myBadibeach │ Mitglieder"); am PC bleibt er immer stehen, in der schmalen Spalte der Seitenleiste unter dem Schriftzug, und der Titel kommt nicht in die Kopfleiste |
 | Band *Ansicht als …* | `.ansicht-band` | nur solange die Administration *Ansicht als …* nutzt, auf jeder Seite von App und Verwaltung; liegt über der Kopfleiste. Fläche `--farbe-hinweis-flaeche`, Text `--farbe-hinweis`, unten ein Balken `--rand-akzent` in `--farbe-hinweis`; Text «Ansicht als <Rolle> — nur ansehen» und die Nebentaste *Beenden* (zurück zu den eigenen Rollen, die Seite lädt neu, sie bleibt dieselbe). Reicht wie die Kopfleiste unter die Statusleiste; die Kopfleiste darunter beginnt dann ohne diesen Abstand. Steht beim Seitenwechsel still wie die Kopfleiste; da die Kopfleiste der Verwaltung ebenfalls oben bleibt, liegen Band und Kopfleiste dort wie in der App übereinander, nie ineinander. In der Verwaltung scrollt das Dokument: Das Band scrollt mit der Seite weg, die Kopfleiste klebt dann ganz oben unter der Statusleiste |
 | Statusleisten-Band | `.statusleiste` | ausserhalb von `.app`, fest oben, deckend in `--farbe-marke` wie die Kopfleiste darunter (auch in der Verwaltung). Im Browser so hoch wie `env(safe-area-inset-top)` (am PC 0); in der iPhone-App vom Startbildschirm (`display-mode: standalone`, nur iOS) zusätzlich `--abstand-3` hoch, also über dem oberen Rand der Kopfleiste und über 10 px; es gilt auch in der Verwaltung, weil deren Kopfleiste ebenfalls oben stehen bleibt. iOS legt sonst über Web-Apps vom Startbildschirm einen hellen Schleier über die Statusleiste; iOS lässt ihn nur weg, wenn oben in der Mitte ein fester oder mitlaufender, deckender, fast bildschirmbreiter Streifen liegt |
 | Rollbereich | `.rollbereich` | Mitglieder-App: der einzige Bereich, der scrollt, zwischen Kopfleiste und Reitern; enthält Inhalt und Fusszeile. Beim Überziehen federt nur er, Kopfleiste und Reiter bleiben stehen |
@@ -299,7 +313,7 @@ er nie.
 - **Höchstens zwei Stufen unter dem Reiter**, z. B. Profil › E-Mail ändern. Was
   tiefer wäre, wird ein *Umschalter* auf derselben Seite ([Bausteine](#bausteine)) oder ein
   *Blatt von unten* ([Vorgaben für Künftiges](#vorgaben-für-künftiges)).
-- **Einstiegsseite** (nur im Handy-Browser, nicht vom Symbol aus): „Willkommen bei Badibeach", eine Karte „Zuerst auf den Startbildschirm" mit der Anleitung bzw. auf Android der Haupttaste „Badibeach installieren", darunter der Link „Ohne Startbildschirm weiter" zum Login.
+- **Einstiegsseite** (nur im Handy-Browser, nicht vom Symbol aus): „Willkommen bei myBadibeach", eine Karte „Zuerst auf den Startbildschirm" mit der Anleitung bzw. auf Android der Haupttaste „myBadibeach installieren", darunter der Link „Ohne Startbildschirm weiter" zum Login.
 - **Hilfe:** ohne Login, über die Fusszeile; jedes Thema ein Aufklappbereich, der Kontakt eine Karte.
 - **Datenschutz:** ohne Login, über die Fusszeile (DS-09); Text der Datenschutzerklärung in einer Karte, solange er nicht freigegeben ist mit dem leisen Vermerk «Entwurf».
 - **Fehlerseite** (Seite nicht gefunden oder gerade nicht erreichbar): Kopfleiste und Inhalt
@@ -311,9 +325,9 @@ er nie.
 **Verwaltung (vor allem am PC):** erreichbar über die Kachel „Verwaltung ›" auf der
 Startseite, direkt unter der Begrüssung, nur für Konten mit einer Rolle über *Mitglied* hinaus
 (RR-07). Seitenleiste in dunklem Petrol mit
-„Badibeach Verwaltung", den Bereichen, die eine der eigenen Rollen lesen darf, und „‹ Zur App":
+„myBadibeach Verwaltung", den Bereichen, die eine der eigenen Rollen lesen darf, und „‹ Zur App":
 *Mitgliederverwaltung* (Mitglieder, Einlesen, Einladungen, Anlässe, Für Fairgate mit Zahl der
-offenen, Änderungsverlauf) und *Badibeach* (Rollen) für die Administration, *Vorstand*
+offenen, Änderungsverlauf) und *myBadibeach* (Rollen) für die Administration, *Vorstand*
 (Mitteilungen) für den Vorstand; wer beide Rollen hat, sieht alle drei. Die erste Seite ist bei
 der Administration *Mitglieder*, beim Vorstand *Mitteilungen*. Ab `60rem` bleiben Seitenleiste, Pfad und Titel beim Scrollen stehen (Bausteine *Seitenleiste* und *Seitenkopf*). Unter `60rem` bleibt die Kopfleiste oben stehen wie in der App, die Seitenleiste darunter scrollt weg; der Titel blendet dort in die Kopfleiste ein und ersetzt das Wort „Verwaltung". Tabellen sind ab `60rem` einzeilig (Baustein *Tabelle*). Inhalt: Titel,
 Kennzahlen, eine Leiste mit Suche, Filter, Nebentaste und Haupttaste, darunter die Tabelle.
@@ -484,7 +498,7 @@ Druck oder als PDF gedacht ist (aus MyTCO übernommen).
 
 - **Fläche:** `.druckseite` hat weissen Grund (`--farbe-flaeche`) und Text in `--farbe-text`; auf
   dem Bildschirm mit Innenabstand, auf Papier ohne.
-- **Kopfzeile:** der Schriftzug «Badibeach» in `--farbe-marke-hell` auf `--farbe-marke` mit
+- **Kopfzeile:** der Schriftzug «myBadibeach» in `--farbe-marke-hell` auf `--farbe-marke` mit
   `--radius` (`.druckseite-wappen`), darunter Titel und Untertitel. Auf Papier ohne Kästchen, der
   Schriftzug in `--farbe-marke`: Browser lassen Hintergründe beim Drucken weg.
 - **Tabellen:** Abschnitt als `<h2>` mit Tabelle darunter in `.tabelle` (benannte Region mit `tabindex="0"`, auf dem Handy waagrecht scrollbar, auf Papier nicht beschnitten); 1 px Linien in `--farbe-rand`, Bezeichnung

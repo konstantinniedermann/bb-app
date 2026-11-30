@@ -60,7 +60,7 @@
 </script>
 
 <svelte:head>
-	<title>Rollen – Badibeach</title>
+	<title>Rollen – myBadibeach</title>
 </svelte:head>
 
 <Seitenkopf>

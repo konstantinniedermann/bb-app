@@ -84,9 +84,9 @@ describe('Zugang zur Verwaltung', () => {
 
 	test('SI-08: Mail-Text', () => {
 		expect(baueAdminCodeMail('123456', 'k@example.org')).toEqual({
-			betreff: 'Dein Code für die Verwaltung von Badibeach',
+			betreff: 'Dein Code für die Verwaltung von myBadibeach',
 			text: [
-				'123456 ist dein Code für die Verwaltung von Badibeach.',
+				'123456 ist dein Code für die Verwaltung von myBadibeach.',
 				'',
 				'Der Code gilt 15 Minuten und nur einmal.',
 				'',

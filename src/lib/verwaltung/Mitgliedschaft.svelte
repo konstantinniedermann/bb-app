@@ -146,11 +146,11 @@
 	{:else if status === 'ausgetreten' && mg.austrittAm && mg.loeschtAm}
 		<p>
 			Ausgetreten am {datumText(mg.austrittAm)}. Das Login ist gesperrt. Ohne Wiedereintritt löscht
-			Badibeach die Daten am <strong>{datumText(mg.loeschtAm)}</strong>; dann bleibt nur der Name.
+			myBadibeach die Daten am <strong>{datumText(mg.loeschtAm)}</strong>; dann bleibt nur der Name.
 		</p>
 	{:else if status === 'vorgemerkt' && mg.vorgemerktAm && mg.loeschtAm}
 		<p>
-			Zum Löschen vorgemerkt am {datumText(mg.vorgemerktAm)}. Das Login ist gesperrt. Badibeach
+			Zum Löschen vorgemerkt am {datumText(mg.vorgemerktAm)}. Das Login ist gesperrt. myBadibeach
 			löscht die Daten am <strong>{datumText(mg.loeschtAm)}</strong>; dann bleibt nur der Name.
 		</p>
 	{/if}
@@ -232,7 +232,7 @@
 	<h2 id="loeschen-titel">{name} löschen?</h2>
 	<p>
 		Das Login ist ab sofort gesperrt. Kommende Anmeldungen werden zurückgezogen. Am {loeschDatum}
-		löscht Badibeach die Daten; dann bleibt nur der Name.
+		löscht myBadibeach die Daten; dann bleibt nur der Name.
 	</p>
 	<p class="leise">Bis dahin kannst du das rückgängig machen.</p>
 	<div class="leiste">

@@ -212,7 +212,7 @@ describe('ladeAuskunft (DS-07)', () => {
 		expect(JSON.stringify(a)).not.toContain('GEHEIM');
 	});
 
-	test('«Wer» im Verlauf: Mitgliederverwaltung, Badibeach, eigener Name, gelöschtes Konto; kein Admin-Name', async () => {
+	test('«Wer» im Verlauf: Mitgliederverwaltung, myBadibeach, eigener Name, gelöschtes Konto; kein Admin-Name', async () => {
 		const m = await legeMitgliedAn(db, { vorname: 'Erika', nachname: 'Beispiel' });
 		const admin = await legeMitgliedAn(db, { vorname: 'Adam', nachname: 'Verwalterich' });
 		const zeit = (min: number) => new Date(jetzt.getTime() - min * 60_000);
@@ -249,7 +249,7 @@ describe('ladeAuskunft (DS-07)', () => {
 		const a = await ladeAuskunft(db, m.mitgliedId, jetzt);
 		expect(a!.verlauf.map((z) => [z.urheber, z.aktion])).toEqual([
 			['Mitgliederverwaltung', 'ausgetreten'],
-			['Badibeach', 'sitzungen-beendet'],
+			['myBadibeach', 'sitzungen-beendet'],
 			['Beispiel, Erika', 'feld-geaendert'],
 			['gelöschtes Konto', 'wiedereingetreten']
 		]);

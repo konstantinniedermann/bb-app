@@ -38,7 +38,7 @@
 </script>
 
 <svelte:head>
-	<title>Badibeach</title>
+	<title>myBadibeach</title>
 </svelte:head>
 
 <h1>Hoi {anredeName({ rufname: data.rufname, vorname: data.vorname })}</h1>

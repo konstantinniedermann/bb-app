@@ -39,7 +39,7 @@
 </script>
 
 <svelte:head>
-	<title>Für Fairgate – Badibeach</title>
+	<title>Für Fairgate – myBadibeach</title>
 </svelte:head>
 
 <Seitenkopf>
@@ -47,7 +47,7 @@
 </Seitenkopf>
 <Seiteninfo>
 	<p>
-		Änderungen, die Mitglieder in Badibeach selbst gemacht haben, zum Übernehmen ins
+		Änderungen, die Mitglieder in myBadibeach selbst gemacht haben, zum Übernehmen ins
 		Mitgliedersystem Fairgate; danach abhaken.
 	</p>
 </Seiteninfo>

@@ -81,7 +81,7 @@ function wer(
 	id: number,
 	name: string
 ): string {
-	if (z.urheberArt === 'automatisch') return 'Badibeach';
+	if (z.urheberArt === 'automatisch') return 'myBadibeach';
 	if (z.urheberMitgliedId === null) return 'gelöschtes Konto';
 	if (z.urheberArt === 'mitglied' && z.urheberMitgliedId === id) return name;
 	return 'Mitgliederverwaltung';

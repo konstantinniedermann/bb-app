@@ -45,7 +45,7 @@ describe('erstelleSimpleWebAuthnPruefer', () => {
 		});
 		expect(r.challenge).toBe('ch-1');
 		expect(mocks.generateRegistrationOptions).toHaveBeenCalledWith({
-			rpName: 'Badibeach',
+			rpName: 'myBadibeach',
 			rpID: 'badibeach.example.org',
 			userName: 'a@example.org',
 			userDisplayName: 'Anna',

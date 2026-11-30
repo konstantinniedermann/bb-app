@@ -12,7 +12,7 @@
 	let { aktiv }: { aktiv: boolean } = $props();
 
 	const ABGELEHNT =
-		'Ohne deine Erlaubnis schickt Badibeach keine Push-Mitteilungen. Erlauben kannst du sie in den Einstellungen des Browsers.';
+		'Ohne deine Erlaubnis schickt myBadibeach keine Push-Mitteilungen. Erlauben kannst du sie in den Einstellungen des Browsers.';
 
 	// Nur auf dem Handy, wenn der Browser Push kann, er nicht blockiert ist und «Nein, danke» fehlt.
 	const kommtInFrage =
@@ -53,8 +53,8 @@
 {#if sichtbar}
 	<div class="hinweis">
 		<strong>Mitteilungen aufs Handy?</strong><br />
-		Badibeach meldet dir Neues zu Anlässen und zum Verein direkt aufs Handy. Was du bekommst, wählst du
-		im Profil.
+		myBadibeach meldet dir Neues zu Anlässen und zum Verein direkt aufs Handy. Was du bekommst, wählst
+		du im Profil.
 		<p>
 			<button
 				type="button"

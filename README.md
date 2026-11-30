@@ -52,5 +52,6 @@ muss `make check` grün sein; die Regeln für den Code stehen in der [`CLAUDE.md
 
 Code und eigene Doku stehen unter der [MIT-Lizenz](LICENSE)
 ([ADR-007](docs/adr/adr-007-lizenz-mit.md)). Ausgenommen ist Material des Vereins, etwa die
-[Abschrift des Anforderungsdokuments](docs/anforderungen/2026-11-16-anforderungsdokument.md):
-Die Rechte daran liegen beim Verein.
+[Abschrift des Anforderungsdokuments](docs/anforderungen/2026-11-16-anforderungsdokument.md) und
+das Emblem aus dem Vereinslogo in den App-Symbolen (`static/favicon.svg`, `static/icon-192.png`,
+`static/icon-512.png`, `static/apple-touch-icon.png`): Die Rechte daran liegen beim Verein.
