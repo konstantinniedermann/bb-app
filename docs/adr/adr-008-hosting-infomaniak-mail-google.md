@@ -16,8 +16,8 @@ Etappe *Test beim Vorstand* zu entscheiden ([Roadmap](../roadmap.md)). Randbedin
 - **Datenschutz:** Server, Datenbank, Backups und Mailversand in der Schweiz oder EU/EWR (DS-01),
   Vertrag zur Auftragsbearbeitung (DS-02), Logs ohne Inhalte und Löschfristen (DS-06)
   ([Datenschutzkonzept](../datenschutz.md#vorgaben-für-technik-und-hosting)).
-- **Kosten:** Freigabe des Ressorts Finanzen bis CHF 2000 für das erste Jahr, für Entwicklung,
-  Hosting und alles Weitere zusammen (K-09.1, N-KOSTEN-01).
+- **Kosten:** Freigabe des Ressorts Finanzen bis CHF 2000 für die Entwicklung. Laufende Kosten wie
+  Hosting sind davon getrennt (K-09.1, N-KOSTEN-01).
 - **Betrieb:** ehrenamtlich, übergebbar an eine Nachfolge (N-BETRIEB-01).
 - **Adresse und Mail:** Die App läuft unter `app.badibeach.ch` (K-10.1) und versendet über das
   Google Workspace des Vereins (K-10.2). Hostpoint (Domain) und Google Workspace verwaltet der
@@ -31,7 +31,8 @@ Etappe *Test beim Vorstand* zu entscheiden ([Roadmap](../roadmap.md)). Randbedin
     Server sprechen muss (Netz, feste Adresse, Schnittstelle des Herstellers).
   - Ein Zutrittsprotokoll sind neue Personendaten, eventuell beim Hersteller ausserhalb CH/EU
     (DS-01).
-  - Die Kosten des Schliesssystems (K-21.3) zählen zur selben Freigabe von CHF 2000.
+  - Das Schliesssystem und seine Kosten trägt der Verein separat, nicht die App. Alle Türen
+    bekommen Strom und Internet (Projektleiter, 30.11.2026).
 
 Darum bleibt diese ADR ein Vorschlag, bis der Zutritt ausgearbeitet ist. Die Etappe *Test beim
 Vorstand* wartet nicht darauf: Sie baut auf dem Vorschlag auf (Projektleiter, 29.11.2026), und
@@ -149,8 +150,8 @@ Reaktion bei Ausfall, ohne SLA (B·8). Die Wiederherstellung aus der Sicherung m
 | Domain | 0, Subdomain von badibeach.ch (K-10.1) | bestätigt |
 | **Total** | **ca. 113–153** | S |
 
-Das liegt weit unter der Freigabe von CHF 2000. Die Kosten des Zutritts (K-21.3) sind darin
-nicht enthalten.
+Die laufenden Kosten sind von der Freigabe für die Entwicklung (CHF 2000) getrennt (K-09.1). Das
+Schliesssystem ist nicht enthalten, es zahlt der Verein separat.
 
 ## Reevaluations-Trigger
 
