@@ -151,7 +151,7 @@ Mail-Fänger ab.
   `BB_SMTP_ECHT_URL=smtp://smtp-relay.gmail.com:587?requireTLS=true&name=app.badibeach.ch` gehen
   Mails an diese Domain über den SMTP-Relay von Google hinaus, mit `[Test] ` im Betreff. So
   testen Vorstandsmitglieder mit ihrer Adresse des Vereins (Entscheid Projektleiter,
-  [Datenschutzkonzept](../docs/datenschutz.md#testgruppe)). `BB_MAIL_ABSENDER` endet dann auf
+  [Datenschutzkonzept](../docs/datenschutz.md#test-beim-vorstand)). `BB_MAIL_ABSENDER` endet dann auf
   `@badibeach.ch` (Vorgabe des Relays, DMARC). Beide Werte gelten nur zusammen und nur mit
   `MAIL_NUR_AN`, sonst startet die App nicht; auf Live bleiben sie leer.
 

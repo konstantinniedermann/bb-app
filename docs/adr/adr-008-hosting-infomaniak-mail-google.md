@@ -118,8 +118,7 @@ und in [`betrieb/README.md`](../../betrieb/README.md)):
 Die Ausgabe des Vereins enthält den Relay ohne Aufpreis; freigegeben ist nur die IPv4-Adresse
 des Servers, mit TLS. `app@badibeach.ch` ist eine Google-Gruppe, Antworten landen dort. Google
 signiert mit DKIM (Admin Console: *Authenticating email with DKIM*). Google weist den Namen ab,
-mit dem sich der Container meldet; die App meldet sich darum als `app.badibeach.ch`. Eine
-Probemail aus dem App-Container nahm der Relay an. Offen bleiben die Tagesgrenze des Relays und
+mit dem sich der Container meldet; die App meldet sich darum als `app.badibeach.ch`. Eine Probemail aus dem App-Container kam im Posteingang an, mit SPF, DKIM und DMARC je *pass* und TLS 1.3. Offen bleiben die Tagesgrenze des Relays und
 die Sammelverbindungen der Mitteilungen.
 
 ## Konsequenzen

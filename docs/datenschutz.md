@@ -180,6 +180,10 @@ auf Test als sie selbst (Entscheid Projektleiter, 30.11.2026):
 - **Wer die Daten sieht:** wie im Betrieb nach Rolle, dazu wer sich als erfundene Administration
   (Erika Beispiel) anmeldet. Das Test-Passwort bekommen darum nur die Tester und der Betrieb.
 - **Screenshots** fürs Repo und für Issues nur mit erfundenen Konten.
+- **Keine Gruppenadressen:** Als Mitglied auf Test kommen nur persönliche Adressen
+  `@badibeach.ch` der Tester, keine Gruppen oder Verteiler; sonst erreichten Mails von Test
+  Leute, die nicht eingewilligt haben. Durchgelassen wird nach Domain (Entscheid
+  Projektleiter), darum hält diese Regel der Betrieb ein, nicht die App.
 
 Der folgende Probelauf mit Personas stammt aus MyTCO und ist für Badibeach noch nicht angepasst.
 
