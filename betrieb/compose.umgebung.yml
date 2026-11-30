@@ -22,6 +22,10 @@ services:
       BB_ADRESSE: ${BB_ADRESSE:-}
       # Nur auf Test gesetzt: Mails werden an diese Adresse umgeleitet.
       MAIL_NUR_AN: ${MAIL_NUR_AN:-}
+      # Nur Test, nur zusammen und nur mit MAIL_NUR_AN (sonst startet die App nicht): Mails an
+      # diese Domain gehen über den zweiten Zugang echt hinaus, alle anderen werden umgeleitet.
+      MAIL_ECHT_DOMAIN: ${MAIL_ECHT_DOMAIN:-}
+      BB_SMTP_ECHT_URL: ${BB_SMTP_ECHT_URL:-}
       # Push-Mitteilungen (#63, SI-22): optional, nur zusammen. Ohne Paar ist Push aus.
       BB_VAPID_OEFFENTLICH: ${BB_VAPID_OEFFENTLICH:-}
       BB_VAPID_PRIVAT: ${BB_VAPID_PRIVAT:-}

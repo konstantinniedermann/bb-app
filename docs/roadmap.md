@@ -31,7 +31,7 @@ flowchart LR
 | Etappe | Inhalt | Anforderungen | Aus MyTCO | Wartet auf |
 |--------|--------|---------------|-----------|------------|
 | **1 Fundament** | Gerüst mit CI; Login per Code an die E-Mail; Rollen Mitglied, Vorstand, Administration; Mitglieder mit ClubDesk abgleichen; Änderungen melden (*Für ClubDesk*); Mitteilungen des Vorstands mit Übersicht, Anheften und Push. Nachgewiesen lokal mit Tests, E2E und Screenshots, ohne Server | A-MITGLIED-01 bis -05, A-ROLLE-01 bis -04, A-INFO-01 bis -06, A-AUSTAUSCH-04, A-PROFIL-01, -02, N-APP-01, -02, N-VERWALTUNG-01, N-BEDIENUNG-01 | Alles Gemeinsame in #7 kopiert, angepasst in #8 bis #13: Gerüst, Login, Sitzung, Rechteprüfung, Push, Versand von Mitteilungen, Liste *Für Fairgate*; neu sind der Abgleich mit ClubDesk und die Übersicht der Mitteilungen | — |
-| **2 Test beim Vorstand** | Server und Test-Umgebung, `app.badibeach.ch`, Mailversand über Google Workspace, Datenschutzerklärung, Löschfristen und Auskunft, Hilfe beim Start, freiwilliger Passkey. Der Vorstand und eine Handvoll weiterer Mitglieder testen auf dem Handy | N-DATENSCHUTZ-01, N-KOSTEN-01, N-BETRIEB-01 | Auslieferung und Sicherung, Zeitgeber für Löschfristen, Auskunft, Datenschutzerklärung, Hilfe, Passkey; schon mit #7 kopiert, hier in Betrieb genommen und angepasst | K-19. `Annahme K-19: Test mit erfundenen Daten läuft schon vor K-19; echte Mitglieder kommen erst danach darauf` (Projektleiter, 30.11.2026). Vor den ersten echten Einladungen K-22 (Text der Einladung; sperrt nicht). Kosten im ersten Jahr freigegeben bis CHF 2000 (K-09.1 bleibt offen, ohne zu sperren) |
+| **2 Test beim Vorstand** | Server und Test-Umgebung, `app.badibeach.ch`, Mailversand über Google Workspace, Datenschutzerklärung, Löschfristen und Auskunft, Hilfe beim Start, freiwilliger Passkey. Der Vorstand und eine Handvoll weiterer Mitglieder testen auf dem Handy | N-DATENSCHUTZ-01, N-KOSTEN-01, N-BETRIEB-01 | Auslieferung und Sicherung, Zeitgeber für Löschfristen, Auskunft, Datenschutzerklärung, Hilfe, Passkey; schon mit #7 kopiert, hier in Betrieb genommen und angepasst | K-19. `Annahme K-19: Test mit erfundenen Daten läuft schon vor K-19; echte Mitglieder kommen erst danach darauf` (Projektleiter, 30.11.2026); Ausnahme: Vorstand auf Test (unter der Tabelle, [Datenschutzkonzept](datenschutz.md#test-beim-vorstand)). Vor den ersten echten Einladungen K-22 (Text der Einladung; sperrt nicht). Kosten im ersten Jahr freigegeben bis CHF 2000 (K-09.1 bleibt offen, ohne zu sperren) |
 | **3 Spielersuche** | Profil mit Niveau, Präferenzen, Verfügbarkeit und freigegebenen Kontaktdaten; Suchanfragen für Aushilfe, spontanes Spielen und Training; Push an Passende; Spielgruppen | A-SUCHE-01 bis -07, -09, A-PROFIL-03 bis -06, A-AUSTAUSCH-05 | Push und Themen; die Suche selbst ist neu | K-18 |
 | **4 Start für alle Mitglieder** | Alle Mitglieder bekommen Zugang. Vorher gibt es mit der Spielersuche einen Grund, die App zu installieren | A-MITGLIED-01 (für alle) | Ablauf des Pilots und der Testgruppe als Vorbild | Etappe 3, K-05.4 (Zugang der Passivmitglieder) |
 | **5 Turniere und Open Court** | Clubturniere und Open-Court-Termine ausschreiben, An- und Abmeldung, Plätze und Mindestzahl, Erinnerung; Spielpartner für Turniere. Prüfen, was der Kalender von ClubDesk schon abdeckt | A-TURNIER-01 bis -06, A-OPENCOURT-01 bis -05, A-SUCHE-08 | Anlässe mit An- und Abmeldung (schon mit #7 kopiert); Turnier und Partner-Anfrage der Clubmeisterschaft als Vorbild (nicht kopiert) | K-15, K-16 |
@@ -43,6 +43,13 @@ Die Frage dazu (K-21) geht trotzdem jetzt hinaus: Ihre Antwort entscheidet, ob d
 oder eine Store-App nötig ist, und kann die Reihenfolge der Etappen ändern.
 
 Verworfen und in keiner Etappe: A-AUSTAUSCH-01 bis -03 (nur der Vorstand schreibt, K-12.2).
+
+**Vorstand auf Test vor K-19** (Entscheid Projektleiter, 30.11.2026): Abweichend von der Annahme
+zu K-19 testen Vorstandsmitglieder auf Test schon jetzt als sie selbst, mit echtem Namen und
+ihrer Adresse `@badibeach.ch`. Nur an diese Domain gehen auf Test echte Mails, über Google
+Workspace ([Datenschutzkonzept](datenschutz.md#test-beim-vorstand),
+[ADR-008](adr/adr-008-hosting-infomaniak-mail-google.md)). Alle übrigen Mitglieder kommen erst
+nach K-19 auf die App.
 
 ## Fundament: Issues
 

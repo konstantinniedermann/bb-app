@@ -95,7 +95,7 @@ und in [`betrieb/README.md`](../../betrieb/README.md)):
 | Konto | Eigene Infomaniak-Organisation für Badibeach, vorerst auf den Projektleiter; die Kosten trägt der Verein. Umzug auf den Verein ohne Neuaufbau, wie bei MyTCO |
 | Adressen | `app.badibeach.ch` (Live) und `test.app.badibeach.ch` (Test), je ein A-Eintrag bei Hostpoint auf die feste IPv4-Adresse des Servers; AAAA nur, wenn der Server über IPv6 erreichbar ist, sonst erreichen Geräte, die zuerst IPv6 versuchen, die App nicht, und das Zertifikat kann scheitern (V). HTTPS holt Caddy selbst. Die Domain hat einen Wildcard-Eintrag `*.badibeach.ch` auf das Webhosting von Hostpoint (B·10): Bis die zwei Einträge stehen, zeigen beide Adressen dorthin; die eigenen Einträge gehen ihm vor, er selbst bleibt. Website, MX, SPF, DKIM und DMARC bleiben unverändert |
 | Mail Live | `smtp-relay.gmail.com`, Port 587 mit TLS. Der Relay nimmt nur Mails von der festen Adresse des Servers an, auf dem Server liegt kein Passwort. Absender `app@badibeach.ch`. Jede Mail geht an genau einen Empfänger (DS-05) |
-| Mail Test | Unverändert der Mail-Fänger auf dem Server; Mails verlassen Test nie |
+| Mail Test | Mails an `@badibeach.ch` gehen über denselben Relay echt hinaus, mit `[Test]` im Betreff, damit der Vorstand mit seinen Adressen des Vereins testet; alle anderen fängt der Mail-Fänger auf dem Server ab (Entscheid Projektleiter, 30.11.2026, [Betrieb](../../betrieb/README.md#mails-auf-test)) |
 | Sicherung | Wie MyTCO: nächtlich verschlüsselt mit restic auf Infomaniak Object Storage (Schweiz), 30 Tage (DS-06) |
 
 **Bei der Inbetriebnahme zu klären** (ohne Einfluss auf die Wahl):
@@ -114,11 +114,18 @@ und in [`betrieb/README.md`](../../betrieb/README.md)):
 - Ob die Ausgabe des Vereins (Workspace for Nonprofits oder eine bezahlte) den SMTP-Relay ohne
   Aufpreis enthält (V).
 
+**Geklärt am 30.11.2026** beim Einrichten für Test ([SMTP-Relay von Google](../../betrieb/README.md#smtp-relay-von-google)):
+Die Ausgabe des Vereins enthält den Relay ohne Aufpreis; freigegeben ist nur die IPv4-Adresse
+des Servers, mit TLS. `app@badibeach.ch` ist eine Google-Gruppe, Antworten landen dort. Google
+signiert mit DKIM (Admin Console: *Authenticating email with DKIM*). Google weist den Namen ab,
+mit dem sich der Container meldet; die App meldet sich darum als `app.badibeach.ch`. Eine Probemail aus dem App-Container kam im Posteingang an, mit SPF, DKIM und DMARC je *pass* und TLS 1.3. Offen bleiben die Tagesgrenze des Relays und
+die Sammelverbindungen der Mitteilungen.
+
 ## Konsequenzen
 
 **Mit dem Entscheid:**
 
-- DS-01 im [Datenschutzkonzept](../datenschutz.md) bekommt die Ausnahme «Mailversand über Google
+- DS-01 im [Datenschutzkonzept](../datenschutz.md) bekommt (für Test schon am 30.11.2026 eingetragen) die Ausnahme «Mailversand über Google
   Workspace (Google LLC, zertifiziert nach dem Swiss-US Data Privacy Framework)»; DS-02 nennt
   Infomaniak und Google mit ihrem Vertrag zur Auftragsbearbeitung. Der Abschnitt *Testgruppe*
   (Versand in CH/EU) wird an den Weg der Mails auf Test angepasst.
@@ -138,7 +145,7 @@ Reaktion bei Ausfall, ohne SLA (B·8). Die Wiederherstellung aus der Sicherung m
 |--------|----------|--------|
 | VPS Lite 2 vCPU / 4 GB, 12 Monate | ca. 93 (CHF 7.20/Monat exkl. MwSt bei Jahreszahlung, B·1) | belegt |
 | Sicherungsspeicher (Infomaniak Object Storage) | ca. 20–60 | S, aus der tco-app |
-| Mailversand | 0, im bestehenden Google Workspace | V |
+| Mailversand | 0, im bestehenden Google Workspace | bestätigt (Relay in der Ausgabe des Vereins enthalten) |
 | Domain | 0, Subdomain von badibeach.ch (K-10.1) | bestätigt |
 | **Total** | **ca. 113–153** | S |
 

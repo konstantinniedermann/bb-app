@@ -118,6 +118,75 @@ describe('leseEinstellungen', () => {
 		});
 	});
 
+	// Nur Test: Mails an eine Domain gehen über einen zweiten Zugang echt hinaus.
+	describe('MAIL_ECHT_DOMAIN und BB_SMTP_ECHT_URL', () => {
+		const test_ = { ...vollstaendig, MAIL_NUR_AN: 'pl@example.org' };
+		const relay = 'smtp://relay.example.org:587?requireTLS=true&name=app.example.org';
+
+		test('zusammen ergeben sie mailEcht; die Domain klein und ohne führendes @', () => {
+			const env = { ...test_, MAIL_ECHT_DOMAIN: ' @Example.ORG ', BB_SMTP_ECHT_URL: relay };
+			expect(leseEinstellungen(env).mailEcht).toEqual({ domain: 'example.org', smtpUrl: relay });
+		});
+
+		test('ohne beide oder leer ist mailEcht undefined', () => {
+			expect(leseEinstellungen(test_).mailEcht).toBeUndefined();
+			const leer = { ...test_, MAIL_ECHT_DOMAIN: ' ', BB_SMTP_ECHT_URL: '' };
+			expect(leseEinstellungen(leer).mailEcht).toBeUndefined();
+		});
+
+		test.each([{ MAIL_ECHT_DOMAIN: 'example.org' }, { BB_SMTP_ECHT_URL: relay }])(
+			'wirft, wenn nur eine gesetzt ist: %j',
+			(eine) => {
+				expect(() => leseEinstellungen({ ...test_, ...eine })).toThrow(
+					new Error('MAIL_ECHT_DOMAIN und BB_SMTP_ECHT_URL nur zusammen')
+				);
+			}
+		);
+
+		test('wirft ohne MAIL_NUR_AN, so wirkt die Weiche nie auf Live', () => {
+			const env = { ...vollstaendig, MAIL_ECHT_DOMAIN: 'example.org', BB_SMTP_ECHT_URL: relay };
+			expect(() => leseEinstellungen(env)).toThrow(
+				new Error('MAIL_ECHT_DOMAIN nur zusammen mit MAIL_NUR_AN')
+			);
+		});
+
+		test.each(['example', 'a@example.org', 'example.org,example.com', 'exa mple.org', '@'])(
+			'wirft bei %j; der Fehlertext nennt keinen Wert',
+			(MAIL_ECHT_DOMAIN) => {
+				const env = { ...test_, MAIL_ECHT_DOMAIN, BB_SMTP_ECHT_URL: relay };
+				expect(() => leseEinstellungen(env)).toThrow(
+					new Error('MAIL_ECHT_DOMAIN ist keine Domain')
+				);
+			}
+		);
+
+		test('wirft in Produktion bei BB_SMTP_ECHT_URL ohne TLS', () => {
+			const env = {
+				...test_,
+				NODE_ENV: 'production',
+				BB_SMTP_URL: 'smtp://mail.invalid:1025',
+				MAIL_ECHT_DOMAIN: 'example.org',
+				BB_SMTP_ECHT_URL: 'smtp://relay.example.org:587'
+			};
+			expect(() => leseEinstellungen(env)).toThrow(
+				new Error(
+					'BB_SMTP_ECHT_URL ohne TLS (smtps:// oder requireTLS=true, ohne die Zertifikatsprüfung abzuschalten)'
+				)
+			);
+		});
+
+		test('nimmt in Produktion den Relay mit TLS an', () => {
+			const env = {
+				...test_,
+				NODE_ENV: 'production',
+				BB_SMTP_URL: 'smtp://mail.invalid:1025',
+				MAIL_ECHT_DOMAIN: 'example.org',
+				BB_SMTP_ECHT_URL: relay
+			};
+			expect(leseEinstellungen(env).mailEcht?.smtpUrl).toBe(relay);
+		});
+	});
+
 	describe('TLS-Pflicht in Produktion', () => {
 		const prod = (BB_SMTP_URL: string) => ({
 			...vollstaendig,

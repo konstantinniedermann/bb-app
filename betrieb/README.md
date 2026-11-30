@@ -58,8 +58,8 @@ dieselben Schritte. Einzelheiten stehen in den Abschnitten weiter unten.
   Schlüssel mit `openstack ec2 credentials create`. Ob der Endpunkt `s3.gva1` (wie MyTCO) oder
   `s3.gva2.infomaniak.cloud` (aktuelle Doku) heisst, ist offen. Dann `sicherung.env`, Ziel
   anlegen, systemd-Units (unten). Nötig, bevor Live Daten hat.
-- **Live:** SMTP-Relay in der Google Admin Console für die IPv4-Adresse des VPS freigeben,
-  `live/geheim.env`, zweiter CI-Schlüssel (`SSH_SCHLUESSEL_LIVE`, `command=… live`),
+- **Live:** `live/geheim.env` (der [SMTP-Relay](#smtp-relay-von-google) ist schon für den Server
+  freigegeben), zweiter CI-Schlüssel (`SSH_SCHLUESSEL_LIVE`, `command=… live`),
   `AUSLIEFERUNG_LIVE=an`, erster Admin (unten). Erst mit K-19.
 
 ### Wo die Geheimnisse liegen
@@ -136,15 +136,44 @@ mehrfach ausführbar und endet mit `server/pruefen.sh <admin-benutzer>`, das je 
 | `<umgebung>/protokoll.log` | Ausgaben von Docker, psql und App | 30 Tage (`logrotate.d/badibeach`) |
 | Logs der Container | Ausgaben der Container, ohne IP-Adressen | 30 Tage (`logrotate.d/badibeach`); Compose hält nur eine Datei bis 10 MB |
 
-### Mail-Fänger auf Test
+### Mails auf Test
 
-Test verschickt keine Mails nach aussen: Mit `BB_SMTP_URL=smtp://mail.invalid:1025` in
-`test/geheim.env` gehen sie an einen Mailpit-Container (Dienst `mailpit`, nur Test, startet mit
-der Datenbank). Das Postfach steht unter `https://<adresse von test>/_mail/`, hinter demselben
-Passwort wie Test. Er hält höchstens 200 Mails, nur im Container: Er leert sich, wenn
-`ausliefern test` Test neu aufsetzt (danach liegt dort die Hinweis-Mail der
-Testdaten) und wenn der Container neu entsteht, etwa mit einem neuen Mailpit-Image. Live startet
-ihn nie.
+Test verschickt Mails nur an Adressen `@badibeach.ch` nach aussen; alle anderen fängt der
+Mail-Fänger ab.
+
+- **Mail-Fänger:** Mit `BB_SMTP_URL=smtp://mail.invalid:1025` in `test/geheim.env` gehen Mails
+  an einen Mailpit-Container (Dienst `mailpit`, nur Test, startet mit der Datenbank), umgeleitet
+  an `MAIL_NUR_AN`. Das Postfach steht unter `https://<adresse von test>/_mail/`, hinter
+  demselben Passwort wie Test. Er hält höchstens 200 Mails, nur im Container: Er leert sich, wenn
+  `ausliefern test` Test neu aufsetzt (danach liegt dort die Hinweis-Mail der Testdaten) und
+  wenn der Container neu entsteht, etwa mit einem neuen Mailpit-Image. Live startet ihn nie.
+- **Echte Mails an den Verein:** Mit `MAIL_ECHT_DOMAIN=badibeach.ch` und
+  `BB_SMTP_ECHT_URL=smtp://smtp-relay.gmail.com:587?requireTLS=true&name=app.badibeach.ch` gehen
+  Mails an diese Domain über den SMTP-Relay von Google hinaus, mit `[Test] ` im Betreff. So
+  testen Vorstandsmitglieder mit ihrer Adresse des Vereins (Entscheid Projektleiter,
+  [Datenschutzkonzept](../docs/datenschutz.md#test-beim-vorstand)). `BB_MAIL_ABSENDER` endet dann auf
+  `@badibeach.ch` (Vorgabe des Relays, DMARC). Beide Werte gelten nur zusammen und nur mit
+  `MAIL_NUR_AN`, sonst startet die App nicht; auf Live bleiben sie leer.
+
+Änderungen an `test/geheim.env` wirken mit der nächsten Auslieferung auf Test.
+
+### SMTP-Relay von Google
+
+Eingerichtet in der Google Admin Console (Workspace des Vereins), gilt für Test und später Live,
+weil beide auf demselben Server laufen:
+
+- *Apps → Google Workspace → Gmail → Routing → SMTP relay service*: Regel «Badibeach-App
+  Server», *Allowed senders* «Only addresses in my domains», *Authentication* nur «Only accept
+  mail from the specified IP addresses» mit der IPv4 des Servers, «Require TLS encryption». Kein
+  Passwort auf dem Server. Ein neuer Server braucht hier seine neue IPv4; die Container gehen
+  über IPv4 hinaus.
+- Absender `app@badibeach.ch` ist eine Google-Gruppe; Antworten auf Mails der App landen dort.
+- *Gmail → Authenticate email*: DKIM mit dem Selektor `google` aktiv (Schlüssel bei Hostpoint).
+- Google weist den Namen ab, mit dem sich der Container meldet (Antwort `421 … (EHLO)`); darum
+  steht `name=app.badibeach.ch` in der URL.
+- Probe vor einer Änderung: eine Mail aus dem laufenden App-Container von Test schicken
+  (`docker exec` mit `node` und `nodemailer`), dann Eingang und *Original anzeigen* (SPF, DKIM,
+  DMARC) prüfen.
 
 ### Test neu aufsetzen
 
