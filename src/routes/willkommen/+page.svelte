@@ -25,14 +25,14 @@
 </script>
 
 <svelte:head>
-	<title>Willkommen – Badibeach</title>
+	<title>Willkommen – myBadibeach</title>
 </svelte:head>
 
-<h1>Willkommen bei Badibeach</h1>
+<h1>Willkommen bei <span class="app-name">myBadibeach</span></h1>
 
 <div class="karte">
 	<h2>Zuerst auf den Startbildschirm</h2>
-	<p>Dann öffnest du Badibeach mit einem Tipp, wie eine App. Erst danach meldest du dich an.</p>
+	<p>Dann öffnest du myBadibeach mit einem Tipp, wie eine App. Erst danach meldest du dich an.</p>
 	{#if data.geraet === 'iphone'}
 		{#if data.andererBrowser}
 			<p><strong>Öffne diese Seite zuerst in Safari.</strong></p>
@@ -40,15 +40,16 @@
 		<Anleitung geraet="iphone" />
 	{:else if fertig}
 		<p>
-			<strong>Fertig!</strong> Verlass jetzt den Browser und starte Badibeach über das neue Symbol auf
+			<strong>Fertig!</strong> Verlass jetzt den Browser und starte myBadibeach über das neue Symbol auf
 			deinem Startbildschirm.
 		</p>
 	{:else if installation.angebot}
 		<button type="button" class="taste-haupt taste-breit" onclick={installieren}>
-			Badibeach installieren
+			myBadibeach installieren
 		</button>
 		<p class="leise">
-			Android fragt nach. Tippe dort auf «Installieren», dann öffne Badibeach über das neue Symbol.
+			Android fragt nach. Tippe dort auf «Installieren», dann öffne myBadibeach über das neue
+			Symbol.
 		</p>
 	{:else if ergebnis !== 'abgelehnt'}
 		<Anleitung geraet="android" />

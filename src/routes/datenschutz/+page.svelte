@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>Datenschutz – Badibeach</title>
+	<title>Datenschutz – myBadibeach</title>
 </svelte:head>
 
 {#snippet text(teile: Teil[])}
@@ -17,7 +17,12 @@
 {/snippet}
 
 <Zurueck />
-<h1>{data.titel}</h1>
+<!-- Der Name der App bleibt im Titel ungetrennt (UI-Leitbild, Schriftzug und App-Symbol) -->
+<h1>
+	{#each data.titel.split('myBadibeach') as stueck, i (i)}{#if i > 0}<span class="app-name">
+				myBadibeach
+			</span>{/if}{stueck}{/each}
+</h1>
 <p class="leise">Entwurf: Der Vorstand gibt diesen Text noch frei.</p>
 
 <div class="karte">

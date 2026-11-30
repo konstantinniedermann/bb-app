@@ -71,7 +71,7 @@ async function istAuf(page: Page, ziel: Ziel, von: string) {
 	} else if (ziel === 'willkommen') {
 		await expect(page, nachricht).toHaveURL(/\/willkommen$/);
 		await expect(
-			page.getByRole('heading', { level: 1, name: 'Willkommen bei Badibeach' }),
+			page.getByRole('heading', { level: 1, name: 'Willkommen bei myBadibeach' }),
 			nachricht
 		).toBeVisible();
 	} else if (ziel === 'bestaetigen') {

@@ -17,7 +17,7 @@ import {
 	wartetAufVorladen
 } from './hilfen/seite.ts';
 
-// Schriftzug «Badibeach» in der Kopfleiste führt zur Startseite, Rückfrage bei ungespeicherten
+// Schriftzug «myBadibeach» in der Kopfleiste führt zur Startseite, Rückfrage bei ungespeicherten
 // Änderungen. Die Datei heisst noch nach dem Wappen der Vorlage.
 // Regeln: docs/ui-leitbild.md, Baustein Kopfleiste, «Eingabe mit Tastatur», «Ungespeicherte Änderungen».
 
@@ -38,7 +38,7 @@ async function meldeAn(page: Page, konto: Konto): Promise<void> {
 }
 
 const wappen = (page: Page) =>
-	page.getByRole('link', { name: 'Badibeach, zur Startseite', exact: true });
+	page.getByRole('link', { name: 'myBadibeach, zur Startseite', exact: true });
 const reiter = (page: Page, name: 'Start' | 'Profil') =>
 	page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name });
 /** Die Kopfleiste sieht aus wie ohne Link: Der Link ist genau so gross wie der Schriftzug. */

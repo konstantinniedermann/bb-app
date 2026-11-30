@@ -124,7 +124,7 @@
 </script>
 
 <svelte:head>
-	<title>Einladungen – Badibeach</title>
+	<title>Einladungen – myBadibeach</title>
 </svelte:head>
 
 <Seitenkopf>

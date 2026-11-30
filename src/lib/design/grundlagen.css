@@ -38,6 +38,12 @@ body {
 	overflow-wrap: break-word;
 }
 
+/* Der Name der App wird in grosser Schrift nicht getrennt («my-Badibeach»); passt er gar nicht
+   auf eine Zeile, bricht ihn overflow-wrap trotzdem um (UI-Leitbild, Schriftzug und App-Symbol) */
+.app-name {
+	hyphens: manual;
+}
+
 h1,
 h2 {
 	line-height: var(--zeilenhoehe-titel);

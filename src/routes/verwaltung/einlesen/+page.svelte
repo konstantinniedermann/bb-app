@@ -106,7 +106,7 @@
 </script>
 
 <svelte:head>
-	<title>Einlesen – Badibeach</title>
+	<title>Einlesen – myBadibeach</title>
 </svelte:head>
 
 <Seitenkopf>
@@ -115,7 +115,7 @@
 <Seiteninfo>
 	<p>
 		Für das erste Einlesen oder wenn viele Mitglieder auf einmal dazukommen: neue Mitglieder aus
-		einer CSV-Datei anlegen; wer schon in Badibeach ist, bleibt unverändert.
+		einer CSV-Datei anlegen; wer schon in myBadibeach ist, bleibt unverändert.
 	</p>
 	<p>Einzelne Mitglieder kommen unter «Mitglieder» über «Mitglied anlegen» dazu.</p>
 </Seiteninfo>

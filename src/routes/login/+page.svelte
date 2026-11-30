@@ -27,7 +27,7 @@
 </script>
 
 <svelte:head>
-	<title>Anmelden – Badibeach</title>
+	<title>Anmelden – myBadibeach</title>
 </svelte:head>
 
 <h1>Anmelden</h1>

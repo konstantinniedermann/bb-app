@@ -696,7 +696,7 @@ describe('Admin-Schnittstellen', () => {
 	// FR-56: Meldung bei Rolle, Wiedereintritt und Rücknahme der Löschung (Standard nein).
 	const badibeachMail = (an: string, text: string) => ({
 		an,
-		betreff: 'Badibeach',
+		betreff: 'myBadibeach',
 		text: `${text}\n\n${ADRESSE}/`
 	});
 	const schlechteTypen = ['ja', 1, null];
@@ -810,7 +810,7 @@ describe('Admin-Schnittstellen', () => {
 			expect(await status()).toBe('aktiv');
 			await vi.waitFor(() =>
 				expect(s2.mails).toEqual([
-					badibeachMail(ziel.email, 'Dein Zugang zu Badibeach ist wieder offen.')
+					badibeachMail(ziel.email, 'Dein Zugang zu myBadibeach ist wieder offen.')
 				])
 			);
 		});

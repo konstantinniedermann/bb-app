@@ -134,7 +134,7 @@
 </script>
 
 <svelte:head>
-	<title>Mitglieder – Badibeach</title>
+	<title>Mitglieder – myBadibeach</title>
 </svelte:head>
 
 <Seitenkopf>

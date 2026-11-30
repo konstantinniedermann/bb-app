@@ -3,9 +3,9 @@ import type { Mailer } from './dienst.ts';
 
 export function baueCodeMail(code: string): { betreff: string; text: string } {
 	return {
-		betreff: 'Dein Code für Badibeach',
+		betreff: 'Dein Code für myBadibeach',
 		text: [
-			`${code} ist dein Code für Badibeach.`,
+			`${code} ist dein Code für myBadibeach.`,
 			'',
 			'Der Code gilt 15 Minuten und nur einmal. Gib ihn auf der Anmeldeseite ein.',
 			'',
@@ -21,11 +21,11 @@ export function baueEinladungsMail(a: { gruss: string; adresse: string; kontakt:
 	text: string;
 } {
 	return {
-		betreff: 'Die Badibeach-App ist da',
+		betreff: 'myBadibeach ist da',
 		text: [
 			`Hallo ${a.gruss}`,
 			'',
-			`Ab sofort gibt es die App von Badibeach: ${a.adresse}`,
+			`Ab sofort gibt es myBadibeach, die App von Badibeach: ${a.adresse}`,
 			'',
 			'So meldest du dich an: Gib diese E-Mail-Adresse ein, du bekommst einen Code per Mail.',
 			'',
@@ -47,11 +47,11 @@ export function baueWechselCodeMail(
 	const fuer = art === 'alt' ? 'die bisherige Adresse' : 'die neue Adresse';
 	const anderer = art === 'alt' ? 'an deine neue Adresse' : 'an deine bisherige Adresse';
 	return {
-		betreff: 'Dein Code für die Änderung deiner E-Mail-Adresse bei Badibeach',
+		betreff: 'Dein Code für die Änderung deiner E-Mail-Adresse bei myBadibeach',
 		text: [
 			`${code} ist dein Code für ${fuer}.`,
 			'',
-			`Du willst deine E-Mail-Adresse bei Badibeach ändern. Gib diesen Code im Feld für ${fuer} ein, zusammen mit dem Code, der ${anderer} ging.`,
+			`Du willst deine E-Mail-Adresse bei myBadibeach ändern. Gib diesen Code im Feld für ${fuer} ein, zusammen mit dem Code, der ${anderer} ging.`,
 			'',
 			'Der Code gilt 15 Minuten und nur einmal.',
 			'',
@@ -65,11 +65,11 @@ export function baueWechselCodeMail(
 // SI-04: Geht statt eines Codes an eine neue Adresse, die schon einem anderen Mitglied gehört.
 export function baueAdresseVergebenMail(kontakt: string): { betreff: string; text: string } {
 	return {
-		betreff: 'Änderung der E-Mail-Adresse bei Badibeach nicht möglich',
+		betreff: 'Änderung der E-Mail-Adresse bei myBadibeach nicht möglich',
 		text: [
-			'Jemand wollte diese Adresse bei Badibeach als neue E-Mail-Adresse eintragen.',
+			'Jemand wollte diese Adresse bei myBadibeach als neue E-Mail-Adresse eintragen.',
 			'',
-			'Diese Adresse ist bei Badibeach schon in Gebrauch, eine Änderung ist nicht möglich.',
+			'Diese Adresse ist bei myBadibeach schon in Gebrauch, eine Änderung ist nicht möglich.',
 			'',
 			`Hast du Fragen dazu? Dann melde dich bei ${kontakt}.`
 		].join('\n')

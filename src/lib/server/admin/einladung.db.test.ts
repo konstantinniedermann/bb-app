@@ -56,7 +56,7 @@ describe('Einladungen', () => {
 		const an = mailer.mock.calls.map(([m]) => m);
 		expect(an.find((m) => m.an === mitRuf.email)?.text).toContain('Hallo Jo\n');
 		expect(an.find((m) => m.an === ohneRuf.email)?.text).toContain('Hallo Beat\n');
-		expect(an[0].betreff).toBe('Die Badibeach-App ist da');
+		expect(an[0].betreff).toBe('myBadibeach ist da');
 		expect(await eingeladenAm(mitRuf.kontoId)).toEqual(t1);
 		expect(await eingeladenAm(ohneRuf.kontoId)).toEqual(t1);
 	});

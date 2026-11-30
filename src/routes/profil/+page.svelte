@@ -198,7 +198,7 @@
 </script>
 
 <svelte:head>
-	<title>Profil – Badibeach</title>
+	<title>Profil – myBadibeach</title>
 </svelte:head>
 
 <h1>Profil</h1>

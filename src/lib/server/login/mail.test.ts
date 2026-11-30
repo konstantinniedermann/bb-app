@@ -33,7 +33,7 @@ vi.mock('nodemailer', async (original) => {
 describe('baueCodeMail', () => {
 	test('Betreff, Text beginnt mit dem Code, ohne Link', () => {
 		const { betreff, text } = baueCodeMail('123456');
-		expect(betreff).toBe('Dein Code für Badibeach');
+		expect(betreff).toBe('Dein Code für myBadibeach');
 		expect(text.startsWith('123456')).toBe(true);
 		expect(text).toContain('15 Minuten');
 		expect(text).toContain(
@@ -121,13 +121,13 @@ describe('leiteUm', () => {
 			'pl@example.org'
 		)({
 			an: 'erika.beispiel@example.org',
-			betreff: 'Dein Code für Badibeach',
+			betreff: 'Dein Code für myBadibeach',
 			text: 'x'
 		});
 		expect(aufrufe).toEqual([
 			{
 				an: 'pl@example.org',
-				betreff: '[Test für erika.beispiel@example.org] Dein Code für Badibeach',
+				betreff: '[Test für erika.beispiel@example.org] Dein Code für myBadibeach',
 				text: 'x'
 			}
 		]);
@@ -143,11 +143,11 @@ describe('Einladungs-Mail', () => {
 
 	test('BB-FR-15: Einladungs-Mail mit Link zur App, ohne Code', () => {
 		expect(mail).toEqual({
-			betreff: 'Die Badibeach-App ist da',
+			betreff: 'myBadibeach ist da',
 			text: [
 				'Hallo Anna',
 				'',
-				'Ab sofort gibt es die App von Badibeach: https://badibeach.example.org',
+				'Ab sofort gibt es myBadibeach, die App von Badibeach: https://badibeach.example.org',
 				'',
 				'So meldest du dich an: Gib diese E-Mail-Adresse ein, du bekommst einen Code per Mail.',
 				'',

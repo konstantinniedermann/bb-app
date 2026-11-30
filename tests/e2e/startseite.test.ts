@@ -22,15 +22,15 @@ test('Startseite ohne Sitzung leitet vom Symbol aus auf die Login-Seite; Version
 	expect(fehler).toEqual([]); // fängt u. a. CSP-Verletzungen
 });
 
-test('Kopfleiste mit dem Schriftzug Badibeach statt eines Logos', async ({ page }) => {
+test('Kopfleiste mit dem Schriftzug myBadibeach statt eines Logos', async ({ page }) => {
 	await oeffneLoginSeite(page);
 	const kopf = page.getByRole('banner');
-	// Schriftzug als Text, kein Bild (das Vereinslogo steht nicht im Repo)
+	// Schriftzug als Text, kein Bild: Das Logo ist nur das App-Symbol (UI-Leitbild)
 	const schriftzug = kopf.locator('.kopf-wappen');
-	await expect(schriftzug).toHaveText('Badibeach');
+	await expect(schriftzug).toHaveText('myBadibeach');
 	await expect(kopf.locator('img')).toHaveCount(0);
 	// Der Link nennt den sichtbaren Schriftzug und das Ziel (WCAG 2.5.3)
-	await expect(kopf.getByRole('link', { name: 'Badibeach, zur Startseite' })).toBeVisible();
+	await expect(kopf.getByRole('link', { name: 'myBadibeach, zur Startseite' })).toBeVisible();
 });
 
 test('App-Symbole sind gültige Bilder', async ({ request }) => {
@@ -44,7 +44,7 @@ test('App-Symbole sind gültige Bilder', async ({ request }) => {
 	}
 });
 
-test('Manifest ist gültig und macht Badibeach zur eigenständigen App', async ({
+test('Manifest ist gültig und macht myBadibeach zur eigenständigen App', async ({
 	page,
 	request
 }) => {
@@ -52,7 +52,8 @@ test('Manifest ist gültig und macht Badibeach zur eigenständigen App', async (
 	expect(res.status()).toBe(200);
 	const manifest = JSON.parse(await res.text());
 	expect(manifest).toMatchObject({
-		name: 'Badibeach',
+		name: 'myBadibeach',
+		short_name: 'myBadibeach',
 		display: 'standalone',
 		start_url: '/',
 		scope: '/'
@@ -67,6 +68,11 @@ test('Manifest ist gültig und macht Badibeach zur eigenständigen App', async (
 	const fehler = sammleKonsolenfehler(page);
 	await oeffneLoginSeite(page);
 	await expect(page.locator('link[rel=manifest]')).toHaveCount(1);
+	// iOS nimmt den Namen unter dem Symbol aus dieser Angabe, nicht aus dem Manifest
+	await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
+		'content',
+		'myBadibeach'
+	);
 	expect(fehler).toEqual([]); // fängt u. a. CSP-Verletzungen
 });
 

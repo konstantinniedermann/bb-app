@@ -70,12 +70,13 @@ test('BB-A-PROFIL-01, FR-41: nur das Thema Mitteilungen des Vorstands, ab- und w
 	// Schalter (aus, nichts abonniert).
 	if (info.project.name === 'iphone') {
 		await expect(
-			page.getByText('Push geht auf dem iPhone nur, wenn Badibeach auf dem Startbildschirm liegt.')
+			page.getByText(
+				'Push geht auf dem iPhone nur, wenn myBadibeach auf dem Startbildschirm liegt.'
+			)
 		).toBeVisible();
-		await expect(page.getByRole('link', { name: 'So legst du Badibeach dorthin' })).toHaveAttribute(
-			'href',
-			'/hilfe#startbildschirm-iphone'
-		);
+		await expect(
+			page.getByRole('link', { name: 'So legst du myBadibeach dorthin' })
+		).toHaveAttribute('href', '/hilfe#startbildschirm-iphone');
 	} else {
 		await expect(page.getByRole('checkbox', { name: 'Push auf diesem Gerät' })).not.toBeChecked();
 	}

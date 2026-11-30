@@ -130,7 +130,7 @@ letzten berührt. Ein iPhone hat der Projektleiter; Android prüft eine externe 
 
 #### Grundrunde (je Gerät etwa 5 Minuten)
 
-- [ ] iPhone **und** Android: Badibeach lässt sich auf den Startbildschirm legen und startet von
+- [ ] iPhone **und** Android: myBadibeach lässt sich auf den Startbildschirm legen und startet von
   dort
 - [ ] Login mit Einmal-Code klappt; nach Neustart des Handys weiterhin eingeloggt
 - [ ] Push auf diesem Gerät einschalten: eine Mitteilung des Vorstands kommt als Push; nach dem
@@ -143,7 +143,7 @@ letzten berührt. Ein iPhone hat der Projektleiter; Android prüft eine externe 
   steht da
 - [ ] Kopfleiste und Reiter bleiben beim Scrollen stehen; mit offener Tastatur sind die Reiter
   weg, die Kopfleiste bleibt, nichts springt
-- [ ] Tipp auf den Schriftzug «Badibeach» in der App vom Startbildschirm führt zur Startseite;
+- [ ] Tipp auf den Schriftzug «myBadibeach» in der App vom Startbildschirm führt zur Startseite;
   mit offener Tastatur schliesst er nur die Tastatur
 
 #### Android-Runde (Chrome)
@@ -154,7 +154,7 @@ sie sieht.
 - [ ] Die Taste zum Installieren öffnet den Dialog von Android; die Anleitung über das Menü
   stimmt mit Chrome überein
 - [ ] Kopfleiste, Reiter und Tastatur wie in der iPhone-Runde
-- [ ] Tipp auf den Schriftzug «Badibeach» führt zur Startseite; mit offener Tastatur schliesst er
+- [ ] Tipp auf den Schriftzug «myBadibeach» führt zur Startseite; mit offener Tastatur schliesst er
   nur die Tastatur
 
 #### PC-Runde (Projektleiter)

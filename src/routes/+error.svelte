@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-	<title>{f.titel} – Badibeach</title>
+	<title>{f.titel} – myBadibeach</title>
 </svelte:head>
 
 <a class="zurueck" href={resolve(f.zurueck.pfad)}>‹ {f.zurueck.text}</a>

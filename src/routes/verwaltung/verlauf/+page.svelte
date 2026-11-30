@@ -80,7 +80,7 @@
 </script>
 
 <svelte:head>
-	<title>Änderungsverlauf – Badibeach</title>
+	<title>Änderungsverlauf – myBadibeach</title>
 </svelte:head>
 
 <Seitenkopf

@@ -18,7 +18,7 @@ import {
 // BB-FR-15: Seite «Einladungen». Die Liste zeigt die ganze gemeinsame Test-Datenbank; jeder Test
 // arbeitet mit eigenen, zufälligen Nachnamen. Bestätigung der Verwaltung direkt in der Datenbank.
 
-const BETREFF = 'Die Badibeach-App ist da';
+const BETREFF = 'myBadibeach ist da';
 
 test.afterAll(async () => {
 	await schliesseLoginHilfen();
@@ -63,7 +63,7 @@ test('BB-FR-15: Administration lädt zwei gewählte Mitglieder ein, die Mail kom
 	);
 	for (const k of [a, b]) {
 		const text = await warteAufMail(k.email, BETREFF, `Hallo ${k.vorname}`);
-		expect(text).toContain('Ab sofort gibt es die App von Badibeach');
+		expect(text).toContain('Ab sofort gibt es myBadibeach, die App von Badibeach');
 		expect(text).not.toMatch(/\b\d{6}\b/);
 	}
 	const zeile = page.getByRole('row').filter({ hasText: `${nachname}, Anna` });

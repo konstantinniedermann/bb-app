@@ -13,12 +13,12 @@ describe('Meldungen der Verwaltung (FR-56)', () => {
 
 	test('Rolle vergeben und entzogen', () => {
 		expect(rolleMeldung('admin', 'vergeben')).toEqual({
-			titel: 'Badibeach',
+			titel: 'myBadibeach',
 			text: 'Du hast neu die Rolle «Administration».',
 			pfad: '/'
 		});
 		expect(rolleMeldung('vorstand', 'entzogen')).toEqual({
-			titel: 'Badibeach',
+			titel: 'myBadibeach',
 			text: 'Deine Rolle «Vorstand» wurde entfernt.',
 			pfad: '/'
 		});
@@ -26,8 +26,8 @@ describe('Meldungen der Verwaltung (FR-56)', () => {
 
 	test('Zugang wieder offen', () => {
 		expect(zugangMeldung()).toEqual({
-			titel: 'Badibeach',
-			text: 'Dein Zugang zu Badibeach ist wieder offen.',
+			titel: 'myBadibeach',
+			text: 'Dein Zugang zu myBadibeach ist wieder offen.',
 			pfad: '/'
 		});
 	});

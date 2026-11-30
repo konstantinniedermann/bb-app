@@ -23,7 +23,7 @@ export function profilMeldung(geaendert: Feld[]): Meldung {
 export function rolleMeldung(rolle: Rolle, art: 'vergeben' | 'entzogen'): Meldung {
 	const name = ROLLEN_NAME[rolle];
 	return {
-		titel: 'Badibeach',
+		titel: 'myBadibeach',
 		text:
 			art === 'vergeben'
 				? `Du hast neu die Rolle «${name}».`
@@ -34,7 +34,7 @@ export function rolleMeldung(rolle: Rolle, art: 'vergeben' | 'entzogen'): Meldun
 
 /** Wiedereintritt und Rücknahme der Löschung. */
 export function zugangMeldung(): Meldung {
-	return { titel: 'Badibeach', text: 'Dein Zugang zu Badibeach ist wieder offen.', pfad: '/' };
+	return { titel: 'myBadibeach', text: 'Dein Zugang zu myBadibeach ist wieder offen.', pfad: '/' };
 }
 
 /**

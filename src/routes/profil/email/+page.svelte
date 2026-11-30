@@ -129,7 +129,7 @@
 </script>
 
 <svelte:head>
-	<title>E-Mail ändern – Badibeach</title>
+	<title>E-Mail ändern – myBadibeach</title>
 </svelte:head>
 
 {#if schritt === 'adresse'}

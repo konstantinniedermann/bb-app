@@ -10,7 +10,7 @@ test('DS-09: Datenschutzerklärung ohne Login über die Fusszeile erreichbar', a
 	await page.getByRole('contentinfo').getByRole('link', { name: 'Datenschutz' }).click();
 	await expect(page).toHaveURL(/\/datenschutz$/);
 	await expect(
-		page.getByRole('heading', { level: 1, name: 'Datenschutz in Badibeach' })
+		page.getByRole('heading', { level: 1, name: 'Datenschutz in myBadibeach' })
 	).toBeVisible();
 	await expect(page.getByText('Entwurf: Der Vorstand gibt diesen Text noch frei.')).toBeVisible();
 	await expect(page.getByText('Kein Tracking:')).toBeVisible();
@@ -18,4 +18,14 @@ test('DS-09: Datenschutzerklärung ohne Login über die Fusszeile erreichbar', a
 	await expect(page.getByRole('contentinfo')).toHaveCount(0);
 	await pruefeBildschirm(page, info, 'datenschutz');
 	expect(fehler).toEqual([]);
+});
+
+test('Der Name im Titel der Datenschutzerklärung wird auch auf schmalem Handy nicht getrennt', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	await page.goto('/datenschutz');
+	const name = page.getByRole('heading', { level: 1 }).getByText('myBadibeach', { exact: true });
+	// Eine Zeile: weder «my-» noch «Badi-» am Zeilenende
+	expect(await name.evaluate((el) => el.getClientRects().length, null, { timeout: 5000 })).toBe(1);
 });

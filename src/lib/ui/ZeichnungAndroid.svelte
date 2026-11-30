@@ -42,7 +42,7 @@
 		<div class="anleitung-dialog mitte anleitung-rein-dialog">
 			<div class="anleitung-app">
 				<img class="anleitung-symbol-app" src={symbol} alt="" /><span>
-					<strong>Badibeach</strong><br />badibeach.example.org
+					<strong>myBadibeach</strong><br />badibeach.example.org
 				</span>
 			</div>
 			<div class="anleitung-dialog-tasten">
@@ -54,7 +54,7 @@
 	<div class={['anleitung-bild', { aktiv: aktiv === 3 }]}>
 		<div class="anleitung-home">
 			<span></span>
-			<figure class="anleitung-rein-symbol"><img src={symbol} alt="" />Badibeach</figure>
+			<figure class="anleitung-rein-symbol"><img src={symbol} alt="" />myBadibeach</figure>
 			<span></span><span></span><span></span><span></span><span></span><span></span>
 			<span class="anleitung-erledigt">✓ Fertig</span>
 		</div>

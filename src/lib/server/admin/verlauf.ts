@@ -43,7 +43,7 @@ export type VerlaufFilter = {
 	/** Zeitraum [von, bisVor), Grenzen am Beginn eines Zürcher Tages. */
 	von?: Date;
 	bisVor?: Date;
-	/** Enthält, ohne Gross/Klein: «Nachname, Vorname» des Urhebers; «Badibeach» trifft die automatischen. */
+	/** Enthält, ohne Gross/Klein: «Nachname, Vorname» des Urhebers; «myBadibeach» trifft die automatischen. */
 	wer?: string;
 	/** Enthält, ohne Gross/Klein: «Nachname, Vorname» des Mitglieds. */
 	name?: string;
@@ -125,7 +125,7 @@ export async function ladeVerlauf(
 			enthaelt(filter.wer)
 		);
 		bedingungen.push(
-			'badibeach'.includes(filter.wer.toLowerCase())
+			'mybadibeach'.includes(filter.wer.toLowerCase())
 				? or(name, eq(aenderung.urheberArt, 'automatisch'))
 				: name
 		);
@@ -154,7 +154,7 @@ export async function ladeVerlauf(
 		zeitpunkt: z.zeitpunkt,
 		urheber:
 			z.urheberArt === 'automatisch'
-				? 'Badibeach'
+				? 'myBadibeach'
 				: z.urheberVorname === null
 					? 'gelöschtes Konto'
 					: z.urheberArt === 'mitglied' && z.urheberId === z.mitgliedId

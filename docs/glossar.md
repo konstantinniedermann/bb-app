@@ -24,6 +24,7 @@ belegt ist, verweist auf die offene Frage.
 | **Helfereinsatz** | Arbeitseinsatz für den Verein; pro reservierendem Spieler ein Einsatz je Reservation (A-FELD-09, K-04) |
 | **Level / Spielniveau** | Selbsteinschätzung oder Einstufung der Spielstärke im Profil, Grundlage der Spielersuche; Skala offen (K-18) |
 | **Mitteilung** | Beitrag des Vorstands in der App, für alle Mitglieder sichtbar, wahlweise mit Push oder E-Mail verschickt, anheftbar (A-INFO); Mitglieder schreiben keine Beiträge (K-12.2) |
+| **myBadibeach** | Name der App, auf dem Startbildschirm und in der App ([UI-Leitbild](ui-leitbild.md#schriftzug-und-app-symbol)); der Verein heisst Badibeach |
 | **Open Court** | Termin, zu dem sich interessierte Mitglieder anmelden, mit Mindestzahl und begrenzten Plätzen; genaue Bedeutung offen (K-16) |
 | **Saison** | Von der Saisoneröffnung im Frühling bis zur Generalversammlung im Herbst |
 | **Spielgemeinschaft** | Gruppe von Mitgliedern, die zusammen ein Feld reserviert und darauf spielt |

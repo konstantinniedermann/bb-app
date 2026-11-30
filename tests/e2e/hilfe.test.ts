@@ -127,13 +127,24 @@ test.describe('Einstiegsseite', () => {
 		}
 		await expect(page).toHaveURL(/\/willkommen$/);
 		await expect(
-			page.getByRole('heading', { level: 1, name: 'Willkommen bei Badibeach' })
+			page.getByRole('heading', { level: 1, name: 'Willkommen bei myBadibeach' })
 		).toBeVisible();
 		await expect(
 			page.getByRole('heading', { level: 2, name: 'Zuerst auf den Startbildschirm' })
 		).toBeVisible();
 		await pruefeBildschirm(page, info, 'willkommen');
 		expect(fehler).toEqual([]);
+	});
+
+	test('Der Name im Titel der Einstiegsseite wird auch auf schmalem Handy nicht getrennt', async ({
+		page
+	}, info) => {
+		test.skip(info.project.name === 'desktop', 'nur Handy'); // skip: Die Einstiegsseite gibt es nur im Handy-Browser
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.goto('/willkommen');
+		const name = page.getByRole('heading', { level: 1 }).getByText('myBadibeach', { exact: true });
+		// Eine Zeile: weder «my-» noch «Badi-» am Zeilenende
+		expect(await name.evaluate((el) => el.getClientRects().length)).toBe(1);
 	});
 
 	test('A-HILFE-02: vom Symbol und direkt aufgerufen am PC geht es zum Login', async ({
@@ -163,7 +174,7 @@ test.describe('Einstiegsseite', () => {
 		const schritte = page.locator('.anleitung-schritte');
 		await expect(schritte).toContainText('Zu Home-Bildschirm hinzufügen');
 		await expect(schritte.locator('li.anleitung-fertig')).toContainText(
-			'Fertig! Verlass jetzt den Browser und starte Badibeach über das neue Symbol auf deinem Startbildschirm.'
+			'Fertig! Verlass jetzt den Browser und starte myBadibeach über das neue Symbol auf deinem Startbildschirm.'
 		);
 		await page.getByRole('link', { name: 'Ohne Startbildschirm weiter' }).click();
 		await expect(page).toHaveURL(/\/login$/);
@@ -177,8 +188,8 @@ test.describe('Einstiegsseite', () => {
 		await expect(page.locator('.karte .anleitung')).toBeVisible();
 
 		await bietetInstallationAn(page, 'dismissed');
-		await page.getByRole('button', { name: 'Badibeach installieren' }).click();
-		await expect(page.getByRole('button', { name: 'Badibeach installieren' })).toHaveCount(0);
+		await page.getByRole('button', { name: 'myBadibeach installieren' }).click();
+		await expect(page.getByRole('button', { name: 'myBadibeach installieren' })).toHaveCount(0);
 		const menue = page.locator('details.klappe', { hasText: 'Klappt nicht? Über das Menü' });
 		await expect(menue).toHaveAttribute('open', '');
 		await expect(menue).toContainText('Installieren und Verknüpfung erstellen');
@@ -186,15 +197,15 @@ test.describe('Einstiegsseite', () => {
 		await page.reload();
 		const fehler = sammleKonsolenfehler(page);
 		await bietetInstallationAn(page, 'fehler');
-		await page.getByRole('button', { name: 'Badibeach installieren' }).click();
+		await page.getByRole('button', { name: 'myBadibeach installieren' }).click();
 		await expect(menue).toHaveAttribute('open', '');
 		await expect(menue).toContainText('Installieren und Verknüpfung erstellen');
 		expect(fehler).toEqual([]);
 
 		await page.reload();
 		await bietetInstallationAn(page, 'accepted');
-		await page.getByRole('button', { name: 'Badibeach installieren' }).click();
+		await page.getByRole('button', { name: 'myBadibeach installieren' }).click();
 		await expect(page.locator('.karte').first()).toContainText('Fertig!');
-		await expect(page.getByRole('button', { name: 'Badibeach installieren' })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'myBadibeach installieren' })).toHaveCount(0);
 	});
 });
