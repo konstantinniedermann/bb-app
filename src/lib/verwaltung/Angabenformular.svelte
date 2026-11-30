@@ -124,12 +124,12 @@
 	{:else}
 		{@render felder()}
 		{@render vorTaste?.()}
-		<button type="submit" class="taste-haupt" disabled={nurBeiAenderung && !geaendert}
-			>{knopf}</button
-		>
-		<span class="leise" role="status"
-			>{#if rueckmeldung && !geaendert}{rueckmeldung}{/if}</span
-		>
+		<button type="submit" class="taste-haupt" disabled={nurBeiAenderung && !geaendert}>
+			{knopf}
+		</button>
+		<span class="leise" role="status">
+			{#if rueckmeldung && !geaendert}{rueckmeldung}{/if}
+		</span>
 	{/if}
 </form>
 

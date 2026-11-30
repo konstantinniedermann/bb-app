@@ -40,8 +40,10 @@
 			type="button"
 			class="taste-neben taste-breit"
 			onclick={mitPasskey}
-			aria-describedby={passkeyFehler ? 'passkey-fehler' : undefined}>Mit Passkey anmelden</button
+			aria-describedby={passkeyFehler ? 'passkey-fehler' : undefined}
 		>
+			Mit Passkey anmelden
+		</button>
 		{#if passkeyFehler}
 			<p class="fehler" id="passkey-fehler" role="alert">{passkeyFehler}</p>
 		{/if}

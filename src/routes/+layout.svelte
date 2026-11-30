@@ -204,11 +204,13 @@ späteres Neuladen abbrechen würde. `goto` und die Zurück-Geste bleiben in der
 						class="kopf-start"
 						href={resolve('/')}
 						aria-label="Badibeach, zur Startseite"
-						onclick={schliesstNurTastatur}><span class="kopf-wappen">Badibeach</span></a
+						onclick={schliesstNurTastatur}
 					>
-					<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}
-						>{kopftitel}</span
-					>
+						<span class="kopf-wappen">Badibeach</span>
+					</a>
+					<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}>
+						{kopftitel}
+					</span>
 				</span>
 			</header>
 
@@ -224,9 +226,9 @@ späteres Neuladen abbrechen würde. `goto` und die Zurück-Geste bleiben in der
 							·
 							<a href={resolve('/datenschutz')}>Datenschutz</a>
 							·
-							<span data-testid="version"
-								>Version {versionsText(APP_VERSION, APP_COMMIT, page.url.hostname)}</span
-							>
+							<span data-testid="version">
+								Version {versionsText(APP_VERSION, APP_COMMIT, page.url.hostname)}
+							</span>
 						</p>
 					</footer>
 				{/if}

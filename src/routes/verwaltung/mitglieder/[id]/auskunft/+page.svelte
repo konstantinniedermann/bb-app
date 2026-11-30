@@ -43,12 +43,15 @@
 </svelte:head>
 
 <div class="leiste nicht-drucken">
-	<a class="taste-neben" href={resolve('/verwaltung/mitglieder/[id]', { id: page.params.id ?? '' })}
-		>‹ {ang.nachname}, {ang.vorname}</a
+	<a
+		class="taste-neben"
+		href={resolve('/verwaltung/mitglieder/[id]', { id: page.params.id ?? '' })}
 	>
-	<button type="button" class="taste-neben" onclick={() => window.print()}
-		>Drucken oder als PDF speichern</button
-	>
+		‹ {ang.nachname}, {ang.vorname}
+	</a>
+	<button type="button" class="taste-neben" onclick={() => window.print()}>
+		Drucken oder als PDF speichern
+	</button>
 </div>
 <p class="leise nicht-drucken">Die Tasten erscheinen nicht auf dem Ausdruck.</p>
 
@@ -75,21 +78,20 @@
 				<tr><th scope="row">E-Mail</th><td>{ang.email}</td></tr>
 				<tr><th scope="row">Telefon</th><td>{ang.telefon ?? '–'}</td></tr>
 				<tr><th scope="row">Mitgliedernummer</th><td>{ang.mitgliedernummer ?? '–'}</td></tr>
-				<tr
-					><th scope="row">Geschlecht, Jahrgang</th><td
-						>{ang.geschlecht ? GESCHLECHT_NAME[ang.geschlecht] : '–'}, {ang.jahrgang ?? '–'}</td
-					></tr
-				>
-				<tr
-					><th scope="row">Klassierung, Lizenznummer</th><td
-						>{a.klassierung ?? '–'}, {ang.lizenznummer ?? '–'}</td
-					></tr
-				>
+				<tr>
+					<th scope="row">Geschlecht, Jahrgang</th><td>
+						{ang.geschlecht ? GESCHLECHT_NAME[ang.geschlecht] : '–'}, {ang.jahrgang ?? '–'}
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Klassierung, Lizenznummer</th><td>
+						{a.klassierung ?? '–'}, {ang.lizenznummer ?? '–'}
+					</td>
+				</tr>
 				{#if a.fairgateOffenSeit}
-					<tr
-						><th scope="row">Für Fairgate offen</th><td>seit {datumText(a.fairgateOffenSeit)}</td
-						></tr
-					>
+					<tr>
+						<th scope="row">Für Fairgate offen</th><td>seit {datumText(a.fairgateOffenSeit)}</td>
+					</tr>
 				{/if}
 			</tbody>
 		</table>
@@ -100,16 +102,16 @@
 	<div class="tabelle" role="region" aria-label="Mitgliedschaft und Rollen" tabindex="0">
 		<table>
 			<tbody>
-				<tr
-					><th scope="row">Status</th><td
-						>{STATUS[a.status]}{mitgliedschaft ? `, ${mitgliedschaft}` : ''}</td
-					></tr
-				>
-				<tr
-					><th scope="row">Rollen</th><td
-						>{['Mitglied', ...a.rollen.map((r) => ROLLEN_NAME[r])].join(', ')}</td
-					></tr
-				>
+				<tr>
+					<th scope="row">Status</th><td>
+						{STATUS[a.status]}{mitgliedschaft ? `, ${mitgliedschaft}` : ''}
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Rollen</th><td>
+						{['Mitglied', ...a.rollen.map((r) => ROLLEN_NAME[r])].join(', ')}
+					</td>
+				</tr>
 				<tr><th scope="row">Mitteilungen</th><td>{themen}</td></tr>
 			</tbody>
 		</table>
@@ -122,29 +124,29 @@
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="tabelle" role="region" aria-label="Login und Geräte" tabindex="0">
 			<table>
-				<thead
-					><tr
-						><th scope="col">Art</th><th scope="col">Eingerichtet am</th><th scope="col"
-							>Zuletzt genutzt</th
-						></tr
-					></thead
-				>
+				<thead>
+					<tr>
+						<th scope="col">Art</th><th scope="col">Eingerichtet am</th><th scope="col">
+							Zuletzt genutzt
+						</th>
+					</tr>
+				</thead>
 				<tbody>
 					{#each a.login.geraete as z, i (i)}
-						<tr
-							><td
-								>Eingeloggtes Gerät{#if z.verwaltungBestaetigtAm}, Verwaltung bestätigt am {datumZeitText(
+						<tr>
+							<td>
+								Eingeloggtes Gerät{#if z.verwaltungBestaetigtAm}, Verwaltung bestätigt am {datumZeitText(
 										z.verwaltungBestaetigtAm
-									)}{/if}{#if z.ansicht}, Ansicht als {ANSICHT_NAME[z.ansicht]}{/if}</td
-							><td>{datumText(z.erstelltAm)}</td><td>{datumText(z.zuletztGenutzt)}</td></tr
-						>
+									)}{/if}{#if z.ansicht}, Ansicht als {ANSICHT_NAME[z.ansicht]}{/if}
+							</td><td>{datumText(z.erstelltAm)}</td><td>{datumText(z.zuletztGenutzt)}</td>
+						</tr>
 					{/each}
 					{#each a.login.passkeys as z, i (i)}
-						<tr
-							><td>Passkey ({z.geraet})</td><td>{datumText(z.eingerichtetAm)}</td><td
-								>{z.zuletztBenutzt ? datumText(z.zuletztBenutzt) : '–'}</td
-							></tr
-						>
+						<tr>
+							<td>Passkey ({z.geraet})</td><td>{datumText(z.eingerichtetAm)}</td><td>
+								{z.zuletztBenutzt ? datumText(z.zuletztBenutzt) : '–'}
+							</td>
+						</tr>
 					{/each}
 					{#each a.login.push as z, i (i)}
 						<tr><td>Push-Mitteilungen</td><td>{datumText(z.eingerichtetAm)}</td><td>–</td></tr>
@@ -161,20 +163,22 @@
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="tabelle" role="region" aria-label="Anlässe" tabindex="0">
 			<table>
-				<thead
-					><tr
-						><th scope="col">Anlass</th><th scope="col">Datum</th><th scope="col">Antwort</th><th
-							scope="col">Geändert am</th
-						></tr
-					></thead
-				>
+				<thead>
+					<tr>
+						<th scope="col">Anlass</th><th scope="col">Datum</th><th scope="col">Antwort</th><th
+							scope="col"
+						>
+							Geändert am
+						</th>
+					</tr>
+				</thead>
 				<tbody>
 					{#each a.anlaesse as z, i (i)}
-						<tr
-							><td>{z.titel}</td><td>{datumText(z.beginn)}</td><td
-								>{ANTWORT[z.antwort]}{z.bemerkung ? `, «${z.bemerkung}»` : ''}</td
-							><td>{datumText(z.geaendertAm)}</td></tr
-						>
+						<tr>
+							<td>{z.titel}</td><td>{datumText(z.beginn)}</td><td>
+								{ANTWORT[z.antwort]}{z.bemerkung ? `, «${z.bemerkung}»` : ''}
+							</td><td>{datumText(z.geaendertAm)}</td>
+						</tr>
 					{/each}
 				</tbody>
 			</table>
@@ -218,9 +222,9 @@
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="tabelle" role="region" aria-label="Änderungsverlauf" tabindex="0">
 			<table>
-				<thead
-					><tr><th scope="col">Wann</th><th scope="col">Wer</th><th scope="col">Was</th></tr></thead
-				>
+				<thead>
+					<tr><th scope="col">Wann</th><th scope="col">Wer</th><th scope="col">Was</th></tr>
+				</thead>
 				<tbody>
 					{#each a.verlauf as z, i (i)}
 						<tr><td>{datumText(z.zeitpunkt)}</td><td>{z.urheber}</td><td>{aktionText(z)}</td></tr>

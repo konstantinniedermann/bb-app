@@ -208,8 +208,10 @@
 					<td class="klebt-rechts">
 						<a
 							href={resolve('/verwaltung/mitglieder/[id]', { id: String(z.id) })}
-							aria-label="Bearbeiten: {z.name}">Bearbeiten</a
+							aria-label="Bearbeiten: {z.name}"
 						>
+							Bearbeiten
+						</a>
 					</td>
 				</tr>
 			{/each}

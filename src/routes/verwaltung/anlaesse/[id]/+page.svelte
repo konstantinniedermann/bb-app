@@ -143,8 +143,9 @@
 							{/if}
 						</td>
 						<td>
-							{#if z.bemerkung}<span class="zelle-kurz" title={z.bemerkung}>{z.bemerkung}</span
-								>{/if}
+							{#if z.bemerkung}<span class="zelle-kurz" title={z.bemerkung}>
+									{z.bemerkung}
+								</span>{/if}
 						</td>
 						<td>{formatiereZeitpunkt(z.geaendertAm)}</td>
 					</tr>
@@ -187,9 +188,9 @@
 {/if}
 
 {#if !nurLesen}
-	<button type="button" class="taste-neben" onclick={() => rueckfrage?.showModal()}
-		>Anlass löschen</button
-	>
+	<button type="button" class="taste-neben" onclick={() => rueckfrage?.showModal()}>
+		Anlass löschen
+	</button>
 {/if}
 
 <dialog class="karte" bind:this={rueckfrage} aria-labelledby="loeschen-titel">

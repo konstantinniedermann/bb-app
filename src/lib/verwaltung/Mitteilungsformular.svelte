@@ -177,9 +177,9 @@
 		<p class="leise">Mit einer Vorlage beginnen oder leer anfangen.</p>
 		<div class="leiste">
 			{#each vorlagen as v (v.art)}
-				<button type="button" class="taste-neben" onclick={() => oeffne(v)}
-					>{VORLAGE_NAMEN[v.art]}</button
-				>
+				<button type="button" class="taste-neben" onclick={() => oeffne(v)}>
+					{VORLAGE_NAMEN[v.art]}
+				</button>
 			{/each}
 			<button type="button" class="taste-neben" onclick={() => oeffne(null)}>Leer anfangen</button>
 			<button type="button" class="taste-neben" onclick={schliesse}>Abbrechen</button>
@@ -210,9 +210,9 @@
 						!!fehler.titel && 'fehler-mitteilung-titel'
 					)}
 				/>
-				<span class="feld-hilfe" id="mitteilung-titel-zaehler"
-					>{titel.length} von {MAX_TITEL} Zeichen</span
-				>
+				<span class="feld-hilfe" id="mitteilung-titel-zaehler">
+					{titel.length} von {MAX_TITEL} Zeichen
+				</span>
 				{#if fehler.titel}
 					<p class="fehler" id="fehler-mitteilung-titel">{fehler.titel}</p>
 				{/if}
@@ -231,13 +231,13 @@
 						'mitteilung-text-hinweis',
 						!!fehler.text && 'fehler-mitteilung-text'
 					)}></textarea>
-				<span class="feld-hilfe" id="mitteilung-text-zaehler"
-					>{text.length} von {MAX_TEXT} Zeichen</span
-				>
-				<span class="feld-hilfe" id="mitteilung-text-hinweis"
-					>Keine sensiblen Infos wie z. B. Namen, Telefonnummern oder Resultate: Die Mitteilung kann
-					auf dem Sperrbildschirm stehen</span
-				>
+				<span class="feld-hilfe" id="mitteilung-text-zaehler">
+					{text.length} von {MAX_TEXT} Zeichen
+				</span>
+				<span class="feld-hilfe" id="mitteilung-text-hinweis">
+					Keine sensiblen Infos wie z. B. Namen, Telefonnummern oder Resultate: Die Mitteilung kann
+					auf dem Sperrbildschirm stehen
+				</span>
 				{#if fehler.text}
 					<p class="fehler" id="fehler-mitteilung-text">{fehler.text}</p>
 				{/if}
@@ -288,9 +288,9 @@
 			</fieldset>
 			<div class="leiste">
 				<button type="submit" class="taste-neben" disabled={laeuft !== null}>Vorschau</button>
-				<button type="button" class="taste-neben" disabled={laeuft !== null} onclick={schliesse}
-					>Abbrechen</button
-				>
+				<button type="button" class="taste-neben" disabled={laeuft !== null} onclick={schliesse}>
+					Abbrechen
+				</button>
 			</div>
 		</form>
 
@@ -305,9 +305,9 @@
 		</div>
 		{#if gueltig && gueltig.namen.length > 0}
 			<details class="karte klappe">
-				<summary class="klappe-titel"
-					>Namen <span class="leise">{gueltig.namen.length}</span></summary
-				>
+				<summary class="klappe-titel">
+					Namen <span class="leise">{gueltig.namen.length}</span>
+				</summary>
 				<ul>
 					{#each gueltig.namen as name, i (i)}
 						<li><Name {name} form="nachname-zuerst" /></li>
@@ -322,17 +322,18 @@
 			disabled={!senden}
 			aria-describedby="mitteilung-senden-hilfe"
 			onclick={() => rueckfrage?.showModal()}
-			>{laeuft === 'senden' ? 'Wird gesendet …' : 'Senden'}</button
 		>
-		<span class="feld-hilfe" id="mitteilung-senden-hilfe"
-			>{laeuft === 'senden'
+			{laeuft === 'senden' ? 'Wird gesendet …' : 'Senden'}
+		</button>
+		<span class="feld-hilfe" id="mitteilung-senden-hilfe">
+			{laeuft === 'senden'
 				? 'Das kann bis zu einer Minute dauern. Bitte die Seite offen lassen.'
 				: gueltig
 					? gueltig.anzahl === 0
 						? 'Niemand bekommt diese Mitteilung.'
 						: ''
-					: 'Senden geht nach der Vorschau.'}</span
-		>
+					: 'Senden geht nach der Vorschau.'}
+		</span>
 		{#if allgemein}
 			<p class="fehler" role="alert">{allgemein}</p>
 		{/if}

@@ -129,16 +129,20 @@
 				type="button"
 				class="taste-neben"
 				disabled={!bereit || laeuft}
-				onclick={() => ausfuehren(n.aktion, n.erfolg)}>{n.taste}</button
+				onclick={() => ausfuehren(n.aktion, n.erfolg)}
 			>
+				{n.taste}
+			</button>
 		{/if}
 		{#if !ohneHaupttaste}
 			<button
 				type="button"
 				class="taste-haupt"
 				disabled={!bereit || laeuft}
-				onclick={() => ausfuehren(aktion, erfolg)}>{taste}</button
+				onclick={() => ausfuehren(aktion, erfolg)}
 			>
+				{taste}
+			</button>
 		{/if}
 	</div>
 </dialog>

@@ -49,49 +49,58 @@
 					class="kopf-start"
 					href={resolve(startziel(data.rollen))}
 					aria-label="Badibeach, zur Startseite"
-					onclick={schliesstNurTastatur}><span class="kopf-wappen">Badibeach</span></a
+					onclick={schliesstNurTastatur}
 				>
+					<span class="kopf-wappen">Badibeach</span>
+				</a>
 				<span class="kopf-zusatz">Verwaltung</span>
-				<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}
-					>{kopftitel}</span
-				>
+				<span class="kopf-titel" aria-hidden="true" data-sichtbar={zeigeTitel ? '' : undefined}>
+					{kopftitel}
+				</span>
 			</span>
 		</header>
 		<nav class="seitenleiste" aria-label="Verwaltung">
 			{#if data.darfLesen.mitglieder}
 				<div class="seitenleiste-bereich">Mitgliederverwaltung</div>
-				<a href={resolve('/verwaltung/mitglieder')} aria-current={aktuell('/verwaltung/mitglieder')}
-					>Mitglieder</a
+				<a
+					href={resolve('/verwaltung/mitglieder')}
+					aria-current={aktuell('/verwaltung/mitglieder')}
 				>
-				<a href={resolve('/verwaltung/einlesen')} aria-current={aktuell('/verwaltung/einlesen')}
-					>Einlesen</a
-				>
+					Mitglieder
+				</a>
+				<a href={resolve('/verwaltung/einlesen')} aria-current={aktuell('/verwaltung/einlesen')}>
+					Einlesen
+				</a>
 				<a
 					href={resolve('/verwaltung/einladungen')}
-					aria-current={aktuell('/verwaltung/einladungen')}>Einladungen</a
+					aria-current={aktuell('/verwaltung/einladungen')}
 				>
-				<a href={resolve('/verwaltung/anlaesse')} aria-current={aktuell('/verwaltung/anlaesse')}
-					>Anlässe</a
-				>
-				<a href={resolve('/verwaltung/fairgate')} aria-current={aktuell('/verwaltung/fairgate')}
-					>Für Fairgate{data.fairgateAnzahl === null ? '' : ` (${data.fairgateAnzahl})`}</a
-				>
-				<a href={resolve('/verwaltung/verlauf')} aria-current={aktuell('/verwaltung/verlauf')}
-					>Änderungsverlauf</a
-				>
+					Einladungen
+				</a>
+				<a href={resolve('/verwaltung/anlaesse')} aria-current={aktuell('/verwaltung/anlaesse')}>
+					Anlässe
+				</a>
+				<a href={resolve('/verwaltung/fairgate')} aria-current={aktuell('/verwaltung/fairgate')}>
+					Für Fairgate{data.fairgateAnzahl === null ? '' : ` (${data.fairgateAnzahl})`}
+				</a>
+				<a href={resolve('/verwaltung/verlauf')} aria-current={aktuell('/verwaltung/verlauf')}>
+					Änderungsverlauf
+				</a>
 			{/if}
 			{#if data.darfLesen.mitteilungen}
 				<div class="seitenleiste-bereich">Vorstand</div>
 				<a
 					href={resolve('/verwaltung/mitteilungen')}
-					aria-current={aktuell('/verwaltung/mitteilungen')}>Mitteilungen</a
+					aria-current={aktuell('/verwaltung/mitteilungen')}
 				>
+					Mitteilungen
+				</a>
 			{/if}
 			{#if data.darfLesen.rollen}
 				<div class="seitenleiste-bereich">Badibeach</div>
-				<a href={resolve('/verwaltung/rollen')} aria-current={aktuell('/verwaltung/rollen')}
-					>Rollen</a
-				>
+				<a href={resolve('/verwaltung/rollen')} aria-current={aktuell('/verwaltung/rollen')}>
+					Rollen
+				</a>
 			{/if}
 			<div class="seitenleiste-bereich">&nbsp;</div>
 			<a href={resolve('/')}>‹ Zur App</a>

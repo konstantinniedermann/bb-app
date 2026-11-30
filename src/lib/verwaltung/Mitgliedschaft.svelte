@@ -166,21 +166,23 @@
 			{/if}
 			<div class="leiste">
 				{#if status === 'aktiv'}
-					<button type="button" class="taste-neben" onclick={frageAustritt}
-						>Austritt erfassen</button
-					>
-					<button type="button" class="taste-neben" onclick={frageLoeschen}>Mitglied löschen</button
-					>
+					<button type="button" class="taste-neben" onclick={frageAustritt}>
+						Austritt erfassen
+					</button>
+					<button type="button" class="taste-neben" onclick={frageLoeschen}>
+						Mitglied löschen
+					</button>
 				{:else if status === 'ausgetreten'}
-					<button type="button" class="taste-neben" onclick={() => frageZurueck('wiedereintritt')}
-						>Wiedereintritt erfassen</button
-					>
-					<button type="button" class="taste-neben" onclick={frageLoeschen}>Mitglied löschen</button
-					>
+					<button type="button" class="taste-neben" onclick={() => frageZurueck('wiedereintritt')}>
+						Wiedereintritt erfassen
+					</button>
+					<button type="button" class="taste-neben" onclick={frageLoeschen}>
+						Mitglied löschen
+					</button>
 				{:else if status === 'vorgemerkt'}
-					<button type="button" class="taste-neben" onclick={() => frageZurueck('rueckgaengig')}
-						>Löschung rückgängig machen</button
-					>
+					<button type="button" class="taste-neben" onclick={() => frageZurueck('rueckgaengig')}>
+						Löschung rückgängig machen
+					</button>
 				{/if}
 			</div>
 		{/if}
@@ -191,8 +193,9 @@
 		{#if veraltet}
 			<p class="fehler" role="alert">{VERALTET}</p>
 			<div class="leiste">
-				<button type="button" class="taste-neben" onclick={ladeNeuenStand}>Neuen Stand laden</button
-				>
+				<button type="button" class="taste-neben" onclick={ladeNeuenStand}>
+					Neuen Stand laden
+				</button>
 			</div>
 		{/if}
 		{#if fehler}
@@ -204,8 +207,10 @@
 		<!-- Kein Vorladen: schon das Laden schreibt «Auskunft erstellt» in den Verlauf (DS-07). -->
 		<a
 			href={resolve('/verwaltung/mitglieder/[id]/auskunft', { id: String(detail.id) })}
-			data-sveltekit-preload-data="false">Auskunft über die Daten ›</a
+			data-sveltekit-preload-data="false"
 		>
+			Auskunft über die Daten ›
+		</a>
 	</p>
 </section>
 
@@ -214,12 +219,12 @@
 	<p>Das Login ist ab sofort gesperrt. Kommende Anmeldungen werden zurückgezogen.</p>
 	<p class="leise">Ein Wiedereintritt geht bis {frist}.</p>
 	<div class="leiste">
-		<button type="button" class="taste-neben" onclick={() => austrittFrage?.close()}
-			>Abbrechen</button
-		>
-		<button type="button" class="taste-haupt" onclick={() => fuehreAus(erfasseAustritt)}
-			>Austritt erfassen</button
-		>
+		<button type="button" class="taste-neben" onclick={() => austrittFrage?.close()}>
+			Abbrechen
+		</button>
+		<button type="button" class="taste-haupt" onclick={() => fuehreAus(erfasseAustritt)}>
+			Austritt erfassen
+		</button>
 	</div>
 </dialog>
 
@@ -231,12 +236,12 @@
 	</p>
 	<p class="leise">Bis dahin kannst du das rückgängig machen.</p>
 	<div class="leiste">
-		<button type="button" class="taste-neben" onclick={() => loeschenFrage?.close()}
-			>Abbrechen</button
-		>
-		<button type="button" class="taste-haupt" onclick={() => fuehreAus(loescheMitglied)}
-			>Mitglied löschen</button
-		>
+		<button type="button" class="taste-neben" onclick={() => loeschenFrage?.close()}>
+			Abbrechen
+		</button>
+		<button type="button" class="taste-haupt" onclick={() => fuehreAus(loescheMitglied)}>
+			Mitglied löschen
+		</button>
 	</div>
 </dialog>
 
@@ -248,13 +253,15 @@
 	</h2>
 	<p>{detail.angaben.vorname} bekommt die {rollenWort} {rollen} zurück.</p>
 	<div class="leiste">
-		<button type="button" class="taste-neben" onclick={() => zurueckFrage?.close()}
-			>Abbrechen</button
-		>
+		<button type="button" class="taste-neben" onclick={() => zurueckFrage?.close()}>
+			Abbrechen
+		</button>
 		<button
 			type="button"
 			class="taste-haupt"
-			onclick={() => fuehreAus((id) => ZURUECK[zurueck](id, benachrichtigen))}>Weiter</button
+			onclick={() => fuehreAus((id) => ZURUECK[zurueck](id, benachrichtigen))}
 		>
+			Weiter
+		</button>
 	</div>
 </dialog>

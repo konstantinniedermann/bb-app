@@ -15,8 +15,8 @@
 
 <div class="umschalter" role="group" aria-label="Ansicht">
 	{#each optionen as o (o.wert)}
-		<button type="button" aria-pressed={wahl === o.wert} onclick={() => onwahl(o.wert)}
-			>{o.text}</button
-		>
+		<button type="button" aria-pressed={wahl === o.wert} onclick={() => onwahl(o.wert)}>
+			{o.text}
+		</button>
 	{/each}
 </div>

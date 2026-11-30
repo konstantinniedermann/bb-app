@@ -118,9 +118,9 @@
 			<strong>Datum oder Ort geändert, bitte prüfe deine Antwort</strong>
 			{#if anlass.offen && !nurAnsehen}
 				<p>
-					<button type="button" class="taste-neben" onclick={bestaetige} disabled={laeuft}
-						>Antwort stimmt so</button
-					>
+					<button type="button" class="taste-neben" onclick={bestaetige} disabled={laeuft}>
+						Antwort stimmt so
+					</button>
 					<button type="button" class="taste-neben" onclick={aendern}>Antwort ändern</button>
 				</p>
 			{/if}
@@ -148,10 +148,10 @@
 			{#if wahl === 'kommt-nicht'}
 				<div class="feld">
 					<label for="bemerkung">Bemerkung (freiwillig)</label>
-					<span class="feld-hilfe" id="bemerkung-hilfe"
-						>Ein Grund ist nicht nötig, bitte keine Angaben zur Gesundheit. Die Bemerkung sehen nur
-						du, die Mitgliederverwaltung und wer Badibeach technisch betreut.</span
-					>
+					<span class="feld-hilfe" id="bemerkung-hilfe">
+						Ein Grund ist nicht nötig, bitte keine Angaben zur Gesundheit. Die Bemerkung sehen nur
+						du, die Mitgliederverwaltung und wer Badibeach technisch betreut.
+					</span>
 					<textarea
 						id="bemerkung"
 						rows="3"
@@ -165,9 +165,9 @@
 					{/if}
 				</div>
 			{/if}
-			<button type="button" class="taste-haupt taste-breit" onclick={senden} disabled={laeuft}
-				>Antwort senden</button
-			>
+			<button type="button" class="taste-haupt taste-breit" onclick={senden} disabled={laeuft}>
+				Antwort senden
+			</button>
 		</section>
 	{:else if anlass.antwort}
 		<section class="karte" aria-labelledby="antwort">

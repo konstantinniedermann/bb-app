@@ -62,8 +62,10 @@
 			type="button"
 			class="taste-neben anleitung-taste"
 			aria-label="Animation {tastenText.toLowerCase()}"
-			onclick={taste}>{tastenText}</button
+			onclick={taste}
 		>
+			{tastenText}
+		</button>
 	{/if}
 
 	<ol class="anleitung-schritte">
@@ -72,13 +74,13 @@
 				<span>Tippe unten rechts auf <strong>•••</strong>.</span>
 			</li>
 			<li class={{ aktiv: aktiv === 1 }}>
-				<span
-					>Tippe auf <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"
-						><path d="M12 3v12" /><path d="M8 7l4-4 4 4" /><path
+				<span>
+					Tippe auf <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
+						<path d="M12 3v12" /><path d="M8 7l4-4 4 4" /><path
 							d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"
-						/></svg
-					> «Teilen».</span
-				>
+						/>
+					</svg> «Teilen».
+				</span>
 			</li>
 			<li class={{ aktiv: aktiv === 2 }}>
 				<span>Scrolle nach unten und tippe auf «Zu Home-Bildschirm hinzufügen».</span>
@@ -88,15 +90,15 @@
 			</li>
 		{:else}
 			<li class={{ aktiv: aktiv === 0 }}>
-				<span
-					>Tippe oben rechts auf <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"
-						><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle
+				<span>
+					Tippe oben rechts auf <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
+						<circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle
 							cx="12"
 							cy="19"
 							r="1"
-						/></svg
-					> «Menü».</span
-				>
+						/>
+					</svg> «Menü».
+				</span>
 			</li>
 			<li class={{ aktiv: aktiv === 1 }}>
 				<span>Tippe auf «Installieren und Verknüpfung erstellen».</span>
@@ -104,10 +106,10 @@
 			<li class={{ aktiv: aktiv === 2 }}><span>Tippe auf «Installieren».</span></li>
 		{/if}
 		<li class={['anleitung-fertig', { aktiv: aktiv === anzahl - 1 }]}>
-			<span
-				><strong>Fertig!</strong> Verlass jetzt den Browser und starte Badibeach über das neue Symbol
-				auf deinem Startbildschirm.</span
-			>
+			<span>
+				<strong>Fertig!</strong> Verlass jetzt den Browser und starte Badibeach über das neue Symbol auf
+				deinem Startbildschirm.
+			</span>
 		</li>
 	</ol>
 
@@ -115,11 +117,11 @@
 		<p class="leise">
 			<strong>Kein ••• unten rechts?</strong> Ist in Safari das Tablayout «Unten» oder «Oben»
 			eingestellt, tippst du direkt auf
-			<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"
-				><path d="M12 3v12" /><path d="M8 7l4-4 4 4" /><path
+			<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
+				<path d="M12 3v12" /><path d="M8 7l4-4 4 4" /><path
 					d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"
-				/></svg
-			> «Teilen» und machst bei Schritt 3 weiter.
+				/>
+			</svg> «Teilen» und machst bei Schritt 3 weiter.
 		</p>
 	{/if}
 </div>
