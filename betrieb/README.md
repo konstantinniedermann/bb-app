@@ -52,6 +52,10 @@ dieselben Schritte. Einzelheiten stehen in den Abschnitten weiter unten.
 
 **Noch offen:**
 
+- **Echte Mails auf Test einschalten:** In `test/geheim.env` `MAIL_ECHT_DOMAIN` und
+  `BB_SMTP_ECHT_URL` setzen ([Mails auf Test](#mails-auf-test)). Der Code dafür ist auf `dev`, der
+  Relay eingerichtet. Danach mit der nächsten Auslieferung nachweisen: je eine Mail über den
+  Login-Code und über eine Mitteilung an eine Adresse `@badibeach.ch`.
 - **Speicher für die Sicherung:** Die Public Cloud von Infomaniak ist bestellt, aber noch nicht
   eingerichtet. Danach darin ein Projekt, im neuen *Object Storage* (nicht *Legacy (Swift)*)
   einen Bucket `badibeach-sicherung` und S3-Schlüssel. Laut Doku von Infomaniak entstehen die
