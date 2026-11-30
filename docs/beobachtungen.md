@@ -68,18 +68,16 @@ laden», A-ROLLE-01, Schriftzug mit Rückfrage), in einer Wiederholung 3 von 3 M
 in vier späteren Wiederholungen nicht mehr. Mit `@sveltejs/kit` 3.2.0 lief A-MITGLIED-02 3 von 3 Mal
 grün; ob der Build dabei frisch war, ist nicht belegt. In einer frühen CI von #18 scheiterte zudem
 «neue Version» auf dem iPhone mit «Importing a module script failed».
+Am 30.11.2026 mit denselben Versionen (Lock-Datei von `9e1f4e6`), auf `dev` nachgezogen, nicht
+nachgestellt: zwei volle `make check` (je 408 E2E), die drei betroffenen Dateien und «neue
+Version» je 10 Mal auf *iphone* (280 Läufe), die ganze Reihe *iphone* 2 Mal (268 Läufe); kein
+Treffer für «non-finite» oder «Importing a module» in den Logs. Die CI von #18 auf `9e1f4e6` war in
+allen E2E-Jobs grün. Die Updates selbst und die Neuformatierung für `prettier-plugin-svelte` 4.2.0
+kommen über `fix/updates-dez`; der lokale Branch `fix/updates-nov` ist damit überholt.
 
 **Ursprung:** Session zum Hosting (ADR-008), Prüfung der Update-PRs vor dem Merge.
 
 **Einschätzung:** Ursache offen; Verdacht auf die Änderung beim Neuladen der Seitendaten in
 SvelteKit 3.3/3.4 (`invalidate`) oder auf Svelte 5.59. Aufschluss gäbe wohl der Fehler mit Stack
-(Konsole und `pageerror`) und ein Vergleich der Versionen einzeln bei voller Testreihe.
-
-**Verifiziert:** 30.11.2026 mit denselben Versionen wie beim Auftreten (Lock-Datei gleich wie
-`7d5aea6`), nachgezogen auf `dev`, nicht reproduziert: zwei volle `make check` (je 408 E2E), die
-drei betroffenen Dateien und «neue Version» je 10 Mal auf *iphone* (280 Läufe), die ganze Reihe
-*iphone* 2 Mal (268 Läufe), kein Treffer für «non-finite» oder «Importing a module» in den Logs. Die
-CI von #18 auf `9e1f4e6` war in allen E2E-Jobs grün. Die Updates kommen über `fix/updates-dez` nach `dev`; die
-Neuformatierung für `prettier-plugin-svelte` 4.2.0 ist erledigt. Tritt der Fehler wieder auf: zuerst
-an den ersten Start im frischen Worktree denken (langsame Skripte, Zeitgrenzen), dann den Stack
-sichern.
+(Konsole und `pageerror`) und ein Vergleich der Versionen einzeln bei voller Testreihe. Tritt er
+wieder auf, zuerst an den ersten Start im frischen Worktree denken (langsame Skripte, Zeitgrenzen).
