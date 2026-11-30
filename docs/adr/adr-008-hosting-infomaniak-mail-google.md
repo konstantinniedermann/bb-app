@@ -70,6 +70,9 @@ Vereins, mit einer dokumentierten Ausnahme von DS-01.** Entschieden wird, wenn d
 (A-ZUTRITT-01, K-21) ausgearbeitet ist und den Vorschlag bestätigt oder ändert. Bis dahin baut
 die Etappe *Test beim Vorstand* auf dem Vorschlag auf.
 
+**Stand 30.11.2026:** Der Server läuft nach diesem Vorschlag, vorerst nur mit Test; die Sicherung
+und Live fehlen noch ([Erstaufbau](../../betrieb/README.md#erstaufbau)).
+
 Begründung:
 
 - **Vom Projektleiter gewählt** (Server A, Mail a, 29.11.2026), mit dem Vorbehalt Zutritt.

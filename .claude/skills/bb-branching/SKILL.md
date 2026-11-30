@@ -5,8 +5,9 @@ description: 'Use when working in bb-app (Badibeach-App) on an issue or any chan
 
 # bb-branching — Ablauf pro Änderung und Release dev → main
 
-Abgeleitet aus `tco-branching` (tco-app), ohne Versionsnummern und Auslieferung, solange es kein
-nummeriertes Release und keinen Server gibt (`docs/roadmap.md`, ADR-006). Begründung →
+Abgeleitet aus `tco-branching` (tco-app), ohne Versionsnummern und ohne Auslieferung nach Live,
+solange es kein nummeriertes Release gibt und Live aus ist (`docs/roadmap.md`, ADR-006). Ein
+Merge nach `dev` mit Code geht automatisch auf Test (`betrieb/README.md`). Begründung →
 `docs/adr/adr-005-branch-und-release-modell.md`. Die Dauerregeln
 (nie direkt auf `main` oder `dev`, nie `git add -A`, nur Merge-Commit, Merge nur auf Ok) stehen in
 `CLAUDE.md` und werden hier nicht wiederholt.
@@ -122,8 +123,8 @@ Prüfen, welche Issues dadurch frei werden (`Blocked by:` im Body).
 Kein Realign von `dev` auf `main`: `dev` ist geschützt, und der Merge-Commit auf `main` stört den
 nächsten Release-PR nicht.
 
-Die CI läuft auch auf dem Release-PR; gemergt wird nur, wenn sie grün ist. **Sobald es eine
-Test-Umgebung gibt** (ADR-005, «Vorgesehen»): Diesen Abschnitt um die Prüfung auf Test und die
+Die CI läuft auch auf dem Release-PR; gemergt wird nur, wenn sie grün ist. **Sobald Live
+eingeschaltet wird** (ADR-005, Reevaluations-Trigger): Diesen Abschnitt um die Prüfung auf Test und die
 Freigabe vor dem Release ergänzen, Vorbild `tco-branching`.
 
 ## Session-Ende

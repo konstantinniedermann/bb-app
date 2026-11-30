@@ -115,3 +115,34 @@ Version von `drizzle-kit` hängt noch an `@esbuild-kit`.
 liesse es sich mit einem `overrides` in `package.json` (braucht Freigabe) oder, sobald
 `drizzle-kit` `@esbuild-kit` ablöst, mit dessen Update. Sonst die Warnung auf GitHub mit
 Begründung als «tolerable risk» schliessen.
+
+### 2026-11-30 — Die Hinweis-Mail auf Test nennt die erfundenen Konten nicht
+
+**Thema:** Testdaten
+
+**Fundort:** `scripts/testdaten.ts` (`baueTestdatenMail`), `scripts/erfundene-mitglieder.ts`
+
+**Beobachtung:** Nach dem Neuaufsetzen liegt im Mail-Fänger nur «Test-Umgebung neu aufgesetzt».
+Mit welcher Adresse man sich anmeldet (Erika Beispiel als erster Admin, Kurt Erfunden, Hanna
+Muster, alle erfunden), steht weder in der Mail noch auf der Seite. Beim ersten Test auf dem
+Server war das nur aus dem Code zu erfahren.
+
+**Ursprung:** Erstaufbau des Servers, erste Auslieferung auf Test.
+
+**Einschätzung:** Klein: die erfundenen Adressen und ihre Rollen in die Hinweis-Mail aufnehmen.
+Ändert, wie Testdaten entstehen, also mit Zähler in `betrieb/test-neu-aufsetzen`.
+
+### 2026-11-30 — Der Release-Ablauf kennt die Test-Umgebung noch nicht
+
+**Thema:** Arbeitsweise
+
+**Fundort:** `.claude/skills/bb-branching/SKILL.md`, Abschnitt *Release*;
+[ADR-005](adr/adr-005-branch-und-release-modell.md)
+
+**Beobachtung:** Der Skill verlangt, den Release-Abschnitt um die Prüfung auf Test und die
+Freigabe zu ergänzen, «sobald es eine Test-Umgebung gibt». Test läuft jetzt; Live ist noch aus.
+
+**Ursprung:** Erstaufbau des Servers.
+
+**Einschätzung:** Vor dem ersten Release mit eingeschaltetem Live nachführen, Vorbild
+`tco-branching`. Bis dahin liefert ein Release nach `main` nirgends hin.
