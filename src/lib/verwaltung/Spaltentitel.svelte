@@ -253,15 +253,17 @@
 					</div>
 				{/if}
 				<div class="aufklapper-fuss">
-					<button type="button" class="textlink" onclick={() => setze(undefined)}
-						>Alle zeigen</button
-					>
+					<button type="button" class="textlink" onclick={() => setze(undefined)}>
+						Alle zeigen
+					</button>
 					<button
 						type="button"
 						class="taste-neben"
 						popovertarget="{id}-filter"
-						popovertargetaction="hide">Schliessen</button
+						popovertargetaction="hide"
 					>
+						Schliessen
+					</button>
 				</div>
 			</div>
 		{/if}

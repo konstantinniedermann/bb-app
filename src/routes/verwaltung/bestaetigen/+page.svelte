@@ -62,8 +62,10 @@
 			type="button"
 			class="taste-haupt taste-breit"
 			onclick={schicken}
-			aria-describedby={fehler ? 'bestaetigen-fehler' : undefined}>Code schicken</button
+			aria-describedby={fehler ? 'bestaetigen-fehler' : undefined}
 		>
+			Code schicken
+		</button>
 		{#if fehler}
 			<p class="fehler" id="bestaetigen-fehler" role="alert">{fehler}</p>
 		{/if}
@@ -87,9 +89,9 @@
 		</div>
 		<button type="submit" class="taste-haupt taste-breit">Bestätigen</button>
 		<p>
-			<button type="button" class="taste-neben taste-breit" onclick={schicken}
-				>Neuen Code schicken</button
-			>
+			<button type="button" class="taste-neben taste-breit" onclick={schicken}>
+				Neuen Code schicken
+			</button>
 		</p>
 	</form>
 {/if}

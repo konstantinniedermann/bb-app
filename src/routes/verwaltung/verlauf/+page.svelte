@@ -141,11 +141,11 @@
 					<td>{zeitText(z.zeitpunkt)}</td>
 					<td><span class="zelle-kurz" title={z.urheber}>{z.urheber}</span></td>
 					<td>
-						<span class="zelle-kurz"
-							><a href={resolve('/verwaltung/mitglieder/[id]', { id: String(z.mitglied.id) })}
-								>{z.mitglied.name}</a
-							></span
-						>
+						<span class="zelle-kurz">
+							<a href={resolve('/verwaltung/mitglieder/[id]', { id: String(z.mitglied.id) })}>
+								{z.mitglied.name}
+							</a>
+						</span>
 					</td>
 					<td><span class="zelle-kurz" title={aktionText(z)}>{aktionText(z)}</span></td>
 				</tr>

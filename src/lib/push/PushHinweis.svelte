@@ -60,8 +60,10 @@
 				type="button"
 				class="taste-haupt"
 				onclick={einschalten}
-				aria-describedby={fehler ? 'push-hinweis-fehler' : undefined}>Einschalten</button
+				aria-describedby={fehler ? 'push-hinweis-fehler' : undefined}
 			>
+				Einschalten
+			</button>
 			<button type="button" class="taste-neben" onclick={neinDanke}>Nein, danke</button>
 		</p>
 		{#if fehler}

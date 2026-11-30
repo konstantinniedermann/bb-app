@@ -12,15 +12,15 @@
 </script>
 
 {#if zeigtAendern(aktionen.length)}
-	<button type="button" class="taste-neben" aria-describedby={beschrieben} onclick={onaendern}
-		>Ändern</button
-	>
+	<button type="button" class="taste-neben" aria-describedby={beschrieben} onclick={onaendern}>
+		Ändern
+	</button>
 {:else if aktionen.length > 0}
 	<div class="leiste">
 		{#each aktionen as a (a.name)}
-			<button type="button" class="taste-neben" aria-describedby={beschrieben} onclick={a.los}
-				>{a.name}</button
-			>
+			<button type="button" class="taste-neben" aria-describedby={beschrieben} onclick={a.los}>
+				{a.name}
+			</button>
 		{/each}
 	</div>
 {/if}

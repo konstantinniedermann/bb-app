@@ -14,9 +14,9 @@
 		<div class="anleitung-zeile kurz"></div>
 		<div class="anleitung-zeile"></div>
 		<div class="anleitung-leiste unten">
-			<span class="anleitung-knopf">‹</span><span class="anleitung-adresse"
-				>badibeach.example.org</span
-			><span class="anleitung-knopf">•••</span>
+			<span class="anleitung-knopf">‹</span><span class="anleitung-adresse">
+				badibeach.example.org
+			</span><span class="anleitung-knopf">•••</span>
 		</div>
 		<i class="anleitung-tipp anleitung-tipp-ios-1"></i>
 	</div>
@@ -28,17 +28,17 @@
 			<div class="anleitung-eintrag leer"></div>
 			<div class="anleitung-eintrag leer"></div>
 			<div class="anleitung-eintrag">
-				Teilen<svg class="symbol" viewBox="0 0 24 24"
-					><path d="M12 3v12" /><path d="M8 7l4-4 4 4" /><path
+				Teilen<svg class="symbol" viewBox="0 0 24 24">
+					<path d="M12 3v12" /><path d="M8 7l4-4 4 4" /><path
 						d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"
-					/></svg
-				>
+					/>
+				</svg>
 			</div>
 		</div>
 		<div class="anleitung-leiste unten">
-			<span class="anleitung-knopf">‹</span><span class="anleitung-adresse"
-				>badibeach.example.org</span
-			><span class="anleitung-knopf">•••</span>
+			<span class="anleitung-knopf">‹</span><span class="anleitung-adresse">
+				badibeach.example.org
+			</span><span class="anleitung-knopf">•••</span>
 		</div>
 		<i class="anleitung-tipp anleitung-tipp-ios-2"></i>
 	</div>

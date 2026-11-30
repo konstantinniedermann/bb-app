@@ -31,20 +31,20 @@
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="tabelle" role="region" aria-label="Geräte" tabindex="0">
 			<table>
-				<thead
-					><tr
-						><th scope="col">Angemeldet am</th><th scope="col">Zuletzt genutzt</th><th scope="col"
-							>Push</th
-						></tr
-					></thead
-				>
+				<thead>
+					<tr>
+						<th scope="col">Angemeldet am</th><th scope="col">Zuletzt genutzt</th><th scope="col">
+							Push
+						</th>
+					</tr>
+				</thead>
 				<tbody>
 					{#each einstellungen.geraete as g, i (i)}
-						<tr
-							><td>{datumText(g.angemeldetAm)}</td><td>{datumText(g.zuletztGenutzt)}</td><td
-								>{g.pushSeit ? `an seit ${datumText(g.pushSeit)}` : 'aus'}</td
-							></tr
-						>
+						<tr>
+							<td>{datumText(g.angemeldetAm)}</td><td>{datumText(g.zuletztGenutzt)}</td><td>
+								{g.pushSeit ? `an seit ${datumText(g.pushSeit)}` : 'aus'}
+							</td>
+						</tr>
 					{/each}
 				</tbody>
 			</table>

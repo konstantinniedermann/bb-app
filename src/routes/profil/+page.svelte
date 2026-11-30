@@ -277,15 +277,19 @@
 							type="button"
 							class="taste-neben"
 							bind:this={aendernKnopf}
-							onclick={oeffneRufname}>Ändern</button
+							onclick={oeffneRufname}
 						>
+							Ändern
+						</button>
 					{/if}
 				</div>
 			{/if}
 			<p>
 				<Name name={{ rufname, vorname: angaben.vorname, nachname: angaben.nachname }} /><span
-					class="leise">{personRest}</span
+					class="leise"
 				>
+					{personRest}
+				</span>
 			</p>
 			<p class="leise">
 				Name und Mitgliedernummer pflegt der Verein. Stimmt etwas nicht?
@@ -309,32 +313,36 @@
 				<div class="kachel">
 					<span>
 						<strong>{p.geraet}</strong><br />
-						<span class="leise"
-							>eingerichtet am {datum(p.eingerichtetAm)} · zuletzt {zuletzt(p.zuletztBenutzt)}</span
-						>
+						<span class="leise">
+							eingerichtet am {datum(p.eingerichtetAm)} · zuletzt {zuletzt(p.zuletztBenutzt)}
+						</span>
 					</span>
 					{#if nurAnsehen}
 						<!-- Nur ansehen: kein Entfernen -->
 					{:else if fragtNach === p.kennung}
 						<span role="group" aria-labelledby="nachfrage-{p.kennung}">
 							<span id="nachfrage-{p.kennung}">Wirklich entfernen?</span>
-							<button type="button" class="taste-neben" onclick={() => entfernen(p.kennung)}
-								>Entfernen</button
-							>
+							<button type="button" class="taste-neben" onclick={() => entfernen(p.kennung)}>
+								Entfernen
+							</button>
 							<button
 								type="button"
 								class="taste-neben"
 								bind:this={abbrechenKnopf}
-								onclick={() => abbrechen(p.kennung)}>Abbrechen</button
+								onclick={() => abbrechen(p.kennung)}
 							>
+								Abbrechen
+							</button>
 						</span>
 					{:else}
 						<button
 							type="button"
 							class="taste-neben"
 							bind:this={entfernenKnoepfe[p.kennung]}
-							onclick={() => nachfragen(p.kennung)}>Entfernen</button
+							onclick={() => nachfragen(p.kennung)}
 						>
+							Entfernen
+						</button>
 					{/if}
 				</div>
 			{:else}
@@ -351,8 +359,9 @@
 				bind:this={einrichtenKnopf}
 				onclick={einrichten}
 				aria-describedby={passkeyFehler ? 'passkey-fehler' : undefined}
-				>Passkey auf diesem Gerät einrichten</button
 			>
+				Passkey auf diesem Gerät einrichten
+			</button>
 		{/if}
 		{#if passkeyFehler}
 			<p class="fehler" id="passkey-fehler" role="alert">{passkeyFehler}</p>
@@ -371,8 +380,10 @@
 		type="button"
 		class="taste-neben"
 		onclick={abmelden}
-		aria-describedby={abmeldenFehler ? 'abmelden-fehler' : undefined}>Abmelden</button
+		aria-describedby={abmeldenFehler ? 'abmelden-fehler' : undefined}
 	>
+		Abmelden
+	</button>
 	{#if abmeldenFehler}
 		<p class="fehler" id="abmelden-fehler" role="alert">{abmeldenFehler}</p>
 	{/if}

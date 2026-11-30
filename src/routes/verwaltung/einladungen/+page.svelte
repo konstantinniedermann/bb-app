@@ -143,8 +143,10 @@
 			type="button"
 			class="taste-haupt"
 			disabled={auswahl.length === 0}
-			onclick={() => rueckfrage?.oeffne()}>{mitglieder(auswahl.length)} einladen</button
+			onclick={() => rueckfrage?.oeffne()}
 		>
+			{mitglieder(auswahl.length)} einladen
+		</button>
 	</div>
 {/if}
 
@@ -171,15 +173,15 @@
 			<thead>
 				<tr>
 					{#if darfEinladen}
-						<th scope="col" class="klebt-links"
-							><input
+						<th scope="col" class="klebt-links">
+							<input
 								type="checkbox"
 								aria-label="Alle gezeigten auswählen"
 								checked={alleGewaehlt}
 								disabled={waehlbar.length === 0}
 								onchange={(e) => (gewaehlt = e.currentTarget.checked ? [...waehlbar] : [])}
-							/></th
-						>
+							/>
+						</th>
 					{/if}
 					{#each TITEL as k (k)}
 						<Spaltentitel
@@ -194,14 +196,14 @@
 				{#each gezeigt as z (z.id)}
 					<tr>
 						{#if darfEinladen}
-							<td class="klebt-links"
-								><input
+							<td class="klebt-links">
+								<input
 									type="checkbox"
 									aria-label="Auswählen: {z.name}"
 									checked={istGewaehlt.has(z.id)}
 									onchange={(e) => waehle(z.id, e.currentTarget.checked)}
-								/></td
-							>
+								/>
+							</td>
 						{/if}
 						<td><span class="zelle-kurz" title={z.name}><strong>{z.name}</strong></span></td>
 						<td>{z.mitgliedernummer ?? ''}</td>
