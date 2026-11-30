@@ -96,3 +96,13 @@ export function leiteUm(mailer: Mailer, ziel: string | undefined): Mailer {
 	return ({ an, betreff, text }) =>
 		mailer({ an: ziel, betreff: `[Test für ${an}] ${betreff}`, text });
 }
+
+// Nur Test: Adressen der Domain bekommen echte Post, mit «[Test]» im Betreff; der Rest geht an
+// `sonst` (die Umleitung in den Mail-Fänger).
+export function weicheNachDomain(echt: Mailer, sonst: Mailer, domain: string): Mailer {
+	const ende = `@${domain}`;
+	return (n) =>
+		n.an.trim().toLowerCase().endsWith(ende)
+			? echt({ ...n, betreff: `[Test] ${n.betreff}` })
+			: sonst(n);
+}

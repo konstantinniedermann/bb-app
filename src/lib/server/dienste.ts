@@ -17,7 +17,7 @@ import { leseEinstellungen, type Einstellungen } from './einstellungen.ts';
 import { erstelleBremsen, type Bremsen } from './login/bremse.ts';
 import { ChallengeSpeicher } from './login/challenge.ts';
 import { erstelleLoginDienst, type LoginDienst, type Mailer } from './login/dienst.ts';
-import { erstelleSmtpMailer, leiteUm } from './login/mail.ts';
+import { erstelleSmtpMailer, leiteUm, weicheNachDomain } from './login/mail.ts';
 import { erstelleSimpleWebAuthnPruefer } from './login/passkey-pruefer.ts';
 import { erstellePasskeyDienst, type PasskeyDienst } from './login/passkey.ts';
 import type { MitteilungAdminDienste, MitteilungDienste } from './mitteilung/typen.ts';
@@ -43,22 +43,26 @@ function holeBremsen(): Bremsen {
 }
 
 // SI-17: Die einzige Stelle, an der ein Mail-Versender entsteht; auf Test leitet `MAIL_NUR_AN` jede
-// Mail um.
-function baueMailer(transport: string | object, e: Einstellungen): Mailer {
-	return leiteUm(erstelleSmtpMailer(transport, e.mailAbsender), e.mailNurAn);
+// Mail um, ausser an die Domain aus `MAIL_ECHT_DOMAIN`: Die geht über `BB_SMTP_ECHT_URL` echt hinaus.
+// `transport` macht aus einer SMTP-URL die Angaben für nodemailer (einzeln oder mit Pool).
+function baueMailer(transport: (url: string) => string | object, e: Einstellungen): Mailer {
+	const umgeleitet = leiteUm(erstelleSmtpMailer(transport(e.smtpUrl), e.mailAbsender), e.mailNurAn);
+	if (!e.mailEcht) return umgeleitet;
+	const echt = erstelleSmtpMailer(transport(e.mailEcht.smtpUrl), e.mailAbsender);
+	return weicheNachDomain(echt, umgeleitet, e.mailEcht.domain);
 }
 
 // Der Versender für einzelne Mails: Codes, Hinweis und Meldungen an
 // Einzelne, die Mitglieder auslösen (FR-47). Es sind wenige, ein Pool lohnt nicht.
 function holeMailer(e: Einstellungen): Mailer {
-	mailer ??= baueMailer(e.smtpUrl, e);
+	mailer ??= baueMailer((url) => url, e);
 	return mailer;
 }
 
 // Der Versender der Mitteilungs-Verwaltung, mit offenen SMTP-Verbindungen (Pool), weil eine
 // Mitteilung Hunderte Mails auf einmal schickt.
 function holePoolMailer(e: Einstellungen): Mailer {
-	poolMailer ??= baueMailer({ url: e.smtpUrl, pool: true, maxConnections: MAILS_GLEICHZEITIG }, e);
+	poolMailer ??= baueMailer((url) => ({ url, pool: true, maxConnections: MAILS_GLEICHZEITIG }), e);
 	return poolMailer;
 }
 

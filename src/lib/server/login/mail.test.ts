@@ -5,7 +5,8 @@ import {
 	baueEinladungsMail,
 	baueWechselCodeMail,
 	erstelleSmtpMailer,
-	leiteUm
+	leiteUm,
+	weicheNachDomain
 } from './mail.ts';
 import type { Mailer } from './dienst.ts';
 
@@ -132,6 +133,44 @@ describe('leiteUm', () => {
 			}
 		]);
 	});
+});
+
+describe('weicheNachDomain', () => {
+	const sammler = () => {
+		const aufrufe: Parameters<Mailer>[0][] = [];
+		const mailer: Mailer = async (n) => {
+			aufrufe.push(n);
+		};
+		return { aufrufe, mailer };
+	};
+
+	test('Empfänger der Domain geht an echt, unverändert bis auf [Test] im Betreff', async () => {
+		const echt = sammler();
+		const sonst = sammler();
+		await weicheNachDomain(
+			echt.mailer,
+			sonst.mailer,
+			'example.org'
+		)({ an: ' Erika.Beispiel@Example.ORG ', betreff: 'Dein Code für Badibeach', text: 'x' });
+		expect(echt.aufrufe).toEqual([
+			{ an: ' Erika.Beispiel@Example.ORG ', betreff: '[Test] Dein Code für Badibeach', text: 'x' }
+		]);
+		expect(sonst.aufrufe).toEqual([]);
+	});
+
+	// Alle Testadressen enden auf example.org (Prüfskript testdaten); darum wechselt hier die
+	// eingestellte Domain: Oberdomain, Domain als blosses Ende des Namens, nur die Endung.
+	test.each(['mail.example.org', 'xample.org', 'org'])(
+		'bei Domain %s bleibt erika.beispiel@example.org bei sonst',
+		async (domain) => {
+			const echt = sammler();
+			const sonst = sammler();
+			const n = { an: 'erika.beispiel@example.org', betreff: 'Dein Code für Badibeach', text: 'x' };
+			await weicheNachDomain(echt.mailer, sonst.mailer, domain)(n);
+			expect(sonst.aufrufe).toEqual([n]);
+			expect(echt.aufrufe).toEqual([]);
+		}
+	);
 });
 
 describe('Einladungs-Mail', () => {
