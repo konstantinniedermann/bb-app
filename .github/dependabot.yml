@@ -1,3 +1,7 @@
+# Gewöhnliche Updates einmal im Monat (Entscheid des Projektleiters); Neben- und Korrekturversionen
+# je Ökosystem gebündelt, ausser bei GitHub Actions, Hauptversionen einzeln.
+# Sicherheits-Updates kommen unabhängig davon, sobald eine Lücke bekannt ist: Dependabot-Warnungen
+# und -Sicherheits-Updates sind in den Einstellungen des Repos eingeschaltet, nicht hier.
 version: 2
 updates:
   # Hält die SHA-gepinnten GitHub Actions aktuell.
@@ -5,7 +9,7 @@ updates:
     directory: '/'
     target-branch: 'dev'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
     commit-message:
       prefix: 'chore'
   # Abhängigkeiten der App, des Docker-Images und der Compose-Datei.
@@ -13,7 +17,7 @@ updates:
     directory: '/'
     target-branch: 'dev'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
     commit-message:
       prefix: 'chore'
     ignore:
@@ -30,7 +34,7 @@ updates:
     directory: '/'
     target-branch: 'dev'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
     commit-message:
       prefix: 'chore'
     ignore:
@@ -55,7 +59,7 @@ updates:
       - '/betrieb'
     target-branch: 'dev'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
     commit-message:
       prefix: 'chore'
     # Wie beim Ökosystem docker: Hauptversionen von PostgreSQL und Caddy nur mit eigenem Plan.

@@ -81,3 +81,37 @@ kommen über `fix/updates-dez`; der lokale Branch `fix/updates-nov` ist damit ü
 SvelteKit 3.3/3.4 (`invalidate`) oder auf Svelte 5.59. Aufschluss gäbe wohl der Fehler mit Stack
 (Konsole und `pageerror`) und ein Vergleich der Versionen einzeln bei voller Testreihe. Tritt er
 wieder auf, zuerst an den ersten Start im frischen Worktree denken (langsame Skripte, Zeitgrenzen).
+
+### 2026-11-30 — Dependabot-Commits tragen das Präfix `chore:`, das die Commit-Konvention nicht kennt
+
+**Thema:** Abhängigkeiten
+
+**Fundort:** `.github/dependabot.yml` (`commit-message.prefix: 'chore'` in allen vier Ökosystemen,
+aus der Kopie der tco-app).
+
+**Beobachtung:** Die Commit-Konvention lässt `feat:`, `fix:`, `docs:`, `refactor:` und `test:` zu.
+Jeder Merge eines Dependabot-PRs bringt einen Commit mit `chore:` nach `dev`.
+
+**Ursprung:** `merge-reviewer` zur Umstellung von Dependabot auf monatlich.
+
+**Einschätzung:** Entweder `chore:` für Updates in die Konvention aufnehmen oder Dependabot auf
+`fix:` stellen; Abweichung von der tco-app, darum mit ihr zusammen entscheiden.
+
+### 2026-11-30 — Nach den Updates bleibt eine Dependabot-Warnung zu esbuild über drizzle-kit
+
+**Thema:** Abhängigkeiten
+
+**Fundort:** `package-lock.json`: `drizzle-kit` 0.31.11 → `@esbuild-kit/esm-loader` →
+`@esbuild-kit/core-utils` → `esbuild` 0.18.20; Dependabot-Warnung #1 (mittel, behoben ab 0.25.0).
+
+**Beobachtung:** Die Lücke betrifft den Entwicklungsserver von esbuild (`serve`): Eine Website
+könnte Anfragen an ihn schicken und die Antwort lesen. `drizzle-kit` bündelt damit nur seine
+Konfiguration und startet keinen Server; nur Entwicklungswerkzeug, nicht im Image. Auch die neueste
+Version von `drizzle-kit` hängt noch an `@esbuild-kit`.
+
+**Ursprung:** Einschalten der Dependabot-Warnungen am 30.11.2026.
+
+**Einschätzung:** Kein Handlungsbedarf, solange niemand esbuild selbst als Server startet. Lösen
+liesse es sich mit einem `overrides` in `package.json` (braucht Freigabe) oder, sobald
+`drizzle-kit` `@esbuild-kit` ablöst, mit dessen Update. Sonst die Warnung auf GitHub mit
+Begründung als «tolerable risk» schliessen.
