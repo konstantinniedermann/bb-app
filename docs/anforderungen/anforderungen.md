@@ -144,7 +144,8 @@ Schnittstelle belegt ist ([ADR-003](../adr/adr-003-verhaeltnis-zur-tco-app.md#cl
 |----|-------------|--------|--------|----------|--------|
 | A-ZUTRITT-01 | Mitglieder öffnen die Türe und den Materialcontainer mit dem Handy statt mit dem Badge | PL | offen | K-21 | später |
 | A-ZUTRITT-02 | Die App schaltet Mitglieder im Schliesssystem frei und sperrt sie wieder, über eine dokumentierte Schnittstelle des Systems, ohne Handarbeit; ob die Freischaltung am bezahlten Beitrag hängt, klärt K-21.4 | PL | offen | K-21 | später |
-| A-ZUTRITT-03 | Ein Tipp in der App öffnet Türe oder Container, wenn das Mitglied berechtigt ist. Die App springt per Link in die App des Anbieters, gibt das Schloss übers Internet frei, oder der Schlüssel liegt im Wallet des Handys; eine Web-App kann auf dem iPhone weder NFC noch Bluetooth nutzen | PL | offen | K-21 | später |
+| A-ZUTRITT-03 | Mitglieder öffnen nur vor Ort, mit dem Handy direkt an der Türe: über die App des Anbieters oder einen Schlüssel im Wallet, auf Wunsch per Link aus der App erreicht. Eine Web-App kann auf dem iPhone weder NFC noch Bluetooth nutzen und kann nicht sicher belegen, dass jemand vor Ort ist; den Zutritt weitergeben können Mitglieder nicht | PL | offen | K-21 | später |
+| A-ZUTRITT-04 | Aus der Ferne öffnet nur der Vorstand, in der App oder in der des Anbieters; für Mitglieder ist die Fernöffnung abgeschaltet, sonst öffnen sie für andere statt für sich | PL | offen | K-21 | später |
 
 ## Nicht-funktionale Anforderungen
 

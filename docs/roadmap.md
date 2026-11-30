@@ -36,14 +36,15 @@ flowchart LR
 | **4 Start für alle Mitglieder** | Alle Mitglieder bekommen Zugang. Vorher gibt es mit der Spielersuche einen Grund, die App zu installieren | A-MITGLIED-01 (für alle) | Ablauf des Pilots und der Testgruppe als Vorbild | Etappe 3, K-05.4 (Zugang der Passivmitglieder) |
 | **5 Turniere und Open Court** | Clubturniere und Open-Court-Termine ausschreiben, An- und Abmeldung, Plätze und Mindestzahl, Erinnerung; Spielpartner für Turniere. Prüfen, was der Kalender von ClubDesk schon abdeckt | A-TURNIER-01 bis -06, A-OPENCOURT-01 bis -05, A-SUCHE-08 | Anlässe mit An- und Abmeldung (schon mit #7 kopiert); Turnier und Partner-Anfrage der Clubmeisterschaft als Vorbild (nicht kopiert) | K-15, K-16, K-25 |
 | **6 Feldreservation** | Felder reservieren und zuteilen, Belegungsplan, Freigabe und Übernahme, Sperrtage, eventuell Helfereinsätze | A-FELD-01 bis -11 | — (neu) | K-02.1, K-03.3, K-04, K-14.3, K-17 |
-| Später | Türe und Materialcontainer mit dem Handy, Helfereinsätze (falls nicht in Etappe 6), Eintrag in den App Stores | A-ZUTRITT-01 bis -03, A-FELD-09 | Store-App über Capacitor ([ADR-001 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-001-web-app-zuerst.md)) | K-21, K-04 |
+| Später | Türe und Materialcontainer mit dem Handy, Helfereinsätze (falls nicht in Etappe 6), Eintrag in den App Stores | A-ZUTRITT-01 bis -04, A-FELD-09 | Store-App über Capacitor ([ADR-001 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-001-web-app-zuerst.md)) | K-21, K-04 |
 
 Der Zutritt mit dem Handy ist zentral, steht aber am Schluss, weil er am Schliesssystem hängt.
 Die Frage dazu (K-21) geht trotzdem jetzt hinaus: Ihre Antwort entscheidet, ob die Web-App genügt
 oder eine Store-App nötig ist, und kann die Reihenfolge der Etappen ändern. Der Verein sucht gerade
 einen Anbieter für ein neues Schliesssystem (Projektleiter, 30.11.2026). Was die App vom System
 braucht, geht deshalb vor dem Kauf an die zuständige Person: eine Schnittstelle zum Freischalten
-und Sperren (A-ZUTRITT-02) und das Öffnen mit einem Tipp aus der App (A-ZUTRITT-03).
+und Sperren (A-ZUTRITT-02), Öffnen nur vor Ort mit dem Handy (A-ZUTRITT-03) und Fernöffnung nur
+für den Vorstand (A-ZUTRITT-04).
 
 Verworfen und in keiner Etappe: A-AUSTAUSCH-01 bis -03 (nur der Vorstand schreibt, K-12.2).
 
