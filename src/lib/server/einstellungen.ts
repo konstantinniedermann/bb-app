@@ -10,6 +10,11 @@ export type Einstellungen = {
 	adresse: string;
 	/** Nur Test: alle Mails gehen an diese eine Adresse. Auf Live leer (undefined). */
 	mailNurAn: string | undefined;
+	/**
+	 * Nur Test, nur zusammen mit `mailNurAn`: Mails an diese Domain gehen über den zweiten Zugang
+	 * echt hinaus, alle anderen weiter an `mailNurAn`. Domain kleingeschrieben, ohne `@`.
+	 */
+	mailEcht: { domain: string; smtpUrl: string } | undefined;
 	/** SI-22: VAPID-Schlüsselpaar für Push. Ohne Paar ist Push aus, Mitteilungen gehen per E-Mail. */
 	vapid: { oeffentlich: string; privat: string } | undefined;
 };
@@ -49,6 +54,7 @@ export function leseEinstellungen(
 	if (mailNurAn !== undefined && !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(mailNurAn)) {
 		throw new Error('MAIL_NUR_AN ist keine Mail-Adresse');
 	}
+	const mailEcht = leseMailEcht(env, mailNurAn, env.NODE_ENV === 'production');
 	const vapid = leseVapid(env, env.NODE_ENV === 'production');
 	return {
 		codeSchluessel,
@@ -57,8 +63,35 @@ export function leseEinstellungen(
 		kontakt: pflicht(env, 'BB_KONTAKT'),
 		adresse: env.BB_ADRESSE || STANDARD_ADRESSE,
 		mailNurAn,
+		mailEcht,
 		vapid
 	};
+}
+
+/** Beide leer: keine Weiche. Fehlertexte nennen nie den Wert (SI-05). */
+function leseMailEcht(
+	env: Record<string, string | undefined>,
+	mailNurAn: string | undefined,
+	produktion: boolean
+): Einstellungen['mailEcht'] {
+	const roh = env.MAIL_ECHT_DOMAIN?.trim() || undefined;
+	const smtpUrl = env.BB_SMTP_ECHT_URL?.trim() || undefined;
+	if (roh === undefined && smtpUrl === undefined) return undefined;
+	if (roh === undefined || smtpUrl === undefined) {
+		throw new Error('MAIL_ECHT_DOMAIN und BB_SMTP_ECHT_URL nur zusammen');
+	}
+	// Die Weiche gibt es nur, wo umgeleitet wird; Live hat kein MAIL_NUR_AN.
+	if (mailNurAn === undefined) throw new Error('MAIL_ECHT_DOMAIN nur zusammen mit MAIL_NUR_AN');
+	const domain = roh.toLowerCase().replace(/^@/, '');
+	if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain)) {
+		throw new Error('MAIL_ECHT_DOMAIN ist keine Domain');
+	}
+	if (produktion && !tlsErzwungen(smtpUrl)) {
+		throw new Error(
+			'BB_SMTP_ECHT_URL ohne TLS (smtps:// oder requireTLS=true, ohne die Zertifikatsprüfung abzuschalten)'
+		);
+	}
+	return { domain, smtpUrl };
 }
 
 /** Beide leer: Push aus. Beide gesetzt: je base64url. Fehlertexte nennen nie den Wert (SI-05). */
