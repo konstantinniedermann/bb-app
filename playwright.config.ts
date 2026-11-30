@@ -21,7 +21,8 @@ const port =
 const baseURL = `http://localhost:${port}`;
 
 // Spur (Playwright-Trace) nur auf Wunsch, für jeden Test: `BB_E2E_SPUR=an`, in der CI über den
-// Schalter beim Handstart (docs/ci-cd-und-release.md). Ohne ihn zeichnet kein Lauf eine Spur auf.
+// Schalter beim Handstart (docs/ci-cd-und-release.md der tco-app). Ohne ihn zeichnet kein Lauf
+// eine Spur auf.
 const spur = process.env.BB_E2E_SPUR === 'an';
 
 export default defineConfig({

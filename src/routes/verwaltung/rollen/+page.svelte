@@ -118,7 +118,7 @@
 	taste="Vergeben"
 	bereit={wahl !== null}
 	benachrichtigen={vergabeMeldbar ? { standard: false } : undefined}
-	aktion={(_, benachrichtigen) =>
+	aktion={(benachrichtigen) =>
 		vergibRolle(wahl!.id, vergabeRolle, vergabeMeldbar && benachrichtigen)}
 	erfolg="{wahl?.name} hat jetzt die Rolle {ROLLEN_NAME[vergabeRolle]}."
 	folgen={{ 'nicht-gefunden': 'Dieses Mitglied gibt es nicht mehr.' }}
@@ -145,7 +145,7 @@
 	taste="Entziehen"
 	bereit={ziel !== null}
 	benachrichtigen={entzugMeldbar ? { standard: false } : undefined}
-	aktion={(_, benachrichtigen) =>
+	aktion={(benachrichtigen) =>
 		entziehRolle(ziel!.id, ziel!.rolle, entzugMeldbar && benachrichtigen)}
 	erfolg="{ziel?.name} hat die Rolle {ziel ? ROLLEN_NAME[ziel.rolle] : ''} nicht mehr."
 	folgen={{ 'nicht-gefunden': 'Dieses Mitglied gibt es nicht mehr.' }}

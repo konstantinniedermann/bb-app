@@ -5,9 +5,9 @@ import { holeMailCode } from './hilfen/mail.ts';
 import { startetVomSymbol } from './hilfen/geraet.ts';
 import { klappeAuf, pruefeBildschirm, sammleKonsolenfehler } from './hilfen/seite.ts';
 
-// Eigene Angaben im Profil (A-KONTO-01, A-KONTO-02) am Handy. Alle Browser kommen von 127.0.0.1
-// an denselben Server; die Grenze von 10 Code-Anfragen pro IP und Stunde gilt für den ganzen
-// Lauf (Login-Tests, E-Mail-Wechsel). Jeder Test braucht darum nur die nötigen Anfragen.
+// Eigene Angaben im Profil (A-KONTO-01: Rufname und E-Mail) am Handy. Alle Browser kommen von
+// 127.0.0.1 an denselben Server; die Grenze von 10 Code-Anfragen pro IP und Stunde gilt für den
+// ganzen Lauf (Login-Tests, E-Mail-Wechsel). Jeder Test braucht darum nur die nötigen Anfragen.
 
 test.afterAll(async () => {
 	await schliesseLoginHilfen();

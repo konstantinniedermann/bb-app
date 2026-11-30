@@ -16,15 +16,3 @@ export function plusTage(iso: string, tage: number): string {
 export function beginnDesTagesInZuerich(iso: string): Date | null {
 	return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? zuerichZuUtc(`${iso}T00:00`) : null;
 }
-
-const DATUM = new Intl.DateTimeFormat('de-CH', {
-	day: '2-digit',
-	month: '2-digit',
-	year: 'numeric',
-	timeZone: 'Europe/Zurich'
-});
-
-/** Datum in Schweizer Zeit, z. B. `31.01.2027`. */
-export function formatiereDatum(datum: Date): string {
-	return DATUM.format(datum);
-}

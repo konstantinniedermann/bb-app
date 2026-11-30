@@ -1,4 +1,3 @@
-import { mkdirSync } from 'node:fs';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import {
 	legeAdminAn,
@@ -10,6 +9,7 @@ import {
 import { holeMailCode } from './hilfen/mail.ts';
 import {
 	klappeAuf,
+	nimmBildAuf,
 	pruefeBildschirm,
 	sammleKonsolenfehler,
 	wartetAufVorladen
@@ -18,22 +18,11 @@ import {
 // Seite Einlesen (A-MITGLIED-07, Etappe 2b von #43). Alle Daten erfunden (DS-08); Nummern,
 // Adressen und Nachnamen sind je Projekt und Lauf eindeutig, weil die Test-Datenbank bleibt.
 
-const BILDER = process.env.SCREENSHOTS;
-
 test.describe.configure({ timeout: 90_000 });
 
 test.afterAll(async () => {
 	await schliesseLoginHilfen();
 });
-
-async function bild(page: Page, projekt: string, name: string) {
-	if (!BILDER) return;
-	mkdirSync(BILDER, { recursive: true });
-	await page.screenshot({ path: `${BILDER}/${name}-${projekt}.png`, fullPage: true });
-}
-
-const ohneScreenshotStil = (fehler: string[]) =>
-	BILDER ? fehler.filter((f) => !f.startsWith('Refused to apply a stylesheet')) : fehler;
 
 const eindeutig = (info: TestInfo) =>
 	`${info.project.name.replace(/[^A-Za-z0-9]/g, '')}${Date.now().toString(36)}`;
@@ -94,7 +83,7 @@ test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Liste', asyn
 	await klappeAuf(page, 'Schon vorhanden');
 	await expect(page.getByText(`Zeile 5 · Bea Bestand${id} · gleiche E-Mail`)).toBeVisible();
 	await pruefeBildschirm(page, info, 'einlesen-vorschau');
-	await bild(page, info.project.name, 'einlesen-vorschau');
+	await nimmBildAuf(page, info.project.name, 'einlesen-vorschau', true);
 
 	await page.getByRole('button', { name: '2 Mitglieder anlegen' }).click();
 	const dialog = page.getByRole('dialog', { name: '2 Mitglieder anlegen?' });
@@ -104,7 +93,7 @@ test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Liste', asyn
 	await dialog.getByRole('button', { name: 'Anlegen' }).dblclick();
 	await expect(page.getByRole('status')).toContainText('2 Mitglieder angelegt.');
 	await expect(page.getByRole('heading', { name: 'Vorschau' })).toBeHidden();
-	await bild(page, info.project.name, 'einlesen-angelegt');
+	await nimmBildAuf(page, info.project.name, 'einlesen-angelegt', true);
 
 	// Dieselbe Datei nochmals: niemand ist mehr neu.
 	await waehleDatei(page, Buffer.from(`\uFEFF${csv}\r\n`, 'utf8'));
@@ -119,7 +108,7 @@ test('A-MITGLIED-07: Einlesen – Vorschau, Rückfrage, Übernahme, Liste', asyn
 	await expect(zeilen).toHaveCount(2);
 	await expect(zeilen.first()).toContainText('ohne Login');
 
-	expect(ohneScreenshotStil(fehler)).toEqual([]);
+	expect(fehler).toEqual([]);
 });
 
 test('A-MITGLIED-07: Vorlage herunterladen, Datei aus Excel ohne UTF-8 wird abgewiesen', async ({
@@ -143,7 +132,7 @@ test('A-MITGLIED-07: Vorlage herunterladen, Datei aus Excel ohne UTF-8 wird abge
 	await expect(page.getByRole('heading', { name: 'Vorschau' })).toBeHidden();
 	await pruefeBildschirm(page, info, 'einlesen-kodierung');
 
-	expect(ohneScreenshotStil(fehler)).toEqual([]);
+	expect(fehler).toEqual([]);
 });
 
 test('BB-RR-05: die Administration allein liest ein, ohne Hinweis «Nur ansehen»', async ({
@@ -157,5 +146,5 @@ test('BB-RR-05: die Administration allein liest ein, ohne Hinweis «Nur ansehen�
 	await klappeAuf(page, 'Aufbau der Datei');
 	await expect(page.getByRole('link', { name: 'Vorlage herunterladen' })).toBeVisible();
 	await pruefeBildschirm(page, info, 'einlesen-administration');
-	expect(ohneScreenshotStil(fehler)).toEqual([]);
+	expect(fehler).toEqual([]);
 });

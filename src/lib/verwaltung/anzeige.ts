@@ -170,7 +170,7 @@ const ZEIT = new Intl.DateTimeFormat('de-CH', {
 	timeStyle: 'short',
 	timeZone: ZONE
 });
-// Wie formatiereDatum: der Zürcher Kalendertag, nicht der des Browsers.
+// Der Zürcher Kalendertag, nicht der des Browsers.
 const TAG = new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium', timeZone: ZONE });
 
 /** «01.02.27, 00:30» in Zürcher Zeit, nicht in der des Browsers. */

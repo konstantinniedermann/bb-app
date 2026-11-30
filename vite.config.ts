@@ -24,7 +24,7 @@ export default defineConfig({
 			outDir: e2eBuild && `${e2eBuild}/svelte-kit`,
 			// `version` ist mit Absicht nicht gesetzt: Die Kennung des Builds bleibt sein Zeitstempel,
 			// so erkennt eine offene App jede neue Auslieferung, auch mit gleicher Versionsnummer
-			// (docs/ci-cd-und-release.md, «Alte Versionen auf dem Handy»). Sie ist nicht die
+			// (docs/ci-cd-und-release.md der tco-app, «Alte Versionen auf dem Handy»). Sie ist nicht die
 			// Paketversion (__APP_VERSION__ unten).
 			adapter: spa
 				? adapterStatic({ fallback: 'index.html' })
