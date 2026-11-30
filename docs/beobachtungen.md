@@ -244,3 +244,21 @@ Seitenleiste der Verwaltung sind sie heute schon erreichbar.
 
 **Einschätzung:** Mit der Etappe nachziehen (Texte und Tests), dann die Ausnahme im UI-Leitbild
 streichen.
+
+### 2026-11-30 — Das Handy schlägt den Login-Code aus Gmail nicht vor
+
+**Thema:** Login
+
+**Fundort:** `src/routes/login/mail/+page.svelte` (Codefeld mit `autocomplete="one-time-code"`)
+
+**Beobachtung:** Beim Nachweis der echten Mails auf Test kam der Code in Gmail an, die App bot ihn
+aber nicht zur Eingabe an. Das Feld ist schon als Einmal-Code markiert; den Vorschlag macht das
+Betriebssystem: iOS nur aus Apples App *Mail* (ab iOS 17), Android meist nur aus SMS. Aus der
+Gmail-App kommt keiner.
+
+**Ursprung:** Nachweis echter Mails auf Test, Rückmeldung des Projektleiters.
+
+**Einschätzung:** In der App nicht nachzuholen. Denkbar wären der Code im Betreff (steht dann in
+der Benachrichtigung, aber auch auf dem Sperrbildschirm) oder ein Anmelde-Link (anderes
+Sicherheitskonzept, öffnet oft im Browser statt in der installierten App). Beides ist ein
+Entscheid des Projektleiters, vorher in MyTCO nachsehen.
