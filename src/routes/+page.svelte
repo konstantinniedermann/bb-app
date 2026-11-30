@@ -62,8 +62,10 @@
 				type="button"
 				class="taste-haupt"
 				onclick={einrichten}
-				aria-describedby={fehler ? 'passkey-fehler' : undefined}>Passkey einrichten</button
+				aria-describedby={fehler ? 'passkey-fehler' : undefined}
 			>
+				Passkey einrichten
+			</button>
 			<button type="button" class="taste-neben" onclick={neinDanke}>Nein, danke</button>
 		</p>
 		{#if fehler}

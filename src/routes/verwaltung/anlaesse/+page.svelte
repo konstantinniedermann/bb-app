@@ -54,12 +54,11 @@
 			<tbody>
 				{#each zeilen as z (z.id)}
 					<tr>
-						<td
-							><span class="zelle-kurz"
-								><a href={resolve('/verwaltung/anlaesse/[id]', { id: String(z.id) })}>{z.titel}</a
-								></span
-							></td
-						>
+						<td>
+							<span class="zelle-kurz">
+								<a href={resolve('/verwaltung/anlaesse/[id]', { id: String(z.id) })}>{z.titel}</a>
+							</span>
+						</td>
 						<td>{formatiereZeitpunkt(z.beginn)}</td>
 						<td>{formatiereZeitpunkt(z.anmeldeschluss)}</td>
 						<td>{z.kommen}</td>

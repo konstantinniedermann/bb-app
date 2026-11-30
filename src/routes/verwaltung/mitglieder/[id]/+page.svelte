@@ -158,9 +158,9 @@
 	<p class="leise">Mitgliedernummer {angaben.mitgliedernummer}</p>
 {/if}
 <p class="leise">
-	Rollen: {rollenZeileText}{#if darfRollen}&nbsp;·&nbsp;<a href={resolve('/verwaltung/rollen')}
-			>Auf der Seite «Rollen» ändern</a
-		>{/if}
+	Rollen: {rollenZeileText}{#if darfRollen}&nbsp;·&nbsp;<a href={resolve('/verwaltung/rollen')}>
+			Auf der Seite «Rollen» ändern
+		</a>{/if}
 </p>
 
 <div class="spalten">
@@ -187,9 +187,9 @@
 			{#if angabenVeraltet}
 				<p class="fehler" role="alert">{VERALTET}</p>
 				<div class="leiste">
-					<button type="button" class="taste-neben" onclick={ladeNeuenStand}
-						>Neuen Stand laden</button
-					>
+					<button type="button" class="taste-neben" onclick={ladeNeuenStand}>
+						Neuen Stand laden
+					</button>
 				</div>
 			{/if}
 			{#if angabenStoerung}
@@ -198,13 +198,13 @@
 		</details>
 
 		<details class="karte klappe" open>
-			<summary class="klappe-titel"
-				>Verlauf <span class="leise"
-					>{detail.verlaufGekuerzt
+			<summary class="klappe-titel">
+				Verlauf <span class="leise">
+					{detail.verlaufGekuerzt
 						? `die letzten ${detail.verlauf.length} Einträge`
-						: `${detail.verlauf.length} ${detail.verlauf.length === 1 ? 'Eintrag' : 'Einträge'}`}</span
-				></summary
-			>
+						: `${detail.verlauf.length} ${detail.verlauf.length === 1 ? 'Eintrag' : 'Einträge'}`}
+				</span>
+			</summary>
 			<!-- Ohne Links in der Tabelle: der Bereich selbst ist per Tastatur scrollbar (WCAG 2.1.1). -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div class="tabelle" role="region" aria-label="Verlauf des Mitglieds" tabindex="0">
@@ -225,19 +225,19 @@
 		<Mitgliedschaft {detail} {nurLesen} eigene={data.eigeneMitgliedId === detail.id} />
 
 		<details class="karte klappe" open>
-			<summary class="klappe-titel"
-				>Login <span class="leise"
-					>{stand.text} · {detail.login.geraete === 0
+			<summary class="klappe-titel">
+				Login <span class="leise">
+					{stand.text} · {detail.login.geraete === 0
 						? 'kein Gerät'
-						: `${detail.login.geraete} ${detail.login.geraete === 1 ? 'Gerät' : 'Geräte'}`}</span
-				></summary
-			>
+						: `${detail.login.geraete} ${detail.login.geraete === 1 ? 'Gerät' : 'Geräte'}`}
+				</span>
+			</summary>
 			<p>{loginText} {geraeteText}</p>
 			{#if !nurLesen}
 				<div class="leiste">
-					<button type="button" class="taste-neben" onclick={() => rueckfrage?.showModal()}
-						>Alle Sitzungen beenden</button
-					>
+					<button type="button" class="taste-neben" onclick={() => rueckfrage?.showModal()}>
+						Alle Sitzungen beenden
+					</button>
 				</div>
 				<p class="leise" role="status">{sitzungenMeldung ?? ''}</p>
 				{#if sitzungenFehler}

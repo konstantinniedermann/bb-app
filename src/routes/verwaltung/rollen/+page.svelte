@@ -77,9 +77,9 @@
 {#each data.liste as eintrag (eintrag.rolle)}
 	{@const rolle = ROLLEN_NAME[eintrag.rolle]}
 	<details class="karte klappe">
-		<summary class="klappe-titel"
-			>{rolle} <span class="leise">{anzahl(eintrag.mitglieder.length)}</span></summary
-		>
+		<summary class="klappe-titel">
+			{rolle} <span class="leise">{anzahl(eintrag.mitglieder.length)}</span>
+		</summary>
 		{#if eintrag.mitglieder.length === 0}
 			<p class="leise">Niemand hat diese Rolle.</p>
 		{:else}
@@ -87,24 +87,27 @@
 				{#each eintrag.mitglieder as m (m.id)}
 					{@const vermerk = rollenStandPlakette(m.stand)}
 					<li class="kachel">
-						<span id="rolle-{eintrag.rolle}-{m.id}"
-							><a href={resolve('/verwaltung/mitglieder/[id]', { id: String(m.id) })}>{m.name}</a
-							>{#if vermerk}<br /><span class={vermerk.klasse}>{vermerk.text}</span>{/if}</span
-						>
+						<span id="rolle-{eintrag.rolle}-{m.id}">
+							<a href={resolve('/verwaltung/mitglieder/[id]', { id: String(m.id) })}>
+								{m.name}
+							</a>{#if vermerk}<br /><span class={vermerk.klasse}>{vermerk.text}</span>{/if}
+						</span>
 						<button
 							type="button"
 							class="taste-neben"
 							aria-describedby="rolle-{eintrag.rolle}-{m.id}"
-							onclick={() => oeffneEntziehen(eintrag.rolle, m)}>Entziehen</button
+							onclick={() => oeffneEntziehen(eintrag.rolle, m)}
 						>
+							Entziehen
+						</button>
 					</li>
 				{/each}
 			</ul>
 		{/if}
 		<div class="leiste">
-			<button type="button" class="taste-neben" onclick={() => oeffneVergeben(eintrag.rolle)}
-				>{rolle} vergeben</button
-			>
+			<button type="button" class="taste-neben" onclick={() => oeffneVergeben(eintrag.rolle)}>
+				{rolle} vergeben
+			</button>
 		</div>
 	</details>
 {/each}

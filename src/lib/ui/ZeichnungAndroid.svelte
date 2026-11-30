@@ -10,9 +10,9 @@
 <div class="anleitung-film" aria-hidden="true">
 	<div class={['anleitung-bild', { aktiv: aktiv === 0 }]}>
 		<div class="anleitung-leiste oben">
-			<span class="anleitung-adresse">badibeach.example.org</span><span class="anleitung-knopf"
-				>⋮</span
-			>
+			<span class="anleitung-adresse">badibeach.example.org</span><span class="anleitung-knopf">
+				⋮
+			</span>
 		</div>
 		<div class="anleitung-kopf">&nbsp;</div>
 		<div class="anleitung-zeile"></div>
@@ -22,9 +22,9 @@
 	</div>
 	<div class={['anleitung-bild', { aktiv: aktiv === 1 }]}>
 		<div class="anleitung-leiste oben">
-			<span class="anleitung-adresse">badibeach.example.org</span><span class="anleitung-knopf"
-				>⋮</span
-			>
+			<span class="anleitung-adresse">badibeach.example.org</span><span class="anleitung-knopf">
+				⋮
+			</span>
 		</div>
 		<div class="anleitung-kopf">&nbsp;</div>
 		<div class="anleitung-zeile"></div>
@@ -41,9 +41,9 @@
 		<div class="anleitung-kopf">&nbsp;</div>
 		<div class="anleitung-dialog mitte anleitung-rein-dialog">
 			<div class="anleitung-app">
-				<img class="anleitung-symbol-app" src={symbol} alt="" /><span
-					><strong>Badibeach</strong><br />badibeach.example.org</span
-				>
+				<img class="anleitung-symbol-app" src={symbol} alt="" /><span>
+					<strong>Badibeach</strong><br />badibeach.example.org
+				</span>
 			</div>
 			<div class="anleitung-dialog-tasten">
 				<span class="anleitung-eintrag leer"></span><span>Installieren</span>

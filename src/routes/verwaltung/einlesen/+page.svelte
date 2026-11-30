@@ -130,9 +130,9 @@
 {#if darfEinlesen}
 	<div class="feld">
 		<label for="einlesen-datei">CSV-Datei</label>
-		<span class="feld-hilfe" id="einlesen-hilfe"
-			>Höchstens 400 KB, gespeichert als «CSV UTF-8». Noch wird nichts angelegt.</span
-		>
+		<span class="feld-hilfe" id="einlesen-hilfe">
+			Höchstens 400 KB, gespeichert als «CSV UTF-8». Noch wird nichts angelegt.
+		</span>
 		<input
 			id="einlesen-datei"
 			type="file"
@@ -166,9 +166,9 @@
 
 	{#if vorschau.neu.length > 0}
 		<div class="leiste">
-			<button type="button" class="taste-haupt" onclick={() => rueckfrage?.showModal()}
-				>{anzahlText(vorschau.neu.length)} anlegen</button
-			>
+			<button type="button" class="taste-haupt" onclick={() => rueckfrage?.showModal()}>
+				{anzahlText(vorschau.neu.length)} anlegen
+			</button>
 		</div>
 	{:else}
 		<p>In der Datei steht niemand, der neu angelegt werden kann.</p>
@@ -176,9 +176,9 @@
 
 	{#if vorschau.fehlerhaft.length > 0}
 		<details class="karte klappe" open>
-			<summary class="klappe-titel"
-				>Fehlerhaft <span class="leise">werden nicht angelegt</span></summary
-			>
+			<summary class="klappe-titel">
+				Fehlerhaft <span class="leise">werden nicht angelegt</span>
+			</summary>
 			<p class="leise">Korrigiere die Zeilen in der Datei und lies sie danach nochmals ein.</p>
 			<ul>
 				{#each vorschau.fehlerhaft as z (z.zeile)}
@@ -189,9 +189,9 @@
 	{/if}
 	{#if vorschau.vorhanden.length > 0}
 		<details class="karte klappe">
-			<summary class="klappe-titel"
-				>Schon vorhanden <span class="leise">bleiben unverändert</span></summary
-			>
+			<summary class="klappe-titel">
+				Schon vorhanden <span class="leise">bleiben unverändert</span>
+			</summary>
 			<ul>
 				{#each vorschau.vorhanden as z (z.zeile)}
 					<li>Zeile {z.zeile} · {z.name} · {VORHANDEN_GRUND[z.grund]}</li>
@@ -243,16 +243,18 @@
 		<h2 id="einlesen-titel">{anzahlText(vorschau.neu.length)} anlegen?</h2>
 		<p>Die neuen Mitglieder melden sich danach mit einem Code per E-Mail an.</p>
 		<div class="leiste">
-			<button type="button" class="taste-neben" onclick={() => rueckfrage?.close()}
-				>Abbrechen</button
-			>
+			<button type="button" class="taste-neben" onclick={() => rueckfrage?.close()}>
+				Abbrechen
+			</button>
 			<button
 				type="button"
 				class="taste-haupt"
 				disabled={laeuft}
 				aria-busy={laeuft}
-				onclick={legeAn}>Anlegen</button
+				onclick={legeAn}
 			>
+				Anlegen
+			</button>
 		</div>
 	</dialog>
 {/if}

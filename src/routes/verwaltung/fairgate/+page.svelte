@@ -91,8 +91,10 @@
 									type="button"
 									class="taste-neben"
 									disabled={laeuft !== null}
-									onclick={() => hake(z.id, z.seit)}>In Fairgate übertragen</button
+									onclick={() => hake(z.id, z.seit)}
 								>
+									In Fairgate übertragen
+								</button>
 							</td>
 						{/if}
 					</tr>

@@ -55,33 +55,29 @@ trägt noch Fragenummern der tco-app, die mit Fragen von Badibeach zusammenfiele
 Entscheidung über die Schreibweise; zurück, wenn das Datenschutzkonzept auf Badibeach angepasst ist
 (K-19).
 
-### 2026-11-29 — Die gesammelten Updates aus #18 brauchen eine Neuformatierung, und auf dem iPhone erscheint manchmal ein Konsolenfehler
+### 2026-11-29 — Auf dem iPhone erschien mit den Updates aus #18 manchmal ein Konsolenfehler
 
 **Thema:** Abhängigkeiten
 
-**Fundort:** PR #18 (11 kleinere Updates, u. a. `@sveltejs/kit` 3.2.0 → 3.4.1, `svelte` 5.57.3 →
-5.59.2, `prettier-plugin-svelte` 4.1.1 → 4.2.0); `tests/e2e/hilfen/seite.ts`
-(`sammleKonsolenfehler`); lokaler Worktree `.claude/worktrees/updates-nov`, Branch
-`fix/updates-nov` (ungepusht).
+**Fundort:** Updates aus #18 (u. a. `@sveltejs/kit` 3.2.0 → 3.4.1, `svelte` 5.57.3 → 5.59.2);
+`tests/e2e/hilfen/seite.ts` (`sammleKonsolenfehler`).
 
-**Beobachtung:** Die CI von #18 ist rot. (1) `prettier-plugin-svelte` 4.2.0 formatiert 35
-Svelte-Dateien anders (u. a. Text in Tasten auf eigener Zeile); `prettier --write` behebt das, der
-Stand liegt im Worktree. (2) Mit den Updates meldete WebKit (Projekt *iphone*) in einem vollen
-`make check` bei drei Tests den Konsolenfehler «The provided value is non-finite»
-(A-MITGLIED-02 «Neuen Stand laden», A-ROLLE-01, Schriftzug mit Rückfrage), in einer Wiederholung
-3 von 3 Mal bei A-MITGLIED-02; in vier späteren Wiederholungen nicht mehr. Mit `@sveltejs/kit`
-3.2.0 lief A-MITGLIED-02 3 von 3 Mal grün; ob der Build dabei frisch war, ist nicht belegt. In der
-CI von #18 scheiterte zudem «neue Version» auf dem iPhone mit «Importing a module script failed».
+**Beobachtung:** Mit den Updates meldete WebKit (Projekt *iphone*) in einem vollen `make check`
+bei drei Tests den Konsolenfehler «The provided value is non-finite» (A-MITGLIED-02 «Neuen Stand
+laden», A-ROLLE-01, Schriftzug mit Rückfrage), in einer Wiederholung 3 von 3 Mal bei A-MITGLIED-02;
+in vier späteren Wiederholungen nicht mehr. Mit `@sveltejs/kit` 3.2.0 lief A-MITGLIED-02 3 von 3 Mal
+grün; ob der Build dabei frisch war, ist nicht belegt. In einer frühen CI von #18 scheiterte zudem
+«neue Version» auf dem iPhone mit «Importing a module script failed».
+Am 30.11.2026 mit denselben Versionen (Lock-Datei von `9e1f4e6`), auf `dev` nachgezogen, nicht
+nachgestellt: zwei volle `make check` (je 408 E2E), die drei betroffenen Dateien und «neue
+Version» je 10 Mal auf *iphone* (280 Läufe), die ganze Reihe *iphone* 2 Mal (268 Läufe); kein
+Treffer für «non-finite» oder «Importing a module» in den Logs. Die CI von #18 auf `9e1f4e6` war in
+allen E2E-Jobs grün. Die Updates selbst und die Neuformatierung für `prettier-plugin-svelte` 4.2.0
+kommen über `fix/updates-dez`; der lokale Branch `fix/updates-nov` ist damit überholt.
 
 **Ursprung:** Session zum Hosting (ADR-008), Prüfung der Update-PRs vor dem Merge.
 
 **Einschätzung:** Ursache offen; Verdacht auf die Änderung beim Neuladen der Seitendaten in
 SvelteKit 3.3/3.4 (`invalidate`) oder auf Svelte 5.59. Aufschluss gäbe wohl der Fehler mit Stack
-(Konsole und `pageerror`) und ein Vergleich der Versionen einzeln bei voller Testreihe.
-
-**Verifiziert:** 29.11.2026 gegen `dev` @ `1022cae` — belegt, Zahlen je Stand: Die CI von #18 meldet
-34 Dateien (Basis des PR), der Stand im Worktree formatiert 35 (dazu kam
-`verwaltung/einladungen/+page.svelte`). `fix/updates-nov` hat zwei Commits, ist nicht gepusht und
-liegt hinter `dev`; nach dem Nachziehen Prettier neu laufen lassen. «non-finite» steht in keinem
-CI-Log; der Lauf ist nur lokal bezeugt. Die Ursache ist offen. Offen ist, ob die Session, der der
-Worktree gehört, ihn nachzieht oder verwirft.
+(Konsole und `pageerror`) und ein Vergleich der Versionen einzeln bei voller Testreihe. Tritt er
+wieder auf, zuerst an den ersten Start im frischen Worktree denken (langsame Skripte, Zeitgrenzen).

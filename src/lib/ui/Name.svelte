@@ -7,6 +7,6 @@
 	const amtlich = $derived(amtlicherName(name, form));
 </script>
 
-<span
-	>{#if rufname}{rufname} <span class="leise">{amtlich}</span>{:else}{amtlich}{/if}</span
->
+<span>
+	{#if rufname}{rufname} <span class="leise">{amtlich}</span>{:else}{amtlich}{/if}
+</span>

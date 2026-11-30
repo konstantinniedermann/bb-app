@@ -17,25 +17,26 @@
 	<div class="tabelle" role="region" aria-label="Verschickte Mitteilungen" tabindex="0">
 		<table>
 			<thead>
-				<tr
-					><th>Gesendet</th><th>Von</th><th>Mitteilung</th><th>Empfänger</th><th>Weg</th><th
-						>Erreicht</th
-					></tr
-				>
+				<tr>
+					<th>Gesendet</th><th>Von</th><th>Mitteilung</th><th>Empfänger</th><th>Weg</th><th>
+						Erreicht
+					</th>
+				</tr>
 			</thead>
 			<tbody>
 				{#each eintraege as e, i (i)}
 					<tr>
 						<td>{zeitText(e.gesendetAm)}</td>
-						<td
-							>{#if e.absender}<Name name={e.absender} form="nachname-zuerst" />{:else}gelöschtes
-								Konto{/if}</td
-						>
-						<td
-							><span class="zelle-kurz" title="{e.titel}: {e.text}"
-								><strong>{e.titel}</strong> {e.text}</span
-							></td
-						>
+						<td>
+							{#if e.absender}<Name name={e.absender} form="nachname-zuerst" />{:else}gelöschtes
+								Konto{/if}
+						</td>
+						<td>
+							<span class="zelle-kurz" title="{e.titel}: {e.text}">
+								<strong>{e.titel}</strong>
+								{e.text}
+							</span>
+						</td>
 						<td>{auswahlText(e.auswahl)}</td>
 						<td>{WEG_NAMEN[e.weg]}</td>
 						<td>{zahlenText(e)}</td>

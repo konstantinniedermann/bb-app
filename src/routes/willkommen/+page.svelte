@@ -44,9 +44,9 @@
 			deinem Startbildschirm.
 		</p>
 	{:else if installation.angebot}
-		<button type="button" class="taste-haupt taste-breit" onclick={installieren}
-			>Badibeach installieren</button
-		>
+		<button type="button" class="taste-haupt taste-breit" onclick={installieren}>
+			Badibeach installieren
+		</button>
 		<p class="leise">
 			Android fragt nach. Tippe dort auf «Installieren», dann öffne Badibeach über das neue Symbol.
 		</p>
