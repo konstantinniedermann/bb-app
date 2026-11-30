@@ -79,8 +79,8 @@ für Fragen an den Verein (`Annahme BB-K-NN:`).
 | A-SUCHE-03 | Andere Mitglieder melden sich als Aushilfe, über Telefon oder E-Mail aus dem Profil; ein Chat in der App ist nicht verlangt | DOK 4.1, K-13 | erfasst | | 3 |
 | A-SUCHE-04 | Mitglieder mit dem gesuchten Niveau erhalten eine Nachricht | DOK 4.1 | offen | K-18 | 3 |
 | A-SUCHE-05 | Spontan Mitspielende für einen Abend suchen | DOK 4.2 | erfasst | | 3 |
-| A-SUCHE-06 | Eine eigene Spielgruppe erstellen; anderen Gruppen beitreten | DOK 4, 4.2 | erfasst | | 3 |
-| A-SUCHE-07 | Mitspielende für Trainings suchen | DOK 4.3 | erfasst | | 3 |
+| A-SUCHE-06 | Eine eigene Spielgruppe erstellen; anderen Gruppen beitreten | DOK 4, 4.2 | offen | K-24 | 3 |
+| A-SUCHE-07 | Mitspielende für Trainings suchen | DOK 4.3 | offen | K-24 | 3 |
 | A-SUCHE-08 | Spielpartner für interne Turniere finden | DOK 4.3 | offen | K-15 | 5 |
 | A-SUCHE-09 | In der Suche die jeweiligen Anforderungen angeben (über das Niveau hinaus) | DOK 4.3 | erfasst | | 3 |
 
@@ -143,6 +143,8 @@ Schnittstelle belegt ist ([ADR-003](../adr/adr-003-verhaeltnis-zur-tco-app.md#cl
 | ID | Anforderung | Quelle | Status | Hängt an | Etappe |
 |----|-------------|--------|--------|----------|--------|
 | A-ZUTRITT-01 | Mitglieder öffnen die Türe und den Materialcontainer mit dem Handy statt mit dem Badge | PL | offen | K-21 | später |
+| A-ZUTRITT-02 | Die App schaltet Mitglieder im Schliesssystem frei und sperrt sie wieder, über eine dokumentierte Schnittstelle des Systems, ohne Handarbeit; ob die Freischaltung am bezahlten Beitrag hängt, klärt K-21.4 | PL | offen | K-21 | später |
+| A-ZUTRITT-03 | Ein Tipp in der App öffnet Türe oder Container, wenn das Mitglied berechtigt ist. Die App springt per Link in die App des Anbieters, gibt das Schloss übers Internet frei, oder der Schlüssel liegt im Wallet des Handys; eine Web-App kann auf dem iPhone weder NFC noch Bluetooth nutzen | PL | offen | K-21 | später |
 
 ## Nicht-funktionale Anforderungen
 

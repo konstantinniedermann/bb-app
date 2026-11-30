@@ -20,9 +20,9 @@ flowchart LR
   A --> O[5 Turniere und Open Court]
   O --> R[6 Feldreservation]
   K19([K-19 Datenschutz]) -.-> T
-  K18([K-18 Spielniveau]) -.-> S
+  K18([K-18 und K-24 Spielersuche]) -.-> S
   K054([K-05.4 Passivmitglieder]) -.-> A
-  K1516([K-15 und K-16]) -.-> O
+  K1516([K-15, K-16 und K-25]) -.-> O
   KFeld([K-02.1, K-03.3, K-04, K-14.3, K-17]) -.-> R
 ```
 
@@ -32,15 +32,18 @@ flowchart LR
 |--------|--------|---------------|-----------|------------|
 | **1 Fundament** | Gerüst mit CI; Login per Code an die E-Mail; Rollen Mitglied, Vorstand, Administration; Mitglieder mit ClubDesk abgleichen; Änderungen melden (*Für ClubDesk*); Mitteilungen des Vorstands mit Übersicht, Anheften und Push. Nachgewiesen lokal mit Tests, E2E und Screenshots, ohne Server | A-MITGLIED-01 bis -05, A-ROLLE-01 bis -04, A-INFO-01 bis -06, A-AUSTAUSCH-04, A-PROFIL-01, -02, N-APP-01, -02, N-VERWALTUNG-01, N-BEDIENUNG-01 | Alles Gemeinsame in #7 kopiert, angepasst in #8 bis #13: Gerüst, Login, Sitzung, Rechteprüfung, Push, Versand von Mitteilungen, Liste *Für Fairgate*; neu sind der Abgleich mit ClubDesk und die Übersicht der Mitteilungen | — |
 | **2 Test beim Vorstand** | Server und Test-Umgebung, `app.badibeach.ch`, Mailversand über Google Workspace, Datenschutzerklärung, Löschfristen und Auskunft, Hilfe beim Start, freiwilliger Passkey. Der Vorstand und eine Handvoll weiterer Mitglieder testen auf dem Handy | N-DATENSCHUTZ-01, N-KOSTEN-01, N-BETRIEB-01 | Auslieferung und Sicherung, Zeitgeber für Löschfristen, Auskunft, Datenschutzerklärung, Hilfe, Passkey; schon mit #7 kopiert, hier in Betrieb genommen und angepasst | K-19. `Annahme K-19: Test mit erfundenen Daten läuft schon vor K-19; echte Mitglieder kommen erst danach darauf` (Projektleiter, 30.11.2026); Ausnahme: Vorstand auf Test (unter der Tabelle, [Datenschutzkonzept](datenschutz.md#test-beim-vorstand)). Vor den ersten echten Einladungen K-22 (Text der Einladung; sperrt nicht). Kosten im ersten Jahr freigegeben bis CHF 2000 (K-09.1 bleibt offen, ohne zu sperren) |
-| **3 Spielersuche** | Profil mit Niveau, Präferenzen, Verfügbarkeit und freigegebenen Kontaktdaten; Suchanfragen für Aushilfe, spontanes Spielen und Training; Push an Passende; Spielgruppen | A-SUCHE-01 bis -07, -09, A-PROFIL-03 bis -06, A-AUSTAUSCH-05 | Push und Themen; die Suche selbst ist neu | K-18 |
+| **3 Spielersuche** | Profil mit Niveau, Präferenzen, Verfügbarkeit und freigegebenen Kontaktdaten; Suchanfragen für Aushilfe, spontanes Spielen und Training; Push an Passende; Spielgruppen | A-SUCHE-01 bis -07, -09, A-PROFIL-03 bis -06, A-AUSTAUSCH-05 | Push und Themen; die Suche selbst ist neu | K-18, K-24 |
 | **4 Start für alle Mitglieder** | Alle Mitglieder bekommen Zugang. Vorher gibt es mit der Spielersuche einen Grund, die App zu installieren | A-MITGLIED-01 (für alle) | Ablauf des Pilots und der Testgruppe als Vorbild | Etappe 3, K-05.4 (Zugang der Passivmitglieder) |
-| **5 Turniere und Open Court** | Clubturniere und Open-Court-Termine ausschreiben, An- und Abmeldung, Plätze und Mindestzahl, Erinnerung; Spielpartner für Turniere. Prüfen, was der Kalender von ClubDesk schon abdeckt | A-TURNIER-01 bis -06, A-OPENCOURT-01 bis -05, A-SUCHE-08 | Anlässe mit An- und Abmeldung (schon mit #7 kopiert); Turnier und Partner-Anfrage der Clubmeisterschaft als Vorbild (nicht kopiert) | K-15, K-16 |
+| **5 Turniere und Open Court** | Clubturniere und Open-Court-Termine ausschreiben, An- und Abmeldung, Plätze und Mindestzahl, Erinnerung; Spielpartner für Turniere. Prüfen, was der Kalender von ClubDesk schon abdeckt | A-TURNIER-01 bis -06, A-OPENCOURT-01 bis -05, A-SUCHE-08 | Anlässe mit An- und Abmeldung (schon mit #7 kopiert); Turnier und Partner-Anfrage der Clubmeisterschaft als Vorbild (nicht kopiert) | K-15, K-16, K-25 |
 | **6 Feldreservation** | Felder reservieren und zuteilen, Belegungsplan, Freigabe und Übernahme, Sperrtage, eventuell Helfereinsätze | A-FELD-01 bis -11 | — (neu) | K-02.1, K-03.3, K-04, K-14.3, K-17 |
-| Später | Türe und Materialcontainer mit dem Handy, Helfereinsätze (falls nicht in Etappe 6), Eintrag in den App Stores | A-ZUTRITT-01, A-FELD-09 | Store-App über Capacitor ([ADR-001 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-001-web-app-zuerst.md)) | K-21, K-04 |
+| Später | Türe und Materialcontainer mit dem Handy, Helfereinsätze (falls nicht in Etappe 6), Eintrag in den App Stores | A-ZUTRITT-01 bis -03, A-FELD-09 | Store-App über Capacitor ([ADR-001 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-001-web-app-zuerst.md)) | K-21, K-04 |
 
 Der Zutritt mit dem Handy ist zentral, steht aber am Schluss, weil er am Schliesssystem hängt.
 Die Frage dazu (K-21) geht trotzdem jetzt hinaus: Ihre Antwort entscheidet, ob die Web-App genügt
-oder eine Store-App nötig ist, und kann die Reihenfolge der Etappen ändern.
+oder eine Store-App nötig ist, und kann die Reihenfolge der Etappen ändern. Der Verein sucht gerade
+einen Anbieter für ein neues Schliesssystem (Projektleiter, 30.11.2026). Was die App vom System
+braucht, geht deshalb vor dem Kauf an die zuständige Person: eine Schnittstelle zum Freischalten
+und Sperren (A-ZUTRITT-02) und das Öffnen mit einem Tipp aus der App (A-ZUTRITT-03).
 
 Verworfen und in keiner Etappe: A-AUSTAUSCH-01 bis -03 (nur der Vorstand schreibt, K-12.2).
 
