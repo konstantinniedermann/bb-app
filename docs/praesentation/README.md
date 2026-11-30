@@ -18,9 +18,8 @@ keine Aufnahme der App». Personen sind erfunden (Lea Beispiel, Nora Muster, Jan
 Farben und Schrift lehnen sich an badibeach.ch an (Petrol, Limette, PT Sans). Die Musik ist
 selbst erzeugt, ohne fremde Lizenzen.
 
-**Ablage:** Das Video liegt nur in `intern/teaser/` und nicht im öffentlichen Repo: Der Vorstand
-sieht den Teaser zuerst, und über das Video im Repo hat der Verein nicht entschieden
-([K-20.2](../abklaerungen.md)). Das Logo ist freigegeben; im Repo steht davon nur das Emblem als
+**Ablage:** Das Video liegt nur in `intern/teaser/` und bleibt ausserhalb des öffentlichen Repos
+(Projektleiter, 30.11.2026; die Frage dazu in K-20.2 entfällt). Das Logo ist freigegeben; im Repo steht davon nur das Emblem als
 App-Symbol ([UI-Leitbild](../ui-leitbild.md#schriftzug-und-app-symbol)). Die Quelle unter
 [`teaser-quelle/`](teaser-quelle/) enthält das Logo nicht; es wird beim Rendern als Pfad
 übergeben.

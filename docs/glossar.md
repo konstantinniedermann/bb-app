@@ -28,4 +28,4 @@ belegt ist, verweist auf die offene Frage.
 | **Open Court** | Termin, zu dem sich interessierte Mitglieder anmelden, mit Mindestzahl und begrenzten Plätzen; genaue Bedeutung offen (K-16) |
 | **Saison** | Von der Saisoneröffnung im Frühling bis zur Generalversammlung im Herbst |
 | **Spielgemeinschaft** | Gruppe von Mitgliedern, die zusammen ein Feld reserviert und darauf spielt |
-| **Spielgruppe** | In der App gebildete Gruppe zum gemeinsamen Spielen (A-SUCHE-06); ob identisch mit der Spielgemeinschaft, ist offen |
+| **Spielgruppe** | In der App gebildete Gruppe zum gemeinsamen Spielen (A-SUCHE-06); ob identisch mit der Spielgemeinschaft, ist offen (K-24.1) |
