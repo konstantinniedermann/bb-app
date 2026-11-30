@@ -55,38 +55,6 @@ trägt noch Fragenummern der tco-app, die mit Fragen von Badibeach zusammenfiele
 Entscheidung über die Schreibweise; zurück, wenn das Datenschutzkonzept auf Badibeach angepasst ist
 (K-19).
 
-### 2026-11-29 — Einladungen vor dem echten Versand nachschärfen
-
-**Thema:** Verwaltung
-
-**Fundort:** `src/lib/server/admin/einladung.ts` (`ladeEin`),
-`src/routes/verwaltung/einladungen/+page.svelte`, `src/lib/server/admin/auskunft.ts`
-
-**Beobachtung:** Aus dem Review von #8, bewusst nicht im Fundament gebaut:
-(1) Der Versand läuft nacheinander in einer Anfrage; bei 150+ Mitgliedern dauert sie Minuten und
-kann hinter einem Proxy abbrechen, obwohl die Mails rausgehen. Die Mitteilungen senden parallel
-über den Pool (`nebeneinander`, `sendeMail`). Bei einem ausgefallenen Mailserver wartet jede Mail
-ihr Zeitlimit ab; nach mehreren Fehlern hintereinander abbrechen wäre besser.
-(2) Während des Laufs zeigt der Dialog kein «Wird gesendet …»; «Abbrechen» schliesst nur den Dialog.
-(3) Der Status wird einmal vor der Schleife gelesen; wer während eines langen Laufs austritt,
-bekommt die Mail noch.
-(4) Die Datenauskunft zeigt *eingeladen am* nicht (Code der Auskunft ruht bis Etappe 2).
-(5) Wer bei einer erneuten Einladung nicht gesendet wurde, bleibt auf dem alten Datum und ist in
-der Liste nicht zu erkennen.
-
-**Ursprung:** Issue #8, abschliessender Code-Review und `merge-reviewer`.
-
-**Einschätzung:** Mit dem echten Mailversand in *Test beim Vorstand* angehen, spätestens vor dem
-Start für alle; (4) gehört zur Anpassung der Auskunft in Etappe 2.
-
-**Verifiziert:** 29.11.2026 gegen `dev` @ `1022cae` — belegt, alle fünf Punkte
-(`src/lib/server/admin/einladung.ts` → `ladeEin`, eine Schleife nacheinander, ein Lesen des Status
-davor, `eingeladenAm` nur bei Erfolg; `Aktionsdialog` ohne Hinweis während des Laufs; `auskunft.ts`
-→ `ladeAuskunft` ohne `eingeladenAm`). Zu (1): Die Einladungen bekommen den Pool-Versender schon,
-nutzen ihn aber nacheinander. Dazu, Wirkung ungeprüft: `holePoolMailer` übergibt
-`erstelleSmtpMailer` ein Objekt, die festen Zeitlimits (`ZEITLIMITS`) setzt dieser aber nur bei
-einer Adresse als Text.
-
 ### 2026-11-29 — Die gesammelten Updates aus #18 brauchen eine Neuformatierung, und auf dem iPhone erscheint manchmal ein Konsolenfehler
 
 **Thema:** Abhängigkeiten
