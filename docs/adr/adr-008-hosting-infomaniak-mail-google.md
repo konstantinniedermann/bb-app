@@ -58,7 +58,7 @@ und hält nur fest, was bei Badibeach anders ist.
 
 | Option | Dafür | Dagegen |
 |--------|-------|---------|
-| **a · Google Workspace des Vereins**, über den SMTP-Relay von Google | Vom Verein so gewollt (K-10.2); Absender @badibeach.ch ohne neuen Dienst; SPF und DKIM der Domain gelten schon für Google (V) | Google LLC ist eine US-Firma: DS-01 hält das nicht ein und braucht eine Ausnahme. Gesetzlich zulässig, weil Google nach dem Swiss-US Data Privacy Framework zertifiziert ist, das der Bundesrat seit 15.09.2024 als angemessen anerkennt (B·5, B·9) |
+| **a · Google Workspace des Vereins**, über den SMTP-Relay von Google | Vom Verein so gewollt (K-10.2); Absender @badibeach.ch ohne neuen Dienst; MX, SPF und ein DKIM-Schlüssel der Domain sind schon für Google eingetragen (B·10), bei Hostpoint ist für die Mails nichts zu ändern | Google LLC ist eine US-Firma: DS-01 hält das nicht ein und braucht eine Ausnahme. Gesetzlich zulässig, weil Google nach dem Swiss-US Data Privacy Framework zertifiziert ist, das der Bundesrat seit 15.09.2024 als angemessen anerkennt (B·5, B·9) |
 | b · Versanddienst in CH/EU (Infomaniak, Scaleway) | DS-01 ohne Ausnahme | Neuer Dienst und neues Konto; der Absender @badibeach.ch braucht zusätzliche DNS-Einträge bei Hostpoint |
 
 ## Entscheidung
@@ -90,7 +90,7 @@ und in [`betrieb/README.md`](../../betrieb/README.md)):
 |-------|-----------|
 | Server | Infomaniak VPS Lite 2 vCPU / 4 GB (B·1), Linux mit automatischen Sicherheits-Updates (eingerichtet von `betrieb/`) |
 | Konto | Eigene Infomaniak-Organisation für Badibeach, vorerst auf den Projektleiter; die Kosten trägt der Verein. Umzug auf den Verein ohne Neuaufbau, wie bei MyTCO |
-| Adressen | `app.badibeach.ch` (Live) und `test.app.badibeach.ch` (Test), je ein DNS-Eintrag bei Hostpoint auf die feste Adresse des Servers; HTTPS holt Caddy selbst |
+| Adressen | `app.badibeach.ch` (Live) und `test.app.badibeach.ch` (Test), je ein A-Eintrag bei Hostpoint auf die feste IPv4-Adresse des Servers; AAAA nur, wenn der Server über IPv6 erreichbar ist, sonst erreichen Geräte, die zuerst IPv6 versuchen, die App nicht, und das Zertifikat kann scheitern (V). HTTPS holt Caddy selbst. Die Domain hat einen Wildcard-Eintrag `*.badibeach.ch` auf das Webhosting von Hostpoint (B·10): Bis die zwei Einträge stehen, zeigen beide Adressen dorthin; die eigenen Einträge gehen ihm vor, er selbst bleibt. Website, MX, SPF, DKIM und DMARC bleiben unverändert |
 | Mail Live | `smtp-relay.gmail.com`, Port 587 mit TLS. Der Relay nimmt nur Mails von der festen Adresse des Servers an, auf dem Server liegt kein Passwort. Absender `app@badibeach.ch`. Jede Mail geht an genau einen Empfänger (DS-05) |
 | Mail Test | Unverändert der Mail-Fänger auf dem Server; Mails verlassen Test nie |
 | Sicherung | Wie MyTCO: nächtlich verschlüsselt mit restic auf Infomaniak Object Storage (Schweiz), 30 Tage (DS-06) |
@@ -104,7 +104,10 @@ und in [`betrieb/README.md`](../../betrieb/README.md)):
   Google nennt höchstens 100 Empfänger pro Verbindung, V).
 - Ob `app@badibeach.ch` ein Postfach, eine Gruppe oder nur ein Absender ohne Postfach wird, und
   wohin Antworten gehen.
-- Ob DKIM für badibeach.ch im Google Workspace eingeschaltet ist (V).
+- Ob Google mit dem veröffentlichten DKIM-Schlüssel (Selektor `google`, B·10) auch signiert:
+  in der Google Admin Console unter *Gmail → E-Mails authentifizieren* prüfen. SPF erlaubt
+  Google schon (`include:_spf.google.com`), DMARC steht auf `p=quarantine` (B·10); ohne gültige
+  Signatur und ohne passendes SPF landen Mails der App im Spam.
 - Ob die Ausgabe des Vereins (Workspace for Nonprofits oder eine bezahlte) den SMTP-Relay ohne
   Aufpreis enthält (V).
 
@@ -154,7 +157,7 @@ nicht enthalten.
 
 ## Quellen
 
-Abgerufen am 29.11.2026.
+Abgerufen am 29.11.2026, Quelle 10 am 30.11.2026.
 
 1. [Infomaniak: VPS Lite](https://www.infomaniak.com/de/hosting/vps-lite) — 2 vCPU / 4 GB CHF 7.20/Monat bei Jahreszahlung
 2. [Infomaniak: Datenschutz und DPA](https://www.infomaniak.com/de/support/faq/2820/verstehen-sie-datensicherheit-dsgvo-und-datenschutzgesetz)
@@ -165,3 +168,4 @@ Abgerufen am 29.11.2026.
 7. [Google: Versandlimits in Google Workspace](https://support.google.com/a/answer/166852) — 10 000 Empfänger pro Tag, davon 3000 extern; für den SMTP-Relay gelten eigene Grenzen
 8. [ADR-003 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-003-hosting-infomaniak-vps.md), Quelle 1 dort — VPS Lite ohne Snapshots und ohne SLA, Port 25 gesperrt
 9. [Bundesrat: Swiss-US Data Privacy Framework](https://www.admin.ch/gov/de/start/dokumentation/medienmitteilungen.msg-id-102054.html) (Medienmitteilung 14.08.2024) — zertifizierte US-Unternehmen bieten angemessenen Schutz, in Kraft seit 15.09.2024
+10. Öffentliche DNS-Einträge von badibeach.ch, abgefragt mit `dig` am 30.11.2026 — Nameserver Hostpoint; MX Google; SPF `v=spf1 include:_spf.google.com ~all`; DKIM-Schlüssel unter `google._domainkey`; DMARC `p=quarantine`; Wildcard `*.badibeach.ch` mit A-Eintrag auf das Webhosting; kein CAA-Eintrag
