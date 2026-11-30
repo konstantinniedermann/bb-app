@@ -146,3 +146,38 @@ Freigabe zu ergänzen, «sobald es eine Test-Umgebung gibt». Test läuft jetzt;
 
 **Einschätzung:** Vor dem ersten Release mit eingeschaltetem Live nachführen, Vorbild
 `tco-branching`. Bis dahin liefert ein Release nach `main` nirgends hin.
+
+### 2026-11-30 — Der E2E-Test «Administration vergibt eine Rolle, schaut als Vorstand …» wackelt auf dem iPhone
+
+**Thema:** E2E
+
+**Fundort:** `tests/e2e/verwaltung.test.ts` (Test A-ROLLE-01, BB-RR-07), Zeile mit dem Dialog
+«Rolle Vorstand entziehen?»
+
+**Beobachtung:** Im vollen `make check` fand der Test im Dialog den Namen des ausgetretenen
+Mitglieds nicht (Zeitgrenze 5 s); im Lauf davor und in 15 Wiederholungen einzeln
+(`--repeat-each=5`, alle Geräte) war er grün.
+
+**Ursprung:** Umbenennung in «myBadibeach» und App-Symbol aus dem Logo; der Dialog war davon nicht
+betroffen.
+
+**Einschätzung:** Vermutlich ein Wettlauf zwischen Klick auf «Entziehen» und dem Füllen des
+Dialogs unter Last; nachstellen mit `--repeat-each` im vollen Lauf, bevor etwas geändert wird.
+
+### 2026-11-30 — Die Seiten und Texte zu Anlässen nennen die App noch «Badibeach»
+
+**Thema:** Name der App
+
+**Fundort:** `src/routes/anlass/[id]/+page.svelte` (Seitentitel, «wer Badibeach technisch
+betreut»), `src/routes/verwaltung/anlaesse/` (drei Seitentitel), `src/lib/mitteilung/vorlagen.ts`
+(«Neu in Badibeach: …»); [UI-Leitbild](ui-leitbild.md#schriftzug-und-app-symbol), Ausnahme beim
+Namen.
+
+**Beobachtung:** Die App heisst überall «myBadibeach», nur die Anlässe nicht: Sie gehören zur
+Etappe *Turniere und Open Court* und bleiben bis dahin unverändert. Über «Anlässe» in der
+Seitenleiste der Verwaltung sind sie heute schon erreichbar.
+
+**Ursprung:** Umbenennung in «myBadibeach» und App-Symbol aus dem Logo.
+
+**Einschätzung:** Mit der Etappe nachziehen (Texte und Tests), dann die Ausnahme im UI-Leitbild
+streichen.
