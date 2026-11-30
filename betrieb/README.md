@@ -52,6 +52,10 @@ dieselben Schritte. Einzelheiten stehen in den Abschnitten weiter unten.
 
 **Noch offen:**
 
+- **Echte Mails auf Test nachweisen:** Eingeschaltet am 30.11.2026 (`MAIL_ECHT_DOMAIN` und
+  `BB_SMTP_ECHT_URL` in `test/geheim.env`, [Mails auf Test](#mails-auf-test)); die Kopie davor
+  liegt als `test/geheim.env.vor-echte-mails` daneben. Offen: je eine Mail über den Login-Code
+  und über eine Mitteilung an eine Adresse `@badibeach.ch`; danach die Kopie löschen.
 - **Speicher für die Sicherung:** Die Public Cloud von Infomaniak ist bestellt, aber noch nicht
   eingerichtet. Danach darin ein Projekt, im neuen *Object Storage* (nicht *Legacy (Swift)*)
   einen Bucket `badibeach-sicherung` und S3-Schlüssel. Laut Doku von Infomaniak entstehen die

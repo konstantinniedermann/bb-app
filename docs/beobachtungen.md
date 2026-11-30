@@ -26,6 +26,69 @@ Form eines Eintrags:
 
 ## Offen
 
+### 2026-11-30 — Domain-Weiche auf Test lässt auch Gruppenadressen @badibeach.ch durch
+
+**Thema:** Datenschutz
+
+**Fundort:** `src/lib/server/login/mail.ts` (`weicheNachDomain`);
+[Datenschutzkonzept, Test beim Vorstand](datenschutz.md#test-beim-vorstand)
+
+**Beobachtung:** Auf Test geht jede Adresse `@badibeach.ch` echt hinaus, auch eine Gruppe oder ein
+Verteiler. Wer das Test-Passwort hat, kann sich im Mail-Fänger als erfundene Administration
+anmelden, ein Mitglied mit einer Gruppenadresse anlegen und eine Mitteilung schicken; über
+«E-Mail ändern» geht ein Code an eine frei eingetippte Adresse der Domain. Heute schützt nur die
+Regel im Datenschutzkonzept («keine Gruppenadressen»), nicht die App.
+
+**Ursprung:** Review `merge-reviewer` zu PR #41.
+
+**Einschätzung:** Bewusst so gewählt (Domain statt Liste, Entscheid Projektleiter). Falls nötig:
+feste Liste einzelner Adressen statt Domain, kleine Änderung an Einstellung und Weiche.
+
+### 2026-11-30 — lib.sh entfernt die neuen Mail-Variablen nicht aus der Shell
+
+**Thema:** Betrieb
+
+**Fundort:** `betrieb/bin/lib.sh` (`unset MAIL_NUR_AN`)
+
+**Beobachtung:** `MAIL_NUR_AN` wird aus der Shell des Aufrufers entfernt, `MAIL_ECHT_DOMAIN` und
+`BB_SMTP_ECHT_URL` nicht. Ein Wert, der in der Shell liegt, erreicht Compose. Auf Live startet die
+App dann nicht (es fehlt `MAIL_NUR_AN`); echter Versand ist dort ausgeschlossen.
+
+**Ursprung:** Review `merge-reviewer` zu PR #41.
+
+**Einschätzung:** Gering; mitnehmen, wenn `lib.sh` ohnehin geändert wird (der Test dazu braucht
+eine Erweiterung des Ersatz-docker in `tests/betrieb/hilfe.ts`).
+
+### 2026-11-30 — Probelauf der Testgruppe verspricht noch Versand in CH/EU
+
+**Thema:** Datenschutz
+
+**Fundort:** [Datenschutzkonzept, Testgruppe](datenschutz.md#testgruppe) (Teil aus MyTCO)
+
+**Beobachtung:** Der aus MyTCO kopierte Probelauf mit Personas sagt «Versand über einen Anbieter
+in der Schweiz oder EU» und echte Mails an private Adressen der Testpersonen. Auf Test gehen
+echte Mails jetzt nur an `@badibeach.ch`, über Google. Der Abschnitt ist als «noch nicht
+angepasst» markiert.
+
+**Ursprung:** Review `merge-reviewer` zu PR #41.
+
+**Einschätzung:** Anpassen oder streichen, sobald feststeht, ob Badibeach einen Probelauf mit
+Personas macht.
+
+### 2026-11-30 — Pool-Versender ohne Zeitlimits, jetzt auch zum Relay von Google
+
+**Thema:** Betrieb
+
+**Fundort:** `src/lib/server/dienste.ts` (`holePoolMailer`), `src/lib/server/login/mail.ts`
+(`ZEITLIMITS` gilt nur für eine URL als Zeichenkette)
+
+**Beobachtung:** Der Einzel-Versender hat feste Zeitlimits, der Pool-Versender der Mitteilungen
+nicht. Das war schon vor PR #41 so; jetzt spricht der Pool auf Test auch mit dem echten Relay.
+
+**Ursprung:** Review `merge-reviewer` zu PR #41.
+
+**Einschätzung:** Gering; ein hängender Relay hielte den Versand einer Mitteilung auf.
+
 ### 2026-11-29 — Die Annahmen-Prüfung liest die Doku von Badibeach nicht
 
 **Thema:** Prüfskripte
