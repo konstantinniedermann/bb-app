@@ -171,6 +171,22 @@ describe('weicheNachDomain', () => {
 			expect(echt.aufrufe).toEqual([]);
 		}
 	);
+
+	// Echt hinaus geht nur genau eine nackte Adresse: Eine Liste, deren letzte Adresse zur Domain
+	// gehört, darf die anderen Empfänger nicht mitnehmen.
+	test.each([
+		'b@example.org,erika.beispiel@example.org',
+		'b@example.org;erika.beispiel@example.org',
+		'"b"<erika.beispiel@example.org',
+		'b erika.beispiel@example.org'
+	])('%j bleibt bei sonst', async (an) => {
+		const echt = sammler();
+		const sonst = sammler();
+		const n = { an, betreff: 'Dein Code für Badibeach', text: 'x' };
+		await weicheNachDomain(echt.mailer, sonst.mailer, 'example.org')(n);
+		expect(sonst.aufrufe).toEqual([n]);
+		expect(echt.aufrufe).toEqual([]);
+	});
 });
 
 describe('Einladungs-Mail', () => {
