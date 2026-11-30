@@ -31,8 +31,8 @@ dieselben Schritte. Einzelheiten stehen in den Abschnitten weiter unten.
 7. **`proxy/proxy.env` und `test/geheim.env`** auf dem Server erzeugen, alle Namen der Vorlagen
    ausgefüllt: in `test/geheim.env` `ORIGIN` und `BB_ADRESSE` mit `https://test.app.badibeach.ch`,
    `BB_SMTP_URL` auf den Mail-Fänger und `MAIL_NUR_AN` gesetzt (ohne verweigert
-   `scripts/testdaten.ts` die Testdaten); Push vorerst leer. Zufallswerte mit `openssl` direkt in
-   die Datei, den Hash des Test-Passworts mit
+   `scripts/testdaten.ts` die Testdaten); Push zuerst leer (*Noch offen*). Zufallswerte mit
+   `openssl` direkt in die Datei, den Hash des Test-Passworts mit
    `docker run --rm caddy:2-alpine caddy hash-password --plaintext "$PW"`. Das Passwort vorher
    mit `read -rs PW` lesen, damit es nicht im Shell-Verlauf steht; während des Aufrufs steht es
    kurz in der Prozessliste des Servers. Nur das Test-Passwort wird aufbewahrt (siehe *Wo die
@@ -56,6 +56,14 @@ dieselben Schritte. Einzelheiten stehen in den Abschnitten weiter unten.
 
 **Noch offen:**
 
+- **Push auf Test nachweisen:** Eingeschaltet ist es: ein eigenes Schlüsselpaar für Test, im
+  laufenden App-Container erzeugt (`node -e` mit `generateVAPIDKeys` aus `web-push`) und ohne
+  Ausgabe in `BB_VAPID_OEFFENTLICH` und `BB_VAPID_PRIVAT` von `test/geheim.env` geschrieben, die
+  App neu gestartet ([Mails auf Test](#mails-auf-test), letzter Satz). Belegt ist, dass
+  `GET /api/benachrichtigungen` nach dem Login den öffentlichen Schlüssel liefert (ohne Paar
+  `null`). Offen: Eine Mitteilung kommt auf dem Handy als Push an (auf dem iPhone nur aus der App
+  auf dem Home-Bildschirm); danach die Kopie `test/geheim.env.vor-push` löschen und dies als
+  Schritt 12 in den Erstaufbau.
 - **Speicher für die Sicherung:** Die Public Cloud von Infomaniak ist bestellt, aber noch nicht
   eingerichtet. Danach darin ein Projekt, im neuen *Object Storage* (nicht *Legacy (Swift)*)
   einen Bucket `badibeach-sicherung` und S3-Schlüssel. Laut Doku von Infomaniak entstehen die
@@ -76,6 +84,7 @@ dieselben Schritte. Einzelheiten stehen in den Abschnitten weiter unten.
 | Benutzer der Public Cloud, S3-Schlüssel, `RESTIC_PASSWORD` | geteilte Passwort-Gruppe und `sicherung.env`. Ohne `RESTIC_PASSWORD` ist jede Sicherung wertlos |
 | Datenbank-Passwort, Code-Schlüssel | nur in `geheim.env`; bei einem Neuaufbau neu erzeugt |
 | Push-Schlüssel (`BB_VAPID_…`) von Live | geteilte Passwort-Gruppe und `live/geheim.env`; neu erzeugt verlieren alle Geräte ihr Push-Abo |
+| Push-Schlüssel (`BB_VAPID_…`) von Test | nur in `test/geheim.env`; neu erzeugt schalten die Testgeräte Push einmal neu ein |
 | Schlüssel der CI | nur als GitHub-Secret; bei Verlust neu erzeugt |
 
 Die geteilte Passwort-Gruppe geht bei einer Übergabe als Ganzes an die Nachfolge.
@@ -159,7 +168,9 @@ Mail-Fänger ab.
   `@badibeach.ch` (Vorgabe des Relays, DMARC). Beide Werte gelten nur zusammen und nur mit
   `MAIL_NUR_AN`, sonst startet die App nicht; auf Live bleiben sie leer.
 
-Änderungen an `test/geheim.env` wirken mit der nächsten Auslieferung auf Test.
+Änderungen an `test/geheim.env` wirken mit der nächsten Auslieferung auf Test, sofort mit einem
+Neustart der App im laufenden Image (als `badibeach`): `source /opt/badibeach/bin/lib.sh`,
+`image_aus_zustand test`, `compose test up -d --wait app`.
 
 ### SMTP-Relay von Google
 
