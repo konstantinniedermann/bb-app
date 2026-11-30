@@ -102,8 +102,8 @@ dass die Meldung von WebKit zum Screenshot-Stylesheet nicht als Konsolenfehler z
 
 ## Checkliste vor dem Release
 
-Badibeach hat noch kein nummeriertes Release und keine Test-Umgebung; die Checkliste gilt ab dem
-ersten Release und wird mit den Etappen der [Roadmap](roadmap.md) gefüllt. Jeder Punkt hat eine
+Badibeach hat noch kein nummeriertes Release; die Test-Umgebung läuft
+([`betrieb/README.md`](../betrieb/README.md#erstaufbau)). Die Checkliste gilt ab dem ersten Release und wird mit den Etappen der [Roadmap](roadmap.md) gefüllt. Jeder Punkt hat eine
 Art, wie er geprüft wird: **automatisch (CI)**, **Prüflauf Test** (`make test-pruefung`, gegen
 einen echten Test-Server) oder **von Hand** in einer Runde pro Gerät. Jeder Punkt nennt die IDs,
 die er prüft (mit dem Präfix `BB-`, sobald es sie für Badibeach gibt).

@@ -2,7 +2,79 @@
 
 Kurznotiz für den Betrieb. Das Konzept der Auslieferung steht in
 [`docs/ci-cd-und-release.md` der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/ci-cd-und-release.md);
-Badibeach hat noch keine Auslieferung ([ADR-005](../docs/adr/adr-005-branch-und-release-modell.md)).
+Test wird ausgeliefert, Live ist noch aus ([ADR-005](../docs/adr/adr-005-branch-und-release-modell.md),
+Server nach [ADR-008](../docs/adr/adr-008-hosting-infomaniak-mail-google.md)).
+
+## Erstaufbau
+
+So ist der Server entstanden, in dieser Reihenfolge. Wer ihn neu aufbaut oder übergibt, geht
+dieselben Schritte. Einzelheiten stehen in den Abschnitten weiter unten.
+
+1. **Admin-Schlüssel** am eigenen Rechner: `ssh-keygen -t ed25519 -f ~/.ssh/badibeach`, mit
+   Passphrase. Er ist persönlich und wird nie weitergegeben. Eine Nachfolge erzeugt einen
+   eigenen, der in `~ubuntu/.ssh/authorized_keys` dazukommt; danach wird der alte entfernt.
+2. **Infomaniak Manager:** eine eigene Organisation für den Verein, darin *VPS Lite*
+   2 vCPU / 4 GB, 12 Monate, Ubuntu 26.04 LTS, ohne Swiss Backup (gesichert wird mit restic,
+   unten). Bei der Bestellung den öffentlichen Admin-Schlüssel hinterlegen. Der Admin-Benutzer
+   ist der Standardbenutzer des Images, `ubuntu`. Der VPS hat IPv4 und IPv6.
+3. **Firewall von Infomaniak** (Manager → VPS → *Firewall*): 80 und 443 (tcp) freigeben, vor
+   allem anderen. Sonst bekommt Caddy kein Zertifikat (bei MyTCO so passiert).
+4. **Notzugang:** nach der ersten Anmeldung `sudo passwd ubuntu`. Das Passwort gilt nur für die
+   VNC-Konsole im Manager (VPS → *Schnellaktionen*), nicht für SSH. Die Konsole tippt mit
+   US-Tastatur: nur Buchstaben und Ziffern, ohne y und z.
+5. **DNS bei Hostpoint:** A-Einträge `app` und `test.app` auf die IPv4-Adresse des VPS, vor der
+   ersten Auslieferung. AAAA erst, wenn belegt ist, dass der VPS über IPv6 erreichbar ist. Der
+   Wildcard-Eintrag `*.badibeach.ch` bleibt; die eigenen Einträge gehen ihm vor.
+6. **Server einrichten:** Repo als `ubuntu` klonen (`git clone -b dev …`), dann
+   `sudo betrieb/server/einrichten.sh ubuntu`; am Schluss nur `ok`. Vor dem Abmelden in einem
+   zweiten Fenster prüfen, ob die Anmeldung noch geht.
+7. **`proxy/proxy.env` und `test/geheim.env`** auf dem Server erzeugen, alle Namen der Vorlagen
+   ausgefüllt: in `test/geheim.env` `ORIGIN` und `BB_ADRESSE` mit `https://test.app.badibeach.ch`,
+   `BB_SMTP_URL` auf den Mail-Fänger und `MAIL_NUR_AN` gesetzt (ohne verweigert
+   `scripts/testdaten.ts` die Testdaten); Push vorerst leer. Zufallswerte mit `openssl` direkt in
+   die Datei, den Hash des Test-Passworts mit
+   `docker run --rm caddy:2-alpine caddy hash-password --plaintext "$PW"`. Das Passwort vorher
+   mit `read -rs PW` lesen, damit es nicht im Shell-Verlauf steht; während des Aufrufs steht es
+   kurz in der Prozessliste des Servers. Nur das Test-Passwort wird aufbewahrt (siehe *Wo die
+   Geheimnisse liegen*).
+8. **Schlüssel der CI für Test:** ein eigenes Paar ohne Passphrase. Der öffentliche Teil kommt
+   mit `command="/opt/badibeach/bin/ausliefern-ssh test",restrict` in
+   `~badibeach/.ssh/authorized_keys`. Ein beliebiger Befehl damit muss `fehler` melden. Auf
+   GitHub als Secrets: `SSH_SCHLUESSEL_TEST` (privater Teil), `SERVER_ADRESSE` (IPv4) und
+   `SSH_BEKANNTE_HOSTS` (Ausgabe von `ssh-keyscan`, abgeglichen mit dem Fingerabdruck aus der
+   ersten Anmeldung). Danach den privaten Teil löschen; geht er verloren, entsteht ein neuer.
+9. **Einschalten:** Variable `AUSLIEFERUNG_TEST=an`. Die erste Auslieferung kommt mit dem
+   nächsten Merge nach `dev`, der Code ändert; ohne anstehende Änderung genügt ein Commit, der
+   nur `test-neu-aufsetzen` erhöht.
+10. **Nachweis von aussen:** Zertifikat von Let's Encrypt, `http://` leitet um, ohne Zugang 401
+    (auch `/_mail/`), Sicherheitsköpfe; mit Zugang Login als Erika Beispiel (erfunden), der Code
+    liegt im Mail-Fänger.
+
+**Noch offen:**
+
+- **Speicher für die Sicherung:** Die Public Cloud von Infomaniak ist bestellt, aber noch nicht
+  eingerichtet. Danach darin ein Projekt, im neuen *Object Storage* (nicht *Legacy (Swift)*)
+  einen Bucket `badibeach-sicherung` und S3-Schlüssel. Laut Doku von Infomaniak entstehen die
+  Schlüssel mit `openstack ec2 credentials create`. Ob der Endpunkt `s3.gva1` (wie MyTCO) oder
+  `s3.gva2.infomaniak.cloud` (aktuelle Doku) heisst, ist offen. Dann `sicherung.env`, Ziel
+  anlegen, systemd-Units (unten). Nötig, bevor Live Daten hat.
+- **Live:** SMTP-Relay in der Google Admin Console für die IPv4-Adresse des VPS freigeben,
+  `live/geheim.env`, zweiter CI-Schlüssel (`SSH_SCHLUESSEL_LIVE`, `command=… live`),
+  `AUSLIEFERUNG_LIVE=an`, erster Admin (unten). Erst mit K-19.
+
+### Wo die Geheimnisse liegen
+
+| Geheimnis | Ort |
+|-----------|-----|
+| Admin-Schlüssel mit Passphrase | nur beim Admin, nie weitergegeben (Schritt 1) |
+| Passwort von `ubuntu` (VNC-Notzugang) | geteilte Passwort-Gruppe des Betriebs |
+| Test-Passwort (Zugangssperre) | geteilte Passwort-Gruppe; auf dem Server nur der Hash |
+| Benutzer der Public Cloud, S3-Schlüssel, `RESTIC_PASSWORD` | geteilte Passwort-Gruppe und `sicherung.env`. Ohne `RESTIC_PASSWORD` ist jede Sicherung wertlos |
+| Datenbank-Passwort, Code-Schlüssel | nur in `geheim.env`; bei einem Neuaufbau neu erzeugt |
+| Push-Schlüssel (`BB_VAPID_…`) von Live | geteilte Passwort-Gruppe und `live/geheim.env`; neu erzeugt verlieren alle Geräte ihr Push-Abo |
+| Schlüssel der CI | nur als GitHub-Secret; bei Verlust neu erzeugt |
+
+Die geteilte Passwort-Gruppe geht bei einer Übergabe als Ganzes an die Nachfolge.
 
 ## Aufbau unter `/opt/badibeach` (`BB_BASIS`)
 

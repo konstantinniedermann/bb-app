@@ -51,10 +51,12 @@ Projektleiters.**
   «gitleaks (ganze Historie)» grün sind (wie bei der tco-app auf `main`; eine übersprungene
   Prüfung, etwa «Prüfen» bei reiner Doku, zählt als grün). Das Repo erlaubt nur Merge-Commits
   (kein Squash, kein Rebase) und löscht den Branch nach dem Merge selbst.
-- Die CI läuft auf Pull Requests gegen `dev` und `main` (`.github/workflows/check.yml`).
-  **Vorgesehen, noch nicht eingerichtet:** die Auslieferung, ein Merge nach `dev` auf die
-  Test-Umgebung, ein Merge nach `main` live, sobald das Hosting entschieden ist
-  ([ADR-004](adr-004-technik-wie-tco-app.md)).
+- Die CI läuft auf Pull Requests gegen `dev` und `main` und auf Pushes nach `dev` und `main`
+  (`.github/workflows/check.yml`).
+  **Auslieferung:** Ein Merge nach `dev`, der Code ändert, geht nach grüner CI automatisch auf
+  die Test-Umgebung (Server nach [ADR-008](adr-008-hosting-infomaniak-mail-google.md),
+  Erstaufbau in [`betrieb/README.md`](../../betrieb/README.md#erstaufbau)). Ein Merge nach
+  `main` live ist vorbereitet, aber noch aus (Variable `AUSLIEFERUNG_LIVE`).
 
 Der Ablauf (Start, Abschluss, Merge, Release, Aufräumen) steht im Skill `bb-branching`
 (`.claude/skills/bb-branching/SKILL.md`).
@@ -71,8 +73,8 @@ Der Ablauf (Start, Abschluss, Merge, Release, Aufräumen) steht im Skill `bb-bra
 
 ## Reevaluations-Trigger
 
-- Der erste Code entsteht: CI und Auslieferung auf `dev` und `main` einrichten und diese ADR
-  nachführen.
+- Live wird eingeschaltet: diese ADR und den Release-Abschnitt im Skill `bb-branching`
+  nachführen (Prüfung auf Test vor dem Release, Vorbild `tco-branching`).
 - Eine Namensprüfung wird vor einem Push vergessen: dann einen Pre-Push-Hook einrichten, der
   die Namen aus `intern/` sucht (heute ein Schritt im Skill `bb-branching`,
   [ADR-001](adr-001-repo-oeffentlich.md)).
