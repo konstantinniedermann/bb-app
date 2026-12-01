@@ -332,3 +332,19 @@ und die drei neuesten, und von diesen nur Titel und Anfang.
 **Einschätzung:** Bei wenigen Mitteilungen im Jahr heute folgenlos. Mit der Frist aus K-19.5
 prüfen, ob die Startseite eine eigene, begrenzte Abfrage bekommt.
 
+### 2026-12-01 — Auf der Seite Mitteilungen der Verwaltung stehen zwei Rückmeldungen zugleich
+
+**Thema:** Oberfläche
+
+**Fundort:** `src/lib/verwaltung/Mitteilungsformular.svelte` (Satz nach dem Senden),
+`src/routes/verwaltung/mitteilungen/+page.svelte` (Satz nach Bearbeiten, Anheften, Löschen)
+
+**Beobachtung:** Wer eine Mitteilung veröffentlicht und sie danach anheftet, sieht beide Sätze
+untereinander: «Veröffentlicht, ohne Versand.» unter der Taste und «Die Mitteilung steht jetzt
+oben.» über dem Verlauf. Der ältere Satz bleibt stehen, bis die Seite neu lädt.
+
+**Ursprung:** #13, merge-reviewer und abschliessendes Review
+
+**Einschätzung:** Klein. Eine gemeinsame Rückmeldung der Seite, oder der Satz des Formulars
+verschwindet bei der nächsten Aktion.
+
