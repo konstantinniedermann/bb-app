@@ -142,7 +142,7 @@ describe('Rechte je Bereich (Matrix «Wer darf was» von Badibeach)', () => {
 		const eintraege = Object.entries(MITTEILUNG_ADMIN_SCHNITTSTELLEN).filter(
 			([name]) => name !== 'getAnlassMitteilungen'
 		);
-		expect(eintraege).toHaveLength(5);
+		expect(eintraege).toHaveLength(8);
 		for (const [name, fn] of eintraege) {
 			const lesend = name.startsWith('get');
 			const r = await fn(

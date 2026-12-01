@@ -22,6 +22,9 @@ import {
 	getVereinMitteilungen,
 	postAnlassSenden,
 	postAnlassVorschau,
+	postVereinAendern,
+	postVereinAnheften,
+	postVereinLoeschen,
 	postVereinSenden,
 	postVereinVorschau
 } from './verwaltung-schnittstellen.ts';
@@ -328,7 +331,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		const ehemals = await bestaetigt(s, ['vorstand']);
 		await db().delete(kontoRolle).where(eq(kontoRolle.kontoId, ehemals.kontoId));
 		const alle = Object.entries(MITTEILUNG_ADMIN_SCHNITTSTELLEN);
-		expect(alle).toHaveLength(6);
+		expect(alle).toHaveLength(9);
 		for (const [name, fn] of alle) {
 			const e = name.startsWith('get')
 				? hole(ehemals.konto, { id: String(id) })
@@ -607,5 +610,158 @@ describe('Wege und Empfänger einer Mitteilung an den Verein (Verwaltung)', () =
 			expect([weg, an.includes(ohnePush.email)]).toEqual([weg, e.mailsAnOhne]);
 			if (weg === 'kein-versand') expect(s.pushes).toEqual([]);
 		}
+	});
+});
+
+describe('Mitteilungen ändern, anheften und löschen (Verwaltung)', () => {
+	/** Eine Mitteilung an den Verein, per Push verschickt; gibt ihre Id zurück. */
+	async function gesendet(s: ReturnType<typeof baue>, konto: AngemeldetesKonto) {
+		const titel = `Gesendet ${randomUUID().slice(0, 8)}`;
+		const r = await postVereinSenden(
+			s.d,
+			schicke(konto, { ...NACHRICHT, titel, auswahl: 'alle', weg: 'push-und-mail' })
+		);
+		expect(r.status).toBe(201);
+		const [z] = await db().select().from(mitteilung).where(eq(mitteilung.titel, titel));
+		s.pushes.length = 0;
+		s.mails.length = 0;
+		return z;
+	}
+
+	const zeile = async (id: number) =>
+		(await db().select().from(mitteilung).where(eq(mitteilung.id, id)))[0];
+
+	test('BB-FR-10, BB-FR-12: Ändern und Anheften verschicken nichts neu', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		await abo(vorstand.kontoId);
+		const z = await gesendet(s, vorstand.konto);
+		const params = { id: String(z.id) };
+
+		const r = await postVereinAendern(
+			s.d,
+			schicke(vorstand.konto, { titel: ' Neuer Titel ', text: 'Neuer Text' }, params)
+		);
+		expect([r.status, await r.json()]).toEqual([200, {}]);
+		const a = await postVereinAnheften(s.d, schicke(vorstand.konto, { angeheftet: true }, params));
+		expect([a.status, await a.json()]).toEqual([200, {}]);
+
+		expect(await zeile(z.id)).toMatchObject({
+			titel: 'Neuer Titel',
+			text: 'Neuer Text',
+			angeheftet: true,
+			geaendertAm: JETZT,
+			push: z.push,
+			mails: z.mails
+		});
+		expect(s.pushes).toEqual([]);
+		expect(s.mails).toEqual([]);
+	});
+
+	test('BB-FR-10: Löschen nach Rückfrage entfernt die Mitteilung, danach 404', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		const z = await gesendet(s, vorstand.konto);
+		const params = { id: String(z.id) };
+		const r = await postVereinLoeschen(s.d, schicke(vorstand.konto, {}, params));
+		expect([r.status, await r.json()]).toEqual([200, {}]);
+		expect(await zeile(z.id)).toBeUndefined();
+		for (const [name, fn, body] of [
+			['ändern', postVereinAendern, { titel: 'T', text: 'T' }],
+			['anheften', postVereinAnheften, { angeheftet: true }],
+			['löschen', postVereinLoeschen, {}]
+		] as const) {
+			const n = await fn(s.d, schicke(vorstand.konto, body, params));
+			expect([name, n.status, await n.json()]).toEqual([name, 404, { fehler: 'nicht-gefunden' }]);
+		}
+		const kaputt = await postVereinLoeschen(s.d, schicke(vorstand.konto, {}, { id: 'abc' }));
+		expect(kaputt.status).toBe(404);
+	});
+
+	test('BB-FR-10: falsche Angaben 400 mit Feldern, nichts geändert', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		const z = await gesendet(s, vorstand.konto);
+		const params = { id: String(z.id) };
+		const r = await postVereinAendern(
+			s.d,
+			schicke(vorstand.konto, { titel: '', text: 'a'.repeat(2001) }, params)
+		);
+		expect([r.status, await r.json()]).toEqual([
+			400,
+			{ fehler: 'eingabe', felder: { titel: FELD_MELDUNG.titel, text: FELD_MELDUNG.text } }
+		]);
+		for (const angeheftet of ['ja', 1, null, undefined]) {
+			const a = await postVereinAnheften(s.d, schicke(vorstand.konto, { angeheftet }, params));
+			expect([String(angeheftet), a.status]).toEqual([String(angeheftet), 400]);
+		}
+		expect(await zeile(z.id)).toMatchObject({
+			titel: z.titel,
+			angeheftet: false,
+			geaendertAm: null
+		});
+	});
+
+	test('BB-FR-10: Mitteilungen zu einem Anlass lassen sich hier nicht pflegen', async () => {
+		const s = baue();
+		const admin = await bestaetigt(s, ['admin', 'vorstand']);
+		const { id } = await neuerAnlass(admin.mitgliedId);
+		await mitAntwort(id, 'kommt');
+		const titel = `Anlass ${randomUUID().slice(0, 8)}`;
+		await postAnlassSenden(
+			s.d,
+			schicke(admin.konto, { ...NACHRICHT, titel, auswahl: 'kommt' }, { id: String(id) })
+		);
+		const [z] = await db().select().from(mitteilung).where(eq(mitteilung.titel, titel));
+		const params = { id: String(z.id) };
+		for (const [fn, body] of [
+			[postVereinAendern, { titel: 'T', text: 'T' }],
+			[postVereinAnheften, { angeheftet: true }],
+			[postVereinLoeschen, {}]
+		] as const) {
+			expect((await fn(s.d, schicke(admin.konto, body, params))).status).toBe(404);
+		}
+		expect(await zeile(z.id)).toMatchObject({ titel, angeheftet: false });
+	});
+
+	test('BB-RR-05: nur der Vorstand pflegt; Administration und Mitglied bekommen 403', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		const z = await gesendet(s, vorstand.konto);
+		const params = { id: String(z.id) };
+		const administration = await bestaetigt(s, ['admin']);
+		const mitglied = await legeMitgliedAn(db());
+		const ohneRolle = await einloggen(mitglied.kontoId);
+		for (const konto of [administration.konto, ohneRolle])
+			for (const [name, fn, body] of [
+				['ändern', postVereinAendern, { titel: 'T', text: 'T' }],
+				['anheften', postVereinAnheften, { angeheftet: true }],
+				['löschen', postVereinLoeschen, {}]
+			] as const) {
+				const r = await fn(s.d, schicke(konto, body, params));
+				expect([name, r.status, await r.json()]).toEqual([name, 403, { fehler: 'kein-admin' }]);
+			}
+		expect(await zeile(z.id)).toMatchObject({ titel: z.titel, angeheftet: false });
+	});
+
+	test('BB-RR-07: in der Ansicht als Vorstand pflegt die Administration nichts', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		const z = await gesendet(s, vorstand.konto);
+		const administration = await bestaetigt(s, ['admin']);
+		await setzeAnsicht(db(), administration.konto.sitzungHash, 'vorstand');
+		const inAnsicht = (await pruefeSitzung(db(), administration.konto.kennung, JETZT))!.konto;
+		const params = { id: String(z.id) };
+		const r = await postVereinLoeschen(s.d, schicke(inAnsicht, {}, params));
+		expect([r.status, await r.json()]).toEqual([403, { fehler: 'nur-ansehen' }]);
+		for (const pfad of [
+			`/api/admin/mitteilungen/${z.id}`,
+			`/api/admin/mitteilungen/${z.id}/anheften`,
+			`/api/admin/mitteilungen/${z.id}/loeschen`
+		]) {
+			const g = riegel('POST', pfad, 'vorstand');
+			expect([pfad, g?.status]).toEqual([pfad, 403]);
+		}
+		expect(await zeile(z.id)).toBeDefined();
 	});
 });

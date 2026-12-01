@@ -82,6 +82,9 @@ import {
 	getVereinMitteilungen,
 	postAnlassSenden,
 	postAnlassVorschau,
+	postVereinAendern,
+	postVereinAnheften,
+	postVereinLoeschen,
 	postVereinSenden,
 	postVereinVorschau
 } from './mitteilung/verwaltung-schnittstellen.ts';
@@ -143,6 +146,9 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/admin/mitglieder/[id]/sitzungen': { POST: [postSitzungen, 'admin'] },
 	'/api/admin/mitglieder/[id]/wiedereintritt': { POST: [postWiedereintritt, 'mitteilungAdmin'] },
 	'/api/admin/mitteilungen': { GET: [getVereinMitteilungen, 'mitteilungAdmin'] },
+	'/api/admin/mitteilungen/[id]': { POST: [postVereinAendern, 'mitteilungAdmin'] },
+	'/api/admin/mitteilungen/[id]/anheften': { POST: [postVereinAnheften, 'mitteilungAdmin'] },
+	'/api/admin/mitteilungen/[id]/loeschen': { POST: [postVereinLoeschen, 'mitteilungAdmin'] },
 	'/api/admin/mitteilungen/senden': { POST: [postVereinSenden, 'mitteilungAdmin'] },
 	'/api/admin/mitteilungen/vorschau': { POST: [postVereinVorschau, 'mitteilungAdmin'] },
 	'/api/admin/rollen': { GET: [getRollen, 'admin'] },

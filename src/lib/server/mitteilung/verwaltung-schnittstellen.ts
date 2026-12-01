@@ -9,16 +9,18 @@ import {
 import { FELD_MELDUNG, vorlagenAnlass } from '../../mitteilung/vorlagen.ts';
 import type { Bereich } from '../../verwaltung/bereiche.ts';
 import { liest, schreibt, type AdminEreignis } from '../admin/rechte.ts';
-import { antwort, jetzt, nichtGefunden } from '../http.ts';
+import { antwort, eingabeFehler, jetzt, nichtGefunden } from '../http.ts';
 import { parseId } from '../parse-id.ts';
 import {
 	WEGE_ANLASS,
 	WEGE_VEREIN,
+	pruefeInhalt,
 	pruefeMitteilung,
 	type MitteilungFeld,
 	type MitteilungWerte
 } from './angaben.ts';
 import { anlassEmpfaenger, vereinEmpfaenger, type Empfaenger } from './empfaenger.ts';
+import { aendereMitteilung, hefteAn, loescheMitteilung, type Pflege } from './pflege.ts';
 import {
 	ladeAnlassKopf,
 	ladeVerlauf,
@@ -175,6 +177,41 @@ function sendenFuer(art: Ziel['art']): AdminHandler {
 	});
 }
 
+/** Antwort einer Pflege: 200 ohne Inhalt, sonst 404. */
+const nachPflege = (p: Pflege) => (p === 'ok' ? antwort(200, {}) : nichtGefunden());
+
+/** Pflege einer Mitteilung an den Verein (Bereich `mitteilungen`); unbekannte Id → 404. */
+function pflege(
+	fn: (d: MitteilungAdminDienste, id: number, koerper: Record<string, unknown>) => Promise<Response>
+): AdminHandler {
+	return (d, e) =>
+		schreibt(d, e, bereichSenden, (_urheber, koerper) => {
+			const id = parseId(e.params.id);
+			return id === null ? Promise.resolve(nichtGefunden()) : fn(d, id, koerper);
+		});
+}
+
+/** BB-FR-10: Titel und Text ändern; verschickt nichts neu (BB-FR-12). */
+export const postVereinAendern = pflege(async (d, id, koerper) => {
+	const p = pruefeInhalt(koerper);
+	if (!p.ok) {
+		const felder = Object.fromEntries(p.felder.map((f) => [f, FELD_MELDUNG[f]]));
+		return antwort(400, { fehler: 'eingabe', felder });
+	}
+	return nachPflege(await aendereMitteilung(d.db, id, p.werte, jetzt(d)));
+});
+
+/** BB-FR-10, BB-FR-11: anheften (`true`) oder ablösen (`false`). */
+export const postVereinAnheften = pflege(async (d, id, koerper) => {
+	if (typeof koerper.angeheftet !== 'boolean') return eingabeFehler();
+	return nachPflege(await hefteAn(d.db, id, koerper.angeheftet));
+});
+
+/** BB-FR-10: endgültig löschen. */
+export const postVereinLoeschen = pflege(async (d, id) =>
+	nachPflege(await loescheMitteilung(d.db, id))
+);
+
 export const getVereinMitteilungen = verlauf('verein');
 export const postVereinVorschau = vorschauFuer('verein');
 export const postVereinSenden = sendenFuer('verein');
@@ -188,5 +225,8 @@ export const MITTEILUNG_ADMIN_SCHNITTSTELLEN = {
 	postVereinSenden,
 	getAnlassMitteilungen,
 	postAnlassVorschau,
-	postAnlassSenden
+	postAnlassSenden,
+	postVereinAendern,
+	postVereinAnheften,
+	postVereinLoeschen
 } satisfies Record<string, AdminHandler>;
