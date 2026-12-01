@@ -42,9 +42,9 @@ Der Zutritt mit dem Handy ist zentral, steht aber am Schluss, weil er am Schlies
 Die Frage dazu (K-21) geht trotzdem jetzt hinaus: Ihre Antwort entscheidet, ob die Web-App genügt
 oder eine Store-App nötig ist, und kann die Reihenfolge der Etappen ändern. Der Verein sucht gerade
 einen Anbieter für ein neues Schliesssystem (Projektleiter, 30.11.2026). Was die App vom System
-braucht, geht deshalb vor dem Kauf an die zuständige Person: eine Schnittstelle zum Freischalten
-und Sperren (A-ZUTRITT-02), Öffnen nur vor Ort mit dem Handy (A-ZUTRITT-03) und Fernöffnung nur
-für den Vorstand (A-ZUTRITT-04).
+braucht, ging deshalb vor dem Kauf an den Anbieter (01.12.2026, wartet auf Antwort): eine
+Schnittstelle zum Freischalten und Sperren (A-ZUTRITT-02), Öffnen nur vor Ort mit dem Handy
+(A-ZUTRITT-03) und Fernöffnung nur für den Vorstand (A-ZUTRITT-04).
 
 Verworfen und in keiner Etappe: A-AUSTAUSCH-01 bis -03 (nur der Vorstand schreibt, K-12.2).
 
