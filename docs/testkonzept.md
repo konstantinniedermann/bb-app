@@ -100,6 +100,12 @@ Zusätzliche Bilder für den Vergleich im PR entstehen nur lokal mit
 `tests/e2e/hilfen/seite.ts` auf, nie mit einem eigenen `page.screenshot`. Die Hilfe sorgt dafür,
 dass die Meldung von WebKit zum Screenshot-Stylesheet nicht als Konsolenfehler zählt.
 
+Wird ein E2E-Test lokal rot, behält Playwright seine Spur (`test-results/<test>/trace.zip`,
+öffnen mit `npx playwright show-trace`); die CI zeichnet eine Spur nur beim Handstart mit dem
+Schalter «spur» auf. Wer einen Wackler in `docs/beobachtungen.md` notiert, sichert die Spur vorher
+ausserhalb von `test-results/`, denn der nächste Lauf leert den Ordner, und nennt im Eintrag, was
+sie zeigt.
+
 ## Checkliste vor dem Release
 
 Badibeach hat noch kein nummeriertes Release; die Test-Umgebung läuft
