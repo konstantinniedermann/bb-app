@@ -348,3 +348,25 @@ oben.» über dem Verlauf. Der ältere Satz bleibt stehen, bis die Seite neu lä
 **Einschätzung:** Klein. Eine gemeinsame Rückmeldung der Seite, oder der Satz des Formulars
 verschwindet bei der nächsten Aktion.
 
+**Stand 01.12.2026:** Mit der Runde zu den Kernfunktionen (PR #50) ist die Tabelle abgeglichen:
+K-07 und K-11 stehen im Blatt *Beantwortet*, K-21.1 bis K-21.3 sind entfernt. Dabei fielen zwei
+weitere Zeilen auf, die grün waren, obwohl der Katalog sie als offen führt (K-03.3 zum Teil,
+K-14.3). Offen bleibt nur, ob der Abgleich einen festen Schritt braucht.
+
+### 2026-12-01 — Das Datenschutzkonzept nennt noch Fairgate und die Fragen von MyTCO
+
+**Thema:** Datenschutz
+
+**Fundort:** `docs/datenschutz.md`, Tabelle der Daten (Markierung *für Fairgate offen seit*) und
+Abschnitt zum Ändern der Kontaktangaben.
+
+**Beobachtung:** Dort stehen noch Fairgate, Adresse und Lizenznummer, dazu `Annahme K-19.1` und
+`Annahme K-19.2`. Das sind die Nummern der tco-app. Bei Badibeach heissen K-19.1 und K-19.2 etwas
+anderes (Ansprechperson Datenschutz, Ort der Datenschutzerklärung), und die App führt weder
+Fairgate noch Adresse oder Lizenz (*Für ClubDesk*, #12).
+
+**Ursprung:** Session vom 01.12.2026 (Fragenkatalog, PR #50), beim Suchen nach `Annahme K-`.
+
+**Einschätzung:** Rest der Übernahme aus MyTCO. Spätestens vor *Test beim Vorstand* nachziehen,
+weil die Datenschutzerklärung darauf aufbaut. Die Prüfskripte zählen nur `BB-`-Markierungen und
+melden es deshalb nicht.
