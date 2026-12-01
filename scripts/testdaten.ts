@@ -28,15 +28,21 @@ export function testdatenVerweigert(
 }
 
 export function baueTestdatenMail(adresse: string): { betreff: string; text: string } {
+	// Das erste erfundene Mitglied ist der erste Admin (ladeTestdaten), die übrigen sind Mitglieder.
+	const konten = ERFUNDENE_MITGLIEDER.map(
+		(m, i) => `- ${m.email} (${i === 0 ? 'Administration' : 'Mitglied'})`
+	);
 	return {
 		betreff: 'Test-Umgebung neu aufgesetzt',
 		text: [
-			'Die Test-Umgebung von Badibeach ist neu aufgesetzt, mit erfundenen Mitgliedern.',
+			'Die Test-Umgebung von myBadibeach ist neu aufgesetzt, mit erfundenen Mitgliedern.',
 			'',
 			`Adresse: ${adresse}`,
 			'',
-			'Der erste Admin meldet sich mit einem Code per Mail an; die Codes der erfundenen',
-			'Mitglieder kommen ebenfalls an diese Adresse.'
+			'Anmelden mit einer dieser Adressen:',
+			...konten,
+			'',
+			'Jedes Konto meldet sich mit einem Code per Mail an; die Codes kommen alle an diese Adresse.'
 		].join('\n')
 	};
 }

@@ -35,6 +35,16 @@ describe('Hinweis-Mail der Testdaten', () => {
 		expect(mail.text).toContain('https://test.example.org');
 		expect(mail.text).not.toMatch(/\d{6}/);
 	});
+
+	it('nennt die App beim Namen', () => {
+		expect(mail.text).toContain('myBadibeach');
+	});
+
+	it('nennt jedes erfundene Konto mit seiner Rolle', () => {
+		const [erste, ...weitere] = ERFUNDENE_MITGLIEDER;
+		expect(mail.text).toContain(`${erste.email} (Administration)`);
+		for (const m of weitere) expect(mail.text).toContain(`${m.email} (Mitglied)`);
+	});
 });
 
 describe('Erfundene Mitglieder', () => {

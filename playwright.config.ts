@@ -20,10 +20,12 @@ const port =
 		: 4174;
 const baseURL = `http://localhost:${port}`;
 
-// Spur (Playwright-Trace) nur auf Wunsch, für jeden Test: `BB_E2E_SPUR=an`, in der CI über den
-// Schalter beim Handstart (docs/ci-cd-und-release.md der tco-app). Ohne ihn zeichnet kein Lauf
-// eine Spur auf.
+// Spur (Playwright-Trace) für jeden Test nur auf Wunsch: `BB_E2E_SPUR=an`, in der CI über den
+// Schalter beim Handstart (docs/ci-cd-und-release.md der tco-app). Lokal behält jeder Lauf ohne
+// Schalter die Spur eines roten Tests (`test-results/`), damit ein seltener Wackler einen Beleg
+// hinterlässt; die CI zeichnet ohne Schalter keine auf, weil das jeden Teil verlangsamt.
 const spur = process.env.BB_E2E_SPUR === 'an';
+const spurBeiFehler = !spur && !process.env.CI;
 
 export default defineConfig({
 	// Entspricht E2E in scripts/pruefungen/testmuster.ts.
@@ -35,6 +37,7 @@ export default defineConfig({
 		baseURL,
 		screenshot: 'on',
 		...(spur ? { trace: 'on' as const } : {}),
+		...(spurBeiFehler ? { trace: 'retain-on-failure' as const } : {}),
 		// Der Service Worker (Push, #63) bliebe sonst zwischen Seite und Netz: WebKit leitet dann
 		// Anfragen an `page.route` vorbei, und Chrome hielte die App für installierbar. Er hat
 		// keinen `fetch`-Handler; die Tests prüfen Push ohne echtes Abo.
