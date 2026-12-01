@@ -15,6 +15,8 @@ export function reiterFuer(): readonly Bereich[] {
 const BEREICH: Record<string, Bereich> = {
 	'/': '/',
 	'/anlass/[id]': '/',
+	'/mitteilungen': '/',
+	'/mitteilungen/[id]': '/',
 	'/hilfe': '/',
 	'/datenschutz': '/',
 	'/profil': '/profil',
@@ -35,7 +37,9 @@ const EBENE: Record<string, number> = {
 	'/datenschutz': 1,
 	'/login/mail': 1,
 	'/profil/email': 1,
-	'/anlass/[id]': 1
+	'/anlass/[id]': 1,
+	'/mitteilungen': 1,
+	'/mitteilungen/[id]': 2
 };
 
 const FUSSZEILE = new Set(['/', '/login', '/login/mail', '/willkommen']);
@@ -63,7 +67,10 @@ const ANMELDEN: Eltern = { route: '/login', text: 'Anmelden' };
 export function elternVon(routeId: string | null, k: { angemeldet: boolean }): Eltern | null {
 	switch (routeId) {
 		case '/anlass/[id]':
+		case '/mitteilungen':
 			return START;
+		case '/mitteilungen/[id]':
+			return { route: '/mitteilungen', text: 'Mitteilungen' };
 		case '/hilfe':
 		case '/datenschutz':
 			return k.angemeldet ? START : ANMELDEN;

@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { holeAnlaesse } from '../lib/anlass/api.ts';
 import { ladeSitzung } from '../lib/login/sitzung.ts';
 import { leiteUmBeimLaden } from '../lib/login/waechter.ts';
+import { holeMitteilungen } from '../lib/mitteilung/api.ts';
 import type { PageLoad } from './$types';
 
 // Läuft nur im Browser (ssr = false). Ohne Sitzung geht es zur Login-Seite. Wartet noch ein
@@ -13,13 +14,17 @@ export const load: PageLoad = async ({ fetch }) => {
 	leiteUmBeimLaden(r, 'start');
 	if (r.art !== 'ok') error(503, 'Die Anmeldung lässt sich gerade nicht prüfen.');
 	const { vorname, rufname, passkeyHinweis, verwaltung } = r.daten;
-	// Lassen sich Anlässe nicht laden, bleibt die Startseite trotzdem nutzbar.
-	const anlaesse = await holeAnlaesse(fetch);
+	// Lassen sich Anlässe oder Mitteilungen nicht laden, bleibt die Startseite trotzdem nutzbar.
+	const [anlaesse, mitteilungen] = await Promise.all([
+		holeAnlaesse(fetch),
+		holeMitteilungen(fetch)
+	]);
 	return {
 		vorname,
 		rufname,
 		passkeyHinweis,
 		verwaltung,
-		anlaesse: anlaesse.art === 'ok' ? anlaesse.daten : []
+		anlaesse: anlaesse.art === 'ok' ? anlaesse.daten : [],
+		mitteilungen: mitteilungen.art === 'ok' ? mitteilungen.daten : null
 	};
 };

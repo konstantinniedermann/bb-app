@@ -307,6 +307,17 @@ er nie.
   stehen unter „Jetzt aktuell" als hervorgehobene Kachel mit Datum und dem eigenen Stand
   (A-ANLASS-01). Angebote stehen vor „Jetzt aktuell", jedes als eigener Hinweis
   und immer nur eines zugleich (UI-04): zuerst *Passkey einrichten*, danach *Mitteilungen aufs Handy?*.
+  Nach den Angeboten „Mitteilungen" (BB-FR-11): alle angehefteten und die drei neuesten anderen,
+  je als Kachel mit Link (Titel fett, darunter leise Datum und der Anfang des Texts, einzeilig
+  gekürzt auf 120 Zeichen); angeheftete als `.hervor` mit der Plakette «angeheftet» unter dem
+  Titel. Gibt es mehr, folgt die Kachel „Alle Mitteilungen ›"; ohne Mitteilung leise «Noch keine
+  Mitteilungen.».
+- **Mitteilungen:** Seite „Mitteilungen" mit allen Mitteilungen als Kacheln wie auf der
+  Startseite. Die Seite einer Mitteilung zeigt den Titel als `<h1>`, darunter leise Absender und
+  Datum, bei geänderten «geändert am …», dann den ganzen Text in einer Karte: Absätze aus
+  Leerzeilen, einfache Umbrüche wie eingegeben (`.mehrzeilig`), Adressen mit `http` oder `https`
+  als Link. Gibt es sie nicht mehr: Karte «Diese Mitteilung gibt es nicht mehr.» mit dem Link zur
+  Übersicht.
 - **Unterseiten:** Zurück-Link mit Ziel oben links (Baustein *Zurück*), die Reiter bleiben.
   Formularschritte dürfen den Schritt nennen statt der Elternseite: *E-Mail ändern* Schritt 2
   „‹ Andere Adresse" (zurück zu Schritt 1).
@@ -371,6 +382,8 @@ Verlauf zurück. Gebaut in `src/lib/ui/navigation.ts`.
 |-------|--------|-------------|
 | Start | Start | — |
 | Anlass | Start | „‹ Start" |
+| Mitteilungen | Start | „‹ Start" |
+| Mitteilung | Start | „‹ Mitteilungen" |
 | Hilfe, Datenschutz mit Sitzung | Start | „‹ Start" |
 | Hilfe, Datenschutz ohne Sitzung, Login mit Mail-Code | — | „‹ Anmelden" |
 | Profil | Profil | — |
