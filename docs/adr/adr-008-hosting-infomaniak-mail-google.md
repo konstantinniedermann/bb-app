@@ -71,8 +71,10 @@ Vereins, mit einer dokumentierten Ausnahme von DS-01.** Entschieden wird, wenn d
 (A-ZUTRITT-01, K-21) ausgearbeitet ist und den Vorschlag bestätigt oder ändert. Bis dahin baut
 die Etappe *Test beim Vorstand* auf dem Vorschlag auf.
 
-**Stand 30.11.2026:** Der Server läuft nach diesem Vorschlag, vorerst nur mit Test; die Sicherung
-und Live fehlen noch ([Erstaufbau](../../betrieb/README.md#erstaufbau)).
+**Stand 01.12.2026:** Der Server läuft nach diesem Vorschlag, vorerst nur mit Test. Der Speicher
+für die Sicherung steht (Infomaniak Object Storage, Region `gva2`, Schweiz) und ist mit einer
+Probesicherung von Test belegt; die nächtliche Sicherung und Live fehlen noch
+([Erstaufbau](../../betrieb/README.md#erstaufbau)).
 
 Begründung:
 
