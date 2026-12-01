@@ -48,7 +48,7 @@
 	/>
 {/if}
 
-<h2>Verschickt</h2>
+<h2>Verlauf</h2>
 <p class="leise" role="status">{rueckmeldung}</p>
 <Mitteilungsverlauf
 	eintraege={verlauf}

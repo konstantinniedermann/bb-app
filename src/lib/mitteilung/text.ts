@@ -6,8 +6,20 @@ export type Teil = { art: 'text'; text: string } | { art: 'link'; href: string; 
 
 // Bis zum nächsten Leerraum, Anführungszeichen oder spitzer Klammer.
 const LINK = /https?:\/\/[^\s<>"']+/g;
-// Satzzeichen am Ende gehören zum Satz, nicht zum Link.
+// Satzzeichen am Ende gehören zum Satz, nicht zum Link; eine Klammer nur, wenn sie keine im
+// Link schliesst (`…/Badi_(Olten)`).
 const SATZ_ENDE = /[.,;:!?)]+$/;
+
+function ohneSatzende(link: string): string {
+	let l = link.replace(SATZ_ENDE, '');
+	while (link.length > l.length && link[l.length] === ')') {
+		const offen = (l.match(/\(/g) ?? []).length;
+		const zu = (l.match(/\)/g) ?? []).length;
+		if (offen <= zu) break;
+		l += ')';
+	}
+	return l;
+}
 
 function teile(absatz: string): Teil[] {
 	const ergebnis: Teil[] = [];
@@ -20,7 +32,7 @@ function teile(absatz: string): Teil[] {
 	};
 	for (const treffer of absatz.matchAll(LINK)) {
 		const start = treffer.index;
-		const link = treffer[0].replace(SATZ_ENDE, '');
+		const link = ohneSatzende(treffer[0]);
 		text(absatz.slice(rest, start));
 		ergebnis.push({ art: 'link', href: link, text: link });
 		rest = start + link.length;

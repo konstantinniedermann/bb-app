@@ -142,7 +142,8 @@
 
 	async function zeigeAn(event: SubmitEvent) {
 		event.preventDefault();
-		if (laeuft) return;
+		// Enter im Titel schickt das Formular ab; ohne Versand gibt es keine Vorschau (BB-FR-12).
+		if (laeuft || ohneVersand) return;
 		laeuft = 'vorschau';
 		fehler = {};
 		allgemein = null;

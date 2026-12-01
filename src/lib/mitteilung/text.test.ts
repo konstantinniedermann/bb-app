@@ -30,6 +30,17 @@ describe('Text einer Mitteilung', () => {
 		]);
 	});
 
+	test('BB-FR-10: eine Klammer, die zur Adresse gehört, bleibt im Link', () => {
+		const link = 'https://de.wikipedia.org/wiki/Badi_(Olten)';
+		expect(absaetze(`Siehe ${link}.`)).toEqual([
+			[
+				{ art: 'text', text: 'Siehe ' },
+				{ art: 'link', href: link, text: link },
+				{ art: 'text', text: '.' }
+			]
+		]);
+	});
+
 	test('BB-FR-10: andere Schemata und HTML bleiben Text', () => {
 		const roh = 'javascript:alert(1) <b>fett</b> <a href="https://x.example">x</a>';
 		const teile = absaetze(roh).flat();

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kuerze } from '../mitteilung/vorlagen.ts';
 	import Name from '../ui/Name.svelte';
 	import { zeitText } from './anzeige.ts';
 	import Mitteilungspflege from './Mitteilungspflege.svelte';
@@ -22,17 +23,17 @@
 </script>
 
 {#if eintraege.length === 0}
-	<p class="leise">Noch keine Mitteilungen verschickt.</p>
+	<p class="leise">Noch keine Mitteilungen.</p>
 {:else}
 	<p class="leise">Neueste zuerst, ohne die Namen der Empfänger.</p>
 	{#if onpflege}
-		<div class="tabelle" role="region" aria-label="Verschickte Mitteilungen">
+		<div class="tabelle" role="region" aria-label="Verlauf der Mitteilungen">
 			{@render tabelle()}
 		</div>
 	{:else}
 		<!-- Ohne Links in der Tabelle: der Bereich selbst ist per Tastatur scrollbar (WCAG 2.1.1). -->
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<div class="tabelle" role="region" aria-label="Verschickte Mitteilungen" tabindex="0">
+		<div class="tabelle" role="region" aria-label="Verlauf der Mitteilungen" tabindex="0">
 			{@render tabelle()}
 		</div>
 	{/if}
@@ -46,7 +47,7 @@
 	<table>
 		<thead>
 			<tr>
-				<th>Gesendet</th><th>Von</th><th>Mitteilung</th>{#if empfaenger}<th>Empfänger</th>{/if}<th>
+				<th>Datum</th><th>Von</th><th>Mitteilung</th>{#if empfaenger}<th>Empfänger</th>{/if}<th>
 					Weg
 				</th><th> Erreicht </th>
 				{#if onpflege}<th>Aktion</th>{/if}
@@ -61,7 +62,11 @@
 					</td>
 					<td>
 						<div class="zelle-dehnbar">
-							<span class="zelle-kurz" id="mitteilung-{e.id}" title="{e.titel}: {e.text}">
+							<span
+								class="zelle-kurz"
+								id="mitteilung-{e.id}"
+								title="{e.titel}: {kuerze(e.text, 200)}"
+							>
 								<strong>{e.titel}</strong>
 								{e.text}
 							</span>
@@ -70,7 +75,7 @@
 					</td>
 					{#if empfaenger}<td>{auswahlText(e.auswahl)}</td>{/if}
 					<td>{WEG_NAMEN[e.weg]}</td>
-					<td>{zahlenText(e)}</td>
+					<td>{e.weg === 'kein-versand' ? 'nur in der App' : zahlenText(e)}</td>
 					{#if onpflege}
 						<td>
 							<button
