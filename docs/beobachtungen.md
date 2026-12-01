@@ -25,34 +25,3 @@ Form eines Eintrags:
 ```
 
 ## Offen
-
-### 2026-12-01 — Lange Adressen in einer Mitteilung werden mit Bindestrich getrennt
-
-**Thema:** Oberfläche
-
-**Fundort:** Seite einer Mitteilung (`src/lib/mitteilung/Mitteilungstext.svelte`), Silbentrennung
-aus `src/lib/design/`
-
-**Beobachtung:** Auf dem Handy trennt der Browser eine lange Adresse im Text mit Bindestrich
-(«badibeach.examp-le.org»). Der Link stimmt, lesen lässt sich die Adresse aber schlechter.
-
-**Ursprung:** #13, Bildschirmfotos
-
-**Einschätzung:** Klein. Für Links `hyphens: manual` und `overflow-wrap: anywhere` ins Leitbild
-und in den Stil der Links.
-
-### 2026-12-01 — Auf der Seite Mitteilungen der Verwaltung stehen zwei Rückmeldungen zugleich
-
-**Thema:** Oberfläche
-
-**Fundort:** `src/lib/verwaltung/Mitteilungsformular.svelte` (Satz nach dem Senden),
-`src/routes/verwaltung/mitteilungen/+page.svelte` (Satz nach Bearbeiten, Anheften, Löschen)
-
-**Beobachtung:** Wer eine Mitteilung veröffentlicht und sie danach anheftet, sieht beide Sätze
-untereinander: «Veröffentlicht, ohne Versand.» unter der Taste und «Die Mitteilung steht jetzt
-oben.» über dem Verlauf. Der ältere Satz bleibt stehen, bis die Seite neu lädt.
-
-**Ursprung:** #13, merge-reviewer und abschliessendes Review
-
-**Einschätzung:** Klein. Eine gemeinsame Rückmeldung der Seite, oder der Satz des Formulars
-verschwindet bei der nächsten Aktion.

@@ -419,6 +419,8 @@ test('BB-FR-10, BB-FR-12, BB-A-INFO-01, BB-A-INFO-02, BB-A-INFO-03, BB-A-INFO-04
 	await nimmBildAuf(page, info.project.name, 'mitteilung-bearbeiten');
 	await bearbeiten.getByRole('button', { name: 'Speichern' }).click();
 	await expect(page.getByText('Die Mitteilung ist geändert.')).toBeVisible();
+	// Auf der Seite steht immer nur die Rückmeldung der letzten Aktion.
+	await expect(page.getByText('Veröffentlicht, ohne Versand.')).toHaveCount(0);
 	await expect(zeile).toContainText(`Grillfest ${kennung}`);
 
 	await waehleAktion(page, zeile, 'Anheften');
@@ -446,6 +448,25 @@ test('BB-FR-10, BB-FR-12, BB-A-INFO-01, BB-A-INFO-02, BB-A-INFO-03, BB-A-INFO-04
 	await loeschen.getByRole('button', { name: 'Löschen' }).click();
 	await expect(page.getByText('Die Mitteilung ist gelöscht.')).toBeVisible();
 	await expect(zeile).toHaveCount(0);
+
+	// Umgekehrt: Nach dem Veröffentlichen verschwindet die Rückmeldung zum Verlauf.
+	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
+	await neu(page).getByLabel('Titel').fill(`Nachtrag ${kennung}`);
+	await neu(page).getByLabel('Text').fill('Der Salat ist organisiert.');
+	await neu(page).getByRole('button', { name: 'Veröffentlichen', exact: true }).click();
+	await page
+		.getByRole('dialog', { name: 'Jetzt veröffentlichen?' })
+		.getByRole('button', { name: 'Veröffentlichen' })
+		.click();
+	await expect(page.getByText('Veröffentlicht, ohne Versand.')).toBeVisible();
+	await expect(page.getByText('Die Mitteilung ist gelöscht.')).toHaveCount(0);
+	const nachtrag = zeilen.filter({ hasText: `Nachtrag ${kennung}` });
+	await waehleAktion(page, nachtrag, 'Löschen');
+	await page
+		.getByRole('dialog', { name: 'Mitteilung löschen?' })
+		.getByRole('button', { name: 'Löschen' })
+		.click();
+	await expect(nachtrag).toHaveCount(0);
 	expect(fehler).toEqual([]);
 });
 

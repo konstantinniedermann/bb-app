@@ -69,6 +69,12 @@ a {
 	text-decoration: underline;
 }
 
+/* Link, dessen Text eine Adresse ist: kein Bindestrich, der wie ein Teil der Adresse aussähe */
+a.adresse {
+	hyphens: manual;
+	overflow-wrap: anywhere;
+}
+
 :focus-visible {
 	outline: var(--fokus-breite) solid var(--farbe-marke);
 	outline-offset: var(--fokus-abstand);

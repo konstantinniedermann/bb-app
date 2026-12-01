@@ -13,5 +13,5 @@
 
 {#each teile as absatz, i (i)}
 	<!-- prettier-ignore -->
-	<p class="mehrzeilig">{#each absatz as t, j (j)}{#if t.art === 'link'}<a href={t.href} rel="noopener noreferrer external" target="_blank">{t.text}</a>{:else}{t.text}{/if}{/each}</p>
+	<p class="mehrzeilig">{#each absatz as t, j (j)}{#if t.art === 'link'}<a class="adresse" href={t.href} rel="noopener noreferrer external" target="_blank">{t.text}</a>{:else}{t.text}{/if}{/each}</p>
 {/each}

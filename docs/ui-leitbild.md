@@ -319,7 +319,7 @@ er nie.
   Startseite. Die Seite einer Mitteilung zeigt den Titel als `<h1>`, darunter leise Absender und
   Datum, bei geänderten «geändert am …», dann den ganzen Text in einer Karte: Absätze aus
   Leerzeilen, einfache Umbrüche wie eingegeben (`.mehrzeilig`), Adressen mit `http` oder `https`
-  als Link. Gibt es sie nicht mehr: Karte «Diese Mitteilung gibt es nicht mehr.» mit dem Link zur
+  als Link (`.adresse`, ohne Trennung, siehe unten). Gibt es sie nicht mehr: Karte «Diese Mitteilung gibt es nicht mehr.» mit dem Link zur
   Übersicht.
 - **Unterseiten:** Zurück-Link mit Ziel oben links (Baustein *Zurück*), die Reiter bleiben.
   Formularschritte dürfen den Schritt nennen statt der Elternseite: *E-Mail ändern* Schritt 2
@@ -553,6 +553,9 @@ Druck oder als PDF gedacht ist (aus MyTCO übernommen).
 Lange Wörter („Mitgliederverwaltung") werden getrennt statt abgeschnitten (`hyphens: auto`
 auf `body`, Sprache `de-CH` in `src/app.html`). Ausnahme sind Tabellenköpfe (`.tabelle th`):
 Sie trennen nicht, weil die Tabelle auf schmalem Bildschirm ohnehin waagrecht scrollt.
+Ebenso ein Link, dessen Text eine Adresse ist (`.adresse`, z. B. im Text einer Mitteilung): Er
+trennt nicht (`hyphens: manual`) und bricht an beliebiger Stelle ohne Zeichen um
+(`overflow-wrap: anywhere`), weil ein Bindestrich wie ein Teil der Adresse aussähe.
 Nicht jeder Browser hat ein Trennwörterbuch; dann bricht `overflow-wrap: break-word` auf `body`
 das Wort um. Das greift in einem Flex-Kind nur mit `min-width: 0`: Textblöcke neben einem Symbol
 (z. B. Seiteninfo) brauchen es.
