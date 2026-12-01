@@ -21,7 +21,7 @@ belegt ist, verweist auf die offene Frage.
 | **Feldfreigabe** | Eine reservierte Spielgemeinschaft gibt ihr Feld für einen Abend frei, andere Mitglieder können es übernehmen (A-FELD-05 bis -07) |
 | **Feldreservation** | Zuteilung eines Feldes an eine Spielgemeinschaft für einen festen Wochentag und ein festes Zeitfenster, die ganze Saison (K-03.1, K-03.2); heute per Google-Formular, Export nach Excel und Einteilung von Hand (K-02.2) |
 | **Für ClubDesk** | Liste der Administration mit Änderungen, die Mitglieder in der App gemeldet haben und die in ClubDesk nachzuführen sind (A-MITGLIED-05); Vorbild ist die Liste *Für Fairgate* in MyTCO |
-| **Helfereinsatz** | Arbeitseinsatz für den Verein; pro reservierendem Spieler ein Einsatz je Reservation (A-FELD-09, K-04) |
+| **Helfereinsatz** | Arbeitseinsatz für den Verein; pro reservierendem Spieler ein Einsatz je Reservation, pro Feld mindestens vier (A-FELD-09, K-04) |
 | **Level / Spielniveau** | Selbsteinschätzung oder Einstufung der Spielstärke im Profil, Grundlage der Spielersuche; Skala offen (K-18) |
 | **Mitteilung** | Beitrag des Vorstands in der App, für alle Mitglieder sichtbar, wahlweise mit Push oder E-Mail verschickt, anheftbar (A-INFO); Mitglieder schreiben keine Beiträge (K-12.2) |
 | **myBadibeach** | Name der App, auf dem Startbildschirm und in der App ([UI-Leitbild](ui-leitbild.md#schriftzug-und-app-symbol)); der Verein heisst Badibeach |

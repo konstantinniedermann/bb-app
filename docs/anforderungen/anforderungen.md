@@ -40,7 +40,7 @@ für Fragen an den Verein (`Annahme BB-K-NN:`).
 | A-TURNIER-01 | Der Vorstand schreibt Clubturniere aus und veröffentlicht sie; zuständig ist das Ressort Events oder Turniere | DOK 2, K-14.1 | erfasst | | 5 |
 | A-TURNIER-02 | Mitglieder melden sich zu einem Clubturnier an und ab | DOK 2 | offen | K-15 | 5 |
 | A-TURNIER-03 | Übersicht der angemeldeten Spielerinnen und Spieler | DOK 2 | erfasst | | 5 |
-| A-TURNIER-04 | Angaben zu Datum, Zeit, Spielmodus und Teilnahmebedingungen | DOK 2 | erfasst | | 5 |
+| A-TURNIER-04 | Angaben zu Datum, Zeit, Spielmodus und Teilnahmebedingungen; ob auch Spielplan und Resultate, klärt K-15.3 | DOK 2 | offen | K-15.3 | 5 |
 | A-TURNIER-05 | Die Teilnehmerzahl lässt sich begrenzen | DOK 2 | offen | K-15 | 5 |
 | A-TURNIER-06 | Automatische Erinnerung vor einer Veranstaltung (Turnier und Open Court) | DOK 2 | zurückgestellt | | 5 |
 
@@ -59,14 +59,14 @@ für Fragen an den Verein (`Annahme BB-K-NN:`).
 | ID | Anforderung | Quelle | Status | Hängt an | Etappe |
 |----|-------------|--------|--------|----------|--------|
 | A-FELD-01 | Übersicht über die verfügbaren Spielfelder und Reservationen; drei Felder, eines davon das blaue Feld | DOK 3, K-03.2 | erfasst | | 6 |
-| A-FELD-02 | Reservationen erfassen und verwalten | DOK 3 | offen | K-02.1, K-14.3 | 6 |
+| A-FELD-02 | Reservationen erfassen und verwalten | DOK 3 | offen | K-02.1, K-14.3, K-26 | 6 |
 | A-FELD-03 | Anzeige, welche Mitglieder ein Feld reserviert haben | DOK 3 | erfasst | | 6 |
 | A-FELD-04 | Übersicht über die Belegung der Felder an den jeweiligen Abenden, Montag bis Freitag in festen Zeitfenstern (17–18, 18–19, 19–20, 20–21:30 Uhr; blaues Feld 20:30–21:30) | DOK 3, K-03.2 | erfasst | | 6 |
 | A-FELD-05 | Ein reserviertes Feld lässt sich freigeben, wenn es nicht genutzt wird | DOK 3 | offen | K-17 | 6 |
 | A-FELD-06 | Freigegebene Felder sind für andere Mitglieder sichtbar | DOK 3 | erfasst | | 6 |
 | A-FELD-07 | Andere Mitglieder übernehmen ein freigegebenes Feld; dafür schulden sie keinen Helfereinsatz | DOK 3, K-04.3 | offen | K-17 | 6 |
 | A-FELD-08 | Anzeige der aktuell verfügbaren Felder | DOK 3, K-03.2 | erfasst | | 6 |
-| A-FELD-09 | Pro reservierendem Spieler ist ein Helfereinsatz zu leisten; heute im Helfer:inneneinsatzplan | Web | offen | K-04 | 6 oder später |
+| A-FELD-09 | Pro reservierendem Spieler ist ein Helfereinsatz zu leisten, pro Feld mindestens vier; heute im Helfer:inneneinsatzplan | Web | offen | K-04 | 6 oder später |
 | A-FELD-10 | Turniere und Vereinsaktivitäten, auch Anlässe Dritter (z. B. das Kantiturnier), belegen Felder ganz oder teilweise; die Sperrtage werden von Hand eingetragen | Web, K-03.3 | offen | K-03.3 | 6 |
 | A-FELD-11 | Eine Reservation gilt für ein Feld an einem festen Wochentag in einem festen Zeitfenster, die ganze Saison | K-03.1, K-03.2 | erfasst | | 6 |
 
