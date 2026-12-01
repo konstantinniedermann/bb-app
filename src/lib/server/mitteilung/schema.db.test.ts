@@ -89,4 +89,19 @@ describe('Mitteilungen: Datenmodell', () => {
 			?.cause;
 		expect(c?.constraint_name ?? c?.constraint).toBe('mitteilung_anlass_check');
 	});
+
+	test('BB-FR-12: Mitteilung ohne Versand speicherbar, nicht angeheftet und ungeändert', async () => {
+		const [z] = await db
+			.insert(mitteilung)
+			.values({
+				bezug: 'verein',
+				gesendetAm: SITZUNG_ZEIT,
+				titel: 'Hinweis',
+				text: 'Text',
+				auswahl: 'alle',
+				weg: 'kein-versand'
+			})
+			.returning();
+		expect(z).toMatchObject({ weg: 'kein-versand', angeheftet: false, geaendertAm: null });
+	});
 });

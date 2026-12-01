@@ -307,7 +307,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 			{
 				fehler: 'eingabe',
 				felder: {
-					titel: 'Bitte einen Titel mit höchstens 50 Zeichen angeben.',
+					titel: 'Bitte einen Titel mit höchstens 80 Zeichen angeben.',
 					auswahl: 'Bitte die Empfänger wählen.',
 					weg: 'Bitte einen Weg wählen.'
 				}

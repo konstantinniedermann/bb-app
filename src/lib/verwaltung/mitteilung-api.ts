@@ -78,11 +78,12 @@ export function auswahlText(auswahl: string): string {
 }
 
 export const WEG_NAMEN: Record<Weg, string> = {
+	'kein-versand': 'Kein Versand, nur in der App',
 	push: 'Nur Push',
 	'push-sonst-mail': 'Push, sonst E-Mail',
 	'push-und-mail': 'Push und E-Mail an alle'
 };
-export const WEGE = Object.keys(WEG_NAMEN) as Weg[];
+export const WEGE: Weg[] = ['push', 'push-sonst-mail', 'push-und-mail'];
 
 export const VORLAGE_NAMEN: Record<Vorlage['art'], string> = {
 	erinnerung: 'Erinnerung',

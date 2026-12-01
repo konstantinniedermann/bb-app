@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { MAX_TEXT, MAX_TITEL, vorlagenAnlass } from './vorlagen.ts';
+import {
+	VORLAGE_TEXT as MAX_TEXT,
+	VORLAGE_TITEL as MAX_TITEL,
+	vorlagenAnlass
+} from './vorlagen.ts';
 
 // Erfundener Anlass; Beginn und Schluss in UTC, angezeigt in Schweizer Zeit (Winterzeit, +1 h).
 const GV = {

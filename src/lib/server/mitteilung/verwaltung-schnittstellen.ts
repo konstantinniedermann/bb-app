@@ -12,7 +12,12 @@ import type { Bereich } from '../../verwaltung/bereiche.ts';
 import { liest, schreibt, type AdminEreignis } from '../admin/rechte.ts';
 import { antwort, jetzt, nichtGefunden } from '../http.ts';
 import { parseId } from '../parse-id.ts';
-import { pruefeMitteilung, type MitteilungFeld, type MitteilungWerte } from './angaben.ts';
+import {
+	WEGE_ANLASS,
+	pruefeMitteilung,
+	type MitteilungFeld,
+	type MitteilungWerte
+} from './angaben.ts';
 import { anlassEmpfaenger, vereinEmpfaenger, type Empfaenger } from './empfaenger.ts';
 import { ladeAnlassKopf, ladeVerlauf, speichereMitteilung, type Bezug } from './verlauf.ts';
 import type { MitteilungAdminDienste } from './typen.ts';
@@ -79,7 +84,7 @@ type Gepruefte = { ok: true; werte: MitteilungWerte } | { ok: false; felder: Mit
 /** Prüft die Angaben gegen die Auswahlen des Ziels. */
 function pruefe(ziel: Ziel, koerper: Record<string, unknown>): Gepruefte {
 	const auswahlen = ziel.art === 'anlass' ? ANLASS_AUSWAHLEN : VEREIN_AUSWAHLEN;
-	const p = pruefeMitteilung(koerper, auswahlen);
+	const p = pruefeMitteilung(koerper, auswahlen, WEGE_ANLASS);
 	if (!p.ok) return { ok: false, felder: [...p.felder] };
 	return { ok: true, werte: p.werte };
 }

@@ -93,8 +93,8 @@ describe('Mitteilungen in der Verwaltung: Anfragen', () => {
 		expect(await zeigeVorschau({ art: 'verein' }, WERTE, falsch.holen)).toEqual({
 			art: 'eingabe',
 			felder: {
-				titel: 'Bitte einen Titel mit höchstens 50 Zeichen angeben.',
-				text: 'Bitte einen Text mit höchstens 200 Zeichen angeben.'
+				titel: 'Bitte einen Titel mit höchstens 80 Zeichen angeben.',
+				text: 'Bitte einen Text mit höchstens 2000 Zeichen angeben.'
 			}
 		});
 		const recht = holer(json(403, { fehler: 'kein-recht' }));

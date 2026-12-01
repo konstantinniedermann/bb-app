@@ -99,7 +99,7 @@ export const konto = pgTable('konto', {
 });
 
 export type Thema = 'anlaesse' | 'verein';
-export type Weg = 'push' | 'push-sonst-mail' | 'push-und-mail';
+export type Weg = 'kein-versand' | 'push' | 'push-sonst-mail' | 'push-und-mail';
 // Worauf sich eine Mitteilung bezieht.
 export type Bezug = 'anlass' | 'verein';
 
@@ -261,7 +261,8 @@ export const pushAbo = pgTable(
 	]
 );
 
-// Gesendete Mitteilung mit Zählern der Zustellung (FR-45).
+// Mitteilung mit Zählern der Zustellung (FR-45); beim Verein zugleich der Eintrag der Übersicht
+// (BB-FR-11): angeheftet, geändert am. Ohne Versand bleiben die Zähler 0 (BB-FR-12).
 export const mitteilung = pgTable(
 	'mitteilung',
 	{
@@ -277,13 +278,19 @@ export const mitteilung = pgTable(
 		push: integer('push').notNull().default(0),
 		mails: integer('mails').notNull().default(0),
 		ersatzMails: integer('ersatz_mails').notNull().default(0),
-		nichtErreichbar: integer('nicht_erreichbar').notNull().default(0)
+		nichtErreichbar: integer('nicht_erreichbar').notNull().default(0),
+		angeheftet: boolean('angeheftet').notNull().default(false),
+		geaendertAm: timestamp('geaendert_am', { withTimezone: true })
 	},
 	(t) => [
 		check('mitteilung_bezug_check', sql`${t.bezug} in ('anlass', 'verein')`),
 		check('mitteilung_anlass_check', sql`(${t.bezug} = 'anlass') = (${t.anlassId} is not null)`),
-		check('mitteilung_weg_check', sql`${t.weg} in ('push', 'push-sonst-mail', 'push-und-mail')`),
+		check(
+			'mitteilung_weg_check',
+			sql`${t.weg} in ('kein-versand', 'push', 'push-sonst-mail', 'push-und-mail')`
+		),
 		index('mitteilung_anlass_id_gesendet_am_idx').on(t.anlassId, t.gesendetAm),
-		index('mitteilung_gesendet_am_idx').on(t.gesendetAm)
+		index('mitteilung_gesendet_am_idx').on(t.gesendetAm),
+		index('mitteilung_bezug_angeheftet_gesendet_am_idx').on(t.bezug, t.angeheftet, t.gesendetAm)
 	]
 );
