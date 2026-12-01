@@ -317,3 +317,18 @@ aus `src/lib/design/`
 **Einschätzung:** Klein. Für Links `hyphens: manual` und `overflow-wrap: anywhere` ins Leitbild
 und in den Stil der Links.
 
+### 2026-12-01 — Startseite lädt alle Mitteilungen mit dem ganzen Text
+
+**Thema:** Leistung
+
+**Fundort:** `src/lib/server/mitteilung/uebersicht.ts` (`ladeUebersicht`), `src/routes/+page.ts`
+
+**Beobachtung:** Ohne die Löschung nach einem Jahr wächst die Übersicht. Die Startseite holt bei
+jedem Aufruf alle Mitteilungen mit bis zu 2000 Zeichen Text, braucht aber nur die angehefteten
+und die drei neuesten, und von diesen nur Titel und Anfang.
+
+**Ursprung:** #13, abschliessendes Review
+
+**Einschätzung:** Bei wenigen Mitteilungen im Jahr heute folgenlos. Mit der Frist aus K-19.5
+prüfen, ob die Startseite eine eigene, begrenzte Abfrage bekommt.
+

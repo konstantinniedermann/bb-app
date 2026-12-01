@@ -1,5 +1,6 @@
 // Verlauf der Mitteilungen (FR-42, FR-45): nur Zahlen, nie die Namen der Empfänger. Die Löschung
-// nach einem Jahr (MyTCO FR-45) entfällt; die Aufbewahrung legt Etappe 2 fest (BB-FR-11, K-19).
+// nach einem Jahr (MyTCO FR-45) entfällt; die Aufbewahrung legt Etappe 2 fest (BB-FR-11),
+// hängt an BB-K-19.5.
 import { and, desc, eq } from 'drizzle-orm';
 import type { Namensteile } from '../../name.ts';
 import type { Db } from '../db/index.ts';

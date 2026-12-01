@@ -2,7 +2,8 @@
 // zuerst, danach die neueste zuerst. Nur Mitteilungen an alle im Verein: Mitteilungen zu Anlässen
 // ruhen bis Etappe 5, ältere an eine Rolle (MyTCO) gingen nicht an alle. Ohne Zahlen, Weg und
 // Auswahl; vom Absender nur der Name (BB-RR-04).
-// Annahme BB-K-05.4: Passivmitglieder lesen die Übersicht wie alle Mitglieder.
+// Annahme BB-K-05.4: Passivmitglieder lesen die Übersicht wie alle Mitglieder. Wie lange ältere
+// Mitteilungen in der Übersicht bleiben, hängt an BB-K-19.5.
 import { and, desc, eq } from 'drizzle-orm';
 import type { Namensteile } from '../../name.ts';
 import type { Db } from '../db/index.ts';

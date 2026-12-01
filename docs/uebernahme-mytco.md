@@ -119,7 +119,7 @@ Beim Nachziehen einer Korrektur aus MyTCO sind diese Stellen von Hand zu prüfen
   `/api/admin/spieler` (gehörte zu CM und Turnierverwaltung).
 - **Rollen (#9):** Werte `admin` und `vorstand` statt `mytco` und `mitglieder`; Fehlerwort
   `letzter-admin` statt `letzter-mytco`; `istAdministration`, `waereLetzteAdministration` statt
-  `istMytcoAdmin`, `waereLetzterMytco`; Empfängergruppen `rolle-admin`, `rolle-vorstand`. Bereich
+  `istMytcoAdmin`, `waereLetzterMytco`; Empfängergruppen `rolle-admin`, `rolle-vorstand` (#13: entfallen, an den Verein geht es nur an alle). Bereich
   `mitteilungen` neu: Senden und der Verlauf an den Verein prüfen ihn, der Verlauf eines Anlasses
   weiter `mitglieder` (`bereichLesen`, `bereichSenden` in
   `src/lib/server/mitteilung/verwaltung-schnittstellen.ts`). Der

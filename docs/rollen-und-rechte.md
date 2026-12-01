@@ -18,7 +18,7 @@ die Rollen `vorstand` und `admin`.
 | Rolle | Aufgabe | Wahrgenommen von | Anforderung |
 |-------|---------|------------------|-------------|
 | **Mitglied** | Mitteilungen lesen, eigenes Profil und Push, Änderungen melden. Ab der Spielersuche auch Suchanfragen, ab Etappe 5 Anmeldungen, ab Etappe 6 Feldreservation | jedes Konto | A-ROLLE-01 |
-| **Vorstand** | Mitteilungen schreiben, anheften und versenden; ab Etappe 5 Turniere und Open Court | die Ressorts des Vorstands, ohne eigene Rechte je Ressort (K-14.4) | A-ROLLE-02 |
+| **Vorstand** | Mitteilungen schreiben, ändern, anheften, versenden und löschen; ab Etappe 5 Turniere und Open Court | die Ressorts des Vorstands, ohne eigene Rechte je Ressort (K-14.4) | A-ROLLE-02 |
 | **Administration** | Abgleich mit ClubDesk, Mitglieder ansehen, Mitglieder zur App einladen, Liste *Für ClubDesk*, Änderungsverlauf, Rollen vergeben, *Ansicht als …* | Co-Präsidium bzw. Aktuariat (K-14.2) und der Projektleiter | A-ROLLE-03 |
 
 **Passivmitglied** ist keine Rolle, sondern die Mitgliedsart aus ClubDesk (`Annahme K-14.2`).
@@ -54,7 +54,7 @@ dort dazu (Projektleiter, 29.11.2026).
 |---------|----------------|----------|----------|----------------|
 | Mitteilungen ansehen | ✓ | ✓ | ✓ | ✓ |
 | Eigenes Profil, Push, E-Mail ändern, Änderung melden | ✓ | ✓ | ✓ | ✓ |
-| Mitteilungen schreiben, anheften, versenden, löschen | — | — | ✓ | — |
+| Mitteilungen schreiben, ändern, anheften, versenden, löschen | — | — | ✓ | — |
 | Abgleich mit ClubDesk, Mitglieder, *Einladungen*, *Für ClubDesk*, Verlauf | — | — | — | ✓ |
 | Rollen vergeben, *Ansicht als …* | — | — | — | ✓ |
 
