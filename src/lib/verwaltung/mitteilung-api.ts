@@ -95,7 +95,7 @@ export function auswahlText(auswahl: string): string {
 }
 
 export const WEG_NAMEN: Record<Weg, string> = {
-	'kein-versand': 'Kein Versand, nur in der App',
+	'kein-versand': 'Kein Versand',
 	push: 'Nur Push',
 	'push-sonst-mail': 'Push, sonst E-Mail',
 	'push-und-mail': 'Push und E-Mail an alle'

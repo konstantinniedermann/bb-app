@@ -361,12 +361,12 @@ Seite zum Anlegen ohne Schreibrecht zur Liste ihres Bereichs.
 - **Mitteilungen** (Seite des Anlasses und Bereich *Mitteilungen*): Taste «Neue Mitteilung», beim
   Anlass dann eine Vorlage oder «Leer anfangen». Titel, Text, Empfänger und Weg stehen in einer
   Karte; an den Verein steht statt der Empfänger der Satz «An alle aktiven Mitglieder.», und der
-  Weg beginnt bei «Kein Versand, nur in der App» (BB-FR-12). «Vorschau» zeigt die Zahlen und
+  Weg beginnt bei «Kein Versand» (BB-FR-12; unter der Taste: «Die Mitteilung steht nur in der App, verschickt wird nichts.»). «Vorschau» zeigt die Zahlen und
   aufklappbar die Namen. «Senden» geht erst mit einer Vorschau zu den aktuellen Eingaben, fragt
   zurück (`<dialog class="karte">`) und ist während des Sendens gesperrt («Wird gesendet …»). Ohne
   Versand gibt es keine Vorschau: Die Taste heisst «Veröffentlichen», die Rückfrage «Jetzt
-  veröffentlichen?». Darunter der Verlauf als Tabelle, ohne Empfängernamen; angeheftete mit der
-  Plakette «angeheftet». Beim Verein trägt jede Zeile für den Vorstand die Taste «Ändern» (Dialog
+  veröffentlichen?». Darunter der Verlauf als Tabelle, ohne Empfängernamen, beim Verein ohne die Spalte «Empfänger»;
+  angeheftete mit der Plakette «angeheftet». Beim Verein trägt jede Zeile für den Vorstand die Taste «Ändern» (Dialog
   *Ändern* mit «Bearbeiten», «Anheften» bzw. «Ablösen» und «Löschen», je mit eigener Rückfrage;
   BB-FR-10). Das Formular und «Ändern» sieht nur, wer schreiben darf.
 Namen von Mitgliedern stehen in allen Tabellen und Listen der Verwaltung als „Nachname,

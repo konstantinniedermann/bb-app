@@ -52,5 +52,6 @@
 <p class="leise" role="status">{rueckmeldung}</p>
 <Mitteilungsverlauf
 	eintraege={verlauf}
+	empfaenger={false}
 	onpflege={data.darfSchreiben.mitteilungen ? nachPflege : undefined}
 />

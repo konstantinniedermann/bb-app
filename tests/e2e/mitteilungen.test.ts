@@ -241,7 +241,7 @@ test('BB-FR-12: allgemeine Mitteilung an den Verein', async ({ page }, info) => 
 	await expect(neu(page).getByRole('radio', { name: 'Alle aktiven Mitglieder' })).toHaveCount(0);
 	await expect(neu(page).getByLabel('Kommen', { exact: true })).toHaveCount(0);
 	// Verschickt wird nur auf Wunsch.
-	await expect(neu(page).getByLabel('Kein Versand, nur in der App')).toBeChecked();
+	await expect(neu(page).getByLabel('Kein Versand', { exact: true })).toBeChecked();
 	await neu(page).getByLabel('Titel').fill('Clubhaus offen');
 	await neu(page).getByLabel('Text').fill('Ab Samstag ist das Clubhaus wieder offen.');
 	await neu(page).getByLabel('Push und E-Mail an alle').check();
@@ -385,7 +385,7 @@ test('BB-FR-10, BB-FR-12, BB-A-INFO-01, BB-A-INFO-02, BB-A-INFO-03, BB-A-INFO-04
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await neu(page).getByLabel('Titel').fill(titel);
 	await neu(page).getByLabel('Text').fill('Am Samstag grillieren wir.\n\nBitte Salat mitbringen.');
-	await expect(neu(page).getByLabel('Kein Versand, nur in der App')).toBeChecked();
+	await expect(neu(page).getByLabel('Kein Versand', { exact: true })).toBeChecked();
 	// Ohne Versand gibt es keine Vorschau der Empfänger.
 	await expect(neu(page).getByRole('button', { name: 'Vorschau' })).toHaveCount(0);
 	await neu(page).getByRole('button', { name: 'Veröffentlichen', exact: true }).click();
@@ -396,7 +396,7 @@ test('BB-FR-10, BB-FR-12, BB-A-INFO-01, BB-A-INFO-02, BB-A-INFO-03, BB-A-INFO-04
 
 	const zeilen = page.getByRole('region', { name: 'Verschickte Mitteilungen' }).getByRole('row');
 	const zeile = zeilen.filter({ hasText: kennung });
-	await expect(zeile).toContainText('Kein Versand, nur in der App');
+	await expect(zeile).toContainText('Kein Versand');
 	await expect(zeile).toContainText('0 per Push, 0 per E-Mail');
 	await pruefeBildschirm(page, info, 'mitteilung-verlauf-pflege');
 
@@ -419,6 +419,7 @@ test('BB-FR-10, BB-FR-12, BB-A-INFO-01, BB-A-INFO-02, BB-A-INFO-03, BB-A-INFO-04
 		.click();
 	await expect(page.getByText('Die Mitteilung steht jetzt oben.')).toBeVisible();
 	await expect(zeile).toContainText('angeheftet');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await nimmBildAuf(page, info.project.name, 'mitteilung-verlauf-pflege');
 
 	// Mitglieder sehen sie oben, mit dem neuen Titel und als geändert.

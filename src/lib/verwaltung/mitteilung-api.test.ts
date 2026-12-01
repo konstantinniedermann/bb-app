@@ -222,6 +222,6 @@ describe('Mitteilungen in der Verwaltung: Vorschau gilt nur für ihre Werte', ()
 	it('BB-FR-12: an den Verein auch ohne Versand, zum Anlass nur die drei Wege', () => {
 		expect(wegeFuer({ art: 'verein' })).toEqual(['kein-versand', ...WEGE]);
 		expect(wegeFuer({ art: 'anlass', anlassId: 1 })).toEqual(WEGE);
-		expect(WEG_NAMEN['kein-versand']).toBe('Kein Versand, nur in der App');
+		expect(WEG_NAMEN['kein-versand']).toBe('Kein Versand');
 	});
 });

@@ -7,10 +7,16 @@
 	// Spec Ziel 12: wann, von wem, Titel und Text, Empfänger und Weg in Worten, Zahlen; neueste
 	// zuerst (so liefert sie der Server). Nie die Namen der Empfänger. Mit `onpflege` (Verein, nur
 	// wer schreiben darf) je Zeile die Taste «Ändern» (BB-FR-10); `onpflege` lädt neu und meldet.
+	// `empfaenger: false` beim Verein: Dort geht jede Mitteilung an alle (BB-FR-12).
 	let {
 		eintraege,
+		empfaenger = true,
 		onpflege
-	}: { eintraege: MitteilungVerlauf[]; onpflege?: (satz: string) => Promise<void> } = $props();
+	}: {
+		eintraege: MitteilungVerlauf[];
+		empfaenger?: boolean;
+		onpflege?: (satz: string) => Promise<void>;
+	} = $props();
 
 	let pflege = $state<ReturnType<typeof Mitteilungspflege>>();
 </script>
@@ -40,9 +46,9 @@
 	<table>
 		<thead>
 			<tr>
-				<th>Gesendet</th><th>Von</th><th>Mitteilung</th><th>Empfänger</th><th>Weg</th><th>
-					Erreicht
-				</th>
+				<th>Gesendet</th><th>Von</th><th>Mitteilung</th>{#if empfaenger}<th>Empfänger</th>{/if}<th>
+					Weg
+				</th><th> Erreicht </th>
 				{#if onpflege}<th>Aktion</th>{/if}
 			</tr>
 		</thead>
@@ -62,7 +68,7 @@
 							{#if e.angeheftet}<span class="plakette">angeheftet</span>{/if}
 						</div>
 					</td>
-					<td>{auswahlText(e.auswahl)}</td>
+					{#if empfaenger}<td>{auswahlText(e.auswahl)}</td>{/if}
 					<td>{WEG_NAMEN[e.weg]}</td>
 					<td>{zahlenText(e)}</td>
 					{#if onpflege}
