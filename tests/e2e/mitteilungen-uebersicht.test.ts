@@ -28,7 +28,7 @@ async function meldeAn(page: Page, konto: Awaited<ReturnType<typeof legeKontoAn>
 	await wartetAufVorladen(page);
 }
 
-test('BB-FR-11: Mitglied sieht angeheftete zuerst, öffnet die Übersicht und eine Mitteilung mit Link', async ({
+test('BB-FR-11, BB-A-INFO-06, BB-A-AUSTAUSCH-04: Mitglied sieht angeheftete zuerst, öffnet die Übersicht und eine Mitteilung mit Link', async ({
 	page
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);

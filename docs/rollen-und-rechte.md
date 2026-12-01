@@ -37,7 +37,7 @@ dort dazu (Projektleiter, 29.11.2026).
 | RR-01 | Jedes Konto ist *Mitglied*; *Vorstand* und *Administration* kommen einzeln dazu, ihre Rechte addieren sich. Rollen vergibt und entzieht nur die Administration; jede Vergabe und jeder Entzug steht im Änderungsverlauf (wie MyTCO RR-01) | umgesetzt |
 | RR-02 | Es bleibt immer mindestens eine Administration: Die letzte kann sich die Rolle nicht entziehen und nicht austreten (wie MyTCO RR-03) | umgesetzt |
 | RR-03 | Einmal-Codes sind nur als Hash gespeichert und für niemanden abrufbar, auch nicht für die Administration (wie MyTCO RR-04) | geplant |
-| RR-04 | Ein Mitglied sieht im Fundament keine Namen anderer Mitglieder ausser dem Absender einer Mitteilung. Ein Mitgliederverzeichnis gibt es nicht | geplant |
+| RR-04 | Ein Mitglied sieht im Fundament keine Namen anderer Mitglieder ausser dem Absender einer Mitteilung. Ein Mitgliederverzeichnis gibt es nicht | umgesetzt |
 | RR-05 | Die Verwaltung sieht nur, wer *Vorstand* oder *Administration* ist, und nur mit den Bereichen seiner Rollen. Was eine Rolle nicht darf, weist der Server ab; ein ausgeblendeter Knopf reicht nicht (wie MyTCO RR-07) | umgesetzt |
 | RR-06 | Wer die Verwaltung öffnet, bestätigt sie höchstens einmal pro 30 Tage mit einem frischen Code per E-Mail (wie MyTCO RR-09) | umgesetzt |
 | RR-07 | Die Administration sieht App und Verwaltung als *Mitglied*, *Passivmitglied* oder *Vorstand* (*Ansicht als …*); in der Ansicht speichert sie nichts | umgesetzt\* |

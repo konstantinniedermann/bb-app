@@ -131,7 +131,7 @@ Angefragten); sie gehen einzeln an die Beteiligten, wie es die Ausnahme in DS-05
 - **Anmeldungen zu Anlässen:** ein Jahr nach Beginn des Anlasses (**Vorschlag K-50**), vom Zeitgeber gelöscht;
   mit dem Anlass sind alle Anmeldungen dazu ohnehin gelöscht.
 - **Push-Abo:** mit der Sitzung (Abmelden, Sitzung beendet, nach einem Jahr ohne Nutzung), beim Abschalten, wenn der Push-Dienst es als ungültig meldet, beim Austritt und bei der Löschvormerkung sowie mit dem Konto.
-- **Verlauf der Mitteilungen:** 365 Tage nach dem Versand, ohne Hintergrund-Job: Jeder neue Versand löscht ältere Einträge mit; mit dem Anlass, wenn er gelöscht wird.
+- **Mitteilungen und ihr Verlauf:** bis der Vorstand sie löscht; mit dem Anlass, wenn er gelöscht wird. Die Löschung nach 365 Tagen aus MyTCO entfällt, weil die Übersicht auch vergangene Mitteilungen zeigt (BB-FR-11); eine Frist folgt mit K-19.5 in der Etappe *Test beim Vorstand*.
 - **Merker «Push-Hinweis abgelehnt»:** nur im Gerätespeicher.
 - **Eingelesene Mitgliederliste** (A-MITGLIED-07): wird nach dem Einlesen nicht aufbewahrt;
   übernommen werden nur Felder aus [Welche Daten](#welche-daten).

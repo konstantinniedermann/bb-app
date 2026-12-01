@@ -372,7 +372,7 @@ async function oeffneVerwaltungDirekt(page: Page, konto: Konto, ziel: string, ti
 	await expect(page.getByRole('heading', { level: 1, name: titel })).toBeVisible();
 }
 
-test('BB-FR-10, BB-FR-12: Vorstand veröffentlicht ohne Versand, bearbeitet, heftet an und löscht', async ({
+test('BB-FR-10, BB-FR-12, BB-A-INFO-01, BB-A-INFO-02, BB-A-INFO-03, BB-A-INFO-04, BB-A-INFO-05: Vorstand veröffentlicht ohne Versand, bearbeitet, heftet an und löscht', async ({
 	page
 }, info) => {
 	test.setTimeout(90_000);

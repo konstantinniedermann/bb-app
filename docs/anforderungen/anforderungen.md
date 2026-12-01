@@ -102,19 +102,19 @@ für Fragen an den Verein (`Annahme BB-K-NN:`).
 | A-AUSTAUSCH-01 | Mitglieder teilen Informationen und Neuigkeiten und veröffentlichen Beiträge | DOK 5.1 | verworfen: nur der Vorstand schreibt (K-12.2) | | — |
 | A-AUSTAUSCH-02 | Austausch und Diskussionen unter den Mitgliedern | DOK 5.1, 5.2 | verworfen: keine Beiträge und Kommentare von Mitgliedern (K-12.2) | | — |
 | A-AUSTAUSCH-03 | Fragen stellen und Informationen weitergeben | DOK 5.1 | verworfen: Fragen an den Vorstand gehen per Mail (K-12.2); unter Mitgliedern ersetzt durch A-AUSTAUSCH-05 | | — |
-| A-AUSTAUSCH-04 | Zentraler Ort für vereinsinterne Mitteilungen | DOK 1, 5.1 | geplant | | 1 |
+| A-AUSTAUSCH-04 | Zentraler Ort für vereinsinterne Mitteilungen | DOK 1, 5.1 | umgesetzt | | 1 |
 | A-AUSTAUSCH-05 | Mitglieder schreiben keine freien Beiträge; sie lösen über Formulare Einträge aus, z. B. «Suche Mitspieler» (A-SUCHE) | K-12.1, K-12.2 | erfasst | | 3 |
 
 ### INFO — Informationen des Vorstands
 
 | ID | Anforderung | Quelle | Status | Hängt an | Etappe |
 |----|-------------|--------|--------|----------|--------|
-| A-INFO-01 | Der Vorstand veröffentlicht wichtige Vereinsinformationen | DOK 5.2 | geplant | | 1 |
-| A-INFO-02 | Ankündigung von Veranstaltungen und Events | DOK 5.2 | geplant | | 1 |
-| A-INFO-03 | Mitteilungen zu Trainings, Turnieren und weiteren Vereinsaktivitäten | DOK 5.2 | geplant | | 1 |
-| A-INFO-04 | Informationen zur Organisation des Vereins | DOK 5.2 | geplant | | 1 |
-| A-INFO-05 | Wichtige Mitteilungen besonders hervorheben | DOK 5.2 | geplant | | 1 |
-| A-INFO-06 | Zentrale Übersicht über aktuelle und vergangene Informationen | DOK 5.2 | geplant | | 1 |
+| A-INFO-01 | Der Vorstand veröffentlicht wichtige Vereinsinformationen | DOK 5.2 | umgesetzt | | 1 |
+| A-INFO-02 | Ankündigung von Veranstaltungen und Events | DOK 5.2 | umgesetzt | | 1 |
+| A-INFO-03 | Mitteilungen zu Trainings, Turnieren und weiteren Vereinsaktivitäten | DOK 5.2 | umgesetzt | | 1 |
+| A-INFO-04 | Informationen zur Organisation des Vereins | DOK 5.2 | umgesetzt | | 1 |
+| A-INFO-05 | Wichtige Mitteilungen besonders hervorheben | DOK 5.2 | umgesetzt | | 1 |
+| A-INFO-06 | Zentrale Übersicht über aktuelle und vergangene Informationen | DOK 5.2 | umgesetzt | | 1 |
 
 ### ROLLE — Benutzerrollen
 
