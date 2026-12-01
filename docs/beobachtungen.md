@@ -262,3 +262,24 @@ Gmail-App kommt keiner.
 der Benachrichtigung, aber auch auf dem Sperrbildschirm) oder ein Anmelde-Link (anderes
 Sicherheitskonzept, öffnet oft im Browser statt in der installierten App). Beides ist ein
 Entscheid des Projektleiters, vorher in MyTCO nachsehen.
+
+### 2026-11-30 — Die Fragen-Tabelle hinkt dem Katalog nach
+
+**Thema:** Arbeitsweise
+
+**Fundort:** Google-Tabelle *Badibeach-App – Fragen an den Vorstand*, Blatt *Vorstand*;
+`docs/abklaerungen.md`.
+
+**Beobachtung:** Beim Eintragen von K-19.4, K-19.5, K-21.4 und K-23 fiel auf, dass das Blatt
+*Vorstand* Fragen zeigt, die im Katalog erledigt sind: K-07 und K-11 (beantwortet am 29.11.2026)
+und K-21.1 bis K-21.3. Die beantwortet jetzt die Beschaffung des Schliesssystems, K-21.3 entfällt
+ganz; deren Begründung nennt noch die Freigabe von CHF 2000 «für alles zusammen». Der Vorstand
+könnte also Fragen beantworten, die keine mehr sind. Nebenbei behoben: Die Zeilen von K-21 lagen
+ausserhalb des freien Antwortbereichs; der ist jetzt bis Zeile 16 erweitert.
+
+**Ursprung:** Session vom 30.11.2026 (Fragen-Katalog, PR #46).
+
+**Einschätzung:** Der Projektleiter geht die Fragen ohnehin durch, bevor der übrige Vorstand
+antwortet. Dabei die erledigten Zeilen ins Blatt *Beantwortet* verschieben oder löschen. Ob der
+Abgleich Tabelle ↔ Katalog einen festen Schritt braucht (etwa beim Eintragen neuer Fragen), ist
+offen.
