@@ -74,6 +74,10 @@ test('BB-FR-11, BB-A-INFO-06, BB-A-AUSTAUSCH-04: Mitglied sieht angeheftete zuer
 	await expect(
 		text.getByRole('link', { name: 'https://badibeach.example.org/netz' })
 	).toHaveAttribute('href', 'https://badibeach.example.org/netz');
+	// Eine Adresse wird nicht mit Bindestrich getrennt, sondern ohne Zeichen umbrochen.
+	const link = text.getByRole('link', { name: 'https://badibeach.example.org/netz' });
+	await expect(link).toHaveCSS('hyphens', 'manual');
+	await expect(link).toHaveCSS('overflow-wrap', 'anywhere');
 	await expect(page.getByRole('link', { name: '‹ Mitteilungen' })).toBeVisible();
 	await pruefeBildschirm(page, info, 'mitteilung-einzeln');
 	await nimmBildAuf(page, info.project.name, 'mitteilung-einzeln');

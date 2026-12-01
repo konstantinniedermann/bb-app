@@ -302,21 +302,6 @@ Spaltentitel der Aktionen im Verlauf der Mitteilungen; dort steht jetzt sichtbar
 **Einschätzung:** Heute steht `.vorlesen` in keiner anderen Tabelle. Mit `position: relative`
 auf `.tabelle` wäre die Falle für alle Tabellen zu; ob das am PC-Layout etwas ändert, ist zu prüfen.
 
-### 2026-12-01 — Lange Adressen in einer Mitteilung werden mit Bindestrich getrennt
-
-**Thema:** Oberfläche
-
-**Fundort:** Seite einer Mitteilung (`src/lib/mitteilung/Mitteilungstext.svelte`), Silbentrennung
-aus `src/lib/design/`
-
-**Beobachtung:** Auf dem Handy trennt der Browser eine lange Adresse im Text mit Bindestrich
-(«badibeach.examp-le.org»). Der Link stimmt, lesen lässt sich die Adresse aber schlechter.
-
-**Ursprung:** #13, Bildschirmfotos
-
-**Einschätzung:** Klein. Für Links `hyphens: manual` und `overflow-wrap: anywhere` ins Leitbild
-und in den Stil der Links.
-
 ### 2026-12-01 — Startseite lädt alle Mitteilungen mit dem ganzen Text
 
 **Thema:** Leistung
@@ -347,4 +332,3 @@ oben.» über dem Verlauf. Der ältere Satz bleibt stehen, bis die Seite neu lä
 
 **Einschätzung:** Klein. Eine gemeinsame Rückmeldung der Seite, oder der Satz des Formulars
 verschwindet bei der nächsten Aktion.
-
