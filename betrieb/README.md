@@ -53,6 +53,22 @@ dieselben Schritte. Einzelheiten stehen in den Abschnitten weiter unten.
     `test/geheim.env` ([Mails auf Test](#mails-auf-test)). Nachweis: Ein Mitglied mit einer
     Adresse `@badibeach.ch` bekommt den Login-Code und eine Mitteilung «Push und E-Mail an alle»
     echt, mit `[Test] ` im Betreff; die Mails der erfundenen Konten liegen weiter im Mail-Fänger.
+12. **Speicher für die Sicherung:** Manager → *Public Cloud* in der Organisation des Vereins, ein
+    Projekt `badibeach`; Infomaniak legt dazu einen OpenStack-Benutzer an (`PCP-…`), sein
+    Passwort kommt in die geteilte Passwort-Gruppe. Darin unter *Object Storage* einen Bucket
+    `badibeach-sicherung`; *Öffentlicher Modus* und *Datenreplikation* aus (die Sicherung ist
+    schon die zweite Kopie, Replikation verrechnet doppelt). Der Bucket zeigt Endpunkt
+    `https://s3.gva2.infomaniak.cloud`, Region `gva2`, Rechenzentrum in der Schweiz. Unter
+    *Zugriffe verwalten* einen Zugang `badibeach-server-restic`; er gilt für das ganze Projekt
+    (auf einen Bucket einschränken geht nicht), darum liegt im Projekt nur dieser Bucket.
+    `sicherung.env` mit `read -rs` und `printf … | sudo -u badibeach tee` schreiben, damit
+    keine Schlüssel im Shell-Verlauf stehen; `RESTIC_REPOSITORY=s3:https://s3.gva2.infomaniak.cloud/badibeach-sicherung`,
+    das restic-Passwort aus Buchstaben und Ziffern. S3-Schlüssel und restic-Passwort kommen
+    vorher in die geteilte Passwort-Gruppe (*Wo die Geheimnisse liegen*). Danach das Ziel
+    anlegen (*Von Hand eingerichtet*, unten). Nachweis: `sichern test` und `probe test` melden
+    `ok`; die zwei Snapshots des Laufs (Dump und Zählung) danach als `badibeach` wieder
+    entfernt: `( . /opt/badibeach/bin/lib.sh && restic_docker forget <ids> --prune </dev/null )`,
+    die IDs aus `restic_docker snapshots`. Der Timer bleibt aus bis Live.
 
 **Noch offen:**
 
@@ -63,16 +79,11 @@ dieselben Schritte. Einzelheiten stehen in den Abschnitten weiter unten.
   `GET /api/benachrichtigungen` nach dem Login den öffentlichen Schlüssel liefert (ohne Paar
   `null`). Offen: Eine Mitteilung kommt auf dem Handy als Push an (auf dem iPhone nur aus der App
   auf dem Home-Bildschirm); danach die Kopie `test/geheim.env.vor-push` löschen und dies als
-  Schritt 12 in den Erstaufbau.
-- **Speicher für die Sicherung:** Die Public Cloud von Infomaniak ist bestellt, aber noch nicht
-  eingerichtet. Danach darin ein Projekt, im neuen *Object Storage* (nicht *Legacy (Swift)*)
-  einen Bucket `badibeach-sicherung` und S3-Schlüssel. Laut Doku von Infomaniak entstehen die
-  Schlüssel mit `openstack ec2 credentials create`. Ob der Endpunkt `s3.gva1` (wie MyTCO) oder
-  `s3.gva2.infomaniak.cloud` (aktuelle Doku) heisst, ist offen. Dann `sicherung.env`, Ziel
-  anlegen, systemd-Units (unten). Nötig, bevor Live Daten hat.
+  nächsten Schritt in den Erstaufbau.
 - **Live:** `live/geheim.env` (der [SMTP-Relay](#smtp-relay-von-google) ist schon für den Server
   freigegeben), zweiter CI-Schlüssel (`SSH_SCHLUESSEL_LIVE`, `command=… live`),
-  `AUSLIEFERUNG_LIVE=an`, erster Admin (unten). Erst mit K-19.
+  `AUSLIEFERUNG_LIVE=an`, erster Admin (unten), danach die systemd-Units der Sicherung (unten).
+  Erst mit K-19.
 
 ### Wo die Geheimnisse liegen
 
