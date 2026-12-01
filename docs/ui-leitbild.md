@@ -105,8 +105,11 @@ neu gerendert (Playwright-Screenshot in der Grösse der Datei).
   Schriftzug, in den Seitentiteln (`… – myBadibeach`), in Mails und Push-Mitteilungen. Wo der
   Verein gemeint ist, bleibt es «Badibeach» (z. B. «Vorstand Badibeach», «die App von Badibeach»).
   Ausnahme bis zur Etappe *Turniere und Open Court* ([Roadmap](roadmap.md)): Die Seiten und Texte
-  zu Anlässen nennen noch «Badibeach», weil Code späterer Etappen bis dahin unverändert bleibt
-  ([Beobachtungen](beobachtungen.md)).
+  zu Anlässen nennen noch «Badibeach», weil Code späterer Etappen bis dahin unverändert bleibt:
+  die Seite eines Anlasses (Seitentitel, «wer Badibeach technisch betreut»), die drei
+  Seitentitel unter *Verwaltung → Anlässe*, die Vorlage «Neu in Badibeach: …» der Mitteilung zu
+  einem Anlass und die Kennung `PRODID` der Kalender-Datei. Mit der Etappe nachziehen (Texte und
+  Tests), dann diese Ausnahme streichen.
   In Überschriften steht der Name in `.app-name` und wird nicht getrennt (`hyphens: manual`):
   «my-Badibeach» am Zeilenende liest sich nicht als Name. Passt er gar nicht auf eine Zeile,
   bricht ihn `overflow-wrap` trotzdem um.
@@ -232,7 +235,7 @@ Komponenten entstehen erst, wenn ein Bildschirm sie braucht, und verwenden diese
 | Kartenkopf | `.karte-kopf` | erste Zeile einer Karte: Titel links, rechts oben eine Plakette mit dem eigenen Stand (z. B. «angemeldet»); bei Platzmangel steht die Plakette unter dem Titel, der Titel wird nie abgeschnitten |
 | Plakette | `.plakette` (`.plakette-ok`, `.plakette-offen`, `.plakette-gesperrt`) | Status immer mit Text (UI-05). Zustände der Mitgliedschaft: *ausgetreten* = `.plakette`, *wird gelöscht* = `.plakette-gesperrt` |
 | Umschalter | `.umschalter` | Unterreiter mit Balken oben auf einer Seite (heute auf keiner Seite): Tasten in einer Zeile mit Trennlinie `--farbe-linie` darunter, je mindestens `--tippflaeche` hoch; der aktive in `--farbe-marke`, fett, mit Balken `--rand-akzent` unten (`aria-pressed="true"`), die anderen in `--farbe-text-leise`; wechselt den Inhalt auf derselben Seite, ohne neue Stufe und ohne Seitenwechsel-Bewegung. Segmente (Knopfgruppe) sind verworfen |
-| Vorlesetext | `.vorlesen` | Text nur für Screenreader, auf dem Bildschirm unsichtbar; nur wo die Bedeutung sonst allein an einer Farbe hinge |
+| Vorlesetext | `.vorlesen` | Text nur für Screenreader, auf dem Bildschirm unsichtbar; nur wo die Bedeutung sonst allein an einer Farbe hinge (heute auf keiner Seite). Ist absolut positioniert: In einer waagrecht scrollenden `.tabelle` entkommt er dem Scrollbereich und verbreitert auf dem Handy die ganze Seite; dort zuerst `.tabelle` positionieren (`position: relative`) und das PC-Layout prüfen |
 | Druckseite | `.druckseite` | nur Verwaltung: Auskunft über die Daten eines Mitglieds, siehe [Druckseite](#druckseite-auskunft); Klasse `.nicht-drucken` blendet unter `@media print` aus |
 | Anleitung | `.anleitung` | gezeichnetes Handy (`.anleitung-film`, ein `.anleitung-bild` pro Schritt), darunter die Taste (`.anleitung-taste`) und die nummerierten Schritte (`.anleitung-schritte`), am Schluss ein Eintrag „Fertig!" (`.anleitung-fertig`, mit ✓ statt Nummer); die Zeichnung ist für Screenreader verborgen, die Schritte tragen die Bedeutung; ein Schritt gehört zu genau einem Bild; in der Zeichnung nur Beschriftungen, die in der Hilfe von Apple bzw. Google belegt sind, sonst graue Balken (`.anleitung-eintrag.leer`); der Tipp-Kreis (`.anleitung-tipp`, Petrol mit Saum in Limette) zeigt, wo man tippt; Bewegung nach UI-09 |
 | Hinweis | `.hinweis` | gelbbraun (`--farbe-hinweis` auf `--farbe-hinweis-flaeche`), Balken links; immer mit einer Aktion zum Erledigen und einer zum Wegklicken („Nein, danke", „Schliessen"). Einzige Ausnahme ist *Nur ansehen*: oben auf Verwaltungsseiten, auf denen die eigene Rolle etwas nur lesen darf, «**Nur ansehen.** Ändern kann hier nur der <Rolle>.», ohne Aktion; er bleibt, solange die Rolle nur liest. In der Ansicht steht er nicht, dort sagt es das Band |
