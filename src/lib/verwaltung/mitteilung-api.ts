@@ -51,6 +51,21 @@ export const ladeMitteilungen = (b: Bezug, holen: Holen = fetch) =>
 export const zeigeVorschau = (b: Bezug, werte: MitteilungWerte, holen: Holen = fetch) =>
 	schicke<Vorschau>(`${pfad(b)}/vorschau`, koerper(werte), holen);
 
+/** BB-FR-10: Titel und Text einer Mitteilung an den Verein ändern; verschickt nichts neu. */
+export const aendereMitteilung = (
+	id: number,
+	inhalt: { titel: string; text: string },
+	holen: Holen = fetch
+) => schicke<object>(`/api/admin/mitteilungen/${id}`, inhalt, holen);
+
+/** BB-FR-10, BB-FR-11: oben anheften (`true`) oder ablösen. */
+export const hefteMitteilungAn = (id: number, angeheftet: boolean, holen: Holen = fetch) =>
+	schicke<object>(`/api/admin/mitteilungen/${id}/anheften`, { angeheftet }, holen);
+
+/** BB-FR-10: endgültig löschen. */
+export const loescheMitteilung = (id: number, holen: Holen = fetch) =>
+	schicke<object>(`/api/admin/mitteilungen/${id}/loeschen`, {}, holen);
+
 /** FR-42: schickt die Mitteilung; die Antwort kommt erst, wenn alle Pushes und Mails durch sind. */
 export const sendeMitteilung = (b: Bezug, werte: MitteilungWerte, holen: Holen = fetch) =>
 	schicke<Zahlen>(`${pfad(b)}/senden`, koerper(werte), holen);
@@ -86,6 +101,10 @@ export const WEG_NAMEN: Record<Weg, string> = {
 	'push-und-mail': 'Push und E-Mail an alle'
 };
 export const WEGE: Weg[] = ['push', 'push-sonst-mail', 'push-und-mail'];
+
+/** BB-FR-12: An den Verein auch ohne Versand (wie `WEGE_VEREIN` im Server), zum Anlass wie MyTCO. */
+export const wegeFuer = (b: Bezug): Weg[] =>
+	b.art === 'verein' ? ['kein-versand', ...WEGE] : WEGE;
 
 export const VORLAGE_NAMEN: Record<Vorlage['art'], string> = {
 	erinnerung: 'Erinnerung',

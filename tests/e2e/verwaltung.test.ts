@@ -951,7 +951,7 @@ test('#93: jede Menüseite der Verwaltung erklärt sich in ihrer Seiteninfo', as
 		],
 		['/verwaltung/einlesen', 'Einlesen', ['Für das erste Einlesen']],
 		['/verwaltung/anlaesse', 'Anlässe', ['Erinnerungen an alle, die noch nicht geantwortet haben']],
-		['/verwaltung/mitteilungen', 'Mitteilungen', ['über die Seite eines Anlasses']],
+		['/verwaltung/mitteilungen', 'Mitteilungen', ['auf Wunsch kommen sie zusätzlich per Push']],
 		['/verwaltung/fairgate', 'Für Fairgate', ['Mitgliedersystem Fairgate']],
 		['/verwaltung/verlauf', 'Änderungsverlauf', ['ohne alte und neue Werte']],
 		['/verwaltung/rollen', 'Rollen', ['Hier werden Rollen vergeben und entzogen']]
