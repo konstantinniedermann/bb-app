@@ -103,6 +103,11 @@
 		formular?.querySelector<HTMLElement>('#mitteilung-titel')?.focus();
 	}
 
+	/** Die Seite nimmt den Satz nach dem Senden weg, sobald sie selbst eine Rückmeldung zeigt. */
+	export function vergissErgebnis() {
+		ergebnis = null;
+	}
+
 	function neu() {
 		ergebnis = null;
 		if (vorlagen.length === 0) oeffne(null);

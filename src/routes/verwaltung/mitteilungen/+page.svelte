@@ -11,15 +11,24 @@
 	// Nach dem Senden lädt die Seite den Verlauf neu, ohne neu zu navigieren.
 	let verlauf = $derived(data.verlauf);
 	let rueckmeldung = $state('');
+	let formular = $state<Mitteilungsformular>();
 
 	async function neuLaden() {
 		const a = await ladeMitteilungen({ art: 'verein' });
 		if (a.art === 'ok') verlauf = a.daten.verlauf;
 	}
 
+	// Auf der Seite steht nur die Rückmeldung der letzten Aktion: Senden nimmt den Satz zum
+	// Verlauf weg, Bearbeiten, Anheften oder Löschen den Satz des Formulars.
+	async function nachSenden() {
+		rueckmeldung = '';
+		await neuLaden();
+	}
+
 	// BB-FR-10: nach Bearbeiten, Anheften oder Löschen neu laden und es in einem Satz sagen.
 	async function nachPflege(satz: string) {
 		rueckmeldung = satz;
+		formular?.vergissErgebnis();
 		await neuLaden();
 	}
 </script>
@@ -40,11 +49,12 @@
 
 {#if data.darfSchreiben.mitteilungen}
 	<Mitteilungsformular
+		bind:this={formular}
 		bezug={{ art: 'verein' }}
 		vorlagen={[]}
 		haupt
 		stufe={2}
-		onverlauf={neuLaden}
+		onverlauf={nachSenden}
 	/>
 {/if}
 
