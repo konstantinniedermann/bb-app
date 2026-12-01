@@ -11,7 +11,7 @@
 {#if eintraege.length === 0}
 	<p class="leise">Noch keine Mitteilungen verschickt.</p>
 {:else}
-	<p class="leise">Neueste zuerst. Jeder Eintrag bleibt ein Jahr, ohne die Namen der Empfänger.</p>
+	<p class="leise">Neueste zuerst, ohne die Namen der Empfänger.</p>
 	<!-- Ohne Links in der Tabelle: der Bereich selbst ist per Tastatur scrollbar (WCAG 2.1.1). -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div class="tabelle" role="region" aria-label="Verschickte Mitteilungen" tabindex="0">

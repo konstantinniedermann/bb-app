@@ -63,14 +63,16 @@ export const AUSWAHL_NAMEN: Record<AnlassAuswahl, string> = {
 	'zu-pruefen': 'Antwort zu prüfen (Termin geändert)'
 };
 
-/** Spec B11, B13: Empfänger einer Mitteilung an den Verein, Rollen wie auf der Seite *Rollen*. */
-export const VEREIN_NAMEN: Record<VereinAuswahl, string> = {
-	alle: AUSWAHL_NAMEN.alle,
+/** Empfänger einer Mitteilung an den Verein (BB-FR-12): nur alle aktiven Mitglieder. */
+export const VEREIN_NAMEN: Record<VereinAuswahl, string> = { alle: AUSWAHL_NAMEN.alle };
+
+/** Ältere Einträge an eine Rolle (MyTCO, Spec B13) nennt der Verlauf weiter mit ihrem Namen. */
+const FRUEHERE_NAMEN: Record<string, string> = {
 	'rolle-admin': `Alle mit Rolle ${ROLLEN_NAME.admin}`,
 	'rolle-vorstand': `Alle mit Rolle ${ROLLEN_NAME.vorstand}`
 };
 
-const NAMEN: Record<string, string> = { ...AUSWAHL_NAMEN, ...VEREIN_NAMEN };
+const NAMEN: Record<string, string> = { ...AUSWAHL_NAMEN, ...FRUEHERE_NAMEN, ...VEREIN_NAMEN };
 
 /** Empfänger in Worten (Spec A7); eine unbekannte Auswahl bleibt, wie sie ist. */
 export function auswahlText(auswahl: string): string {

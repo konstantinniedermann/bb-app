@@ -242,7 +242,7 @@ describe('Konto löschen', () => {
 			{ rufname: null, vorname: 'Beat', nachname: 'Bleibt' }
 		]);
 		expect(JSON.stringify(anlassSeite)).not.toContain(NACHNAME);
-		const mitteilungen = await ladeMitteilungsverlauf(db, { art: 'anlass', anlassId }, jetzt);
+		const mitteilungen = await ladeMitteilungsverlauf(db, { art: 'anlass', anlassId });
 		expect(mitteilungen).toHaveLength(1);
 		expect(mitteilungen[0].absender).toBeNull();
 		expect(JSON.stringify(mitteilungen)).not.toContain(NACHNAME);

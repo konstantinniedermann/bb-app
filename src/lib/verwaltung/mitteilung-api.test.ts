@@ -134,16 +134,12 @@ describe('Mitteilungen in der Verwaltung: Texte', () => {
 		expect(auswahlText('unbekannt')).toBe('unbekannt');
 	});
 
-	it('Spec A7, B13: Auswahl an eine Rolle mit ihrem Namen', () => {
+	it('BB-FR-12: an den Verein nur alle; ältere Einträge an eine Rolle behalten ihren Namen', () => {
 		expect(auswahlText('alle')).toBe('Alle aktiven Mitglieder');
 		expect(auswahlText('rolle-admin')).toBe('Alle mit Rolle Administration');
 		expect(auswahlText('rolle-vorstand')).toBe('Alle mit Rolle Vorstand');
 		expect(auswahlText('kommt')).toBe('Kommen');
-		expect(VEREIN_AUSWAHLEN.map((a) => VEREIN_NAMEN[a])).toEqual([
-			'Alle aktiven Mitglieder',
-			'Alle mit Rolle Administration',
-			'Alle mit Rolle Vorstand'
-		]);
+		expect(VEREIN_AUSWAHLEN.map((a) => VEREIN_NAMEN[a])).toEqual(['Alle aktiven Mitglieder']);
 	});
 
 	it('FR-43: Vorschau nennt Zahl, Push und E-Mail; nicht erreichbar nur, wenn es welche gibt', () => {
