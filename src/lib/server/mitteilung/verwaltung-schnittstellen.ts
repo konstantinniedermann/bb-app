@@ -1,22 +1,35 @@
-// Schnittstellen der Verwaltung zu Mitteilungen (FR-42 bis FR-45): Verlauf, Vorschau und Versand,
-// zu einem Anlass oder an den Verein (Bereich `mitglieder`); Rechte über `liest` und `schreibt`. Nur Routen unter `src/routes/api/admin/` nutzen diese Datei
+// Schnittstellen der Verwaltung zu Mitteilungen (FR-42 bis FR-45, BB-FR-10, BB-FR-12): Verlauf,
+// Vorschau und Versand, zu einem Anlass oder an den Verein; Rechte über `liest` und `schreibt`. Nur Routen unter `src/routes/api/admin/` nutzen diese Datei
 // (Bauregel, Schutz am Pfad); die Schnittstellen der Mitglieder stehen in `schnittstellen.ts`.
 import {
 	ANLASS_AUSWAHLEN,
 	VEREIN_AUSWAHLEN,
-	type AnlassAuswahl,
-	type VereinAuswahl
+	type AnlassAuswahl
 } from '../../mitteilung/auswahl.ts';
 import { FELD_MELDUNG, vorlagenAnlass } from '../../mitteilung/vorlagen.ts';
 import type { Bereich } from '../../verwaltung/bereiche.ts';
 import { liest, schreibt, type AdminEreignis } from '../admin/rechte.ts';
-import { antwort, jetzt, nichtGefunden } from '../http.ts';
+import { antwort, eingabeFehler, jetzt, nichtGefunden } from '../http.ts';
 import { parseId } from '../parse-id.ts';
-import { pruefeMitteilung, type MitteilungFeld, type MitteilungWerte } from './angaben.ts';
+import {
+	WEGE_ANLASS,
+	WEGE_VEREIN,
+	pruefeInhalt,
+	pruefeMitteilung,
+	type MitteilungFeld,
+	type MitteilungWerte
+} from './angaben.ts';
 import { anlassEmpfaenger, vereinEmpfaenger, type Empfaenger } from './empfaenger.ts';
-import { ladeAnlassKopf, ladeVerlauf, speichereMitteilung, type Bezug } from './verlauf.ts';
+import { aendereMitteilung, hefteAn, loescheMitteilung, type Pflege } from './pflege.ts';
+import {
+	ladeAnlassKopf,
+	ladeVerlauf,
+	legeMitteilungAn,
+	setzeZahlen,
+	type Bezug
+} from './verlauf.ts';
 import type { MitteilungAdminDienste } from './typen.ts';
-import { versende, vorschau } from './versand.ts';
+import { versende, vorschau, type Zahlen } from './versand.ts';
 
 type AdminHandler = (d: MitteilungAdminDienste, e: AdminEreignis) => Promise<Response>;
 
@@ -60,7 +73,7 @@ function verlauf(art: Ziel['art']): AdminHandler {
 			mitZiel(d, e, art, async (z) =>
 				antwort(200, {
 					vorlagen: vorlagen(z),
-					verlauf: await ladeVerlauf(d.db, bezug(z), jetzt(d))
+					verlauf: await ladeVerlauf(d.db, bezug(z))
 				})
 			)
 		);
@@ -78,24 +91,27 @@ type Gepruefte = { ok: true; werte: MitteilungWerte } | { ok: false; felder: Mit
 
 /** Prüft die Angaben gegen die Auswahlen des Ziels. */
 function pruefe(ziel: Ziel, koerper: Record<string, unknown>): Gepruefte {
-	const auswahlen = ziel.art === 'anlass' ? ANLASS_AUSWAHLEN : VEREIN_AUSWAHLEN;
-	const p = pruefeMitteilung(koerper, auswahlen);
+	const p =
+		ziel.art === 'anlass'
+			? pruefeMitteilung(koerper, ANLASS_AUSWAHLEN, WEGE_ANLASS)
+			: pruefeMitteilung(koerper, VEREIN_AUSWAHLEN, WEGE_VEREIN);
 	if (!p.ok) return { ok: false, felder: [...p.felder] };
 	return { ok: true, werte: p.werte };
 }
 
-/** Sucht die Empfänger nach der geprüften Auswahl des Ziels. */
-function empfaengerFuer(
+/** Sucht die Empfänger nach der geprüften Auswahl des Ziels; ohne Versand gibt es keine (BB-FR-12). */
+async function empfaengerFuer(
 	d: MitteilungAdminDienste,
 	ziel: Ziel,
 	werte: MitteilungWerte
 ): Promise<Empfaenger[]> {
+	if (werte.weg === 'kein-versand') return [];
 	// Die Auswahl ist gegen die Liste des Ziels geprüft.
 	switch (ziel.art) {
 		case 'anlass':
 			return anlassEmpfaenger(d.db, ziel.anlass.id, werte.auswahl as AnlassAuswahl, jetzt(d));
 		case 'verein':
-			return vereinEmpfaenger(d.db, werte.auswahl as VereinAuswahl);
+			return vereinEmpfaenger(d.db);
 	}
 }
 
@@ -129,37 +145,72 @@ function vorschauFuer(art: Ziel['art']): AdminHandler {
 	});
 }
 
-/** Spec A4: Link auf den Anlass, sonst die Startseite. */
-function linkFuer(adresse: string, z: Ziel): string {
+/** Spec A4: Link auf den Anlass; beim Verein auf die Mitteilung selbst (BB-FR-11). */
+function linkFuer(adresse: string, z: Ziel, id: number): string {
 	const basis = adresse.replace(/\/+$/, '');
 	if (z.art === 'anlass') return `${basis}/anlass/${z.anlass.id}`;
-	return `${basis}/`;
+	return `${basis}/mitteilungen/${id}`;
 }
 
-/** FR-44, FR-45: schickt die Mitteilung und schreibt die Zahlen in den Verlauf. */
+const NICHTS: Zahlen = { push: 0, mails: 0, ersatzMails: 0, nichtErreichbar: 0 };
+
+/**
+ * FR-44, FR-45: legt die Mitteilung an, schickt sie und trägt die Zahlen nach. Ohne Versand
+ * (BB-FR-12) bleibt es beim Anlegen.
+ */
 function sendenFuer(art: Ziel['art']): AdminHandler {
 	return mitEmpfaengern(art, async ({ d, ziel, werte, empf, absenderId }) => {
+		const id = await legeMitteilungAn(d.db, bezug(ziel), { ...werte, absenderId }, jetzt(d));
+		if (werte.weg === 'kein-versand') return antwort(201, NICHTS);
 		const z = await versende(
 			{ push: d.push, mailer: d.mailer, db: d.db, adresse: d.adresse },
 			empf,
-			{ titel: werte.titel, text: werte.text, link: linkFuer(d.adresse, ziel), weg: werte.weg }
-		);
-		await speichereMitteilung(
-			d.db,
-			bezug(ziel),
 			{
-				...z,
-				absenderId,
 				titel: werte.titel,
 				text: werte.text,
-				auswahl: werte.auswahl,
+				link: linkFuer(d.adresse, ziel, id),
 				weg: werte.weg
-			},
-			jetzt(d)
+			}
 		);
+		await setzeZahlen(d.db, id, z);
 		return antwort(201, z);
 	});
 }
+
+/** Antwort einer Pflege: 200 ohne Inhalt, sonst 404. */
+const nachPflege = (p: Pflege) => (p === 'ok' ? antwort(200, {}) : nichtGefunden());
+
+/** Pflege einer Mitteilung an den Verein (Bereich `mitteilungen`); unbekannte Id → 404. */
+function pflege(
+	fn: (d: MitteilungAdminDienste, id: number, koerper: Record<string, unknown>) => Promise<Response>
+): AdminHandler {
+	return (d, e) =>
+		schreibt(d, e, bereichSenden, (_urheber, koerper) => {
+			const id = parseId(e.params.id);
+			return id === null ? Promise.resolve(nichtGefunden()) : fn(d, id, koerper);
+		});
+}
+
+/** BB-FR-10: Titel und Text ändern; verschickt nichts neu (BB-FR-12). */
+export const postVereinAendern = pflege(async (d, id, koerper) => {
+	const p = pruefeInhalt(koerper);
+	if (!p.ok) {
+		const felder = Object.fromEntries(p.felder.map((f) => [f, FELD_MELDUNG[f]]));
+		return antwort(400, { fehler: 'eingabe', felder });
+	}
+	return nachPflege(await aendereMitteilung(d.db, id, p.werte, jetzt(d)));
+});
+
+/** BB-FR-10, BB-FR-11: anheften (`true`) oder ablösen (`false`). */
+export const postVereinAnheften = pflege(async (d, id, koerper) => {
+	if (typeof koerper.angeheftet !== 'boolean') return eingabeFehler();
+	return nachPflege(await hefteAn(d.db, id, koerper.angeheftet));
+});
+
+/** BB-FR-10: endgültig löschen. */
+export const postVereinLoeschen = pflege(async (d, id) =>
+	nachPflege(await loescheMitteilung(d.db, id))
+);
 
 export const getVereinMitteilungen = verlauf('verein');
 export const postVereinVorschau = vorschauFuer('verein');
@@ -174,5 +225,8 @@ export const MITTEILUNG_ADMIN_SCHNITTSTELLEN = {
 	postVereinSenden,
 	getAnlassMitteilungen,
 	postAnlassVorschau,
-	postAnlassSenden
+	postAnlassSenden,
+	postVereinAendern,
+	postVereinAnheften,
+	postVereinLoeschen
 } satisfies Record<string, AdminHandler>;

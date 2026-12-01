@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { asc, count, eq } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { ereignis } from '../../../../tests/hilfen/anfrage.ts';
 import {
@@ -22,6 +22,9 @@ import {
 	getVereinMitteilungen,
 	postAnlassSenden,
 	postAnlassVorschau,
+	postVereinAendern,
+	postVereinAnheften,
+	postVereinLoeschen,
 	postVereinSenden,
 	postVereinVorschau
 } from './verwaltung-schnittstellen.ts';
@@ -214,7 +217,10 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 			vorlagen: vorlagenAnlass(w),
 			verlauf: [
 				{
+					id: expect.any(Number),
 					gesendetAm: JETZT.toISOString(),
+					geaendertAm: null,
+					angeheftet: false,
 					absender: { rufname: 'Ada', vorname: 'Adelheid', nachname: 'Absender' },
 					titel: NACHRICHT.titel,
 					text: NACHRICHT.text,
@@ -236,7 +242,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		expect([v.status, await v.json()]).toEqual([200, { vorlagen: [], verlauf: [] }]);
 	});
 
-	test('FR-42: Verein sendet an alle, Link auf die Startseite, Verlauf getrennt', async () => {
+	test('BB-FR-12: Verein sendet an alle, Link auf die Mitteilung, Verlauf getrennt', async () => {
 		const s = baue();
 		const admin = await bestaetigt(s, ['vorstand'], { vorname: 'Vera', nachname: 'Vorstand' });
 		const vorher = await postVereinVorschau(
@@ -251,10 +257,10 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		expect(z.push + z.mails + z.ersatzMails + z.nichtErreichbar).toBe(p.anzahl);
 		expect(s.mails).toHaveLength(z.mails);
 		expect(s.mails.map((m) => m.an)).toContain(admin.email);
-		expect(s.mails[0].text).toContain(`${ADRESSE}/\n`);
 		const v = await (await getVereinMitteilungen(s.d, hole(admin.konto))).json();
 		expect(v.vorlagen).toEqual([]);
 		expect(v.verlauf).toHaveLength(1);
+		expect(s.mails[0].text).toContain(`${ADRESSE}/mitteilungen/${v.verlauf[0].id}\n`);
 		expect(v.verlauf[0]).toMatchObject({
 			absender: { rufname: null, vorname: 'Vera', nachname: 'Vorstand' },
 			auswahl: 'alle',
@@ -307,7 +313,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 			{
 				fehler: 'eingabe',
 				felder: {
-					titel: 'Bitte einen Titel mit höchstens 50 Zeichen angeben.',
+					titel: 'Bitte einen Titel mit höchstens 80 Zeichen angeben.',
 					auswahl: 'Bitte die Empfänger wählen.',
 					weg: 'Bitte einen Weg wählen.'
 				}
@@ -325,7 +331,7 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		const ehemals = await bestaetigt(s, ['vorstand']);
 		await db().delete(kontoRolle).where(eq(kontoRolle.kontoId, ehemals.kontoId));
 		const alle = Object.entries(MITTEILUNG_ADMIN_SCHNITTSTELLEN);
-		expect(alle).toHaveLength(6);
+		expect(alle).toHaveLength(9);
 		for (const [name, fn] of alle) {
 			const e = name.startsWith('get')
 				? hole(ehemals.konto, { id: String(id) })
@@ -409,13 +415,12 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		expect(s.mails).toEqual([]);
 	});
 
-	test('FR-45: Senden löscht Einträge älter als 365 Tage, jüngere bleiben', async () => {
+	test('BB-FR-11: Senden löscht keine alten Mitteilungen, der Verlauf zeigt alle', async () => {
 		const s = baue();
 		const admin = await bestaetigt(s, ['admin', 'vorstand']);
 		const { id } = await neuerAnlass(admin.mitgliedId);
-		const { id: anderer } = await neuerAnlass(admin.mitgliedId);
 		await db().delete(mitteilung);
-		const spaeter = new Date(JETZT.getTime() + 400 * TAG);
+		const spaeter = new Date(JETZT.getTime() + 800 * TAG);
 		const eintrag = (titel: string, alter: number, anlassId: number | null) => ({
 			bezug: anlassId === null ? ('verein' as const) : ('anlass' as const),
 			anlassId,
@@ -429,62 +434,29 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 		await db()
 			.insert(mitteilung)
 			.values([
-				eintrag('zu alt, Verein', 365 * TAG + 1000, null),
-				eintrag('zu alt, anderer Anlass', 366 * TAG, anderer),
-				eintrag('genau ein Jahr', 365 * TAG, id),
-				eintrag('jung, Verein', 364 * TAG, null),
+				eintrag('zwei Jahre, Verein', 730 * TAG, null),
+				eintrag('zwei Jahre, Anlass', 730 * TAG, id),
 				eintrag('jung, Anlass', TAG, id)
 			]);
 		const d = { ...s.d, jetzt: () => spaeter };
-		const r = await postAnlassSenden(
+		const r = await postVereinSenden(
 			d,
-			schicke(admin.konto, { ...NACHRICHT, titel: 'Neu', auswahl: 'kommt' }, { id: String(id) })
+			schicke(admin.konto, { ...NACHRICHT, titel: 'Neu', auswahl: 'alle' })
 		);
 		expect(r.status).toBe(201);
-		const titel = await db()
-			.select({ titel: mitteilung.titel })
-			.from(mitteilung)
-			.orderBy(asc(mitteilung.gesendetAm));
-		expect(titel.map((t) => t.titel)).toEqual([
-			'genau ein Jahr',
-			'jung, Verein',
-			'jung, Anlass',
-			'Neu'
-		]);
-		// Neueste zuerst.
-		const v = await (await getAnlassMitteilungen(d, hole(admin.konto, { id: String(id) }))).json();
-		expect(v.verlauf.map((e: { titel: string }) => e.titel)).toEqual([
+		expect(await anzahlEintraege()).toBe(4);
+		const verein = await (await getVereinMitteilungen(d, hole(admin.konto))).json();
+		expect(verein.verlauf.map((e: { titel: string }) => e.titel)).toEqual([
 			'Neu',
-			'jung, Anlass',
-			'genau ein Jahr'
+			'zwei Jahre, Verein'
 		]);
-	});
-
-	test('FR-45: Verlauf zeigt nur das letzte Jahr, auch ohne Senden', async () => {
-		const s = baue();
-		const admin = await bestaetigt(s, ['admin', 'vorstand']);
-		const { id } = await neuerAnlass(admin.mitgliedId);
-		const spaeter = new Date(JETZT.getTime() + 400 * TAG);
-		const eintrag = (titel: string, alter: number) => ({
-			bezug: 'anlass' as const,
-			anlassId: id,
-			absenderId: admin.mitgliedId,
-			gesendetAm: new Date(spaeter.getTime() - alter),
-			titel,
-			text: 'Alt',
-			auswahl: 'alle',
-			weg: 'push' as const
-		});
-		await db()
-			.insert(mitteilung)
-			.values([
-				eintrag('zu alt', 365 * TAG + 1000),
-				eintrag('genau ein Jahr', 365 * TAG),
-				eintrag('jung', TAG)
-			]);
-		const d = { ...s.d, jetzt: () => spaeter };
-		const v = await (await getAnlassMitteilungen(d, hole(admin.konto, { id: String(id) }))).json();
-		expect(v.verlauf.map((e: { titel: string }) => e.titel)).toEqual(['jung', 'genau ein Jahr']);
+		const anlass = await (
+			await getAnlassMitteilungen(d, hole(admin.konto, { id: String(id) }))
+		).json();
+		expect(anlass.verlauf.map((e: { titel: string }) => e.titel)).toEqual([
+			'jung, Anlass',
+			'zwei Jahre, Anlass'
+		]);
 	});
 
 	test('FR-43: Vorschau liefert Namen nach Nachname', async () => {
@@ -549,57 +521,247 @@ describe('Schnittstellen für Mitteilungen (Verwaltung)', () => {
 	});
 });
 
-const name = (vorname: string, nachname: string) => ({ rufname: null, vorname, nachname });
-
-describe('Schnittstellen für Mitteilungen an Rollen (Verwaltung)', () => {
-	test('Verein an Rolle: Vorschau enthält eigenes Administration-Mitglied, nicht ein eigenes ohne Rolle', async () => {
-		const s = baue();
-		const admin = await bestaetigt(s, ['vorstand']);
-		const mitRolle = await legeMitgliedAn(db(), {
-			vorname: 'Rita',
-			nachname: 'Rollentraeger',
-			rollen: ['admin']
-		});
-		const ohneRolle = await legeMitgliedAn(db(), { vorname: 'Otto', nachname: 'Ohnerolle' });
-		const titel = `An Badibeach ${randomUUID().slice(0, 8)}`;
-		const body = { ...NACHRICHT, titel, auswahl: 'rolle-admin' };
-		const r = await postVereinVorschau(s.d, schicke(admin.konto, body));
-		expect(r.status).toBe(200);
-		const v = await r.json();
-		expect(v.namen).toContainEqual(name('Rita', 'Rollentraeger'));
-		expect(v.namen).not.toContainEqual(name('Otto', 'Ohnerolle'));
-		// Zum Vergleich: an alle geht es auch an das Mitglied ohne Rolle.
-		const alle = await (
-			await postVereinVorschau(s.d, schicke(admin.konto, { ...NACHRICHT, auswahl: 'alle' }))
-		).json();
-		expect(alle.namen).toContainEqual(name('Otto', 'Ohnerolle'));
-
-		const gesendet = await postVereinSenden(s.d, schicke(admin.konto, body));
-		expect(gesendet.status).toBe(201);
-		const an = s.mails.map((m) => m.an);
-		expect(an).toContain(mitRolle.email);
-		expect(an).not.toContain(ohneRolle.email);
-		expect(an).not.toContain(admin.email);
-		const verlauf = await (await getVereinMitteilungen(s.d, hole(admin.konto))).json();
-		// Frühere Tests dieser Datei haben Einträge mit späterem Datum hinterlassen: nach Titel suchen.
-		expect(verlauf.verlauf.filter((e: { titel: string }) => e.titel === titel)).toEqual([
-			expect.objectContaining({ auswahl: 'rolle-admin' })
-		]);
-	});
-
-	test('Verein: unbekannte Auswahl rolle-xyz → 400 Feld auswahl', async () => {
+describe('Wege und Empfänger einer Mitteilung an den Verein (Verwaltung)', () => {
+	test('BB-FR-12: an den Verein nur an alle, eine Rolle wird abgewiesen', async () => {
 		const s = baue();
 		const admin = await bestaetigt(s, ['vorstand']);
 		const vorher = await anzahlEintraege();
-		for (const [art, fn] of Object.entries({ postVereinVorschau, postVereinSenden })) {
-			const r = await fn(s.d, schicke(admin.konto, { ...NACHRICHT, auswahl: 'rolle-xyz' }));
-			expect([art, r.status, await r.json()]).toEqual([
-				art,
-				400,
-				{ fehler: 'eingabe', felder: { auswahl: FELD_MELDUNG.auswahl } }
-			]);
-		}
+		for (const auswahl of ['rolle-admin', 'rolle-vorstand', 'rolle-xyz'])
+			for (const [art, fn] of Object.entries({ postVereinVorschau, postVereinSenden })) {
+				const r = await fn(s.d, schicke(admin.konto, { ...NACHRICHT, auswahl }));
+				expect([auswahl, art, r.status, await r.json()]).toEqual([
+					auswahl,
+					art,
+					400,
+					{ fehler: 'eingabe', felder: { auswahl: FELD_MELDUNG.auswahl } }
+				]);
+			}
 		expect(s.mails).toEqual([]);
 		expect(await anzahlEintraege()).toBe(vorher);
+	});
+
+	test('BB-FR-12: kein Versand speichert die Mitteilung, schickt nichts, zählt nichts', async () => {
+		const s = baue();
+		const admin = await bestaetigt(s, ['vorstand']);
+		await abo(admin.kontoId);
+		const body = { ...NACHRICHT, titel: `Still ${randomUUID().slice(0, 8)}`, auswahl: 'alle' };
+		const kein = { ...body, weg: 'kein-versand' };
+		const v = await postVereinVorschau(s.d, schicke(admin.konto, kein));
+		expect([v.status, await v.json()]).toEqual([
+			200,
+			{ anzahl: 0, push: 0, mails: 0, nichtErreichbar: 0, namen: [] }
+		]);
+		const r = await postVereinSenden(s.d, schicke(admin.konto, kein));
+		expect([r.status, await r.json()]).toEqual([
+			201,
+			{ push: 0, mails: 0, ersatzMails: 0, nichtErreichbar: 0 }
+		]);
+		expect(s.pushes).toEqual([]);
+		expect(s.mails).toEqual([]);
+		const verlauf = await (await getVereinMitteilungen(s.d, hole(admin.konto))).json();
+		expect(verlauf.verlauf.filter((e: { titel: string }) => e.titel === body.titel)).toEqual([
+			expect.objectContaining({ weg: 'kein-versand', push: 0, mails: 0, nichtErreichbar: 0 })
+		]);
+	});
+
+	test('BB-FR-12: zu einem Anlass gibt es kein «kein Versand»', async () => {
+		const s = baue();
+		const admin = await bestaetigt(s, ['admin', 'vorstand']);
+		const { id } = await neuerAnlass(admin.mitgliedId);
+		const r = await postAnlassSenden(
+			s.d,
+			schicke(
+				admin.konto,
+				{ ...NACHRICHT, auswahl: 'alle', weg: 'kein-versand' },
+				{ id: String(id) }
+			)
+		);
+		expect([r.status, await r.json()]).toEqual([
+			400,
+			{ fehler: 'eingabe', felder: { weg: FELD_MELDUNG.weg } }
+		]);
+	});
+
+	test('BB-FR-12: die vier Wege an den Verein, je Mitglied mit und ohne Push', async () => {
+		// Frühere Tests hinterlassen weitere Mitglieder: geprüft wird an diesen zwei.
+		const s = baue();
+		const admin = await bestaetigt(s, ['vorstand']);
+		const mitPush = await legeMitgliedAn(db(), { nachname: 'Pushwerth' });
+		const ohnePush = await legeMitgliedAn(db(), { nachname: 'Mailinger' });
+		await abo(mitPush.kontoId);
+		const erwartet = {
+			'kein-versand': { push: 0, mailsAnMitPush: false, mailsAnOhne: false },
+			push: { push: 1, mailsAnMitPush: false, mailsAnOhne: false },
+			'push-sonst-mail': { push: 1, mailsAnMitPush: false, mailsAnOhne: true },
+			'push-und-mail': { push: 1, mailsAnMitPush: true, mailsAnOhne: true }
+		};
+		for (const [weg, e] of Object.entries(erwartet)) {
+			s.pushes.length = 0;
+			s.mails.length = 0;
+			const r = await postVereinSenden(
+				s.d,
+				schicke(admin.konto, { ...NACHRICHT, titel: weg, auswahl: 'alle', weg })
+			);
+			expect([weg, r.status]).toEqual([weg, 201]);
+			const z = await r.json();
+			const an = s.mails.map((m) => m.an);
+			expect([weg, z.push > 0]).toEqual([weg, e.push > 0]);
+			expect([weg, an.includes(mitPush.email)]).toEqual([weg, e.mailsAnMitPush]);
+			expect([weg, an.includes(ohnePush.email)]).toEqual([weg, e.mailsAnOhne]);
+			if (weg === 'kein-versand') expect(s.pushes).toEqual([]);
+		}
+	});
+});
+
+describe('Mitteilungen ändern, anheften und löschen (Verwaltung)', () => {
+	/** Eine Mitteilung an den Verein, per Push verschickt; gibt ihre Id zurück. */
+	async function gesendet(s: ReturnType<typeof baue>, konto: AngemeldetesKonto) {
+		const titel = `Gesendet ${randomUUID().slice(0, 8)}`;
+		const r = await postVereinSenden(
+			s.d,
+			schicke(konto, { ...NACHRICHT, titel, auswahl: 'alle', weg: 'push-und-mail' })
+		);
+		expect(r.status).toBe(201);
+		const [z] = await db().select().from(mitteilung).where(eq(mitteilung.titel, titel));
+		s.pushes.length = 0;
+		s.mails.length = 0;
+		return z;
+	}
+
+	const zeile = async (id: number) =>
+		(await db().select().from(mitteilung).where(eq(mitteilung.id, id)))[0];
+
+	test('BB-FR-10, BB-FR-12: Ändern und Anheften verschicken nichts neu', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		await abo(vorstand.kontoId);
+		const z = await gesendet(s, vorstand.konto);
+		const params = { id: String(z.id) };
+
+		const r = await postVereinAendern(
+			s.d,
+			schicke(vorstand.konto, { titel: ' Neuer Titel ', text: 'Neuer Text' }, params)
+		);
+		expect([r.status, await r.json()]).toEqual([200, {}]);
+		const a = await postVereinAnheften(s.d, schicke(vorstand.konto, { angeheftet: true }, params));
+		expect([a.status, await a.json()]).toEqual([200, {}]);
+
+		expect(await zeile(z.id)).toMatchObject({
+			titel: 'Neuer Titel',
+			text: 'Neuer Text',
+			angeheftet: true,
+			geaendertAm: JETZT,
+			push: z.push,
+			mails: z.mails
+		});
+		expect(s.pushes).toEqual([]);
+		expect(s.mails).toEqual([]);
+	});
+
+	test('BB-FR-10: Löschen nach Rückfrage entfernt die Mitteilung, danach 404', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		const z = await gesendet(s, vorstand.konto);
+		const params = { id: String(z.id) };
+		const r = await postVereinLoeschen(s.d, schicke(vorstand.konto, {}, params));
+		expect([r.status, await r.json()]).toEqual([200, {}]);
+		expect(await zeile(z.id)).toBeUndefined();
+		for (const [name, fn, body] of [
+			['ändern', postVereinAendern, { titel: 'T', text: 'T' }],
+			['anheften', postVereinAnheften, { angeheftet: true }],
+			['löschen', postVereinLoeschen, {}]
+		] as const) {
+			const n = await fn(s.d, schicke(vorstand.konto, body, params));
+			expect([name, n.status, await n.json()]).toEqual([name, 404, { fehler: 'nicht-gefunden' }]);
+		}
+		const kaputt = await postVereinLoeschen(s.d, schicke(vorstand.konto, {}, { id: 'abc' }));
+		expect(kaputt.status).toBe(404);
+	});
+
+	test('BB-FR-10: falsche Angaben 400 mit Feldern, nichts geändert', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		const z = await gesendet(s, vorstand.konto);
+		const params = { id: String(z.id) };
+		const r = await postVereinAendern(
+			s.d,
+			schicke(vorstand.konto, { titel: '', text: 'a'.repeat(2001) }, params)
+		);
+		expect([r.status, await r.json()]).toEqual([
+			400,
+			{ fehler: 'eingabe', felder: { titel: FELD_MELDUNG.titel, text: FELD_MELDUNG.text } }
+		]);
+		for (const angeheftet of ['ja', 1, null, undefined]) {
+			const a = await postVereinAnheften(s.d, schicke(vorstand.konto, { angeheftet }, params));
+			expect([String(angeheftet), a.status]).toEqual([String(angeheftet), 400]);
+		}
+		expect(await zeile(z.id)).toMatchObject({
+			titel: z.titel,
+			angeheftet: false,
+			geaendertAm: null
+		});
+	});
+
+	test('BB-FR-10: Mitteilungen zu einem Anlass lassen sich hier nicht pflegen', async () => {
+		const s = baue();
+		const admin = await bestaetigt(s, ['admin', 'vorstand']);
+		const { id } = await neuerAnlass(admin.mitgliedId);
+		await mitAntwort(id, 'kommt');
+		const titel = `Anlass ${randomUUID().slice(0, 8)}`;
+		await postAnlassSenden(
+			s.d,
+			schicke(admin.konto, { ...NACHRICHT, titel, auswahl: 'kommt' }, { id: String(id) })
+		);
+		const [z] = await db().select().from(mitteilung).where(eq(mitteilung.titel, titel));
+		const params = { id: String(z.id) };
+		for (const [fn, body] of [
+			[postVereinAendern, { titel: 'T', text: 'T' }],
+			[postVereinAnheften, { angeheftet: true }],
+			[postVereinLoeschen, {}]
+		] as const) {
+			expect((await fn(s.d, schicke(admin.konto, body, params))).status).toBe(404);
+		}
+		expect(await zeile(z.id)).toMatchObject({ titel, angeheftet: false });
+	});
+
+	test('BB-RR-05: nur der Vorstand pflegt; Administration und Mitglied bekommen 403', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		const z = await gesendet(s, vorstand.konto);
+		const params = { id: String(z.id) };
+		const administration = await bestaetigt(s, ['admin']);
+		const mitglied = await legeMitgliedAn(db());
+		const ohneRolle = await einloggen(mitglied.kontoId);
+		for (const konto of [administration.konto, ohneRolle])
+			for (const [name, fn, body] of [
+				['ändern', postVereinAendern, { titel: 'T', text: 'T' }],
+				['anheften', postVereinAnheften, { angeheftet: true }],
+				['löschen', postVereinLoeschen, {}]
+			] as const) {
+				const r = await fn(s.d, schicke(konto, body, params));
+				expect([name, r.status, await r.json()]).toEqual([name, 403, { fehler: 'kein-admin' }]);
+			}
+		expect(await zeile(z.id)).toMatchObject({ titel: z.titel, angeheftet: false });
+	});
+
+	test('BB-RR-07: in der Ansicht als Vorstand pflegt die Administration nichts', async () => {
+		const s = baue();
+		const vorstand = await bestaetigt(s, ['vorstand']);
+		const z = await gesendet(s, vorstand.konto);
+		const administration = await bestaetigt(s, ['admin']);
+		await setzeAnsicht(db(), administration.konto.sitzungHash, 'vorstand');
+		const inAnsicht = (await pruefeSitzung(db(), administration.konto.kennung, JETZT))!.konto;
+		const params = { id: String(z.id) };
+		const r = await postVereinLoeschen(s.d, schicke(inAnsicht, {}, params));
+		expect([r.status, await r.json()]).toEqual([403, { fehler: 'nur-ansehen' }]);
+		for (const pfad of [
+			`/api/admin/mitteilungen/${z.id}`,
+			`/api/admin/mitteilungen/${z.id}/anheften`,
+			`/api/admin/mitteilungen/${z.id}/loeschen`
+		]) {
+			const g = riegel('POST', pfad, 'vorstand');
+			expect([pfad, g?.status]).toEqual([pfad, 403]);
+		}
+		expect(await zeile(z.id)).toBeDefined();
 	});
 });

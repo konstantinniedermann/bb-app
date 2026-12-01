@@ -10,10 +10,17 @@
 
 	// Nach dem Senden lädt die Seite den Verlauf neu, ohne neu zu navigieren.
 	let verlauf = $derived(data.verlauf);
+	let rueckmeldung = $state('');
 
 	async function neuLaden() {
 		const a = await ladeMitteilungen({ art: 'verein' });
 		if (a.art === 'ok') verlauf = a.daten.verlauf;
+	}
+
+	// BB-FR-10: nach Bearbeiten, Anheften oder Löschen neu laden und es in einem Satz sagen.
+	async function nachPflege(satz: string) {
+		rueckmeldung = satz;
+		await neuLaden();
 	}
 </script>
 
@@ -26,10 +33,9 @@
 </Seitenkopf>
 <Seiteninfo>
 	<p>
-		Allgemeine Mitteilungen an alle aktiven Mitglieder oder an alle mit einer Rolle, per Push oder
-		E-Mail.
+		Mitteilungen des Vorstands an alle aktiven Mitglieder: Sie stehen in der App, auf Wunsch kommen
+		sie zusätzlich per Push oder E-Mail.
 	</p>
-	<p>An einen Teil der Mitglieder geht eine Mitteilung über die Seite eines Anlasses.</p>
 </Seiteninfo>
 
 {#if data.darfSchreiben.mitteilungen}
@@ -42,5 +48,10 @@
 	/>
 {/if}
 
-<h2>Verschickt</h2>
-<Mitteilungsverlauf eintraege={verlauf} />
+<h2>Verlauf</h2>
+<p class="leise" role="status">{rueckmeldung}</p>
+<Mitteilungsverlauf
+	eintraege={verlauf}
+	empfaenger={false}
+	onpflege={data.darfSchreiben.mitteilungen ? nachPflege : undefined}
+/>

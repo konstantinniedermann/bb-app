@@ -4,6 +4,8 @@
 	import { formatiereBeginn } from '../lib/anlass/zeit.ts';
 	import { MELDUNG } from '../lib/login/anmelden.ts';
 	import { hinweisErledigt, kannPasskey, richtePasskeyEin } from '../lib/login/passkey.ts';
+	import Mitteilungsliste from '../lib/mitteilung/Mitteilungsliste.svelte';
+	import { fuerStart } from '../lib/mitteilung/start.ts';
 	import { anredeName } from '../lib/name.ts';
 	import PushHinweis from '../lib/push/PushHinweis.svelte';
 	import type { PageProps } from './$types';
@@ -14,6 +16,8 @@
 	const sichtbar = $derived(
 		data.passkeyHinweis && kannPasskey() && !erledigt && data.ansicht === null
 	);
+	// BB-FR-11: angeheftete und die drei neuesten; `null` heisst, sie liessen sich nicht laden.
+	const start = $derived(data.mitteilungen ? fuerStart(data.mitteilungen) : null);
 	let laeuft = $state(false);
 	let fehler = $state<string | null>(null);
 
@@ -76,6 +80,19 @@
 
 <!-- Ein Angebot nach dem anderen: Push erst, wenn der Passkey-Hinweis weg ist (UI-04). -->
 <PushHinweis aktiv={!sichtbar && data.ansicht === null} />
+
+<h2>Mitteilungen</h2>
+{#if start}
+	<Mitteilungsliste mitteilungen={start.zeigen} />
+	{#if start.mehr}
+		<a class="karte kachel" href={resolve('/mitteilungen')}>
+			<span><strong>Alle Mitteilungen</strong></span>
+			<span class="kachel-pfeil" aria-hidden="true">›</span>
+		</a>
+	{/if}
+{:else}
+	<p class="leise">Die Mitteilungen lassen sich gerade nicht laden.</p>
+{/if}
 
 {#if data.anlaesse.length > 0}
 	<h2>Jetzt aktuell</h2>

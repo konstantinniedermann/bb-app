@@ -26,6 +26,8 @@ describe('Übergänge beim Seitenwechsel (UI-09)', () => {
 		expect(uebergang('/profil', '/profil/email', 'link')).toBe('tiefer');
 		expect(uebergang('/', '/anlass/[id]', 'link')).toBe('tiefer');
 		expect(uebergang('/anlass/[id]', '/', 'link')).toBe('zurueck');
+		expect(uebergang('/mitteilungen', '/mitteilungen/[id]', 'link')).toBe('tiefer');
+		expect(uebergang('/mitteilungen/[id]', '/mitteilungen', 'link')).toBe('zurueck');
 	});
 
 	it('schiebt zurück nach rechts weg', () => {
@@ -50,6 +52,8 @@ describe('Reiter', () => {
 	it.each([
 		['/', '/'],
 		['/anlass/[id]', '/'],
+		['/mitteilungen', '/'],
+		['/mitteilungen/[id]', '/'],
 		['/hilfe', '/'],
 		['/datenschutz', '/'],
 		['/profil', '/profil'],
@@ -103,6 +107,8 @@ describe('Zurück-Link führt eine Stufe höher in der festen Ordnung', () => {
 	const k = { angemeldet: true };
 	it.each([
 		['/anlass/[id]', k, { route: '/', text: 'Start' }],
+		['/mitteilungen', k, { route: '/', text: 'Start' }],
+		['/mitteilungen/[id]', k, { route: '/mitteilungen', text: 'Mitteilungen' }],
 		['/profil/email', k, { route: '/profil', text: 'Profil' }],
 		['/hilfe', k, { route: '/', text: 'Start' }],
 		['/datenschutz', k, { route: '/', text: 'Start' }],

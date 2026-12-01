@@ -6,7 +6,11 @@ import {
 	VEREIN_NAMEN,
 	WEG_NAMEN,
 	WEGE,
+	aendereMitteilung,
 	auswahlText,
+	hefteMitteilungAn,
+	loescheMitteilung,
+	wegeFuer,
 	gleicheWerte,
 	ladeMitteilungen,
 	empfaengerText,
@@ -93,8 +97,8 @@ describe('Mitteilungen in der Verwaltung: Anfragen', () => {
 		expect(await zeigeVorschau({ art: 'verein' }, WERTE, falsch.holen)).toEqual({
 			art: 'eingabe',
 			felder: {
-				titel: 'Bitte einen Titel mit höchstens 50 Zeichen angeben.',
-				text: 'Bitte einen Text mit höchstens 200 Zeichen angeben.'
+				titel: 'Bitte einen Titel mit höchstens 80 Zeichen angeben.',
+				text: 'Bitte einen Text mit höchstens 2000 Zeichen angeben.'
 			}
 		});
 		const recht = holer(json(403, { fehler: 'kein-recht' }));
@@ -134,16 +138,12 @@ describe('Mitteilungen in der Verwaltung: Texte', () => {
 		expect(auswahlText('unbekannt')).toBe('unbekannt');
 	});
 
-	it('Spec A7, B13: Auswahl an eine Rolle mit ihrem Namen', () => {
+	it('BB-FR-12: an den Verein nur alle; ältere Einträge an eine Rolle behalten ihren Namen', () => {
 		expect(auswahlText('alle')).toBe('Alle aktiven Mitglieder');
 		expect(auswahlText('rolle-admin')).toBe('Alle mit Rolle Administration');
 		expect(auswahlText('rolle-vorstand')).toBe('Alle mit Rolle Vorstand');
 		expect(auswahlText('kommt')).toBe('Kommen');
-		expect(VEREIN_AUSWAHLEN.map((a) => VEREIN_NAMEN[a])).toEqual([
-			'Alle aktiven Mitglieder',
-			'Alle mit Rolle Administration',
-			'Alle mit Rolle Vorstand'
-		]);
+		expect(VEREIN_AUSWAHLEN.map((a) => VEREIN_NAMEN[a])).toEqual(['Alle aktiven Mitglieder']);
 	});
 
 	it('FR-43: Vorschau nennt Zahl, Push und E-Mail; nicht erreichbar nur, wenn es welche gibt', () => {
@@ -199,5 +199,29 @@ describe('Mitteilungen in der Verwaltung: Vorschau gilt nur für ihre Werte', ()
 		expect(gleicheWerte(WERTE, { ...WERTE, auswahl: 'kommt' })).toBe(false);
 		expect(gleicheWerte(WERTE, { ...WERTE, weg: 'push' })).toBe(false);
 		expect(gleicheWerte(null, WERTE)).toBe(false);
+	});
+
+	it('BB-FR-10: ändern, anheften und löschen schicken JSON an die Mitteilung', async () => {
+		const [a, b, c] = [holer(json(200, {})), holer(json(200, {})), holer(json(200, {}))];
+		expect(await aendereMitteilung(7, { titel: 'Neu', text: 'Text' }, a.holen)).toEqual({
+			art: 'ok',
+			daten: {}
+		});
+		expect(await hefteMitteilungAn(7, true, b.holen)).toEqual({ art: 'ok', daten: {} });
+		expect(await loescheMitteilung(7, c.holen)).toEqual({ art: 'ok', daten: {} });
+		const aufrufe = [a, b, c].map((h) => h.aufrufe[0]);
+		expect(aufrufe.map((x) => [x.pfad, x.init.method, JSON.parse(String(x.init.body))])).toEqual([
+			['/api/admin/mitteilungen/7', 'POST', { titel: 'Neu', text: 'Text' }],
+			['/api/admin/mitteilungen/7/anheften', 'POST', { angeheftet: true }],
+			['/api/admin/mitteilungen/7/loeschen', 'POST', {}]
+		]);
+		const weg = holer(json(404, { fehler: 'nicht-gefunden' }));
+		expect(await loescheMitteilung(7, weg.holen)).toEqual({ art: 'nicht-gefunden' });
+	});
+
+	it('BB-FR-12: an den Verein auch ohne Versand, zum Anlass nur die drei Wege', () => {
+		expect(wegeFuer({ art: 'verein' })).toEqual(['kein-versand', ...WEGE]);
+		expect(wegeFuer({ art: 'anlass', anlassId: 1 })).toEqual(WEGE);
+		expect(WEG_NAMEN['kein-versand']).toBe('Kein Versand');
 	});
 });

@@ -9,7 +9,8 @@
 	import Name from '../ui/Name.svelte';
 	import type { Zeilenaktion } from './zeilenaktionen.ts';
 
-	type Wahl = { name: Namensteile; text?: string | null; aktionen: Zeilenaktion[] };
+	/** `name`: Name der Person der Zeile, oder ein Titel (etwa einer Mitteilung) als Text. */
+	type Wahl = { name: Namensteile | string; text?: string | null; aktionen: Zeilenaktion[] };
 	type Props = { id: string };
 
 	let { id }: Props = $props();
@@ -42,7 +43,11 @@
 <dialog class="karte" bind:this={dialog} aria-labelledby="{id}-titel" onclose={leere}>
 	<h2 id="{id}-titel">Ändern</h2>
 	{#if wahl}
-		<p><Name name={wahl.name} form="nachname-zuerst" /></p>
+		{#if typeof wahl.name === 'string'}
+			<p><strong>{wahl.name}</strong></p>
+		{:else}
+			<p><Name name={wahl.name} form="nachname-zuerst" /></p>
+		{/if}
 		{#if wahl.text}
 			<p class="mehrzeilig">{wahl.text}</p>
 		{/if}

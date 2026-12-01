@@ -2,9 +2,14 @@
 // Server-Teile: Das Formular füllt die Vorlage im Browser, sobald der Admin sie wählt.
 import { formatiereBeginn, formatiereTag } from '../anlass/zeit.ts';
 
-/** FR-42: Längere Pushes kürzt das iPhone. */
-export const MAX_TITEL = 50;
-export const MAX_TEXT = 200;
+/** BB-FR-10: Grenzen jeder Mitteilung (MyTCO: 50 und 200). */
+export const MAX_TITEL = 80;
+export const MAX_TEXT = 2000;
+/** Längere Pushes kürzt das iPhone: Der Push trägt höchstens so viel Text (BB-FR-12). */
+export const MAX_PUSH_TEXT = 200;
+/** Die Vorlagen zu Anlässen bleiben so kurz wie bei MyTCO (FR-42), damit sie ganz im Push stehen. */
+export const VORLAGE_TITEL = 50;
+export const VORLAGE_TEXT = MAX_PUSH_TEXT;
 
 /** FR-42: Satz je Feld, wenn die Angaben einer Mitteilung nicht passen (UI-06); der Server schickt ihn. */
 export const FELD_MELDUNG = {
@@ -20,7 +25,7 @@ export type Vorlage = { art: VorlageArt; titel: string; text: string };
 const AUSLASSUNG = '…';
 
 /** Höchstens `max` Zeichen (UTF-16 wie `maxlength`); gekürzt endet es auf `…`. */
-function kuerze(s: string, max: number): string {
+export function kuerze(s: string, max: number): string {
 	if (s.length <= max) return s;
 	let teil = s.slice(0, max - AUSLASSUNG.length);
 	// Kein halbes Zeichen ausserhalb der Grundebene (z. B. Emoji) stehen lassen.
@@ -38,8 +43,8 @@ export function vorlagenAnlass(a: {
 	anmeldeschluss: Date;
 }): Vorlage[] {
 	const t = a.titel;
-	const titel = (vor: string) => mitTitel(vor, t, '', MAX_TITEL);
-	const text = (vor: string, nach: string) => mitTitel(vor, t, nach, MAX_TEXT);
+	const titel = (vor: string) => mitTitel(vor, t, '', VORLAGE_TITEL);
+	const text = (vor: string, nach: string) => mitTitel(vor, t, nach, VORLAGE_TEXT);
 	const schluss = formatiereTag(a.anmeldeschluss.toISOString());
 	const beginn = formatiereBeginn(a.beginn.toISOString());
 	return [

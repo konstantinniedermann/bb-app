@@ -6,7 +6,7 @@ import { utcZuZuerich, zuerichZuUtc } from '../src/lib/anlass/zeit.ts';
 import { legeAnlassAn, melde } from '../src/lib/server/anlass/anlaesse.ts';
 import { vorlagenAnlass } from '../src/lib/mitteilung/vorlagen.ts';
 import type { Db } from '../src/lib/server/db/index.ts';
-import { speichereMitteilung } from '../src/lib/server/mitteilung/verlauf.ts';
+import { legeMitteilungAn, setzeZahlen } from '../src/lib/server/mitteilung/verlauf.ts';
 import { anlass, mitglied, type Antwort } from '../src/lib/server/db/schema.ts';
 
 /**
@@ -148,7 +148,7 @@ export async function legeBeispielAnlassAn(
 	await erfundenesMitglied(db, OHNE_ANTWORT.vorname, OHNE_ANTWORT.nachname);
 	// Eine erfundene Erinnerung im Verlauf (nur Zahlen, nie Empfängernamen); verschickt wird nichts.
 	const erinnerung = vorlagenAnlass({ titel, beginn, anmeldeschluss })[0];
-	await speichereMitteilung(
+	const mitteilungId = await legeMitteilungAn(
 		db,
 		{ art: 'anlass', anlassId: id },
 		{
@@ -156,13 +156,10 @@ export async function legeBeispielAnlassAn(
 			titel: erinnerung.titel,
 			text: erinnerung.text,
 			auswahl: 'keine-antwort',
-			weg: 'push-sonst-mail',
-			push: 1,
-			mails: 1,
-			ersatzMails: 0,
-			nichtErreichbar: 0
+			weg: 'push-sonst-mail'
 		},
 		jetzt
 	);
+	await setzeZahlen(db, mitteilungId, { push: 1, mails: 1, ersatzMails: 0, nichtErreichbar: 0 });
 	return id;
 }

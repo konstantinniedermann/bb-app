@@ -307,6 +307,17 @@ er nie.
   stehen unter „Jetzt aktuell" als hervorgehobene Kachel mit Datum und dem eigenen Stand
   (A-ANLASS-01). Angebote stehen vor „Jetzt aktuell", jedes als eigener Hinweis
   und immer nur eines zugleich (UI-04): zuerst *Passkey einrichten*, danach *Mitteilungen aufs Handy?*.
+  Nach den Angeboten „Mitteilungen" (BB-FR-11): alle angehefteten und die drei neuesten anderen,
+  je als Kachel mit Link (Titel fett, darunter leise Datum und der Anfang des Texts, einzeilig
+  gekürzt auf 120 Zeichen); angeheftete als `.hervor` mit der Plakette «angeheftet» unter dem
+  Titel. Gibt es mehr, folgt die Kachel „Alle Mitteilungen ›"; ohne Mitteilung leise «Noch keine
+  Mitteilungen.».
+- **Mitteilungen:** Seite „Mitteilungen" mit allen Mitteilungen als Kacheln wie auf der
+  Startseite. Die Seite einer Mitteilung zeigt den Titel als `<h1>`, darunter leise Absender und
+  Datum, bei geänderten «geändert am …», dann den ganzen Text in einer Karte: Absätze aus
+  Leerzeilen, einfache Umbrüche wie eingegeben (`.mehrzeilig`), Adressen mit `http` oder `https`
+  als Link. Gibt es sie nicht mehr: Karte «Diese Mitteilung gibt es nicht mehr.» mit dem Link zur
+  Übersicht.
 - **Unterseiten:** Zurück-Link mit Ziel oben links (Baustein *Zurück*), die Reiter bleiben.
   Formularschritte dürfen den Schritt nennen statt der Elternseite: *E-Mail ändern* Schritt 2
   „‹ Andere Adresse" (zurück zu Schritt 1).
@@ -349,10 +360,15 @@ Seite zum Anlegen ohne Schreibrecht zur Liste ihres Bereichs.
   Startseite der App.
 - **Mitteilungen** (Seite des Anlasses und Bereich *Mitteilungen*): Taste «Neue Mitteilung», beim
   Anlass dann eine Vorlage oder «Leer anfangen». Titel, Text, Empfänger und Weg stehen in einer
-  Karte; «Vorschau» zeigt die Zahlen und aufklappbar die Namen. «Senden» geht erst mit einer
-  Vorschau zu den aktuellen Eingaben, fragt zurück (`<dialog class="karte">`) und ist während des
-  Sendens gesperrt («Wird gesendet …»). Darunter der Verlauf als Tabelle, ohne Empfängernamen. Das
-  Formular sieht nur, wer schreiben darf.
+  Karte; an den Verein steht statt der Empfänger der Satz «An alle aktiven Mitglieder.», und der
+  Weg beginnt bei «Kein Versand» (BB-FR-12; unter der Taste: «Die Mitteilung steht nur in der App, verschickt wird nichts.»). «Vorschau» zeigt die Zahlen und
+  aufklappbar die Namen. «Senden» geht erst mit einer Vorschau zu den aktuellen Eingaben, fragt
+  zurück (`<dialog class="karte">`) und ist während des Sendens gesperrt («Wird gesendet …»). Ohne
+  Versand gibt es keine Vorschau: Die Taste heisst «Veröffentlichen», die Rückfrage «Jetzt
+  veröffentlichen?». Darunter der Verlauf als Tabelle, ohne Empfängernamen, beim Verein ohne die Spalte «Empfänger»;
+  angeheftete mit der Plakette «angeheftet». Beim Verein trägt jede Zeile für den Vorstand die Taste «Ändern» (Dialog
+  *Ändern* mit «Bearbeiten», «Anheften» bzw. «Ablösen» und «Löschen», je mit eigener Rückfrage;
+  BB-FR-10). Das Formular und «Ändern» sieht nur, wer schreiben darf.
 Namen von Mitgliedern stehen in allen Tabellen und Listen der Verwaltung als „Nachname,
 Vorname", damit sie sich gleich lesen und sortieren.
 
@@ -371,6 +387,8 @@ Verlauf zurück. Gebaut in `src/lib/ui/navigation.ts`.
 |-------|--------|-------------|
 | Start | Start | — |
 | Anlass | Start | „‹ Start" |
+| Mitteilungen | Start | „‹ Start" |
+| Mitteilung | Start | „‹ Mitteilungen" |
 | Hilfe, Datenschutz mit Sitzung | Start | „‹ Start" |
 | Hilfe, Datenschutz ohne Sitzung, Login mit Mail-Code | — | „‹ Anmelden" |
 | Profil | Profil | — |

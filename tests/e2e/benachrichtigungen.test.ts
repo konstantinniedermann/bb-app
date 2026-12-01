@@ -54,6 +54,12 @@ test('BB-A-PROFIL-01, FR-41: nur das Thema Mitteilungen des Vorstands, ab- und w
 }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	await meldeAn(page, 'Selina');
+	// Das verborgene Thema der Anlässe (ruht bis Etappe 5) steht für diesen Test auf aus: So zeigt
+	// sich unten, dass das Profil den gespeicherten Wert lässt, statt ihn auf den Ausgangswert zu setzen.
+	const vorher = await page.request.post('/api/benachrichtigungen', {
+		data: { themen: { anlaesse: false, verein: true } }
+	});
+	expect(vorher.ok()).toBe(true);
 	await page
 		.getByRole('navigation', { name: 'Hauptnavigation' })
 		.getByRole('link', { name: 'Profil' })
@@ -90,12 +96,14 @@ test('BB-A-PROFIL-01, FR-41: nur das Thema Mitteilungen des Vorstands, ab- und w
 	).not.toBeChecked();
 	// Das verborgene Thema der Anlässe (spätere Etappe) bleibt, wie es war.
 	const stand = await (await page.request.get('/api/benachrichtigungen')).json();
-	expect(stand.themen).toEqual({ anlaesse: true, verein: false });
+	expect(stand.themen).toEqual({ anlaesse: false, verein: false });
 
 	await schalte(page, 'Mitteilungen des Vorstands', true);
 	await page.reload();
 	await oeffneBenachrichtigungen(page);
 	await expect(page.getByRole('checkbox', { name: 'Mitteilungen des Vorstands' })).toBeChecked();
+	const danach = await (await page.request.get('/api/benachrichtigungen')).json();
+	expect(danach.themen).toEqual({ anlaesse: false, verein: true });
 	expect(fehler).toEqual([]);
 });
 

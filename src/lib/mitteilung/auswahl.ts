@@ -1,5 +1,4 @@
 // Empfänger-Auswahlen einer Mitteilung (FR-43). Ohne Server-Code, darum auch im Formular nutzbar.
-import type { Rolle } from '../server/admin/rollen.ts';
 
 /** Anlass: alle, oder nach der Antwort auf diesen Anlass. */
 export type AnlassAuswahl = 'alle' | 'keine-antwort' | 'kommt' | 'kommt-nicht' | 'zu-pruefen';
@@ -11,11 +10,9 @@ export const ANLASS_AUSWAHLEN: readonly AnlassAuswahl[] = [
 	'zu-pruefen'
 ];
 
-/** Verein: alle aktiven Mitglieder mit dem Thema Verein, oder nur die mit einer Rolle. */
-export type VereinAuswahl = 'alle' | 'rolle-admin' | 'rolle-vorstand';
-export const VEREIN_AUSWAHLEN: readonly VereinAuswahl[] = ['alle', 'rolle-admin', 'rolle-vorstand'];
-
-/** Die Rolle hinter einer Verein-Auswahl; `null` bei `alle`. */
-export function rolleAus(a: VereinAuswahl): Rolle | null {
-	return a === 'alle' ? null : (a.slice('rolle-'.length) as Rolle);
-}
+/**
+ * Verein: alle aktiven Mitglieder mit dem Thema Verein (BB-FR-12). Die Auswahl an eine Rolle aus
+ * MyTCO gibt es bei Badibeach nicht; ältere Einträge mit `rolle-…` nennt der Verlauf weiter.
+ */
+export type VereinAuswahl = 'alle';
+export const VEREIN_AUSWAHLEN: readonly VereinAuswahl[] = ['alle'];

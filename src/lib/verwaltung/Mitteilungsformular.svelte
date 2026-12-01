@@ -12,7 +12,7 @@
 		gleicheWerte,
 		VORLAGE_NAMEN,
 		WEG_NAMEN,
-		WEGE,
+		wegeFuer,
 		rueckfrageText,
 		sendeMitteilung,
 		vorschauZeilen,
@@ -42,6 +42,9 @@
 
 	const REIHE: MitteilungFeld[] = ['titel', 'text', 'auswahl', 'weg'];
 
+	/** BB-FR-12: An den Verein geht eine Mitteilung nur auf Wunsch hinaus. */
+	const startWeg = (): Weg => (bezug.art === 'verein' ? 'kein-versand' : 'push-sonst-mail');
+
 	/** Empfänger-Auswahlen des Bezugs mit ihren Namen. */
 	const AUSWAHLEN = {
 		anlass: ANLASS_AUSWAHLEN.map((wert) => ({ wert, name: AUSWAHL_NAMEN[wert] })),
@@ -53,6 +56,7 @@
 	let titel = $state('');
 	let text = $state('');
 	let auswahl = $state('alle');
+	// Setzt erst `oeffne`, nach dem Bezug.
 	let weg = $state<Weg>('push-sonst-mail');
 	// FR-43: Die Vorschau gilt nur für die Werte, mit denen sie geholt wurde (`werte`); jede Eingabe
 	// danach verwirft sie, und gesendet werden genau diese Werte.
@@ -73,7 +77,14 @@
 	const gueltig = $derived(
 		vorschau !== null && gleicheWerte(vorschau.werte, werte()) ? vorschau.daten : null
 	);
-	const senden = $derived(gueltig !== null && gueltig.anzahl > 0 && laeuft === null);
+	// BB-FR-12: Ohne Versand gibt es keine Empfänger und keine Vorschau; veröffentlicht wird gleich.
+	const ohneVersand = $derived(weg === 'kein-versand');
+	const senden = $derived(
+		laeuft === null &&
+			(ohneVersand
+				? titel.trim() !== '' && text.trim() !== ''
+				: gueltig !== null && gueltig.anzahl > 0)
+	);
 	const knopfHaupt = $derived(haupt ? 'taste-haupt' : 'taste-neben');
 
 	async function oeffne(v: Vorlage | null) {
@@ -82,7 +93,7 @@
 		text = start.text;
 		// Die Erinnerung geht an alle, die noch nicht geantwortet haben.
 		auswahl = v?.art === 'erinnerung' ? 'keine-antwort' : 'alle';
-		weg = 'push-sonst-mail';
+		weg = startWeg();
 		vorschau = null;
 		fehler = {};
 		allgemein = null;
@@ -131,7 +142,8 @@
 
 	async function zeigeAn(event: SubmitEvent) {
 		event.preventDefault();
-		if (laeuft) return;
+		// Enter im Titel schickt das Formular ab; ohne Versand gibt es keine Vorschau (BB-FR-12).
+		if (laeuft || ohneVersand) return;
 		laeuft = 'vorschau';
 		fehler = {};
 		allgemein = null;
@@ -147,10 +159,13 @@
 
 	async function sende() {
 		rueckfrage?.close();
-		if (laeuft || !vorschau || !gueltig) return;
+		if (laeuft || !senden) return;
+		const geschickt = ohneVersand ? werte() : vorschau?.werte;
+		if (!geschickt) return;
 		laeuft = 'senden';
+		fehler = {};
 		allgemein = null;
-		const a = await sendeMitteilung(bezug, vorschau.werte);
+		const a = await sendeMitteilung(bezug, geschickt);
 		laeuft = null;
 		if (a.art === 'stoerung') {
 			// Die Antwort fehlt, der Versand kann trotzdem gelaufen sein.
@@ -160,7 +175,10 @@
 		}
 		if (await behandle(a)) return;
 		if (a.art !== 'ok') return;
-		ergebnis = `Gesendet: ${zahlenText(a.daten)}.`;
+		ergebnis =
+			geschickt.weg === 'kein-versand'
+				? 'Veröffentlicht, ohne Versand.'
+				: `Gesendet: ${zahlenText(a.daten)}.`;
 		schliesse();
 		onverlauf();
 	}
@@ -221,7 +239,7 @@
 				<label for="mitteilung-text">Text</label>
 				<textarea
 					id="mitteilung-text"
-					rows="4"
+					rows="8"
 					maxlength={MAX_TEXT}
 					disabled={laeuft === 'senden'}
 					bind:value={text}
@@ -242,31 +260,38 @@
 					<p class="fehler" id="fehler-mitteilung-text">{fehler.text}</p>
 				{/if}
 			</div>
-			<fieldset
-				class="auswahl-gruppe"
-				disabled={laeuft === 'senden'}
-				aria-describedby={beschreibung(
-					'mitteilung-themen',
-					!!fehler.auswahl && 'fehler-mitteilung-auswahl'
-				)}
-			>
-				<legend>Empfänger</legend>
-				{#each AUSWAHLEN[bezug.art] as a (a.wert)}
-					<label class="auswahl">
-						<input
-							type="radio"
-							name="mitteilung-auswahl"
-							value={a.wert}
-							checked={auswahl === a.wert}
-							onchange={() => waehle(a.wert)}
-						/>
-						{a.name}
-					</label>
-				{/each}
+			{#if bezug.art === 'verein'}
+				<p id="mitteilung-empfaenger">An alle aktiven Mitglieder.</p>
 				{#if fehler.auswahl}
 					<p class="fehler" id="fehler-mitteilung-auswahl">{fehler.auswahl}</p>
 				{/if}
-			</fieldset>
+			{:else}
+				<fieldset
+					class="auswahl-gruppe"
+					disabled={laeuft === 'senden'}
+					aria-describedby={beschreibung(
+						'mitteilung-themen',
+						!!fehler.auswahl && 'fehler-mitteilung-auswahl'
+					)}
+				>
+					<legend>Empfänger</legend>
+					{#each AUSWAHLEN[bezug.art] as a (a.wert)}
+						<label class="auswahl">
+							<input
+								type="radio"
+								name="mitteilung-auswahl"
+								value={a.wert}
+								checked={auswahl === a.wert}
+								onchange={() => waehle(a.wert)}
+							/>
+							{a.name}
+						</label>
+					{/each}
+					{#if fehler.auswahl}
+						<p class="fehler" id="fehler-mitteilung-auswahl">{fehler.auswahl}</p>
+					{/if}
+				</fieldset>
+			{/if}
 			<p class="leise" id="mitteilung-themen">
 				Wer diese Mitteilungen im Profil abgeschaltet hat, bekommt sie nicht.
 			</p>
@@ -276,7 +301,7 @@
 				aria-describedby={fehler.weg ? 'fehler-mitteilung-weg' : undefined}
 			>
 				<legend>Weg</legend>
-				{#each WEGE as w (w)}
+				{#each wegeFuer(bezug) as w (w)}
 					<label class="auswahl">
 						<input type="radio" name="mitteilung-weg" value={w} bind:group={weg} />
 						{WEG_NAMEN[w]}
@@ -287,7 +312,9 @@
 				{/if}
 			</fieldset>
 			<div class="leiste">
-				<button type="submit" class="taste-neben" disabled={laeuft !== null}>Vorschau</button>
+				{#if !ohneVersand}
+					<button type="submit" class="taste-neben" disabled={laeuft !== null}>Vorschau</button>
+				{/if}
 				<button type="button" class="taste-neben" disabled={laeuft !== null} onclick={schliesse}>
 					Abbrechen
 				</button>
@@ -323,16 +350,26 @@
 			aria-describedby="mitteilung-senden-hilfe"
 			onclick={() => rueckfrage?.showModal()}
 		>
-			{laeuft === 'senden' ? 'Wird gesendet …' : 'Senden'}
+			{laeuft === 'senden'
+				? ohneVersand
+					? 'Wird veröffentlicht …'
+					: 'Wird gesendet …'
+				: ohneVersand
+					? 'Veröffentlichen'
+					: 'Senden'}
 		</button>
 		<span class="feld-hilfe" id="mitteilung-senden-hilfe">
 			{laeuft === 'senden'
-				? 'Das kann bis zu einer Minute dauern. Bitte die Seite offen lassen.'
-				: gueltig
-					? gueltig.anzahl === 0
-						? 'Niemand bekommt diese Mitteilung.'
-						: ''
-					: 'Senden geht nach der Vorschau.'}
+				? ohneVersand
+					? ''
+					: 'Das kann bis zu einer Minute dauern. Bitte die Seite offen lassen.'
+				: ohneVersand
+					? 'Die Mitteilung steht nur in der App, verschickt wird nichts.'
+					: gueltig
+						? gueltig.anzahl === 0
+							? 'Niemand bekommt diese Mitteilung.'
+							: ''
+						: 'Senden geht nach der Vorschau.'}
 		</span>
 		{#if allgemein}
 			<p class="fehler" role="alert">{allgemein}</p>
@@ -343,14 +380,21 @@
 <p class="leise" role="status">{ergebnis ?? ''}</p>
 
 <dialog class="karte" bind:this={rueckfrage} aria-labelledby="mitteilung-rueckfrage-titel">
-	<h2 id="mitteilung-rueckfrage-titel">{rueckfrageText(gueltig?.anzahl ?? 0)}</h2>
-	{#if vorschau}
-		<!-- Spec A7: die Empfänger der Werte, die hinausgehen, nicht der Eingaben. -->
-		<p>{empfaengerText(vorschau.werte)}</p>
+	{#if ohneVersand}
+		<h2 id="mitteilung-rueckfrage-titel">Jetzt veröffentlichen?</h2>
+		<p>«{titel}» steht gleich in der App bei allen aktiven Mitgliedern. Verschickt wird nichts.</p>
+	{:else}
+		<h2 id="mitteilung-rueckfrage-titel">{rueckfrageText(gueltig?.anzahl ?? 0)}</h2>
+		{#if vorschau}
+			<!-- Spec A7: die Empfänger der Werte, die hinausgehen, nicht der Eingaben. -->
+			<p>{empfaengerText(vorschau.werte)}</p>
+		{/if}
+		<p>«{titel}» geht gleich hinaus. Zurückholen lässt sie sich nicht.</p>
 	{/if}
-	<p>«{titel}» geht gleich hinaus. Zurückholen lässt sie sich nicht.</p>
 	<div class="leiste">
 		<button type="button" class="taste-neben" onclick={() => rueckfrage?.close()}>Abbrechen</button>
-		<button type="button" class="taste-haupt" onclick={sende}>Senden</button>
+		<button type="button" class="taste-haupt" onclick={sende}>
+			{ohneVersand ? 'Veröffentlichen' : 'Senden'}
+		</button>
 	</div>
 </dialog>

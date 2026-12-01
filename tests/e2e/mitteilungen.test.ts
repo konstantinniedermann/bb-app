@@ -11,8 +11,10 @@ import { legeOffenenAnlassAn, meldeZumAnlass } from './hilfen/anlass.ts';
 import { holeMailCode } from './hilfen/mail.ts';
 import {
 	klappeAuf,
+	nimmBildAuf,
 	pruefeBildschirm,
 	sammleKonsolenfehler,
+	waehleAktion,
 	wartetAufVorladen
 } from './hilfen/seite.ts';
 import { MAILPIT_URL } from './hilfen/umgebung.ts';
@@ -110,7 +112,7 @@ test('FR-42: Vorstand wählt Erinnerung, sieht Vorschau mit Zahl und Namen, send
 
 	await oeffneVerwaltung(page, admin);
 	await oeffneAnlass(page, titel);
-	await expect(page.getByText('Noch keine Mitteilungen verschickt.')).toBeVisible();
+	await expect(page.getByText('Noch keine Mitteilungen.', { exact: true })).toBeVisible();
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await neu(page).getByRole('button', { name: 'Erinnerung', exact: true }).click();
 
@@ -120,7 +122,7 @@ test('FR-42: Vorstand wählt Erinnerung, sieht Vorschau mit Zahl und Namen, send
 	await expect(neu(page).getByLabel('Text')).toHaveValue(
 		/^GV .*: Bitte melde dich bis .* an oder ab\.$/
 	);
-	await expect(page.getByText(`${betreff.length} von 50 Zeichen`)).toBeVisible();
+	await expect(page.getByText(`${betreff.length} von 80 Zeichen`)).toBeVisible();
 	await expect(
 		page.getByText(
 			'Keine sensiblen Infos wie z. B. Namen, Telefonnummern oder Resultate: Die Mitteilung kann auf dem Sperrbildschirm stehen'
@@ -160,7 +162,7 @@ test('FR-42: Vorstand wählt Erinnerung, sieht Vorschau mit Zahl und Namen, send
 
 	await expect(page.getByText('Gesendet: 0 per Push, 1 per E-Mail.')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Neue Mitteilung' })).toBeVisible();
-	const zeile = page.getByRole('region', { name: 'Verschickte Mitteilungen' }).getByRole('row');
+	const zeile = page.getByRole('region', { name: 'Verlauf der Mitteilungen' }).getByRole('row');
 	await expect(zeile).toHaveCount(2);
 	await expect(zeile.nth(1)).toContainText(betreff);
 	await expect(zeile.nth(1)).toContainText('Muster, Mona');
@@ -226,18 +228,20 @@ test('FR-42: Senden-Taste ist während des Sendens gesperrt', async ({ page }) =
 	expect(fehler).toEqual([]);
 });
 
-test('FR-42: allgemeine Mitteilung an den Verein', async ({ page }, info) => {
+test('BB-FR-12: allgemeine Mitteilung an den Verein', async ({ page }, info) => {
 	const fehler = sammleKonsolenfehler(page);
 	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
 	// Schon auf den Mitteilungen: ein Klick auf denselben Link lüde die Seite neu (Fokus geht verloren).
 	await oeffneVerwaltung(page, admin, NUR_VORSTAND);
 
-	// Ohne Vorlage gleich das leere Formular; Empfänger alle oder eine Rolle (Spec B11).
+	// Ohne Vorlage gleich das leere Formular; an alle aktiven Mitglieder, ohne Auswahl (BB-FR-12).
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await expect(neu(page).getByLabel('Titel')).toBeFocused();
-	await expect(neu(page).getByLabel('Alle aktiven Mitglieder')).toBeChecked();
-	await expect(neu(page).getByLabel('Alle mit Rolle Administration')).not.toBeChecked();
+	await expect(neu(page).getByText('An alle aktiven Mitglieder.')).toBeVisible();
+	await expect(neu(page).getByRole('radio', { name: 'Alle aktiven Mitglieder' })).toHaveCount(0);
 	await expect(neu(page).getByLabel('Kommen', { exact: true })).toHaveCount(0);
+	// Verschickt wird nur auf Wunsch.
+	await expect(neu(page).getByLabel('Kein Versand', { exact: true })).toBeChecked();
 	await neu(page).getByLabel('Titel').fill('Clubhaus offen');
 	await neu(page).getByLabel('Text').fill('Ab Samstag ist das Clubhaus wieder offen.');
 	await neu(page).getByLabel('Push und E-Mail an alle').check();
@@ -295,6 +299,7 @@ test('FR-43: Eingabe während der Vorschau verwirft die späte Antwort, Senden b
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await neu(page).getByLabel('Titel').fill('Clubhaus offen');
 	await neu(page).getByLabel('Text').fill('Ab Samstag offen.');
+	await neu(page).getByLabel('Push, sonst E-Mail').check();
 
 	// Die Antwort der Vorschau kommt erst, nachdem der Text schon geändert ist.
 	let freigeben = () => {};
@@ -353,7 +358,7 @@ test('BB-RR-05: Administration ohne Vorstand sieht die Mitteilungen an den Verei
 	// darf nur der Vorstand.
 	await oeffneAnlass(page, titel);
 	await expect(page.getByRole('heading', { level: 2, name: 'Mitteilungen' })).toBeVisible();
-	await expect(page.getByText('Noch keine Mitteilungen verschickt.')).toBeVisible();
+	await expect(page.getByText('Noch keine Mitteilungen.', { exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Neue Mitteilung' })).toHaveCount(0);
 	await pruefeBildschirm(page, info, 'administration-anlass-mitteilungen');
 	expect(fehler).toEqual([]);
@@ -367,36 +372,80 @@ async function oeffneVerwaltungDirekt(page: Page, konto: Konto, ziel: string, ti
 	await expect(page.getByRole('heading', { level: 1, name: titel })).toBeVisible();
 }
 
-test('Spec B11: Vorstand schickt an eine Rolle (nur Push)', async ({ page }, info) => {
+test('BB-FR-10, BB-FR-12, BB-A-INFO-01, BB-A-INFO-02, BB-A-INFO-03, BB-A-INFO-04, BB-A-INFO-05: Vorstand veröffentlicht ohne Versand, bearbeitet, heftet an und löscht', async ({
+	page
+}, info) => {
 	test.setTimeout(90_000);
 	const fehler = sammleKonsolenfehler(page);
-	// Mindestens ein weiterer Vorstand; nur Push, damit keine Mail an Konten paralleler Tests geht.
-	await legeRollenkontoAn('Lara', ['vorstand']);
-	const admin = await legeRollenkontoAn('Mona', ['vorstand']);
-	await oeffneVerwaltungDirekt(page, admin, '/verwaltung/mitteilungen', 'Mitteilungen');
+	const vorstand = await legeRollenkontoAn('Mona', ['vorstand']);
+	await oeffneVerwaltungDirekt(page, vorstand, '/verwaltung/mitteilungen', 'Mitteilungen');
+	const kennung = randomUUID().slice(0, 8);
+	const titel = `Sommerfest ${kennung}`;
 
-	const titel = `Sitzung ${randomUUID().slice(0, 8)}`;
 	await page.getByRole('button', { name: 'Neue Mitteilung' }).click();
 	await neu(page).getByLabel('Titel').fill(titel);
-	await neu(page).getByLabel('Text').fill('Die Sitzung des Vorstands ist am Montag.');
-	await neu(page).getByLabel('Alle mit Rolle Vorstand').check();
-	await neu(page).getByLabel('Nur Push').check();
-	await neu(page).getByRole('button', { name: 'Vorschau' }).click();
-	const zahl = neu(page).getByText(/^\d+ Mitglied(er)?:/);
-	await expect(zahl).toBeVisible();
-	expect(Number(/^(\d+)/.exec((await zahl.textContent()) ?? '')?.[1])).toBeGreaterThanOrEqual(1);
-	await pruefeBildschirm(page, info, 'mitteilung-rolle-vorschau');
+	await neu(page).getByLabel('Text').fill('Am Samstag grillieren wir.\n\nBitte Salat mitbringen.');
+	await expect(neu(page).getByLabel('Kein Versand', { exact: true })).toBeChecked();
+	// Ohne Versand gibt es keine Vorschau der Empfänger, auch nicht mit Enter im Titel.
+	await expect(neu(page).getByRole('button', { name: 'Vorschau' })).toHaveCount(0);
+	let vorschauen = 0;
+	page.on('request', (r) => {
+		if (r.url().endsWith('/api/admin/mitteilungen/vorschau')) vorschauen++;
+	});
+	await neu(page).getByLabel('Titel').press('Enter');
+	await neu(page).getByRole('button', { name: 'Veröffentlichen', exact: true }).click();
+	const rueckfrage = page.getByRole('dialog', { name: 'Jetzt veröffentlichen?' });
+	await expect(rueckfrage).toContainText('Verschickt wird nichts.');
+	await rueckfrage.getByRole('button', { name: 'Veröffentlichen' }).click();
+	await expect(page.getByText('Veröffentlicht, ohne Versand.')).toBeVisible();
+	expect(vorschauen).toBe(0);
 
-	await sendenTaste(page).click();
-	await expect(page.getByRole('dialog')).toContainText('An: Alle mit Rolle Vorstand');
-	await page.getByRole('dialog').getByRole('button', { name: 'Senden' }).click();
-	await expect(page.getByText(/^Gesendet: /)).toBeVisible();
-	const zeile = page
-		.getByRole('region', { name: 'Verschickte Mitteilungen' })
-		.getByRole('row')
-		.filter({ hasText: titel });
-	await expect(zeile).toContainText('Alle mit Rolle Vorstand');
-	await expect(zeile).toContainText('Nur Push');
+	await expect(page.getByRole('heading', { level: 2, name: 'Verlauf' })).toBeVisible();
+	const zeilen = page.getByRole('region', { name: 'Verlauf der Mitteilungen' }).getByRole('row');
+	const zeile = zeilen.filter({ hasText: kennung });
+	await expect(zeile).toContainText('Kein Versand');
+	// Ohne Versand gibt es keine Zahlen: nicht «0 per Push», das sähe wie ein Fehlschlag aus.
+	await expect(zeile).toContainText('nur in der App');
+	await expect(zeile).not.toContainText('per Push');
+	await pruefeBildschirm(page, info, 'mitteilung-verlauf-pflege');
+
+	// Bearbeiten: neuer Titel, verschickt wird nichts neu.
+	await waehleAktion(page, zeile, 'Bearbeiten');
+	const bearbeiten = page.getByRole('dialog', { name: 'Mitteilung bearbeiten' });
+	await expect(bearbeiten.getByLabel('Titel')).toHaveValue(titel);
+	await expect(bearbeiten).toContainText('Verschickt wird nichts neu.');
+	await bearbeiten.getByLabel('Titel').fill(`Grillfest ${kennung}`);
+	await pruefeBildschirm(page, info, 'mitteilung-bearbeiten');
+	await nimmBildAuf(page, info.project.name, 'mitteilung-bearbeiten');
+	await bearbeiten.getByRole('button', { name: 'Speichern' }).click();
+	await expect(page.getByText('Die Mitteilung ist geändert.')).toBeVisible();
+	await expect(zeile).toContainText(`Grillfest ${kennung}`);
+
+	await waehleAktion(page, zeile, 'Anheften');
+	await page
+		.getByRole('dialog', { name: 'Mitteilung oben anheften?' })
+		.getByRole('button', { name: 'Anheften' })
+		.click();
+	await expect(page.getByText('Die Mitteilung steht jetzt oben.')).toBeVisible();
+	await expect(zeile).toContainText('angeheftet');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await nimmBildAuf(page, info.project.name, 'mitteilung-verlauf-pflege');
+
+	// Mitglieder sehen sie oben, mit dem neuen Titel und als geändert.
+	await page.goto('/');
+	const kachel = page.getByRole('link', { name: new RegExp(`Grillfest ${kennung}`) });
+	await expect(kachel).toContainText('angeheftet');
+	await kachel.click();
+	await expect(page.getByRole('heading', { level: 1, name: `Grillfest ${kennung}` })).toBeVisible();
+	await expect(page.getByText(/geändert am/)).toBeVisible();
+
+	await page.goto('/verwaltung/mitteilungen');
+	await waehleAktion(page, zeile, 'Löschen');
+	const loeschen = page.getByRole('dialog', { name: 'Mitteilung löschen?' });
+	await expect(loeschen).toContainText('Zurückholen lässt sie sich nicht.');
+	await loeschen.getByRole('button', { name: 'Löschen' }).click();
+	await expect(page.getByText('Die Mitteilung ist gelöscht.')).toBeVisible();
+	await expect(zeile).toHaveCount(0);
 	expect(fehler).toEqual([]);
 });
 

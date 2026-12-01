@@ -1,5 +1,7 @@
-// Verlauf der gesendeten Mitteilungen (FR-42, FR-45): nur Zahlen, nie die Namen der Empfänger.
-import { and, desc, eq, gte, lt } from 'drizzle-orm';
+// Verlauf der Mitteilungen (FR-42, FR-45): nur Zahlen, nie die Namen der Empfänger. Die Löschung
+// nach einem Jahr (MyTCO FR-45) entfällt; die Aufbewahrung legt Etappe 2 fest (BB-FR-11),
+// hängt an BB-K-19.5.
+import { and, desc, eq } from 'drizzle-orm';
 import type { Namensteile } from '../../name.ts';
 import type { Db } from '../db/index.ts';
 import { namensSpalten } from '../namen.ts';
@@ -10,7 +12,11 @@ import type { Zahlen } from './versand.ts';
 export type Bezug = { art: 'anlass'; anlassId: number } | { art: 'verein' };
 
 export type VerlaufEintrag = Zahlen & {
+	id: number;
 	gesendetAm: Date;
+	/** Zuletzt geändert (BB-FR-10); `null`, solange unverändert. */
+	geaendertAm: Date | null;
+	angeheftet: boolean;
 	/** Name des Absenders; `null`, wenn es das Mitglied nicht mehr gibt. */
 	absender: Namensteile | null;
 	titel: string;
@@ -18,9 +24,6 @@ export type VerlaufEintrag = Zahlen & {
 	auswahl: string;
 	weg: Weg;
 };
-
-// FR-45: Ein Eintrag bleibt ein Jahr.
-const AUFBEWAHRUNG_MS = 365 * 24 * 60 * 60 * 1000;
 
 const nachBezug = (b: Bezug) =>
 	b.art === 'anlass'
@@ -44,13 +47,14 @@ export async function ladeAnlassKopf(
 	return a ?? null;
 }
 
-const grenze = (jetzt: Date) => new Date(jetzt.getTime() - AUFBEWAHRUNG_MS);
-
-/** Neueste zuerst; nur das letzte Jahr, auch wenn seither nichts gesendet und aufgeräumt wurde (FR-45). */
-export async function ladeVerlauf(db: Db, b: Bezug, jetzt: Date): Promise<VerlaufEintrag[]> {
+/** Neueste zuerst. */
+export async function ladeVerlauf(db: Db, b: Bezug): Promise<VerlaufEintrag[]> {
 	const zeilen = await db
 		.select({
+			id: mitteilung.id,
 			gesendetAm: mitteilung.gesendetAm,
+			geaendertAm: mitteilung.geaendertAm,
+			angeheftet: mitteilung.angeheftet,
 			// Links verknüpft: ohne Mitglied sind die Namensspalten `null`.
 			...namensSpalten,
 			titel: mitteilung.titel,
@@ -64,7 +68,7 @@ export async function ladeVerlauf(db: Db, b: Bezug, jetzt: Date): Promise<Verlau
 		})
 		.from(mitteilung)
 		.leftJoin(mitglied, eq(mitglied.id, mitteilung.absenderId))
-		.where(and(nachBezug(b), gte(mitteilung.gesendetAm, grenze(jetzt))))
+		.where(nachBezug(b))
 		.orderBy(desc(mitteilung.gesendetAm), desc(mitteilung.id));
 	return zeilen.map(({ rufname, vorname, nachname, ...rest }) => ({
 		...rest,
@@ -73,25 +77,16 @@ export async function ladeVerlauf(db: Db, b: Bezug, jetzt: Date): Promise<Verlau
 	}));
 }
 
-/**
- * FR-45: Löscht zuerst alle Einträge (jeden Bezugs), die älter als ein Jahr sind, und schreibt
- * dann den neuen.
- */
-export async function speichereMitteilung(
+/** Legt die Mitteilung vor dem Versand an, mit Zahlen 0; gibt ihre Id für den Link zurück. */
+export async function legeMitteilungAn(
 	db: Db,
 	b: Bezug,
-	e: Zahlen & {
-		absenderId: number;
-		titel: string;
-		text: string;
-		auswahl: string;
-		weg: Weg;
-	},
+	e: { absenderId: number; titel: string; text: string; auswahl: string; weg: Weg },
 	jetzt: Date
-): Promise<void> {
-	await db.transaction(async (tx) => {
-		await tx.delete(mitteilung).where(lt(mitteilung.gesendetAm, grenze(jetzt)));
-		await tx.insert(mitteilung).values({
+): Promise<number> {
+	const [z] = await db
+		.insert(mitteilung)
+		.values({
 			bezug: b.art,
 			anlassId: b.art === 'anlass' ? b.anlassId : null,
 			absenderId: e.absenderId,
@@ -99,11 +94,21 @@ export async function speichereMitteilung(
 			titel: e.titel,
 			text: e.text,
 			auswahl: e.auswahl,
-			weg: e.weg,
-			push: e.push,
-			mails: e.mails,
-			ersatzMails: e.ersatzMails,
-			nichtErreichbar: e.nichtErreichbar
-		});
-	});
+			weg: e.weg
+		})
+		.returning({ id: mitteilung.id });
+	return z.id;
+}
+
+/** Trägt die Zahlen des Versands nach (FR-45). */
+export async function setzeZahlen(db: Db, id: number, z: Zahlen): Promise<void> {
+	await db
+		.update(mitteilung)
+		.set({
+			push: z.push,
+			mails: z.mails,
+			ersatzMails: z.ersatzMails,
+			nichtErreichbar: z.nichtErreichbar
+		})
+		.where(eq(mitteilung.id, id));
 }

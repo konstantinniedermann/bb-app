@@ -3,6 +3,7 @@
 // Ein Fehler bei einem Empfänger hält die anderen nicht auf; der Versand wirft nie und loggt
 // nichts (SI-05), er zählt nur.
 import { eq } from 'drizzle-orm';
+import { MAX_PUSH_TEXT, kuerze } from '../../mitteilung/vorlagen.ts';
 import type { Namensteile } from '../../name.ts';
 import type { Db } from '../db/index.ts';
 import { pushAbo, type Weg } from '../db/schema.ts';
@@ -102,7 +103,12 @@ export async function versende(
 	m: { titel: string; text: string; link: string; weg: Weg }
 ): Promise<Zahlen> {
 	const z: Zahlen = { push: 0, mails: 0, ersatzMails: 0, nichtErreichbar: 0 };
-	const nutzlast = JSON.stringify({ titel: m.titel, text: m.text, link: m.link });
+	// BB-FR-12: Der Push trägt nur den Anfang, der ganze Text steht hinter dem Link und in der Mail.
+	const nutzlast = JSON.stringify({
+		titel: m.titel,
+		text: kuerze(m.text, MAX_PUSH_TEXT),
+		link: m.link
+	});
 	const gelungen = new Set<Empfaenger>();
 	const push = d.push;
 	if (push !== null) {

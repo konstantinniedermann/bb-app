@@ -283,3 +283,52 @@ ausserhalb des freien Antwortbereichs; der ist jetzt bis Zeile 16 erweitert.
 antwortet. Dabei die erledigten Zeilen ins Blatt *Beantwortet* verschieben oder löschen. Ob der
 Abgleich Tabelle ↔ Katalog einen festen Schritt braucht (etwa beim Eintragen neuer Fragen), ist
 offen.
+
+### 2026-12-01 — Unsichtbarer Text in einer Tabelle verbreitert auf dem Handy die ganze Seite
+
+**Thema:** Oberfläche
+
+**Fundort:** `src/lib/design/karten.css` (`.vorlesen`), `src/lib/design/verwaltung.css` (`.tabelle`)
+
+**Beobachtung:** `.vorlesen` ist absolut positioniert. Steht es in einer Tabelle, die in ihrer
+Box `.tabelle` waagrecht scrollt, entkommt es dem Scrollbereich, weil `.tabelle` nicht
+positioniert ist. Ragt die Tabelle über den Bildschirm, verbreitert Chrome auf dem Handy die
+ganze Seite (gemessen 553 statt 412 Pixel), und Dialoge stehen danach versetzt. Aufgefallen am
+Spaltentitel der Aktionen im Verlauf der Mitteilungen; dort steht jetzt sichtbar «Aktion» wie bei
+*Mitglieder*.
+
+**Ursprung:** #13, E2E auf Android
+
+**Einschätzung:** Heute steht `.vorlesen` in keiner anderen Tabelle. Mit `position: relative`
+auf `.tabelle` wäre die Falle für alle Tabellen zu; ob das am PC-Layout etwas ändert, ist zu prüfen.
+
+### 2026-12-01 — Lange Adressen in einer Mitteilung werden mit Bindestrich getrennt
+
+**Thema:** Oberfläche
+
+**Fundort:** Seite einer Mitteilung (`src/lib/mitteilung/Mitteilungstext.svelte`), Silbentrennung
+aus `src/lib/design/`
+
+**Beobachtung:** Auf dem Handy trennt der Browser eine lange Adresse im Text mit Bindestrich
+(«badibeach.examp-le.org»). Der Link stimmt, lesen lässt sich die Adresse aber schlechter.
+
+**Ursprung:** #13, Bildschirmfotos
+
+**Einschätzung:** Klein. Für Links `hyphens: manual` und `overflow-wrap: anywhere` ins Leitbild
+und in den Stil der Links.
+
+### 2026-12-01 — Startseite lädt alle Mitteilungen mit dem ganzen Text
+
+**Thema:** Leistung
+
+**Fundort:** `src/lib/server/mitteilung/uebersicht.ts` (`ladeUebersicht`), `src/routes/+page.ts`
+
+**Beobachtung:** Ohne die Löschung nach einem Jahr wächst die Übersicht. Die Startseite holt bei
+jedem Aufruf alle Mitteilungen mit bis zu 2000 Zeichen Text, braucht aber nur die angehefteten
+und die drei neuesten, und von diesen nur Titel und Anfang.
+
+**Ursprung:** #13, abschliessendes Review
+
+**Einschätzung:** Bei wenigen Mitteilungen im Jahr heute folgenlos. Mit der Frist aus K-19.5
+prüfen, ob die Startseite eine eigene, begrenzte Abfrage bekommt.
+

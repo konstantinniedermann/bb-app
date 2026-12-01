@@ -100,6 +100,24 @@ describe('Versand einer Mitteilung', () => {
 		]);
 	});
 
+	test('BB-FR-12: Push trägt höchstens 200 Zeichen Text, die Mail den ganzen', async () => {
+		const mitPush = empf({ abos: [neuesAbo()] });
+		const p = pushStub();
+		const m = mailStub();
+		const lang = 'Wort '.repeat(400).trim();
+		expect(lang.length).toBeGreaterThan(1900);
+		await versende({ push: p.push, mailer: m.mailer, db, adresse: ADRESSE }, [mitPush], {
+			...M,
+			text: lang,
+			weg: 'push-und-mail'
+		});
+		const text = JSON.parse(p.gesendet[0].nutzlast).text as string;
+		expect(text.length).toBeLessThanOrEqual(200);
+		expect(text.endsWith('…')).toBe(true);
+		expect(lang.startsWith(text.slice(0, -1).trimEnd())).toBe(true);
+		expect(m.mails[0].text).toContain(lang);
+	});
+
 	test('FR-44: nur Push schickt keine Mail', async () => {
 		const mitPush = empf({ abos: [neuesAbo()] });
 		const ohne = empf();

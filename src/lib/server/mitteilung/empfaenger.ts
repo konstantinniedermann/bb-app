@@ -4,11 +4,11 @@
 // fällt weg, für Push und Mail.
 import { and, asc, eq, inArray, isNull, or, type SQL } from 'drizzle-orm';
 import type { Namensteile } from '../../name.ts';
-import { rolleAus, type AnlassAuswahl, type VereinAuswahl } from '../../mitteilung/auswahl.ts';
+import type { AnlassAuswahl } from '../../mitteilung/auswahl.ts';
 import { istOffen, zuPruefen } from '../anlass/anlaesse.ts';
 import type { Db } from '../db/index.ts';
 import { namensSpalten } from '../namen.ts';
-import { anlass, anlassAnmeldung, konto, kontoRolle, mitglied, pushAbo } from '../db/schema.ts';
+import { anlass, anlassAnmeldung, konto, mitglied, pushAbo } from '../db/schema.ts';
 
 export type Empfaenger = {
 	mitgliedId: number;
@@ -111,22 +111,15 @@ export async function anlassEmpfaenger(
 }
 
 /**
- * Empfänger einer Mitteilung an den Verein: alle aktiven Mitglieder mit Thema Verein, oder nur die
- * mit der Rolle der Auswahl. Eine Rolle hat nur ein Konto: Mitglieder ohne Konto fallen dort weg.
+ * Empfänger einer Mitteilung an den Verein: alle aktiven Mitglieder mit Thema Verein (BB-FR-12).
+ * Annahme BB-K-05.4: Passivmitglieder sind eingeschlossen; die Mitgliedsart kommt mit #10.
  */
-export async function vereinEmpfaenger(db: Db, auswahl: VereinAuswahl): Promise<Empfaenger[]> {
-	const rolle = rolleAus(auswahl);
-	const grund = grundmenge(eq(konto.themaVerein, true));
-	const mitRolle = (r: string) =>
-		inArray(
-			konto.id,
-			db.select({ id: kontoRolle.kontoId }).from(kontoRolle).where(eq(kontoRolle.rolle, r))
-		);
+export async function vereinEmpfaenger(db: Db): Promise<Empfaenger[]> {
 	const zeilen = await db
 		.select(GRUNDFELDER)
 		.from(mitglied)
 		.leftJoin(konto, eq(konto.mitgliedId, mitglied.id))
-		.where(rolle === null ? grund : and(grund, mitRolle(rolle)))
+		.where(grundmenge(eq(konto.themaVerein, true)))
 		.orderBy(...REIHENFOLGE);
 	return mitAbos(db, zeilen);
 }
