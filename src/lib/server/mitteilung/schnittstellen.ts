@@ -1,4 +1,5 @@
-// Schnittstellen der Mitglieder zu Mitteilungen (FR-40, FR-41): Themen und Push-Abo dieses Geräts.
+// Schnittstellen der Mitglieder zu Mitteilungen (FR-40, FR-41, BB-FR-11): Themen und Push-Abo
+// dieses Geräts, die Übersicht und eine einzelne Mitteilung.
 // Die der Verwaltung stehen in `verwaltung-schnittstellen.ts`.
 import {
 	antwort,
@@ -8,12 +9,16 @@ import {
 	jetzt,
 	leseKoerper,
 	mitSitzung,
+	nichtGefunden,
 	type Ereignis
 } from '../http.ts';
+import type { RequestEvent } from '@sveltejs/kit';
 import type { AngemeldetesKonto } from '../login/sitzung.ts';
+import { parseId } from '../parse-id.ts';
 import { loescheAbo, pruefeAbo, speichereAbo } from './abo.ts';
 import { ladeEinstellungen, pruefeThemen, setzeThemen } from './themen.ts';
 import type { MitteilungDienste } from './typen.ts';
+import { ladeEinzelne, ladeUebersicht } from './uebersicht.ts';
 
 async function stand(d: MitteilungDienste, konto: AngemeldetesKonto) {
 	return {
@@ -55,11 +60,33 @@ export async function postAboLoeschen(d: MitteilungDienste, e: Ereignis): Promis
 	});
 }
 
+/** BB-FR-11: alle Mitteilungen der Übersicht. */
+export function getMitteilungen(d: MitteilungDienste, e: Ereignis): Promise<Response> {
+	return mitSitzung(e, async () => antwort(200, { mitteilungen: await ladeUebersicht(d.db) }));
+}
+
+/** BB-FR-11: eine Mitteilung; unbekannt oder nicht in der Übersicht → 404. */
+export function getMitteilung(
+	d: MitteilungDienste,
+	e: Ereignis & Pick<RequestEvent, 'params'>
+): Promise<Response> {
+	return mitSitzung(e, async () => {
+		const id = parseId(e.params.id);
+		const m = id === null ? null : await ladeEinzelne(d.db, id);
+		return m ? antwort(200, { mitteilung: m }) : nichtGefunden();
+	});
+}
+
 // Die Schnittstellen der Mitglieder zu Mitteilungen; die Grundprüfung
 // (`src/lib/server/grundpruefung.db.test.ts`) läuft über jeden Eintrag.
 export const MITTEILUNG_SCHNITTSTELLEN = {
 	getBenachrichtigungen,
 	postThemen,
 	postAbo,
-	postAboLoeschen
-} satisfies Record<string, (d: MitteilungDienste, e: Ereignis) => Promise<Response>>;
+	postAboLoeschen,
+	getMitteilungen,
+	getMitteilung
+} satisfies Record<
+	string,
+	(d: MitteilungDienste, e: Ereignis & Pick<RequestEvent, 'params'>) => Promise<Response>
+>;

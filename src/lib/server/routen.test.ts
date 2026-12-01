@@ -73,6 +73,8 @@ import { postLogout, postMail, postMailCode } from './login/schnittstellen.ts';
 import { getSitzung } from './sitzung/schnittstellen.ts';
 import {
 	getBenachrichtigungen,
+	getMitteilung,
+	getMitteilungen,
 	postAbo,
 	postAboLoeschen,
 	postThemen
@@ -171,6 +173,8 @@ const ROUTEN: Record<string, Partial<Record<Methode, Verdrahtung>> | typeof EIGE
 	'/api/login/mail-code': { POST: [postMailCode, 'login'] },
 	'/api/login/mail': { POST: [postMail, 'login'] },
 	'/api/logout': { POST: [postLogout, 'login'] },
+	'/api/mitteilungen': { GET: [getMitteilungen, 'mitteilung'] },
+	'/api/mitteilungen/[id]': { GET: [getMitteilung, 'mitteilung'] },
 	'/api/passkey': { GET: [getPasskeys, 'passkey'] },
 	'/api/passkey/anmelden': { POST: [postAnmelden, 'passkey'] },
 	'/api/passkey/anmelden/optionen': { POST: [postAnmeldenOptionen, 'passkey'] },
