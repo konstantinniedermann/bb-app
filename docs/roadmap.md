@@ -39,12 +39,13 @@ flowchart LR
 | Später | Türe und Materialcontainer mit dem Handy, Helfereinsätze (falls nicht in Etappe 6), Eintrag in den App Stores | A-ZUTRITT-01 bis -04, A-FELD-09 | Store-App über Capacitor ([ADR-001 der tco-app](https://github.com/konstantinniedermann/tco-app/blob/main/docs/adr/adr-001-web-app-zuerst.md)) | K-21, K-04 |
 
 Der Zutritt mit dem Handy ist zentral, steht aber am Schluss, weil er am Schliesssystem hängt.
-Die Frage dazu (K-21) geht trotzdem jetzt hinaus: Ihre Antwort entscheidet, ob die Web-App genügt
-oder eine Store-App nötig ist, und kann die Reihenfolge der Etappen ändern. Der Verein sucht gerade
-einen Anbieter für ein neues Schliesssystem (Projektleiter, 30.11.2026). Was die App vom System
-braucht, ging deshalb vor dem Kauf an den Anbieter (01.12.2026, wartet auf Antwort): eine
-Schnittstelle zum Freischalten und Sperren (A-ZUTRITT-02), Öffnen nur vor Ort mit dem Handy
-(A-ZUTRITT-03) und Fernöffnung nur für den Vorstand (A-ZUTRITT-04).
+Der Verein beschafft ein neues Schliesssystem; was die App davon braucht, ging vor dem Kauf an den
+Anbieter. Seine Antwort zu Salto Homelok (10.12.2026, K-21): Freischalten und Sperren über eine
+Schnittstelle ist grundsätzlich möglich, der Zugang dazu muss beantragt werden (A-ZUTRITT-02).
+Mitglieder öffnen mit der App des Herstellers, nicht mit einem Schlüssel im Wallet (A-ZUTRITT-03);
+die Fernöffnung ist pro Person einstellbar (A-ZUTRITT-04). Bestätigt sich das, genügt für den
+Zutritt die Web-App. Offen sind die Bestellung, die Bewilligung der Schnittstelle und die Punkte in
+K-21, vor allem ob das Freischalten ohne Handarbeit geht.
 
 Verworfen und in keiner Etappe: A-AUSTAUSCH-01 bis -03 (nur der Vorstand schreibt, K-12.2).
 
