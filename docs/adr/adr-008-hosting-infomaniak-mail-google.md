@@ -33,6 +33,10 @@ Etappe *Test beim Vorstand* zu entscheiden ([Roadmap](../roadmap.md)). Randbedin
     (DS-01).
   - Das Schliesssystem und seine Kosten trägt der Verein separat, nicht die App. Alle Türen
     bekommen Strom und Internet (Projektleiter, 30.11.2026).
+  - Stand 22.12.2026: Beim bevorzugten System Salto Homelok öffnen Mitglieder mit der App des
+    Herstellers; unsere App würde über dessen Schnittstelle nur freischalten und sperren (K-21).
+    Das Öffnen hinge damit nicht an unserem Server. Bestellung und Zugang zur Schnittstelle
+    stehen aus, die ADR bleibt ein Vorschlag.
 
 Darum bleibt diese ADR ein Vorschlag, bis der Zutritt ausgearbeitet ist. Die Etappe *Test beim
 Vorstand* wartet nicht darauf: Sie baut auf dem Vorschlag auf (Projektleiter, 29.11.2026), und
